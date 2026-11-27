@@ -11,6 +11,9 @@ namespace
 {
 constexpr std::size_t maxDocumentChars = json::maxText;
 constexpr std::size_t maxFields = 256;
+/// A brief field's text at most, in UTF-8 bytes: the Song API takes 6000 characters in a text field (the lyrics),
+/// and a character is up to four bytes - a field the API accepts is never cut here.
+constexpr std::size_t maxFieldBytes = 6000 * 4;
 constexpr std::size_t maxNotes = 200'000;
 constexpr std::size_t maxJobs = 16;
 
@@ -105,7 +108,7 @@ Json fieldsSanitised (const Json& j)
         if (out.size() >= maxFields || k.size() > 128)
             continue;
         if (v.is_string())
-            out[k] = capped (v.get<std::string>(), 4000);
+            out[k] = capped (v.get<std::string>(), maxFieldBytes);
         else if (v.is_number() || v.is_boolean())
             out[k] = v;
     }

@@ -11,7 +11,7 @@ All notable changes of the current version and the one before. Versions follow s
 
 ### Fixed
 
-- **Lyrics up to 6000 characters reach ComfyUI.** The player's song form counts up to 6000 characters for the lyrics idea or one's own lyrics, but the Song API it sends the song through stopped a text field at 4000, so a song with 4001 to 6000 characters was refused although the form said it fitted. The Song API (v1 and v2) now takes 6000 characters in a text field, the studio's fields in the player take as many, and the player's limits come from the API's, so the form never promises more than ComfyUI accepts. A request that was accepted before is accepted as it was; the API references (`docs/api/`) say 6000. How much of a long text is sung still depends on the song's length and the music model.
+- **Lyrics up to 6000 characters reach ComfyUI.** The player's song form counts up to 6000 characters for the lyrics idea or one's own lyrics, but the Song API it sends the song through stopped a text field at 4000, so a song with 4001 to 6000 characters was refused although the form said it fitted. The Song API (v1 and v2) now takes 6000 characters in a text field, the studio's fields in the player take as many, and the player's limits come from the API's, so the form never promises more than ComfyUI accepts. Plenio VST3 keeps a brief's field of that length whole in the DAW project as well (it cut a field at 4000 bytes). A request that was accepted before is accepted as it was; the API references (`docs/api/`) say 6000. How much of a long text is sung still depends on the song's length and the music model.
 
 ## 2.0.3 - 2026-11-20
 

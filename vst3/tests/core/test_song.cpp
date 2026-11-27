@@ -72,6 +72,19 @@ TEST_CASE ("what Generate does follows the add-in's rules")
     CHECK (std::find (changes.begin(), changes.end(), "notes") != changes.end());
 }
 
+TEST_CASE ("lyrics of 6000 characters, the Song API's limit, survive the song's JSON whole")
+{
+    std::string lyrics;
+    for (int i = 0; i < 2000; ++i)
+        lyrics += "\xC3\xA9"
+                  "a ";  // three characters, four bytes in UTF-8
+    REQUIRE (lyrics.size() == 8000);
+    Song s;
+    s.fields = { { "lyrics", lyrics }, { "genre", "synthwave" } };
+    auto back = songFromJson (toJson (s));
+    CHECK (back.fields.at ("lyrics").get<std::string>() == lyrics);
+}
+
 TEST_CASE ("a song survives JSON, and hostile JSON gives a sane song")
 {
     auto s = songWithTake();
