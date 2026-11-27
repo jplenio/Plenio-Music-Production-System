@@ -208,6 +208,20 @@ def test_a_wrong_value_is_refused_by_name(fields: dict[str, Any], code: str, fie
     assert error.value.to_dict()["message"]
 
 
+def test_the_longest_lyrics_the_player_form_takes_go_through_the_api() -> None:
+    from plenio.player import maker
+
+    longest = "la la " * (maker.LYRICS_LIMIT // 6)
+    assert len(longest) == maker.LYRICS_LIMIT == song_api.TEXT_LIMIT >= 6000
+    assert maker.STUDIO_VALUE_LIMIT == song_api.TEXT_LIMIT
+    fields = {"lyrics_from": "my own, sung as written below", "lyrics": longest, "description": longest}
+    prepare(template("yue2-song"), {"fields": fields}, NODES.get)
+    with pytest.raises(SongApiError) as error:
+        prepare(template("yue2-song"), {"fields": {**fields, "lyrics": longest + "x"}}, NODES.get)
+    assert (error.value.code, error.value.field) == ("invalid_value", "lyrics")
+    assert f"at most {song_api.TEXT_LIMIT} characters" in error.value.to_dict()["message"]
+
+
 def test_friendly_values_are_made_exact() -> None:
     prepared = prepare(
         template("yue2-song"),

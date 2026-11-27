@@ -1964,7 +1964,7 @@
        },
        "description": {
         "type": "string",
-        "maxLength": 4000,
+        "maxLength": 6000,
         "title": "description",
         "description": "How the song should sound - its character, instruments and arrangement (the lyrics have a field of their own). Sent to the writing model.",
         "default": "Honest acoustic singer-songwriter song: fingerpicked or gently strummed acoustic guitar, subtle piano, upright bass and brushed drums entering late, plus a close, unpolished vocal with audible breath. Conversational verses, one quietly devastating refrain, minimal production and lots of space."
@@ -2060,7 +2060,7 @@
        },
        "lyrics": {
         "type": "string",
-        "maxLength": 4000,
+        "maxLength": 6000,
         "title": "lyrics idea or text",
         "description": "The idea for the lyrics - a story, an image, a message - or, with 'my own', the lyrics themselves: sections as [Verse], [Chorus] ... (without them Plenio adds them). Only when vocals is sung, sparse vocals.",
         "default": "Plain-spoken and personal, about a conversation that never happened."
@@ -2726,7 +2726,7 @@
        },
        "description": {
         "type": "string",
-        "maxLength": 4000,
+        "maxLength": 6000,
         "title": "description",
         "description": "How the cover should sound - instruments, feel, production. Sent to the writing model; a genre or a description is needed.",
         "default": "Modern dance-pop: four-on-the-floor kick, bright plucky synths, deep sidechained bass, claps, a tight pre-chorus build and an explosive chorus combining a sung hook with a post-chorus drop. Glossy radio production, huge and immediate."

@@ -47,6 +47,7 @@ from typing import Any
 from ..core import brief as brief_rules
 from ..core.errors import PlenioUserError
 from ..core.release import RECORD_SUFFIX, record_fingerprint
+from ..core.song_api import TEXT_LIMIT as API_TEXT_LIMIT
 from ..core.song_api import brief_values, model_of
 from . import other as other_music
 from .library import WAITING_DIR, Library
@@ -115,11 +116,13 @@ AGAIN = ("take", "song", "cover")
 """What is made again from a song: a new take of it, a new song like it, a cover of it."""
 DOCUMENT_LIMITS = {"title": 200, "style": 2000, "lyrics": 20000}
 """A new take's documents one may change, and their characters at most."""
-STUDIO_VALUE_LIMIT = 4000
+STUDIO_VALUE_LIMIT = API_TEXT_LIMIT
+"""A studio field's text at most: what the Song API takes, so the player refuses nothing the API would accept."""
 RECORD_LIMIT = 32 * 2**20
 DESCRIPTION_LIMIT = 1500
-LYRICS_LIMIT = 6000
-"""A song's lyrics idea or one's own lyrics (1.5.0), in characters: a long song's words fit."""
+LYRICS_LIMIT = API_TEXT_LIMIT
+"""A song's lyrics idea or one's own lyrics (1.5.0), in characters: a long song's words fit. The Song API's own
+limit, which the song goes through - the form never takes more than ComfyUI accepts."""
 TEXT_LIMIT = 120
 SOURCE_LIMIT = 100 * 2**20
 SOURCE_SUFFIXES = (".mp3", ".flac", ".wav", ".ogg", ".m4a", ".opus", ".aac", ".aif", ".aiff")

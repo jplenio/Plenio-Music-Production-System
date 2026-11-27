@@ -97,7 +97,9 @@ FIELD_ALIASES: dict[str, dict[str, str]] = {}
 """Old field names of a template that a later version renamed (template id -> old -> new): requests with the old
 name keep working (the field list's test asks for an entry when a name goes)."""
 OPTIONAL_MARK = "(optional)"
-TEXT_LIMIT = 4000
+TEXT_LIMIT = 6000
+"""A text field's characters at most (a song's lyrics idea or one's own lyrics): as many as the player's song form
+takes (``player.maker.LYRICS_LIMIT``), so a long song's words fit. 4000 until 2.0.3."""
 LINE_LIMIT = 400
 UPLOAD_PREFIX = "plenio-api-"
 UPLOAD_DESCRIPTION = "A recording in ComfyUI's input folder: upload it with POST /uploads?name=<file> and give the answer's name here."

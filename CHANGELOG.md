@@ -9,6 +9,10 @@ All notable changes of the current version and the one before. Versions follow s
 - **More sound choices for a shared player.** MP3 at 320, 256, 192, 160, 128 or 92 kbit/s (92 as an average rate: an MP3 frame has no 92), and AAC in an M4A at 96, 64 or 48 kbit/s for the smallest files - about half to a third of an MP3 at 128, and at 96 about as good. Both play on every current phone, tablet and computer and in every current browser; Opus and HE-AAC, smaller still, were left out because older iPhones do not play Opus and FFmpeg's own encoder makes no HE-AAC. Before: MP3 at 128, 160 or 192 kbit/s.
 - **Save the files out of a shared player.** The listener saves the files inside it as they are: *Save the files* in its Settings packs the sound, the covers and the sheet music of all its songs, the favourites or a playlist into one ZIP (numbered in the order shared, if wanted), made in the browser without copying the sound; *Save its sound* in a song's menu saves one song, and a song's page lists its cover too.
 
+### Fixed
+
+- **Lyrics up to 6000 characters reach ComfyUI.** The player's song form counts up to 6000 characters for the lyrics idea or one's own lyrics, but the Song API it sends the song through stopped a text field at 4000, so a song with 4001 to 6000 characters was refused although the form said it fitted. The Song API (v1 and v2) now takes 6000 characters in a text field, the studio's fields in the player take as many, and the player's limits come from the API's, so the form never promises more than ComfyUI accepts. A request that was accepted before is accepted as it was; the API references (`docs/api/`) say 6000. How much of a long text is sung still depends on the song's length and the music model.
+
 ## 2.0.3 - 2026-11-20
 
 **No folder of this computer in a node's output, an album shared as a player keeps its running order, sharing from a large library starts from the songs in view, and Plenio VST3 says when ComfyUI runs without Plenio.**
