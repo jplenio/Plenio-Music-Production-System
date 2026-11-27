@@ -87,3 +87,14 @@ A session that takes over reads `.claude/handover.md` first if it exists (local,
 - `pytest-xdist` is in `.devdeps` and CI (0.5 done); 0.4 done (the native 12B measured in ComfyUI 0.41.0).
 - Waiting for the owner: the cover brief's recording (0.2). Decided 2026-11-11: the Q6_K GGUF from 20 GiB only; `coverage` in `.devdeps` (0.6 done).
 - The plan's boxes are the record of what is done; tick a box in the commit that makes its acceptance line hold.
+
+## graphify
+
+This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships. It covers `plenio/` only (scan root `plenio`, built 2026-11-27 at `be121ba`), including the built bundles under `plenio/player/static` and `guest_static`, which make up its many "Player Bundle (built)" communities. `graphify update` writes its graph into `plenio/graphify-out/`: git-ignored, never to be committed (it would go into the Registry package); copy its `graph.json`, `graph.html` and `GRAPH_REPORT.md` to `graphify-out/` or rebuild with `/graphify` on `plenio`.
+
+Rules:
+- When graphify-out/graph.json exists, run `graphify query "<question>"` before your first grep, search or source-file read for a codebase question, and put this rule in every subagent prompt that explores code. Read raw files only for lines the graph or an earlier read already located. Use `graphify path "<A>" "<B>"` for relationships and `graphify explain "<concept>"` for focused concepts. When the answer is under a Markdown heading, `graphify section "<heading>"` prints that section's text, so the .md need not be opened. These return a scoped subgraph, usually much smaller than GRAPH_REPORT.md or raw grep output.
+- If graphify-out/wiki/index.md exists, use it for broad navigation instead of raw source browsing.
+- Read graphify-out/GRAPH_REPORT.md only for broad architecture review or when query/path/explain do not surface enough context.
+- After modifying code, run `graphify update` from the repository root (no path: it reads the scan root `plenio`; AST-only, no API cost) - never `graphify update .`, which scans the whole repository.
+- A committed graphify-out/graph.json is rewritten whole on every build, so a large diff to it in a pull request is expected. Do not flag it as churn or suggest skipping the graph rebuild or its hooks.

@@ -24,3 +24,5 @@
 /assets/
 /docs/*
 !/docs/user/
+# The code graph (graphify) is for working on the repository.
+/graphify-out/
