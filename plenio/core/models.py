@@ -9,7 +9,8 @@ model plan (``plenio.core.modelplan``) can choose per machine.
 The catalogue feeds the templates' download entries, the System Check's inventory, the model guide and Plenio
 Setup. ``load_catalogue`` gives the flat view older code reads: one ``ModelFile`` per variant.
 ``yue2_checkpoint_problem`` reads a YuE2 file's own table of contents: a finetune loads as a ComfyUI checkpoint
-only in ComfyUI's format.
+only in ComfyUI's format, and one of another depth than YuE2-3B's 28 layers only in a ComfyUI that reads the depth
+from the file (``yue2_depth_problem``).
 """
 
 from __future__ import annotations
@@ -423,6 +424,49 @@ def _yue2_checkpoint(header: Header) -> str | None:
     return f"without {', '.join(missing)}: Load Checkpoint needs them all in one file"
 
 
+YUE2_LAYERS = 28
+"""The depth of both of YuE2-3B's towers - the music model and the text side. A ComfyUI that does not read the
+depth from the checkpoint builds this many, whatever the file holds."""
+
+
+def _layer_indices(header: Header, prefix: str) -> set[int]:
+    pattern = re.compile(re.escape(prefix) + r"(\d+)\.")
+    return {int(m.group(1)) for m in (pattern.match(key) for key in header) if m}
+
+
+def yue2_depth(header: Header) -> tuple[int, int]:
+    """The layers of a ComfyUI YuE2 checkpoint's music model and of its text side, from the header's names (0: none
+    found)."""
+    music = _layer_indices(header, "model.diffusion_model.model.layers.")
+    text = _layer_indices(header, "text_encoders.model.layers.")
+    return (max(music) + 1 if music else 0, max(text) + 1 if text else 0)
+
+
+def yue2_depth_problem(header: Header, reads_depth: bool) -> str | None:
+    """What keeps a YuE2 checkpoint of this depth from loading as it is (``None``: nothing). ``reads_depth``: this
+    ComfyUI builds the towers as deep as the file says. One that does not builds 28 layers and leaves the rest out
+    with no error - the song then comes from another network than the one trained - so a file of another depth is
+    refused there, never sung."""
+    music, text = yue2_depth(header)
+    if not music or not text:
+        return None  # not a YuE2 checkpoint in ComfyUI's layout: the layout check says so
+    if music != text:
+        return (
+            f"a music model of {music} layers with a text side of {text}: the two halves of one YuE2 have the "
+            "same depth, so they come from two different models"
+        )
+    if music != YUE2_LAYERS and not reads_depth:
+        cut = (
+            "leaves the other " + str(music - YUE2_LAYERS) if music > YUE2_LAYERS else "makes up the missing"
+        )
+        return (
+            f"{music} layers deep (YuE2-3B has {YUE2_LAYERS}): this ComfyUI builds {YUE2_LAYERS} and {cut} of each "
+            "half without an error, so the song would come from a different network - it needs a ComfyUI that "
+            "reads the depth from the checkpoint"
+        )
+    return None
+
+
 def _yue2_text_lora(header: Header) -> str | None:
     if (
         header
@@ -539,15 +583,30 @@ def file_problem(accepts: str, path: Path) -> str | None:
 SAFETENSORS_SUFFIXES = (".safetensors", ".sft")
 
 
-def yue2_checkpoint_problem(path: Path) -> str | None:
+def yue2_checkpoint_problem(path: Path, reads_depth: bool = False) -> str | None:
     """What keeps a YuE2 ``.safetensors`` file from loading as a ComfyUI checkpoint, from its header alone - or
     ``None`` when nothing does (one file with the music model, the text side with its tokenizer and the audio
-    decoder, as Comfy-Org's own files and the finetunes made for ComfyUI have them). An empty file (an interrupted
-    download) is the inventory's business."""
+    decoder, as Comfy-Org's own files and the finetunes made for ComfyUI have them, as deep as this ComfyUI builds
+    it: ``reads_depth``, ``yue2_depth_problem``). An empty file (an interrupted download) is the inventory's
+    business."""
     header, problem = read_header(path)
     if problem is not None:
         return problem
-    return _yue2_checkpoint(header) if header else None
+    if not header:
+        return None
+    return _yue2_checkpoint(header) or yue2_depth_problem(header, reads_depth)
+
+
+def yue2_file_depth_problem(path: Path, reads_depth: bool) -> str | None:
+    """``yue2_depth_problem`` of the file at ``path`` (``None`` also when its header cannot be read: the layout
+    check says that)."""
+    header, problem = read_header(path)
+    if problem is not None or not header:
+        return None
+    try:
+        return yue2_depth_problem(header, reads_depth)
+    except (TypeError, ValueError, AttributeError):
+        return None
 
 
 def size_text(size: int) -> str:

@@ -28,7 +28,7 @@ from ..core.assets import hub
 from ..core.assets.downloads import DownloadManager
 from ..core.errors import PlenioUserError
 from ..core.modelplan import AUTO, Pick, pick
-from ..core.models import Component, file_problem, load_components, take_inventory
+from ..core.models import Component, file_problem, load_components, take_inventory, yue2_file_depth_problem
 from ..core.setup_plan import Wanted, download_request, find_variant, plan_view
 from ..core.setup_state import TEST_SONG, Drive, read_state, room_problem, update, write_state
 from ..core.song_api import SongApiError
@@ -110,9 +110,25 @@ def components() -> dict[str, Component]:
 
 
 @functools.lru_cache(maxsize=4096)
-def _problem(accepts: str, path: str, _mtime_ns: int, _size: int) -> str | None:
+def _problem(accepts: str, path: str, _mtime_ns: int, _size: int, reads_depth: bool) -> str | None:
     # keyed by the file's time and size: a header is read once per version of a file
-    return file_problem(accepts, Path(path))
+    return file_problem(accepts, Path(path)) or (
+        yue2_file_depth_problem(Path(path), reads_depth) if accepts == YUE2_CHECKPOINT else None
+    )
+
+
+YUE2_CHECKPOINT = "yue2-checkpoint"
+"""The sniffer of YuE2's checkpoints: their depth is checked too (``core.models.yue2_depth_problem``)."""
+
+
+def depth_problem(component: Component, file: str) -> str | None:
+    """Why a YuE2 checkpoint would be sung by another network than its own here - a depth this ComfyUI does not
+    build (``None``: none, or not a YuE2 checkpoint). Unlike the other header checks, this one stops a run: the
+    loader takes such a file without an error."""
+    if component.accepts != YUE2_CHECKPOINT or any(v.file == file for v in component.variants):
+        return None
+    path = host.locate_model(component.folder, file)
+    return yue2_file_depth_problem(path, host.yue2_reads_depth()) if path is not None else None
 
 
 def problem_of(component: Component, file: str) -> str | None:
@@ -128,7 +144,8 @@ def problem_of(component: Component, file: str) -> str | None:
         status = path.stat()
     except OSError:
         return None
-    return _problem(component.accepts, str(path), status.st_mtime_ns, status.st_size)
+    reads_depth = component.accepts == YUE2_CHECKPOINT and host.yue2_reads_depth()
+    return _problem(component.accepts, str(path), status.st_mtime_ns, status.st_size, reads_depth)
 
 
 def file_listing(component: Component) -> dict[str, str | None]:

@@ -26,6 +26,7 @@ from ..core.engines import EngineInfo, minimax, yue2
 from ..core.errors import PlenioError, PlenioModelError, PlenioUserError
 from ..core.models import (
     AUDIO_MODEL_FOLDERS,
+    YUE2_LAYERS,
     ModelFile,
     misplaced_file,
     sibling_folders,
@@ -1026,6 +1027,34 @@ def _asset_states(assets: Mapping[str, Asset], config: PlenioConfig) -> dict[str
     return states
 
 
+_YUE2_DEPTH_PROBE = 38
+
+
+def yue2_reads_depth() -> bool:
+    """This ComfyUI builds a YuE2 checkpoint as deep as the file says: its own model detection, asked about the
+    names of a YuE2 of 38 layers (no weights), answers that depth. One that answers no depth builds 28 layers
+    whatever the file holds (ComfyUI 0.41-0.47: ``{"audio_model": "yue2"}``)."""
+    try:
+        import comfy.model_detection
+
+        keys = [
+            "vae2llm.weight",
+            "llm2vae.weight",
+            "latent_pos_embed.pe",
+            "time_embedder.mlp.0.weight",
+            *(f"model.layers.{i}.self_attn.qkv_proj.weight" for i in range(_YUE2_DEPTH_PROBE)),
+        ]
+        found = comfy.model_detection.detect_unet_config(dict.fromkeys(keys), "")
+    except Exception as error:  # noqa: BLE001 - a ComfyUI that cannot say counts as one that builds 28
+        log.debug("Plenio: ComfyUI's YuE2 detection could not be asked about the depth: %s", error)
+        return False
+    if not isinstance(found, Mapping) or found.get("audio_model") != "yue2":
+        return False
+    config = found.get("config") if isinstance(found.get("config"), Mapping) else found
+    depth = config.get("num_hidden_layers")  # type: ignore[union-attr]
+    return isinstance(depth, int) and depth == _YUE2_DEPTH_PROBE and depth != YUE2_LAYERS
+
+
 def _yue2_checkpoints() -> dict[str, str]:
     """The YuE2 ``.safetensors`` files of ``models/checkpoints`` (a finetune too, by its name): file -> what keeps it
     from loading, ``""`` when nothing does."""
@@ -1035,7 +1064,7 @@ def _yue2_checkpoints() -> dict[str, str]:
             continue
         path = model_file("checkpoints", name)
         if path is not None:
-            found[name] = yue2_checkpoint_problem(path) or ""
+            found[name] = yue2_checkpoint_problem(path, yue2_reads_depth()) or ""
     return found
 
 

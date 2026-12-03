@@ -151,6 +151,14 @@ class PlenioModelChoice(io.ComfyNode):
                 hint=fetch,
                 details=details,
             )
+        deeper = setup.depth_problem(chosen.component, found.file)
+        if deeper:
+            raise PlenioModelError(
+                f"{chosen.component.title}: {found.file} is {deeper}.",
+                hint="Choose another file here (auto: the one Plenio's catalogue has for this computer), or update "
+                "ComfyUI to a version that reads a YuE2 checkpoint's depth from the file.",
+                details={"component": name, "file": found.file},
+            )
         how = {
             "field": "chosen in this node",
             "config": "pinned in config.toml",

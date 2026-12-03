@@ -126,6 +126,7 @@ The **checkpoint** field of the *Plenio · YuE2 Model* block takes any YuE2 file
 | **m-a-p's Transformers layout**: the music model alone | the `...-BF16.safetensors` files at the top of that repository, `model.safetensors` in [goldhub/YuE2-3B-Ruach_Studio-IRA-Merge](https://huggingface.co/goldhub/YuE2-3B-Ruach_Studio-IRA-Merge) | does not load (ComfyUI: *Could not detect model type*); needs a conversion to ComfyUI's format |
 | **GGUF** | `...-Q6_K.gguf`, `...-Q8_0.gguf`, `...-BF16.gguf` | does not load: these are for [yue2.cpp](https://github.com/ServeurpersoCom/yue2.cpp) and Ruach Studio. ComfyUI's YuE2 has no GGUF path, and the Local LLM node runs text models, not music models |
 | **LoRA**: a small adapter on top of a model | a repository's adapter files, in `models/loras` | not a checkpoint: use the [YuE2 LoRAs](concepts/loras.md) node |
+| **A deeper (or shallower) YuE2** in ComfyUI's format: more layers than YuE2-3B's 28 | the `comfyui/` folder of [goldhub/YuE2-RS-FTW-4.6B](https://huggingface.co/goldhub/YuE2-RS-FTW-4.6B/tree/main/comfyui) (38 layers) | loads only in a ComfyUI that reads the depth from the checkpoint. Up to ComfyUI 0.47 (at least) it builds 28 layers and leaves the rest out without an error - the song would come from another network - so the model block stops with the reason, and System Check names the file |
 
 1. Download the file and put it into `ComfyUI/models/checkpoints` (or the checkpoints folder of your `extra_model_paths.yaml`).
 2. Press **R** in ComfyUI to refresh the lists.
