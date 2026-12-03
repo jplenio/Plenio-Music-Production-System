@@ -82,7 +82,7 @@ def test_offline_error_names_folder_files_and_source(tmp_path: Path) -> None:
     config = PlenioConfig.load(env={"PLENIO_OFFLINE": "1"})
     with pytest.raises(PlenioAssetError) as error:
         ensure_asset(make_asset(), tmp_path, config, fetch=FakeFetcher())
-    text = str(error.value)
+    text = error.value.full_text()  # this computer's words: str() cuts the places
     assert "offline mode is on (PLENIO_OFFLINE)" in text
     assert str(tmp_path / "asr" / "demo") in text
     assert "sub/model.bin" in text and REVISION in text and "MIT" in text

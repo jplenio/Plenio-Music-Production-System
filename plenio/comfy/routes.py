@@ -544,13 +544,22 @@ async def records_list(request: web.Request) -> web.StreamResponse:
     return web.json_response({"records": continuation.list_records(host.output_directory())})
 
 
+RECORDS_WHAT = "The list of the songs in ComfyUI's output folder"
+RECORDS_HINT = (
+    "From another computer, open a song's .plenio.json or its FLAC with *Open a file*: the list of the output "
+    "folder shows in a browser on the computer ComfyUI runs on."
+)
+
+
 async def records_continue(request: web.Request) -> web.StreamResponse:
-    """What opening a release record restores (``core.continuation``): ``{"path": ...}`` - a record of the
-    output folder, as the list names it - or ``{"record": {...}, "name": ...}`` - a file opened or dropped."""
+    """What opening a release record restores (``core.continuation``): ``{"record": {...}, "name": ...}`` - a file
+    opened or dropped (``compute``: it reads only the request) - or ``{"path": ...}`` - a record of the output folder,
+    as the list names it, for a browser on this computer only (the list is, too: it holds the songs' lyrics)."""
     data = await read_json(request)
     if isinstance(data.get("record"), dict):
         record, source = data["record"], str(data.get("name") or "the dropped file")
     else:
+        only_here(request, RECORDS_WHAT, RECORDS_HINT)
         relative = _text(data, "path")
         record, source = (
             continuation.read_record(continuation.record_path(host.output_directory(), relative)),
@@ -622,6 +631,7 @@ ROUTES: tuple[Route, ...] = (
         hint="From another computer, open the player by its address in your network: on the computer itself, the "
         "player's Settings > In your network shows it.",
     ),
+    Route("GET", "/plenio/records", records_list, "local", what=RECORDS_WHAT, hint=RECORDS_HINT),
     # compute: reads only the request, writes nothing
     Route("POST", "/plenio/score/analyze", score_analyze, "compute"),
     Route("POST", "/plenio/score/transform", score_transform, "compute"),
@@ -642,10 +652,10 @@ ROUTES: tuple[Route, ...] = (
     Route("GET", "/plenio/presets/{kind}", presets, "data"),
     Route("POST", "/plenio/export/sheet-music", export_sheet_music, "data"),
     Route("GET", "/plenio/export/sheet-music/pending", export_sheet_music_pending, "data"),
-    Route("GET", "/plenio/records", records_list, "data"),
     Route("GET", "/plenio/brief/choices", brief_choices, "data"),
     Route("GET", "/plenio/presets", make_presets, "data"),
-    Route("POST", "/plenio/records/continue", records_continue, "data"),
+    # an opened file reads only the request; a record of the output folder (``path``) is for this computer only
+    Route("POST", "/plenio/records/continue", records_continue, "compute"),
 )
 """Every route with its access class (``core.access.CLASSES``)."""
 

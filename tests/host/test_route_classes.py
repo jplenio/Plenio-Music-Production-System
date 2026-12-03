@@ -54,7 +54,7 @@ def test_every_route_has_an_access_class(comfy_path: Path) -> None:
     assert all(
         p.startswith("/plenio/setup/")
         for p in by_class["local"]
-        if p not in ("/plenio/player/open", "/plenio/system")
+        if p not in ("/plenio/player/open", "/plenio/system", "/plenio/records")  # records: titles, lyrics
     )
     api_v1 = [path for path in by_class["api"] if path.startswith("/plenio/api/v1")]
     assert (

@@ -43,9 +43,18 @@ request names a place on this computer:
   files by their names. **System Check** (the first template) writes its report through
   `core/problem_report.py: for_the_network` - every folder by its last two parts (`…/models/vae`), the home folder as
   `~`, the user's name as `<user>` - and its full report leaves out this computer's settings and folders (`config`,
-  `models_root`, misplaced files); Plenio Setup shows them, on this computer only. A node that goes on after an
-  unexpected error (Export Release's quality and song page, the arrangement, the lyrics fit, the song form, the sung
-  pitch) names it by `public_reason`: its kind and its text without a place.
+  `models_root`, `asset_root`, `asset_folders`, misplaced files); Plenio Setup shows them, on this computer only. A
+  node that goes on after an unexpected error (Export Release's quality and song page, the arrangement, the lyrics
+  fit, the song form, the sung pitch) names it by `public_reason`: its kind and its text without a place.
+- **A node's error** (ComfyUI keeps `str(error)` as `exception_message` in `/history` and sends it to every page in
+  `execution_error`): every Plenio error's text goes through `for_the_network` (`core/errors.py: PlenioError.__str__`);
+  its whole text, folders included, stays in `message`/`full_text()` for the console and this computer's answers. A
+  worker or a `llama-server` that stops names its last output line only - the lines above it (folders, hardware)
+  go to the console.
+- **Release records** in the output folder (served by ComfyUI's `/view`) name the files they list by their place in
+  the output folder - the Stem Mixer's saved stems included. **`/plenio/records`**, the list of the songs in the
+  output folder with their titles, is `local`; `/plenio/records/continue` opens a record sent in the request from
+  anywhere, and one of the output folder (`path`) for a browser on this computer only.
 - **No request value reaches a command line.** The *Plenio Player* button (`/plenio/player/open`, `local`) passes the
   player ComfyUI's own address (`song_api_v1._self_url`), not the request's `Host`.
 - **Cross-site requests.** ComfyUI answers a cross-site request with 403 (its origin middleware); Plenio's `local`

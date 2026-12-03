@@ -353,7 +353,7 @@ def test_offline_the_download_is_refused_with_the_file_to_place(tmp_path: Path) 
         error.value
     )
     assert "huggingface.co/unsloth/gemma-4-12B-it-qat-GGUF/resolve/" in str(error.value)
-    assert str(tmp_path) in str(error.value)
+    assert str(tmp_path) in error.value.full_text()  # str() cuts it: the error goes into /history
     # placed there by hand: nothing to do (a small stand-in - the size counts here, the hash after a download)
     small = replace(ASSETS[gemma.SMALL], files=(AssetFile(gemma.file_of(ASSETS[gemma.SMALL]), 5),))
     (tmp_path / gemma.file_of(small)).write_bytes(b"12345")

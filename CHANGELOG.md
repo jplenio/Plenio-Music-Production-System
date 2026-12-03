@@ -4,6 +4,12 @@ All notable changes of the current version and the one before. Versions follow s
 
 ## 2.0.4 - unreleased
 
+### Security
+
+- **A node's error names no folder of this computer.** ComfyUI keeps an error's text in `/history` and sends it to every open page - with `--listen`, to everyone in the network. A Plenio error's text (a model or a settings file that cannot be read, a download refused offline) named its absolute folder; it now names a folder by its last two parts (`…/models/vae`), the home folder as `~` and the user's name as `<user>`. ComfyUI's console keeps the whole text. A worker or a writer's `llama-server` that stops says its last line of output - the reason, such as *CUDA out of memory* - instead of the last lines, which named folders and the hardware; those go to the console.
+- **The list of the songs in the output folder is for this computer only.** *Continue a song* lists every song's title and opens its lyrics; from another computer it now says to open the song's `.plenio.json` or FLAC with *Open a file*, which works as before. Plenio Setup's recent songs are on this computer anyway.
+- **The Stem Mixer names saved stems by their place in the output folder** in its report and so in the release record, which ComfyUI serves to everyone who reaches it; it named them by their absolute path. The System Check's full report also leaves out the asset folders.
+
 ### Added
 
 - **More sound choices for a shared player.** MP3 at 320, 256, 192, 160, 128 or 92 kbit/s (92 as an average rate: an MP3 frame has no 92), and AAC in an M4A at 96, 64 or 48 kbit/s for the smallest files - about half to a third of an MP3 at 128, and at 96 about as good. Both play on every current phone, tablet and computer and in every current browser; Opus and HE-AAC, smaller still, were left out because older iPhones do not play Opus and FFmpeg's own encoder makes no HE-AAC. Before: MP3 at 128, 160 or 192 kbit/s.

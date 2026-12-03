@@ -184,21 +184,28 @@ class PlenioStemMixer(io.ComfyNode):
                 f"'<name>{STEMS_SUFFIX}' next to it"
             )
         elif to_save is not None:
-            folder = host.output_directory() / EXPORT_FOLDER
+            output = host.output_directory()
+            folder = output / EXPORT_FOLDER
+
+            def inside(path: Path) -> str:
+                # by its place in the output folder: the report goes into the release record, which ComfyUI's
+                # /view serves to everyone who reaches ComfyUI - no absolute path of this computer in it
+                return path.relative_to(output).as_posix()
+
             files = write_saved_stems(
                 folder, to_save, lambda name: {"title": f"{name} (Plenio stems)"}, number=True
             )
             batch = len(to_save.takes) > 1
             for (name, path, _facts), index in zip(files, _take_indices(to_save), strict=True):
-                written.append(str(path))
+                written.append(inside(path))
                 if index == 0 or not batch:
                     saved.append(f"saved {name} as its own file: {path.name}")
                 for strip in reports[index]["strips"]:
                     if strip["name"] == name:
-                        strip["file"] = str(path)
+                        strip["file"] = inside(path)
             # without the song's score the tempo is unknown: the notes keep the stem's times at 120 BPM
             for name, path, count in write_stem_midi(folder, to_save, tempo=DEFAULT_TEMPO, number=True):
-                written.append(str(path))
+                written.append(inside(path))
                 saved.append(f"{name} as MIDI: {path.name} ({count} notes, at 120 BPM; experimental)")
         notes = sorted({note for report in reports for note in report["notes"]})
         audible = [s["name"] for s in reports[0]["strips"] if s["audible"]]

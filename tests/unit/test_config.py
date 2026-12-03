@@ -64,7 +64,7 @@ def test_invalid_config_files_are_errors(tmp_path: Path, content: str) -> None:
     file.write_text(content, encoding="utf-8")
     with pytest.raises(PlenioUserError) as error:
         PlenioConfig.load(env={}, config_file=file)
-    assert str(file) in str(error.value) or "workers" in str(error.value)
+    assert str(file) in error.value.full_text() or "workers" in error.value.full_text()
 
 
 # --- the model plan, downloads, the workers' device (2.0) -----------------------------------------------------

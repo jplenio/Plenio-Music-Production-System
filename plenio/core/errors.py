@@ -3,12 +3,24 @@
 Every error carries a message that says what happened and, where possible, a
 ``hint`` that says what the user can do about it. ComfyUI shows ``str(error)``
 in the node error dialog, so the hint is part of the string.
+
+ComfyUI also keeps ``str(error)`` in ``/history`` and sends it to every page over its websocket - with ``--listen``,
+to everyone in the network. So ``str(error)`` names no place on this computer: every path keeps its last two parts,
+the home folder is ``~`` and the user's name ``<user>`` (``core.problem_report.for_the_network``). ``message`` and
+``hint`` stay whole for this computer's own answers and the log.
 """
 
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 from typing import Any
+
+
+def _public(text: str) -> str:
+    # imported when needed: problem_report is standard library only, and this module stays the first to load
+    from .problem_report import for_the_network
+
+    return for_the_network(text)
 
 
 class PlenioError(Exception):
@@ -21,6 +33,10 @@ class PlenioError(Exception):
         self.details: dict[str, Any] = dict(details or {})
 
     def __str__(self) -> str:
+        return _public(self.full_text())
+
+    def full_text(self) -> str:
+        """The message and the hint as they are, places included: for this computer (its log, a local answer)."""
         if self.hint:
             return f"{self.message}\nHow to fix: {self.hint}"
         return self.message
@@ -51,7 +67,7 @@ class PlenioValidationError(PlenioUserError):
         super().__init__(message, hint=hint, details={"diagnostics": [dict(d) for d in diagnostics]})
         self.diagnostics = [dict(d) for d in diagnostics]
 
-    def __str__(self) -> str:
+    def full_text(self) -> str:
         lines = [self.message]
         for item in self.diagnostics:
             where = item.get("where")

@@ -115,3 +115,47 @@ def test_the_llama_server_answers_plenio_and_no_web_page() -> None:
     finally:
         server.shutdown()
         server.server_close()
+
+
+def test_an_error_s_text_names_no_place_but_its_message_keeps_it_for_this_computer(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # ComfyUI keeps str(error) in /history and sends it over its websocket to every page
+    from plenio.core import problem_report
+    from plenio.core.errors import PlenioValidationError
+
+    monkeypatch.setattr(problem_report, "_home", lambda: r"C:\Users\ana")
+    error = PlenioUserError(
+        f"The record {PLACE} cannot be read.", hint=r"Put it into C:\Users\ana\models\vae."
+    )
+    text = str(error)
+    assert "ana" not in text and "Users" not in text
+    assert "plenio/Night Drive.plenio.json" in text and "How to fix:" in text
+    assert PLACE in error.message and PLACE in error.full_text()  # the log and this computer's answers
+    invalid = PlenioValidationError("Not valid.", diagnostics=[{"severity": "error", "message": PLACE}])
+    assert "ana" not in str(invalid) and PLACE in invalid.full_text()
+
+
+def test_a_crashed_worker_s_output_stays_in_the_console(tmp_path: Path) -> None:
+    from plenio.core.errors import PlenioWorkerError
+    from plenio.core.workers import protocol
+
+    (tmp_path / "stderr.log").write_text(
+        'Device: NVIDIA GeForce\nTraceback:\n  File "/home/ana/ComfyUI/custom_nodes/x.py"\nOutOfMemoryError: CUDA',
+        "utf-8",
+    )
+    with pytest.raises(PlenioWorkerError) as raised:
+        protocol._collect(1, tmp_path, "plenio.workers.asr")
+    assert "ana" not in str(raised.value) and "NVIDIA" not in str(raised.value)
+    assert "OutOfMemoryError: CUDA" in str(raised.value)  # the last line says why; the rest is in the console
+
+
+def test_the_list_of_songs_is_for_this_computer_and_an_opened_file_for_anyone() -> None:
+    access = {(route.method, route.path): route.access for route in routes.ROUTES}
+    assert access[("GET", "/plenio/records")] == "local"  # titles and lyrics of every song in output/
+    assert access[("POST", "/plenio/records/continue")] == "compute"  # its "path" form asks only_here
+
+
+def test_the_stem_mixer_names_its_files_by_their_place_in_the_output_folder() -> None:
+    source = (Path(__file__).parents[2] / "plenio" / "comfy" / "nodes" / "stems.py").read_text("utf-8")
+    assert "str(path)" not in source  # the report goes into the release record, which /view serves

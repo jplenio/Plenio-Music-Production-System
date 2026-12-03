@@ -17,6 +17,7 @@ leaves readable evidence.
 from __future__ import annotations
 
 import json
+import logging
 import os
 import shutil
 import subprocess
@@ -59,6 +60,13 @@ def _tail(path: Path) -> str:
         return ""
     data = path.read_bytes()[-_STDERR_TAIL:]
     return data.decode("utf-8", errors="replace").strip()
+
+
+def last_line(output: str) -> str:
+    """The last line of a program's output that says something - usually the error itself (``CUDA out of memory``,
+    ``unknown model architecture``); the lines above it name folders and hardware and stay in the console."""
+    lines = [line.strip() for line in output.splitlines() if line.strip()]
+    return lines[-1][:300] if lines else ""
 
 
 def _read_new_progress(path: Path, offset: int) -> tuple[list[dict[str, Any]], int]:
@@ -203,9 +211,15 @@ def _collect(returncode: int, job: Path, module: str) -> dict[str, Any]:
         result: dict[str, Any] = data.get("result", {})
         return result
     tail = _tail(job / "stderr.log")
+    # the output names this computer's folders and hardware: the console only (ComfyUI keeps an error's text in
+    # /history, which everyone who reaches ComfyUI reads)
+    logging.getLogger(__name__).error(
+        "Worker %s crashed (exit code %s); its last output:\n%s", module, returncode, tail
+    )
+    said = last_line(tail)
     raise PlenioWorkerError(
-        f"Worker {module} crashed with exit code {returncode} before writing a result."
-        + (f"\nLast output:\n{tail}" if tail else ""),
-        hint="See the output above; out-of-memory and missing packages are the usual causes.",
+        f"Worker {module} crashed with exit code {returncode} before writing a result"
+        + (f": {said}" if said else "."),
+        hint="Its output is in ComfyUI's console; out-of-memory and missing packages are the usual causes.",
         details={"returncode": returncode, "stderr": tail},
     )

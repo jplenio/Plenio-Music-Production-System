@@ -11,7 +11,7 @@ from ...core.problem_report import for_the_network
 from ..shared import system_report
 from ..types import ReportType
 
-PRIVATE_FACTS = frozenset({"config", "models_root", "misplaced"})
+PRIVATE_FACTS = frozenset({"config", "models_root", "misplaced", "asset_root", "asset_folders"})
 """Facts the full report leaves out: this computer's settings and folders (Plenio Setup shows them, on this
 computer only)."""
 

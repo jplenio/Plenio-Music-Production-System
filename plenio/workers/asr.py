@@ -32,6 +32,7 @@ from typing import Any
 
 from ..core.asr import ALIGNER_LANGUAGES, ASR_SCHEMA, QWEN3_LANGUAGES
 from ..core.errors import PlenioDependencyError, PlenioModelError
+from ..core.problem_report import for_the_network
 from ..core.workers.runtime import Job, serve
 
 
@@ -144,7 +145,7 @@ def _whisper(job: Job) -> dict[str, Any]:
                     hint="Choose device 'cpu', or install the CUDA 12 cuBLAS for CTranslate2 "
                     "(python -m pip install nvidia-cublas-cu12).",
                 ) from error
-            device_note = f"GPU not usable ({error}); ran on the CPU (int8, about 0.6 x the audio length)"
+            device_note = f"GPU not usable ({for_the_network(str(error))}); ran on the CPU (int8, about 0.6 x the audio length)"
     return {
         "schema": ASR_SCHEMA,
         "engine": str(request.get("engine", "faster-whisper-large-v3")),

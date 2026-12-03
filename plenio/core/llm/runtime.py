@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import atexit
 import importlib.util
+import logging
 import os
 import socket
 import subprocess
@@ -32,6 +33,7 @@ from urllib.request import ProxyHandler, build_opener
 
 from .. import features
 from ..errors import PlenioCancelledError, PlenioWorkerError
+from ..workers.protocol import last_line
 from .client import Server
 
 PACKAGE_ROOT = Path(__file__).resolve().parents[3]
@@ -152,9 +154,18 @@ class LocalServer:
         try:
             while not self._healthy(port):
                 if self._process.poll() is not None:
+                    # its output names this computer's folders and hardware: the console only, not the error's
+                    # text (ComfyUI keeps that in /history, which everyone who reaches ComfyUI reads)
+                    logging.getLogger(__name__).error(
+                        "%s stopped while loading %s; its last output:\n%s",
+                        self.runtime.name,
+                        self.model.name,
+                        _tail(self._log),
+                    )
                     raise PlenioWorkerError(
                         f"{self.runtime.name} stopped while loading {self.model.name} "
-                        f"(exit code {self._process.returncode}).\nLast output:\n{_tail(self._log)}",
+                        f"(exit code {self._process.returncode}): {last_line(_tail(self._log)) or 'no output'} "
+                        "(its output is in ComfyUI's console).",
                         hint="An unknown model architecture means the runtime is older than the model: update "
                         "llama.cpp (or set another llama-server in Plenio's config). Out of memory: choose a "
                         "smaller quantization or a shorter context.",
