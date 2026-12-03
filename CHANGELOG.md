@@ -4,6 +4,8 @@ All notable changes of the current version and the one before. Versions follow s
 
 ## 2.0.4 - unreleased
 
+**No folder of this computer in a node's error, a YuE2 of another depth checked before it sings, more sound choices for a shared player and its files saved out of it, and lyrics up to 6000 characters.**
+
 ### Security
 
 - **A node's error names no folder of this computer.** ComfyUI keeps an error's text in `/history` and sends it to every open page - with `--listen`, to everyone in the network. A Plenio error's text (a model or a settings file that cannot be read, a download refused offline) named its absolute folder; it now names a folder by its last two parts (`…/models/vae`), the home folder as `~` and the user's name as `<user>`. ComfyUI's console keeps the whole text. A worker or a writer's `llama-server` that stops says its last line of output - the reason, such as *CUDA out of memory* - instead of the last lines, which named folders and the hardware; those go to the console.
