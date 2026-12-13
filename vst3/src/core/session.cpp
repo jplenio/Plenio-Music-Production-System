@@ -339,7 +339,9 @@ void SongSession::newSong (const NewSong& request)
     Song s;
     s.id = newSongId();
     s.kind = request.kind;
-    s.templateId = request.kind == SongKind::cover ? "yue2-cover" : "yue2-song";
+    s.templateId = ! request.templateId.empty() ? request.templateId
+                   : request.kind == SongKind::cover ? "yue2-cover"
+                                                     : "yue2-song";
     s.created = secondsNow();
     s.fields = request.fields;
     s.takesPerRun = std::clamp (request.takesPerRun, 1, 4);

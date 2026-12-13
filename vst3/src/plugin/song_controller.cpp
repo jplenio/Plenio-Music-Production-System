@@ -872,6 +872,17 @@ Json SongController::call (const std::string& method, const Json& params)
         request.sourceFile = paths::fromUtf8 (json::str (params, "sourceFile", {}, 2000));
         request.takesPerRun = static_cast<int> (json::integer (params, "takesPerRun", studio->settings().takesPerRun));
         request.stems = json::boolean (params, "stems", studio->settings().stems);
+        request.templateId = json::str (params, "template", {}, 64);
+        if (! request.templateId.empty())
+        {
+            // another music model only where this ComfyUI describes its template - never replaced by another
+            auto detail = studio->templateDetail (request.templateId);
+            auto kind = request.kind == core::SongKind::cover ? "cover" : "song";
+            if (detail.empty() || json::str (detail, "kind", {}, 16) != kind)
+                throw CallError ("not_supported",
+                                 "This ComfyUI does not offer " + request.templateId
+                                     + ": ACE Music v1 Flash needs a ComfyUI newer than 0.48.2 and its model (Plenio Setup).");
+        }
         if (request.kind == core::SongKind::cover && request.sourceFile.empty())
             throw CallError ("missing_source", "A cover needs a recording.");
         if (! studio->connection().connected())

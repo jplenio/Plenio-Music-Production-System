@@ -353,7 +353,9 @@ bool Studio::probe (const std::string& host, int port, Connection& into) const
 void Studio::fetchDescriptions (const PlenioClient& c)
 {
     Json fresh = Json::object();
-    for (const char* id : { "yue2-song", "yue2-cover" })
+    // ACE Music's templates only where the server has its nodes (a ComfyUI without them answers 409, an older
+    // Plenio 404): what is not described here is not offered
+    for (const char* id : { "yue2-song", "yue2-cover", "ace-flash-song", "ace-flash-cover" })
         if (auto t = c.get (c.api (std::string ("/templates/") + id), 30); ok (t))
             fresh["templates"][id] = std::get<Json> (t);
     for (const char* kind : { "song", "cover" })

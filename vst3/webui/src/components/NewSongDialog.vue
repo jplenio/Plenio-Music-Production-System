@@ -25,6 +25,14 @@ const stems = ref(store.settings?.stems ?? false)
 const query = ref('')
 const loading = ref(true)
 const sending = ref(false)
+/** The music models (2.5): YuE2, and ACE Music v1 Flash where the server describes its templates. */
+const ENGINES = [
+  { id: 'yue2', name: 'YuE2', song: 'yue2-song', cover: 'yue2-cover' },
+  { id: 'ace', name: 'ACE Music v1 Flash', song: 'ace-flash-song', cover: 'ace-flash-cover', credit: 'https://acemusic.ai' }
+] as const
+const engine = ref<(typeof ENGINES)[number]['id']>('yue2')
+const offered = ref<string[]>(['yue2'])
+const chosen = computed(() => ENGINES.find((e) => e.id === engine.value) ?? ENGINES[0])
 
 const groups = computed(() => grouped(styles.value, query.value))
 const lacking = computed(() => missing(kind.value, simple, source.value))
@@ -39,7 +47,10 @@ function replace(target: Values, next: Values): void {
 
 async function load(): Promise<void> {
   loading.value = true
-  const [detail, briefs] = await Promise.all([loadTemplate(kind.value === 'cover' ? 'yue2-cover' : 'yue2-song'), loadBriefs(kind.value)])
+  const ace = await loadTemplate(ENGINES[1][kind.value])
+  offered.value = ace ? ['yue2', 'ace'] : ['yue2']
+  if (!offered.value.includes(engine.value)) engine.value = 'yue2'
+  const [detail, briefs] = await Promise.all([loadTemplate(chosen.value[kind.value]), loadBriefs(kind.value)])
   template.value = detail
   styles.value = briefs.briefs
   values.value = briefs.values
@@ -79,13 +90,18 @@ async function make(): Promise<void> {
     title: title.value.trim(),
     sourceFile: source.value,
     takesPerRun: takes.value,
-    stems: stems.value
+    stems: stems.value,
+    ...(engine.value !== 'yue2' ? { template: chosen.value[kind.value] } : {})
   })
   sending.value = false
   if (ok) emit('close')
 }
 
-watch(kind, () => void load())
+watch([kind, engine], () => void load())
+
+function credit(url: string): void {
+  void call('ui.openUrl', { url })
+}
 onMounted(load)
 
 function key(e: KeyboardEvent): void {
@@ -102,6 +118,10 @@ function key(e: KeyboardEvent): void {
           <button :class="{ on: kind === 'song' }" @click="kind = 'song'"><Icon name="sparkle" :size="13" /> Song</button>
           <button :class="{ on: kind === 'cover' }" @click="kind = 'cover'"><Icon name="cover" :size="13" /> Cover</button>
         </div>
+        <div v-if="offered.length > 1" class="segmented" title="The music model that makes it">
+          <button v-for="e in ENGINES" :key="e.id" :class="{ on: engine === e.id }" @click="engine = e.id">{{ e.name }}</button>
+        </div>
+        <a v-if="chosen.id === 'ace'" class="credit" href="#" @click.prevent="credit('https://acemusic.ai')">ACE Music · acemusic.ai</a>
         <button class="btn ghost icon" title="Close" @click="emit('close')"><Icon name="close" :size="16" /></button>
       </header>
 

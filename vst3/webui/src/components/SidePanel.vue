@@ -64,7 +64,9 @@ let briefTimer = 0
 
 async function loadBrief(): Promise<void> {
   const kind = song.value.kind
-  const [detail, briefs] = await Promise.all([loadTemplate(kind === 'cover' ? 'yue2-cover' : 'yue2-song'), loadBriefs(kind)])
+  // the song's own template (its music model); a song saved before 2.5 names YuE2's
+  const id = song.value.template || (kind === 'cover' ? 'yue2-cover' : 'yue2-song')
+  const [detail, briefs] = await Promise.all([loadTemplate(id), loadBriefs(kind)])
   template.value = detail
   styles.value = briefs.briefs
   values.value = briefs.values

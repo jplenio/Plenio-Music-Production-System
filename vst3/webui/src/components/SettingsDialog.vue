@@ -158,6 +158,10 @@ function link(url: string): void {
             <span>
               <a href="#" @click.prevent="link('https://github.com/jplenio/Plenio-Music-Production-System')">Plenio on GitHub</a>
             </span>
+            <span class="muted">
+              Songs made with ACE Music v1 Flash:
+              <a href="#" @click.prevent="link('https://acemusic.ai')">ACE Music (acemusic.ai)</a>
+            </span>
           </div>
         </section>
       </div>

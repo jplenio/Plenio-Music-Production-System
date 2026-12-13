@@ -27,6 +27,7 @@ struct NewSong
     std::filesystem::path sourceFile; // a cover's recording
     int takesPerRun = 1;
     bool stems = true;
+    std::string templateId;           // the Song API template (its music model); empty: YuE2's for the kind
 };
 
 class SongSession
