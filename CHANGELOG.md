@@ -2,7 +2,22 @@
 
 All notable changes of the current version and the one before. Versions follow semantic versioning; published Registry versions are immutable. Earlier versions (0.2.0 to 1.5.0): the [changelog of 1.5.1](https://github.com/jplenio/Plenio-Music-Production-System/blob/v1.5.1/CHANGELOG.md) (1.5.0), the [changelog of 1.5.0](https://github.com/jplenio/Plenio-Music-Production-System/blob/v1.5.0/CHANGELOG.md) (1.4.1), the [changelog of 1.4.1](https://github.com/jplenio/Plenio-Music-Production-System/blob/v1.4.1/CHANGELOG.md) (1.4.0), the [changelog of 1.4.0](https://github.com/jplenio/Plenio-Music-Production-System/blob/v1.4.0/CHANGELOG.md) (1.3.2), the [changelog of 1.3.2](https://github.com/jplenio/Plenio-Music-Production-System/blob/v1.3.2/CHANGELOG.md) (1.3.1), the [changelog of 1.3.1](https://github.com/jplenio/Plenio-Music-Production-System/blob/v1.3.1/CHANGELOG.md) (1.3.0), the [changelog of 1.3.0](https://github.com/jplenio/Plenio-Music-Production-System/blob/v1.3.0/CHANGELOG.md) (1.2.1), the [changelog of 1.2.1](https://github.com/jplenio/Plenio-Music-Production-System/blob/v1.2.1/CHANGELOG.md) (1.2.0), the [changelog of 1.2.0](https://github.com/jplenio/Plenio-Music-Production-System/blob/v1.2.0/CHANGELOG.md) (1.1.0), the [changelog of 1.1.0](https://github.com/jplenio/Plenio-Music-Production-System/blob/v1.1.0/CHANGELOG.md) (1.0.2), the [changelog of 1.0.2](https://github.com/jplenio/Plenio-Music-Production-System/blob/v1.0.2/CHANGELOG.md) (1.0.1), the [changelog of 1.0.1](https://github.com/jplenio/Plenio-Music-Production-System/blob/v1.0.1/CHANGELOG.md) (1.0.0), the [changelog of 1.0.0](https://github.com/jplenio/Plenio-Music-Production-System/blob/v1.0.0/CHANGELOG.md) (0.8.0), the [changelog of 0.8.0](https://github.com/jplenio/Plenio-Music-Production-System/blob/v0.8.0/CHANGELOG.md) (0.7.0), the [changelog of 0.7.0](https://github.com/jplenio/Plenio-Music-Production-System/blob/v0.7.0/CHANGELOG.md) (0.6.1), the [changelog of 0.6.0](https://github.com/jplenio/Plenio-Music-Production-System/blob/v0.6.0/CHANGELOG.md) (0.5.0 and 0.6.0), the [changelog of 0.4.4](https://github.com/jplenio/Plenio-Music-Production-System/blob/v0.4.4/CHANGELOG.md) (0.2.0 to 0.4.4) and the [GitHub releases](https://github.com/jplenio/Plenio-Music-Production-System/releases).
 
-## 2.0.4 - 2026-12-03
+## 2.5.0 - unreleased
+
+**ACE Music v1 Flash as a second music model: a song, a cover and a DAW song from an editable score and plan, in ComfyUI, the Song API, Plenio Player and Plenio VST3.**
+
+### Added
+
+- **Three ACE Flash templates** (6 · Song, 7 · Cover, 8 · DAW). ACE Music v1 Flash writes a plan (tempo, key, metre, caption, length) and a two-voice score, then sings and plays them. Plenio stops at the score: the Song Sheet shows plan and score for editing, and the render takes exactly the approved text - an edited note reaches the model, untouched text keeps its bytes. A cover takes the score transcribed from the recording; the DAW template takes the score of the DAW sheet. Without the checkpoint or on a ComfyUI without ACE Music's nodes (0.48.2 and older), every other template works as before.
+- **The plan follows the brief's length.** The Song Brief has a new output, *target_seconds*; the ACE plan is written for it, and the render lasts at most the plan's duration (ACE can end earlier). A score much longer than its plan is reported before the render.
+- **Plenio Player and Plenio VST3 choose the music model.** The whole studio (the admin, the player in the network) and the plug-in offer ACE Music v1 Flash where ComfyUI serves its templates; a server without them keeps YuE2 as before. The party's guests keep YuE2.
+- **ACE Music is credited with a link** ([acemusic.ai](https://acemusic.ai)) where a song is made with it (the template's notes, the Player's form and queue, the plug-in's dialog) and played (Now playing, the song page), in the plug-in's About and in each song's release record.
+
+### Changed
+
+- **Song API v2 lists only templates this ComfyUI can run.** An order for a template whose music model has no nodes here is refused with `not_supported` (409) and what to do - it is never made with another model. `/plenio/api/v1` is unchanged.
+- **System Check** tells a missing ACE checkpoint apart from a ComfyUI too old for ACE Music.
+
 
 **No folder of this computer in a node's error, a YuE2 of another depth checked before it sings, more sound choices for a shared player and its files saved out of it, and lyrics up to 6000 characters.**
 

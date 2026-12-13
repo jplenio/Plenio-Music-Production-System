@@ -59,7 +59,7 @@ def test_the_limits_and_the_sampling_are_the_hosts(native: object) -> None:
     assert ace.FRAMES_PER_SECOND == native.FRAMES_PER_SECOND  # type: ignore[attr-defined]
 
 
-def test_the_nodes_ranges_are_the_hosts(comfy_path: Path) -> None:
+def test_the_nodes_ranges_are_the_hosts(native: object) -> None:
     import comfy_extras.nodes_ace as nodes
 
     from plenio.core.engines import ace_music_flash as ace

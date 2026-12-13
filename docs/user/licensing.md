@@ -15,6 +15,7 @@ Plenio never ships model weights; the templates point to the official downloads.
 | YuE2-3B, YuE2 VAE, SheetSage2 | CC BY-NC 4.0 | **non-commercial** use only, with attribution |
 | YuE2 instrumental LoRA (community) | CC BY-NC 4.0 | non-commercial |
 | MiniMax Music 3 | MiniMax-Music3 Community License | commercial use has conditions (see the licence) |
+| ACE Music v1 Flash | ACE Music v1 Flash Community License | attribution to [ACE Music](https://acemusic.ai); conditions above an annual revenue threshold and for generating music for others (see below) |
 | Gemma 4 (Comfy-Org repackaging; Unsloth's GGUFs of the default writer), Qwen 3.5 (Comfy-Org repackaging) | Apache-2.0 | permissive |
 | Qwen3-ASR 1.7B, Qwen3-ForcedAligner 0.6B (lyrics ASR: covers, subtitles) | Apache-2.0 | permissive |
 | faster-whisper large-v3 (the lyrics ASR's fallback) | MIT | permissive |
@@ -23,6 +24,10 @@ Plenio never ships model weights; the templates point to the official downloads.
 Songs made with a YuE2 path are therefore subject to the non-commercial terms of YuE2 (and SheetSage2 and the adapter in covers). Plenio writes the licence notices of the models used into each release record (`<song>.plenio.json`): the music model's licence, and SheetSage2 and the instrumental adapter when the workflow loads them.
 
 A cover image made with the optional Cover Art block (FLUX.2 Klein 4B) is under the permissive Apache-2.0 terms of that model; the song itself keeps the terms of its music model.
+
+## ACE Music v1 Flash
+
+Songs made with the ACE templates carry the attribution to [ACE Music](https://acemusic.ai) in their release record, and Plenio shows it with a link where they are made and played. Read the licence on the model's page before you publish: it sets conditions above an annual revenue threshold (USD 500,000 in the text Plenio was built against) and separately for offering music generation to others, whatever the revenue. For that reason Plenio Player lets only the whole studio (you, and the player in your network) make songs with ACE; the guests of a party keep YuE2. A cover made with ACE also carries the terms of SheetSage2 (CC BY-NC 4.0), which transcribes its score, and the rights of the original recording.
 
 ## Optional Python packages
 

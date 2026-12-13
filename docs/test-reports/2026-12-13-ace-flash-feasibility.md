@@ -60,6 +60,31 @@ metre and key from the plan, so Plenio shows these differences and reconciles on
   native blank line back and refuses a blank score. Nothing else is translated.
 - The vendored parser stays unchanged.
 
+## Template run (rendered, measured; not listened)
+
+"6 · ACE Flash · Song" through Song API v2 on GPU 1 (16 GB): plan and score written (81 s), stopped at the score review,
+approved unchanged, rendered (42.4 s) and finished (92.2 s); 216.9 s in all. 48 kHz stereo, 107.6 s of a planned
+113.5 s (the plan's duration is a limit: ACE ended earlier), finite samples; master -14.0 LUFS, -1.2 dBTP, LRA 9.5;
+82 % of the written words heard by the lyrics ASR; peak VRAM 1.65 GiB in the record's timings. The record carries
+the ACE licence with its attribution.
+
+## Sound: sampling steps (rendered, measured; listening pending)
+
+One invented German folk score and plan, supplied, 30 s, the same seeds; only the sampler's steps changed (15, the
+native setting, against 20). ComfyUI reused the cached conditioning for the second render (6.0 s against 16.1 s), so
+the comparison isolates the sampler. Both: 48 kHz stereo, finite, -14.93 / -14.92 LUFS (within 0.01 LU, no level
+matching needed), LRA 6.1 LU, the same share of energy above 8 kHz (0.71 / 0.72 %) and 12 kHz (0.024 %); their
+difference is 22.6 dB below the music. The raw decode reaches full scale (sample peak 0 dBFS, true peak +0.1 dBTP);
+the master stage brings it under its ceiling. **Decision: 15 steps stay** - 20 shows no measured advantage and costs a
+third more sampling. A blind pair (A/B, key apart) is kept locally for a listener; spectral figures cannot certify
+natural sound.
+
+## Lyrics ASR (decision)
+
+The default stays: Qwen3-ASR 1.7B with the forced aligner, faster-whisper large-v3 as the fallback (ADR-0004). It
+heard 82 % of the written words of the ACE take above and gave its subtitles their timing; no candidate was measured
+against it on ACE material, so no new ASR dependency is added (the plan's rule: a winner only by measurement).
+
 ## Open
 
 - Listening comparison of an edited phrase against its reference (not listened).

@@ -423,6 +423,10 @@ template would use on this graphics card. A job whose model files are missing is
 `config.toml` lets a run fetch them. `GET /writers` and `GET /loras` are the lists a form needs for `writer.model` and a
 LoRA field.
 
+The ACE Flash templates (`ace-flash-song`, `ace-flash-cover`, `ace-flash-daw`) make songs with ACE Music v1 Flash; they
+are listed only where ComfyUI has its nodes. Its licence asks for attribution: credit [ACE Music](https://acemusic.ai)
+where your program makes or plays such a song - the release record's `licences` carries the notice.
+
 ## Scores and lyrics
 
 The Song Sheet editor's functions, for a program that edits a score itself: `POST /scores/analyze` (a score in ABC as

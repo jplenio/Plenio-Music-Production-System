@@ -48,6 +48,10 @@ The list below is the model catalogue Plenio's templates are built from (`resour
 The ACE templates are optional: without the checkpoint, every other template works as before. A ComfyUI
 without the ACE Music nodes (0.48.2 and older) shows these templates as not supported by this ComfyUI.
 
+In Plenio Player (the whole studio) and in Plenio VST3, choose *ACE Music v1 Flash* as the music model in the
+form for a new song; the choice shows only where ComfyUI serves the ACE templates. Songs made with it credit
+[ACE Music](https://acemusic.ai) ([licensing](licensing.md#ace-music-v1-flash)).
+
 ### Audio HQ 2 (UniverSR), in the Master block of templates 1-5
 
 | File | Folder | Size | Licence |
