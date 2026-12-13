@@ -9,10 +9,14 @@ from __future__ import annotations
 from types import ModuleType
 
 from ..errors import PlenioModelError
-from . import minimax, yue2
+from . import ace_music_flash, minimax, yue2
 from .base import EngineInfo
 
-ENGINES: dict[str, ModuleType] = {yue2.ENGINE_ID: yue2, minimax.ENGINE_ID: minimax}
+ENGINES: dict[str, ModuleType] = {
+    yue2.ENGINE_ID: yue2,
+    minimax.ENGINE_ID: minimax,
+    ace_music_flash.ENGINE_ID: ace_music_flash,
+}
 
 MODULE_INTERFACE = (
     "ENGINE_ID",
