@@ -46,7 +46,7 @@ The list below is the model catalogue Plenio's templates are built from (`resour
 | `sheetsage2_bf16.safetensors` | `audio_encoders` | 1.4 GB | CC BY-NC 4.0 | Cover only (score transcription) |
 
 The ACE templates are optional: without the checkpoint, every other template works as before. A ComfyUI
-without the ACE Music nodes (older than 0.48) shows these templates as not supported by this ComfyUI.
+without the ACE Music nodes (0.48.2 and older) shows these templates as not supported by this ComfyUI.
 
 ### Audio HQ 2 (UniverSR), in the Master block of templates 1-5
 

@@ -95,6 +95,14 @@ CARDS = {
         "YuE2 3B · CC BY-NC 4.0",
         (60, 190, 200),
     ),
+    "6 · ACE Flash · Song": Card(
+        "6",
+        "ACE Flash · Song",
+        "New song, planned and rendered by ACE",
+        ("Brief", "Write", "Text sheet", "Plan · score sheet", "Render", "Master · Export"),
+        "ACE Music v1 Flash · Community License",
+        (220, 90, 110),
+    ),
 }
 
 

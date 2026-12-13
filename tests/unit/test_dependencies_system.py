@@ -121,6 +121,7 @@ def test_template_inventory_and_optional_packages() -> None:
         "3 · MiniMax · Song",
         "4 · Enhance & Master",
         "5 · YuE2 · DAW",
+        "6 · ACE Flash · Song",
     }
     assert rows["1 · YuE2 · Song"]["ready"] and rows["4 · Enhance & Master"]["ready"]
     assert rows["5 · YuE2 · DAW"]["ready"]  # the same model and writer as the song template

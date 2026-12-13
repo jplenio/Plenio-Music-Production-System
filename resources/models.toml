@@ -111,7 +111,7 @@ id = "audio-sr"
 title = "UniverSR audio super-resolution"
 folder = "audio_sr"
 templates = ["4 · Enhance & Master"]
-optional_templates = ["1 · YuE2 · Song", "2 · YuE2 · Cover", "3 · MiniMax · Song", "5 · YuE2 · DAW"]
+optional_templates = ["1 · YuE2 · Song", "2 · YuE2 · Cover", "3 · MiniMax · Song", "5 · YuE2 · DAW", "6 · ACE Flash · Song"]
 
   [[component.variant]]
   id = "universr-audio"
@@ -134,7 +134,7 @@ id = "stems"
 title = "BS-RoFormer stem separation"
 folder = "audio_separation"
 templates = []
-optional_templates = ["1 · YuE2 · Song", "2 · YuE2 · Cover", "3 · MiniMax · Song", "4 · Enhance & Master", "5 · YuE2 · DAW"]
+optional_templates = ["1 · YuE2 · Song", "2 · YuE2 · Cover", "3 · MiniMax · Song", "4 · Enhance & Master", "5 · YuE2 · DAW", "6 · ACE Flash · Song"]
 
   [[component.variant]]
   id = "bs-roformer-4stem"
@@ -302,7 +302,7 @@ title = "ACE Music v1 Flash music model"
 folder = "checkpoints"
 loader = { node = "CheckpointLoaderSimple", input = "ckpt_name" }
 accepts = "ace-music-flash-checkpoint"
-templates = []
+templates = ["6 · ACE Flash · Song"]
 
   [[component.variant]]
   id = "ace-music-v1-flash-int8"
@@ -326,7 +326,7 @@ title = "FLUX.2 Klein image model (cover art)"
 folder = "diffusion_models"
 loader = { node = "UNETLoader", input = "unet_name" }
 accepts = "flux2-klein-4b"
-templates = ["1 · YuE2 · Song", "2 · YuE2 · Cover", "3 · MiniMax · Song", "5 · YuE2 · DAW"]
+templates = ["1 · YuE2 · Song", "2 · YuE2 · Cover", "3 · MiniMax · Song", "5 · YuE2 · DAW", "6 · ACE Flash · Song"]
 
   [[component.variant]]
   id = "flux2-klein-4b"
@@ -366,7 +366,7 @@ title = "FLUX.2 Klein text encoder (Qwen3 4B)"
 folder = "text_encoders"
 loader = { node = "CLIPLoader", input = "clip_name" }
 accepts = "qwen3-4b"
-templates = ["1 · YuE2 · Song", "2 · YuE2 · Cover", "3 · MiniMax · Song", "5 · YuE2 · DAW"]
+templates = ["1 · YuE2 · Song", "2 · YuE2 · Cover", "3 · MiniMax · Song", "5 · YuE2 · DAW", "6 · ACE Flash · Song"]
 
   [[component.variant]]
   id = "flux2-text-encoder"
@@ -406,7 +406,7 @@ title = "FLUX.2 image VAE"
 folder = "vae"
 loader = { node = "VAELoader", input = "vae_name" }
 accepts = "flux2-vae"
-templates = ["1 · YuE2 · Song", "2 · YuE2 · Cover", "3 · MiniMax · Song", "5 · YuE2 · DAW"]
+templates = ["1 · YuE2 · Song", "2 · YuE2 · Cover", "3 · MiniMax · Song", "5 · YuE2 · DAW", "6 · ACE Flash · Song"]
 
   [[component.variant]]
   id = "flux2-vae"

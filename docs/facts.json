@@ -1,8 +1,8 @@
 {
  "version": "2.0.4",
  "nodes": 41,
- "blueprints": 14,
- "templates": 6,
+ "blueprints": 17,
+ "templates": 7,
  "recipes": 6,
  "brief_templates": 250,
  "visuals": {
@@ -12,9 +12,9 @@
   "all": 99
  },
  "tests": {
-  "python": 1858,
+  "python": 1860,
   "frontend": 789,
-  "all": 2647
+  "all": 2649
  },
  "comfyui": {
   "minimum": "0.41.0",

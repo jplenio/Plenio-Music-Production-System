@@ -125,7 +125,7 @@ FINDINGS: Mapping[str, str] = {
 }
 """Every finding id with what it means. The ids are stable: Setup, the API and the troubleshooting guide use them."""
 OPTIONAL_ENGINES: Mapping[str, tuple[str, str, tuple[str, ...]]] = {
-    "ace_music_flash": ("ACE Music v1 Flash", "0.48", ("ace-music-flash",)),
+    "ace_music_flash": ("ACE Music v1 Flash", "a ComfyUI newer than 0.48.2", ("ace-music-flash",)),
 }
 """Music engines a supported ComfyUI may lack: engine id -> (name, the first ComfyUI with its nodes, its catalogue
 components). Without the nodes, their files are not offered for download."""
@@ -464,7 +464,7 @@ def check_system(
                 Finding(
                     "engine.unsupported",
                     Status.OK,
-                    f"This ComfyUI has no {name} nodes (they come with ComfyUI {since}); its templates cannot run "
+                    f"This ComfyUI has no {name} nodes (they come with {since}); its templates cannot run "
                     "here, every other template can.",
                     Fix("Open ComfyUI's releases", "open_url", {"url": COMFYUI_RELEASES}),
                 )

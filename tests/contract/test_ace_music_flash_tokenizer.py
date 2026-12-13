@@ -1,6 +1,6 @@
 """ACE Music v1 Flash: Plenio's mirrors of the host's prompt blocks, limits and sampling equal the host's own.
 
-Needs a ComfyUI with ACE Music (0.48 or newer, ``PLENIO_COMFYUI_ROOT``); skipped on older hosts. The token
+Needs a ComfyUI with ACE Music (newer than 0.48.2, ``PLENIO_COMFYUI_ROOT``); skipped on older hosts. The token
 counts also need ``PLENIO_MODELS_DIR`` with ``checkpoints/ace_music_v1_flash_int8_convrot.safetensors`` (only
 the two tokenizer tensors are read; the model is not loaded).
 """
@@ -26,7 +26,7 @@ def native(comfy_path: Path) -> object:
     try:
         import comfy.text_encoders.ace_music_flash as module
     except ImportError:
-        pytest.skip("this ComfyUI has no ACE Music v1 Flash (0.48 or newer)")
+        pytest.skip("this ComfyUI has no ACE Music v1 Flash (newer than 0.48.2)")
     return module
 
 

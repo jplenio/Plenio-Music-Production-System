@@ -72,10 +72,11 @@ def test_shipped_catalogue() -> None:
         "3 · MiniMax · Song",
         "4 · Enhance & Master",
         "5 · YuE2 · DAW",
+        "6 · ACE Flash · Song",
     ]
-    # the FLUX.2 files serve the Cover Art, on in the four song templates since 2026-10-23
+    # the FLUX.2 files serve the Cover Art, on in the song templates since 2026-10-23 (five with ACE Flash)
     flux = [m for m in CATALOGUE.values() if m.file.startswith(("flux", "qwen_3_4b")) and m.default]
-    assert len(flux) == 3 and all(len(m.templates) == 4 and not m.optional_templates for m in flux)
+    assert len(flux) == 3 and all(len(m.templates) == 5 and not m.optional_templates for m in flux)
     # alternatives are never template defaults
     assert all(not m.templates and not m.optional_templates for m in CATALOGUE.values() if not m.default)
 
@@ -229,7 +230,9 @@ def test_inventory_and_readiness(tmp_path: Path) -> None:
     assert inventory.status(files["gemma4_e4b_it_fp8_scaled.safetensors"]) == "installed"
     assert inventory.status(files["minimax_music3_dav.safetensors"]) == "size differs"
     assert inventory.status(files["sheetsage2_bf16.safetensors"]) == "missing"
-    song, cover, minimax, enhance, daw = readiness(CATALOGUE, inventory, template_names(CATALOGUE))
+    song, cover, minimax, enhance, daw, ace = readiness(CATALOGUE, inventory, template_names(CATALOGUE))
+    assert ace.template == "6 · ACE Flash · Song"
+    assert {m.file for m in ace.missing} == {"ace_music_v1_flash_int8_convrot.safetensors"}
     assert song.template == "1 · YuE2 · Song" and song.ready
     assert "flux-2-klein-4b.safetensors" not in {m.file for m in song.optional_missing}  # required now
     assert not cover.ready and {m.file for m in cover.missing} == {

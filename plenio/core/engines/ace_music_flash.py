@@ -2,7 +2,7 @@
 
 Everything ACE-Music-specific lives here (and in the ACE blueprints). Not ACE-Step or ACE-Step 1.5: a
 different model with its own tokenizer, score format and licence. Facts from the native host
-(``comfy/text_encoders/ace_music_flash.py``, ``comfy_extras/nodes_ace.py``, ComfyUI 0.48):
+(``comfy/text_encoders/ace_music_flash.py``, ``comfy_extras/nodes_ace.py``, ComfyUI after 0.48.2):
 
 - the language model reads ``# Caption\\n{caption}\\n\\n# Lyric\\n{lyrics}\\n``, sliced to 4096 characters
   (headings included): text past that is silently dropped;
@@ -142,10 +142,15 @@ def render_ceiling(max_seconds: float | None) -> float:
     return round(round(seconds / DURATION_STEP) * DURATION_STEP, 2)
 
 
-def score_ceiling(score_seconds: float) -> float:
-    """The duration for an approved score: its length with headroom (x 1.15 + 10 s, as for YuE2), so the music model
-    is not cut before the score ends; it can still end earlier."""
-    return render_ceiling(score_seconds * 1.15 + 10.0)
+SCORE_SLACK = 1.10
+"""A planned score's nominal length is close to the plan's duration (measured on five plans of 40-60 s: up to
++5 %); beyond this factor the Song Sheet warns that the render would end before the score."""
+
+
+def render_seconds(plan: str, max_seconds: float | None) -> float:
+    """The render's duration: the approved plan's ``duration`` (what the score was planned for; the host writes the
+    node's duration into the plan, so an untouched plan renders as natively), else the brief's length."""
+    return render_ceiling(ace_plan.plan_seconds(plan) or max_seconds)
 
 
 def check_score(score: str, *, instrumental: bool) -> tuple[list[Finding], float | None]:
@@ -349,7 +354,7 @@ def validate_documents(
     target_seconds: float | None = None,
     sparse: bool = False,
 ) -> Validation:
-    """Validate the documents a Song Sheet owns; ``score_seconds`` is the render ceiling (the node's duration)."""
+    """Validate the documents a Song Sheet owns; ``score_seconds`` is the render's duration (:func:`render_seconds`)."""
     caption, lyrics, score = docs.get("style", ""), docs.get("lyrics", ""), docs.get("score", "")
     findings: list[Finding] = []
     if "style" in check:
@@ -360,11 +365,12 @@ def validate_documents(
     if "score" in check:
         score_findings, score_seconds = check_score(score, instrumental=instrumental)
         findings += score_findings
-        if score_seconds and max_seconds and score_seconds > max_seconds:
+        planned = render_seconds(docs.get("plan", ""), max_seconds)
+        if score_seconds and score_seconds > planned * SCORE_SLACK:
             findings.append(
                 warning(
-                    f"The score lasts {_clock(score_seconds)}, longer than the brief's {_clock(max_seconds)}; "
-                    "the render takes the score's length.",
+                    f"The score lasts {_clock(score_seconds)}, the render {_clock(planned)} (the plan's duration): "
+                    "the end of the score would be cut. Raise the plan's duration.",
                     "score",
                 )
             )
@@ -394,8 +400,7 @@ def validate_documents(
                     "lyrics",
                 )
             )
-    ceiling = score_ceiling(score_seconds) if score_seconds else render_ceiling(max_seconds)
-    return Validation(tuple(findings), "full", ceiling, result)
+    return Validation(tuple(findings), "full", render_seconds(docs.get("plan", ""), max_seconds), result)
 
 
 # --- writing guidance ---------------------------------------------------------------------------

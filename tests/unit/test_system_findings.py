@@ -149,7 +149,7 @@ def test_a_host_without_ace_nodes_is_its_own_finding_and_offers_no_ace_download(
     without = {f: s for f, s in EVERY_DEFAULT.items() if not f.startswith("ace_music")}
     report = check(models=without, missing_engines=("ace_music_flash",))
     (item,) = found(report, "engine.unsupported")
-    assert item["severity"] == "ok" and "0.48" in item["text"]
+    assert item["severity"] == "ok" and "newer than 0.48.2" in item["text"]
     assert not [m for m in found(report, "model.missing") if "ace_music" in m["text"]]
     # with the nodes, a missing ACE checkpoint is an ordinary missing file - when a template needs it
     plain = check(models=without)

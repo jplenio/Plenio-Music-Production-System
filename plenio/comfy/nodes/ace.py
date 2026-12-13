@@ -85,7 +85,7 @@ class PlenioAceRender(io.ComfyNode):
                 io.Float.Input(
                     "max_seconds",
                     force_input=True,
-                    tooltip="The render ceiling (Song Sheet · Score: the score's length with headroom).",
+                    tooltip="The brief's length: the render's duration when the plan has none.",
                 ),
                 Engine.Input(
                     "engine",
@@ -145,10 +145,10 @@ class PlenioAceRender(io.ComfyNode):
                 diagnostics=[f.to_dict() for f in errors],
                 hint="Shorten the lyrics or the caption in the Song Sheet; Plenio never cuts approved lyrics.",
             )
-        duration = ace.render_ceiling(max_seconds)
+        duration = ace.render_seconds(body, max_seconds)
         meta = ace_plan.parse_plan(body)
         lines = [
-            f"- duration: at most {clock(duration)} (ACE can end earlier)",
+            f"- duration: {clock(duration)}",
             f"- plan: {meta.get('bpm', 'N/A')} BPM, {meta.get('timesignature', 'N/A')} beats, "
             f"{meta.get('keyscale', 'N/A')}",
             f"- budget: {ace.describe_budget(budget.to_dict())}",

@@ -582,7 +582,7 @@ def detect_engine(clip: Any) -> EngineInfo:
         hint="Connect the CLIP output of a Plenio Model block: YuE2 (checkpoint yue2_3b_int8_convrot.safetensors, or "
         "a YuE2 finetune in ComfyUI's format - one file with the music model, its text side and the audio decoder), "
         "MiniMax Music 3 (text encoder minimax_music3_text_encoder_pruned_int8_convrot.safetensors, type minimax) "
-        "or ACE Music v1 Flash (checkpoint ace_music_v1_flash_int8_convrot.safetensors, ComfyUI 0.48 or newer). "
+        "or ACE Music v1 Flash (checkpoint ace_music_v1_flash_int8_convrot.safetensors, a ComfyUI newer than 0.48.2). "
         "GGUF files and m-a-p's Transformers layout do not load as a ComfyUI checkpoint.",
     )
 

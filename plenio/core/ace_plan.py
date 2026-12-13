@@ -99,6 +99,17 @@ def parse_plan(text: str) -> dict[str, Any]:
     return {str(k): v for k, v in data.items()}
 
 
+def plan_seconds(text: str) -> float | None:
+    """The plan's ``duration`` in seconds (``None`` without a valid, positive one)."""
+    try:
+        value = parse_plan(text).get("duration")
+    except PlenioValidationError:
+        return None
+    if isinstance(value, bool) or not isinstance(value, int | float) or value <= 0:
+        return None
+    return float(value)
+
+
 def effective_plan(text: str, duration: float) -> str:
     """The plan text the host conditions on: ``duration`` replaced by the node's duration (host logic)."""
     body = strip_think(text)

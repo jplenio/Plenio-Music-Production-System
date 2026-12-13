@@ -57,6 +57,7 @@ def catalogued(name: str) -> ModelFile:
 
 
 YUE2_CHECKPOINT = "yue2_3b_int8_convrot.safetensors"
+ACE_CHECKPOINT = "ace_music_v1_flash_int8_convrot.safetensors"
 LORA = "ar_lora_inst_v3abc_comfyui.safetensors"
 SHEETSAGE = "sheetsage2_bf16.safetensors"
 WRITER = AUTO_WRITER
@@ -1936,6 +1937,273 @@ def yue2_takes() -> Blueprint:
 COVER_SIZE = 1024
 
 
+ACE_LICENCE = "ACE Music v1 Flash Community License ([ACE Music](https://acemusic.ai))"
+
+
+def ace_model() -> Blueprint:
+    g = Graph(first_id=1501)
+    checkpoint = model_choice(g, "ace-music-flash", (0, 0), "Music model")
+    loader = g.add("CheckpointLoaderSimple", (400, 0), size=(320, 100), widgets={"ckpt_name": ACE_CHECKPOINT})
+    engine = g.add("PlenioEngine", (780, 0), size=(260, 60))
+    g.link(checkpoint, "file", loader, "ckpt_name")
+    g.link(loader, "CLIP", engine, "clip")
+    return Blueprint(
+        "Plenio · ACE Flash Model",
+        "Plenio/Model",
+        "Loads ACE Music v1 Flash (int8: planner, encoders, diffusion model and audio decoder in one file) and "
+        "identifies it for the Plenio nodes. " + ACE_LICENCE + ".",
+        g,
+        [
+            BlueprintInput(
+                "ckpt_name",
+                "COMBO",
+                [(checkpoint, "component.file")],
+                widget=True,
+                default="auto",
+                label="checkpoint",
+                tooltip="The ACE Music v1 Flash checkpoint (models/checkpoints). " + MODEL_FILE,
+            )
+        ],
+        [
+            BlueprintOutput("MODEL", "MODEL", (loader, "MODEL"), tooltip="ACE Music's diffusion model."),
+            BlueprintOutput(
+                "CLIP",
+                "CLIP",
+                (loader, "CLIP"),
+                tooltip="ACE Music's language side: the plan and score, the encoders, the token counts.",
+            ),
+            BlueprintOutput(
+                "VAE", "VAE", (loader, "VAE"), tooltip="ACE Music's audio decoder (48 kHz stereo)."
+            ),
+            BlueprintOutput("engine", "PLENIO_ENGINE", (engine, "engine"), tooltip=ENGINE_OUT),
+        ],
+    )
+
+
+def ace_plan() -> Blueprint:
+    g = Graph(first_id=1601)
+    plan = g.add(
+        "AceMusicFlashGenerateABC",
+        (0, 0),
+        size=(340, 330),
+        widgets={"seed": 0, "seed.control": "fixed", "plan_mode": "generate"},
+    )
+    plan_seed = g.add(
+        "PrimitiveInt",
+        (0, 380),
+        size=(300, 80),
+        title="Plan seed",
+        widgets={"value": 0, "value.control": "fixed"},
+    )
+    seed = g.add(
+        "ComfyMathExpression",
+        (0, 510),
+        size=(300, 150),
+        title="plan seed + song seed",
+        widgets={"expression": SEED_SUM},
+    )
+    score = g.add("PlenioAceScore", (400, 0), size=(340, 120 + SUMMARY_ROOM))
+    g.link(plan_seed, "INT", seed, "values.a")
+    g.link(seed, "INT", plan, "seed")
+    g.link(plan, "abc", score, "abc")
+    g.link(plan, "plan", score, "plan")
+    return Blueprint(
+        "Plenio · ACE Flash Plan",
+        "Plenio/ACE Music",
+        "Plans the song with ACE Music v1 Flash's own planner (native node and sampling): the score (ABC, the "
+        "same two voices as YuE2's) and the plan (tempo, metre, key, caption, duration) for the brief's length. "
+        "The brief's song seed is added to the plan seed: every song of a 'new song every run' series gets its "
+        "own plan. Both go to Song Sheet · Score for review.",
+        g,
+        [
+            BlueprintInput("clip", "CLIP", [(plan, "clip")], tooltip=FROM_MODEL_BLOCK),
+            BlueprintInput(
+                "caption",
+                "STRING",
+                [(plan, "caption")],
+                tooltip="The final caption (Song Sheet · Text): what ACE plans for.",
+            ),
+            BlueprintInput(
+                "lyrics",
+                "STRING",
+                [(plan, "lyrics")],
+                tooltip="What the planner reads (Song Sheet · Text's plan_lyrics): the lyrics, or a section form "
+                "for an instrumental.",
+            ),
+            BlueprintInput(
+                "duration",
+                "FLOAT",
+                [(plan, "duration")],
+                label="seconds",
+                tooltip="The brief's length: the plan's duration, and so the take's.",
+            ),
+            BlueprintInput(
+                "seed",
+                "INT",
+                [(plan_seed, "value")],
+                widget=True,
+                default=0,
+                label="plan seed",
+                tooltip="The plan seed: the same seed gives the same plan; another seed, another melody and form. "
+                "The brief's song seed is added.",
+            ),
+            BlueprintInput(
+                "song_seed",
+                "INT",
+                [(seed, "values.b")],
+                label="song seed",
+                tooltip="From the brief: added to the plan seed, so every song of a series gets its own plan.",
+            ),
+        ],
+        [
+            BlueprintOutput(
+                "score", "STRING", (score, "score"), tooltip="The planned score (for Song Sheet · Score)."
+            ),
+            BlueprintOutput(
+                "plan",
+                "STRING",
+                (score, "plan"),
+                tooltip="The plan as ACE wrote it (for Song Sheet · Score).",
+            ),
+        ],
+    )
+
+
+ACE_SAMPLER = {
+    "steps": 15,
+    "cfg": 1.0,
+    "sampler_name": "ab3",
+    "scheduler": "simple",
+    "denoise": 1.0,
+}
+"""ACE Music v1 Flash's native render (ComfyUI's own template): 15 steps, cfg 1, ab3, simple."""
+
+
+def ace_chain(g: Graph, x: float, y: float, title: str | None = None) -> dict[str, Node]:
+    """One ACE render: the encoder with the supplied score and plan (it plans nothing), latent, sampler, decode."""
+    encode = g.add(
+        "TextEncodeAceMusicFlash",
+        (x, y),
+        size=(340, 380),
+        title=title,
+        widgets={"seed": 0, "seed.control": "fixed", "use_abc": False, "plan_mode": "use supplied plan"},
+    )
+    latent = g.add("EmptyAceMusicFlashLatentAudio", (x + 400, y), size=(260, 80))
+    zero = g.add("ConditioningZeroOut", (x + 400, y + 130), size=(240, 50))
+    sampler = g.add(
+        "KSampler", (x + 700, y), size=(300, 260), widgets={"seed": 0, "seed.control": "fixed", **ACE_SAMPLER}
+    )
+    decode = g.add("VAEDecodeAudio", (x + 1060, y), size=(220, 60))
+    g.link(encode, "seconds", latent, "seconds")
+    g.link(encode, "CONDITIONING", zero, "conditioning")
+    g.link(encode, "CONDITIONING", sampler, "positive")
+    g.link(zero, "CONDITIONING", sampler, "negative")
+    g.link(latent, "LATENT", sampler, "latent_image")
+    g.link(sampler, "LATENT", decode, "samples")
+    return {"encode": encode, "sampler": sampler, "decode": decode}
+
+
+def ace_render() -> Blueprint:
+    g = Graph(first_id=1701)
+    prepare = g.add("PlenioAceRender", (0, 0), size=(340, 200 + SUMMARY_ROOM))
+    first = ace_chain(g, 400, 0)
+    second, third = (ace_chain(g, 400, 660 * k, title) for k, title in enumerate(RETAKE_TITLES, start=1))
+    plus_one, plus_two = retake_seed(g, (0, 660), 1), retake_seed(g, (0, 1320), 2)
+    for plus, chain in ((plus_one, second), (plus_two, third)):
+        g.link(plus, "INT", chain["encode"], "seed")
+        g.link(plus, "INT", chain["sampler"], "seed")
+    chains = (first, second, third)
+    for chain in chains:
+        g.link(prepare, "abc", chain["encode"], "abc")
+        g.link(prepare, "plan", chain["encode"], "plan_mode.plan")
+        g.link(prepare, "caption", chain["encode"], "caption")
+        g.link(prepare, "lyrics", chain["encode"], "lyrics")
+        g.link(prepare, "duration", chain["encode"], "duration")
+    return Blueprint(
+        "Plenio · ACE Flash Render",
+        "Plenio/ACE Music",
+        "Renders the approved score, plan, caption and lyrics with ACE Music v1 Flash exactly as given (native "
+        "nodes and sampling, 15 steps): ACE Render Input stops the run before anything would be planned anew or "
+        "cut. The take seed drives the encoder and the sampler. A second and a third take (seed + 1, + 2) render "
+        "only when Best Take asks for them (the brief's lyrics fidelity).",
+        g,
+        [
+            BlueprintInput(
+                "model", "MODEL", [(c["sampler"], "model") for c in chains], tooltip=FROM_MODEL_BLOCK
+            ),
+            BlueprintInput("clip", "CLIP", [(c["encode"], "clip") for c in chains], tooltip=FROM_MODEL_BLOCK),
+            BlueprintInput("vae", "VAE", [(c["decode"], "vae") for c in chains], tooltip=FROM_MODEL_BLOCK),
+            BlueprintInput(
+                "engine",
+                "PLENIO_ENGINE",
+                [(prepare, "engine")],
+                tooltip="From the model block: exact token counts.",
+            ),
+            BlueprintInput(
+                "score", "STRING", [(prepare, "score")], tooltip="The approved score (Song Sheet · Score)."
+            ),
+            BlueprintInput(
+                "plan", "STRING", [(prepare, "plan")], tooltip="The approved plan (Song Sheet · Score)."
+            ),
+            BlueprintInput(
+                "caption",
+                "STRING",
+                [(prepare, "caption")],
+                tooltip="The approved caption (Song Sheet · Text).",
+            ),
+            BlueprintInput(
+                "lyrics", "STRING", [(prepare, "lyrics")], tooltip="The approved lyrics (Song Sheet · Text)."
+            ),
+            BlueprintInput(
+                "max_seconds",
+                "FLOAT",
+                [(prepare, "max_seconds")],
+                label="seconds",
+                tooltip="The take's length (Song Sheet · Score: the plan's duration, else the brief's length).",
+            ),
+            BlueprintInput(
+                "seed",
+                "INT",
+                [
+                    (first["encode"], "seed"),
+                    (first["sampler"], "seed"),
+                    (plus_one, "values.a"),
+                    (plus_two, "values.a"),
+                ],
+                label="take seed",
+                tooltip=TAKE_SEED,
+            ),
+            BlueprintInput(
+                "plan_follows_score",
+                "BOOLEAN",
+                [(prepare, "plan_follows_score")],
+                widget=True,
+                default=False,
+                label="plan follows score",
+                tooltip="On: the plan takes tempo, metre and key from the score (after you changed them there). "
+                "Off: the plan as approved.",
+            ),
+            BlueprintInput(
+                "caption_from",
+                "COMBO",
+                [(prepare, "caption_from")],
+                widget=True,
+                default="the plan's caption",
+                label="caption from",
+                tooltip="The plan's caption (as ACE does it natively) or the sheet's caption (after you changed it).",
+            ),
+        ],
+        [
+            BlueprintOutput("AUDIO", "AUDIO", (first["decode"], "AUDIO"), tooltip="The rendered take."),
+            BlueprintOutput(
+                "seconds", "FLOAT", (first["encode"], "seconds"), tooltip="The take's length in seconds."
+            ),
+            BlueprintOutput("second", "AUDIO", (second["decode"], "AUDIO"), tooltip=SECOND_TAKE),
+            BlueprintOutput("third", "AUDIO", (third["decode"], "AUDIO"), tooltip=THIRD_TAKE),
+        ],
+    )
+
+
 def cover_art() -> Blueprint:
     g = Graph(first_id=1001)
     flux_choice = model_choice(g, "flux2-klein", (-400, 0), "Image model")
@@ -2233,6 +2501,7 @@ def models_note_text(template: str) -> str:
             "3 · MiniMax · Song",
             "4 · Enhance & Master",
             "5 · YuE2 · DAW",
+            "6 · ACE Flash · Song",
         ):
             files = [m.file for m in catalogue if name in m.templates]
             rows.append(f"| {name} | {', '.join(f'`{f}`' for f in files)} |")
@@ -2256,9 +2525,14 @@ def models_note_text(template: str) -> str:
         ]
     else:
         columns = (
-            [("YuE2", "yue2"), ("MiniMax Music 3", "minimax")]
+            [("YuE2", "yue2"), ("MiniMax Music 3", "minimax"), ("ACE Music v1 Flash", "ace")]
             if overview
-            else [("Music model", "minimax" if "MiniMax" in template else "yue2")]
+            else [
+                (
+                    "Music model",
+                    "minimax" if "MiniMax" in template else "ace" if "ACE" in template else "yue2",
+                )
+            ]
         )
         rows = [
             "| Graphics card | " + " | ".join(label for label, _ in columns) + " | Cover Art | Writer |",
@@ -3419,6 +3693,135 @@ def minimax_song(bp: dict[str, Blueprint]) -> tuple[Graph, App]:
     return g, song_app(brief, seed, draft, [sheet], preview, export, writer=writer, hq_mastering=switch)
 
 
+ABOUT_ACE = f"""# 6 · ACE Flash · Song
+
+**Brief -> Write Song -> Song Sheet · Text -> ACE Flash Plan -> Song Sheet · Score -> ACE Flash Render -> Master -> Export**
+
+{SONG_MODES_TEXT.format(sheets="s")}
+3. Press **Run**. The writer model drafts title, caption, lyrics and an artwork prompt; **ACE Music v1 Flash** plans the song - a **score** (melody and chords, the same two voices as YuE2's) and a short **plan** (tempo, metre, key, caption, duration) - and renders exactly that score and plan.
+
+**Inspect and edit:** *Song Sheet · Text* holds caption and lyrics; *Song Sheet · Score* holds the score and, in its *plan* field, the plan. ACE plays the score as approved and reads tempo, metre and key **from the plan**: when you change them in the score, switch on *plan follows score* in the render block (the sheet notes where plan and score differ). The take lasts the plan's **duration** - raise it when you lengthen the score. Caption and lyrics must fit ACE's limits (4 096 characters for the planner, 2 048 tokens of lyrics); the sheets count them and stop before the render instead of letting the end be dropped.
+
+{STATUS_TEXT}
+
+**Creativity** (the brief's slider) shapes the writer here; ACE plans and renders with its native sampling.
+
+{FIDELITY_TEXT}
+
+{SEEDS_TEXT}
+
+{WRITER_TEXT}
+
+{FINISH_TEXT}
+
+{HQ_TEXT}
+
+{COVER_TEXT}
+
+{STEMS_TEXT}
+
+{APP_TEXT}
+
+**Models:** every file, its folder and the files for a smaller or larger graphics card are in the note *Models · what goes where* on the left; ComfyUI offers the downloads when you open the template. ACE Music v1 Flash needs a ComfyUI newer than 0.48.2 (the System Check says whether this one has it). Weights: **ACE Music v1 Flash Community License**; [ACE Music](https://acemusic.ai).
+"""
+
+
+def ace_song(bp: dict[str, Blueprint]) -> tuple[Graph, App]:
+    g = Graph()
+    g.extra["plenio_api"] = {"id": "ace-flash-song", "kind": "song"}  # API v2
+    about_note(g, ABOUT_ACE, height=1200)
+    brief = g.add(
+        "PlenioSongBrief",
+        (0, COLUMN_ONE_Y),
+        size=(
+            BRIEF_WIDTH,
+            690 + CREATIVITY_ROW + LYRICS_ROOM + SONG_FIELD_ROWS * SLOT_HEIGHT + SUMMARY_ROOM,
+        ),  # + field outputs
+        widgets={
+            "mode": "new song every run",
+            "template": "pop/singer-songwriter-acoustic-vocal",
+            "length": "short (about 1:30)",
+            "vocals": "sung",
+            **template_widgets("pop/singer-songwriter-acoustic-vocal"),
+        },
+    )
+    model_node = g.add_subgraph(bp["ace_model"], (0, COLUMN_ONE_Y + 940), size=MODEL_BLOCK_SIZE)
+    write = g.add_subgraph(bp["write"], (460, 0), size=(WRITER_WIDTH, 220))
+    draft = draft_seed(g, write, (460, 280), keep=False)
+    writer = writer_model(g, (0, WRITER_Y))
+    text_sheet = song_sheet(g, (900, 0), "Song Sheet · Text")
+    plan = g.add_subgraph(bp["ace_plan"], (1400, 0), size=(340, 230))
+    plan_seed_node = plan_seed(g, plan, (1400, 290), keep=False)
+    score_sheet = song_sheet(g, (1820, 0), "Song Sheet · Score", "score")
+    seed = take_seed(g, (2320, 0))
+    render = g.add_subgraph(bp["ace_render"], (2320, 230), size=(320, 330))
+    g.link(brief, "brief", write, "brief")
+    g.link(brief, "song_seed", write, "song_seed")
+    g.link(model_node, "engine", write, "engine")
+    g.link(writer, "model", write, "model")
+    for kind in ("title", "style", "lyrics", "artwork_prompt"):
+        g.link(write, kind, text_sheet, kind)
+    g.link(brief, "brief", text_sheet, "brief")
+    g.link(model_node, "engine", text_sheet, "engine")
+    g.link(model_node, "CLIP", plan, "clip")
+    g.link(brief, "song_seed", plan, "song_seed")
+    g.link(brief, "max_seconds", plan, "duration")
+    g.link(text_sheet, "style", plan, "caption")
+    g.link(text_sheet, "plan_lyrics", plan, "lyrics")
+    g.link(plan, "score", score_sheet, "score")
+    g.link(plan, "plan", score_sheet, "plan")
+    g.link(text_sheet, "style", score_sheet, "context_style")
+    g.link(text_sheet, "lyrics", score_sheet, "context_lyrics")
+    g.link(brief, "brief", score_sheet, "brief")
+    g.link(model_node, "engine", score_sheet, "engine")
+    for source, name in ((model_node, "MODEL"), (model_node, "CLIP"), (model_node, "VAE")):
+        g.link(source, name, render, name.lower())
+    g.link(model_node, "engine", render, "engine")
+    g.link(score_sheet, "score", render, "score")
+    g.link(score_sheet, "plan", render, "plan")
+    g.link(text_sheet, "style", render, "caption")
+    g.link(text_sheet, "lyrics", render, "lyrics")
+    g.link(score_sheet, "score_seconds", render, "max_seconds")
+    g.link(seed, "seed", render, "seed")
+    best = best_take(
+        g, (2320, 620), take=(render, "AUDIO"), render=render, lyrics=(text_sheet, "lyrics"), brief=brief
+    )
+    master_block, preview, export = finish(
+        g,
+        bp,
+        2720,
+        audio=(best, "audio"),
+        title=(text_sheet, "title"),
+        artwork=(text_sheet, "artwork_prompt"),
+        reports=[(text_sheet, "report"), (score_sheet, "report"), (best, "report")],
+        group="6 · FINISH",
+        sheet_music="PDF (A4)",
+        brief=brief,
+    )
+    switch = hq_switch(g, master_block)
+    preset = preset_field(g)
+    g.group("1 · SONG", [switch, writer, preset, brief])
+    g.group("2 · WRITE", [write, draft])
+    g.group("3 · TEXT", [text_sheet])
+    g.group("4 · SCORE", [plan, plan_seed_node, score_sheet])
+    g.group("5 · RENDER", [seed, render, best])
+    g.group("MUSIC MODEL", [model_node], color=MODEL_GROUP)
+    make_room(g, brief, CREATIVITY_ROW + LYRICS_ROOM + SONG_FIELD_ROWS * SLOT_HEIGHT)
+    g.align()
+    cover_over(g, "5 · RENDER")
+    return g, song_app(
+        brief,
+        seed,
+        draft,
+        [text_sheet, score_sheet],
+        preview,
+        export,
+        [(plan_seed_node, name) for name in SEED_CONTROLS],
+        writer=writer,
+        hq_mastering=switch,
+    )
+
+
 ABOUT_DAW = f"""# 5 · YuE2 · DAW
 
 **Brief -> Write Song -> Song Sheet · Text -> Score Tools (new score from brief) -> Song Sheet · DAW -> YuE2 Render -> Master -> Export**
@@ -3803,6 +4206,9 @@ def blueprints() -> dict[str, Blueprint]:
         "master": master(),
         "cover": cover_art(),
         "refine": refine(),
+        "ace_model": ace_model(),
+        "ace_plan": ace_plan(),
+        "ace_render": ace_render(),
         "stems": stems(),
     }
 
@@ -4011,6 +4417,7 @@ def templates(bp: dict[str, Blueprint]) -> list[tuple[str, Graph, list[Blueprint
     minimax, minimax_app = minimax_song(bp)
     daw, daw_app = yue2_daw(bp)
     enhance, enhance_app = enhance_master(bp)
+    ace, ace_app = ace_song(bp)
     check, check_app = system_check()
     # every template's Models note, made last (the other node ids stay as they were)
     for graph, name in (
@@ -4019,6 +4426,7 @@ def templates(bp: dict[str, Blueprint]) -> list[tuple[str, Graph, list[Blueprint
         (cover, "2 · YuE2 · Cover"),
         (minimax, "3 · MiniMax · Song"),
         (enhance, "4 · Enhance & Master"),
+        (ace, "6 · ACE Flash · Song"),
         (daw, "5 · YuE2 · DAW"),
     ):
         models_note(graph, name)
@@ -4064,6 +4472,12 @@ def templates(bp: dict[str, Blueprint]) -> list[tuple[str, Graph, list[Blueprint
             daw,
             [bp["yue2_model"], bp["write"], bp["yue2_render"], *finish_bps],
             daw_app,
+        ),
+        (
+            "6 · ACE Flash · Song",
+            ace,
+            [bp["ace_model"], bp["write"], bp["ace_plan"], bp["ace_render"], *finish_bps],
+            ace_app,
         ),
     ]
 

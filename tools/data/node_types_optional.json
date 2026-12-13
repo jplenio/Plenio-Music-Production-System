@@ -1,0 +1,567 @@
+{
+ "comfyui_version": "0.48.0",
+ "comfyui_ref": "v0.48.0-22-g6e6edc661",
+ "nodes": {
+  "AceMusicFlashGenerateABC": {
+   "input": {
+    "required": {
+     "clip": [
+      "CLIP",
+      {}
+     ],
+     "caption": [
+      "STRING",
+      {
+       "multiline": true,
+       "dynamicPrompts": true
+      }
+     ],
+     "lyrics": [
+      "STRING",
+      {
+       "multiline": true,
+       "dynamicPrompts": true
+      }
+     ],
+     "duration": [
+      "FLOAT",
+      {
+       "default": 30,
+       "min": 0.08,
+       "max": 600,
+       "step": 0.04
+      }
+     ],
+     "seed": [
+      "INT",
+      {
+       "default": 0,
+       "min": 0,
+       "max": 18446744073709551615,
+       "control_after_generate": true
+      }
+     ],
+     "max_abc_tokens": [
+      "INT",
+      {
+       "advanced": true,
+       "default": 8192,
+       "min": 1,
+       "max": 8192
+      }
+     ]
+    },
+    "optional": {
+     "plan_mode": [
+      "COMFY_DYNAMICCOMBO_V3",
+      {
+       "display_name": "Plan mode",
+       "options": [
+        {
+         "key": "generate",
+         "inputs": {
+          "required": {},
+          "optional": {
+           "plan_temperature": [
+            "FLOAT",
+            {
+             "advanced": true,
+             "default": 1.0,
+             "min": 0.05,
+             "max": 2.0,
+             "step": 0.05
+            }
+           ],
+           "plan_top_k": [
+            "INT",
+            {
+             "advanced": true,
+             "default": 30,
+             "min": 1,
+             "max": 1000
+            }
+           ],
+           "plan_top_p": [
+            "FLOAT",
+            {
+             "advanced": true,
+             "default": 0.9,
+             "min": 0.01,
+             "max": 1.0,
+             "step": 0.01
+            }
+           ],
+           "plan_repetition_penalty": [
+            "FLOAT",
+            {
+             "advanced": true,
+             "default": 1.0,
+             "min": 1.0,
+             "max": 2.0,
+             "step": 0.005
+            }
+           ],
+           "plan_penalty_window": [
+            "INT",
+            {
+             "tooltip": "Number of recent tokens checked for repetition. Zero disables the penalty.",
+             "advanced": true,
+             "default": 0,
+             "min": 0,
+             "max": 100
+            }
+           ]
+          }
+         }
+        },
+        {
+         "key": "use supplied plan",
+         "inputs": {
+          "required": {},
+          "optional": {
+           "plan": [
+            "STRING",
+            {
+             "tooltip": "Write a plan, connect the plan output of Generate ABC, or leave it empty.",
+             "default": "",
+             "multiline": true,
+             "placeholder": "YAML plan"
+            }
+           ]
+          }
+         }
+        }
+       ]
+      }
+     ],
+     "abc_temperature": [
+      "FLOAT",
+      {
+       "advanced": true,
+       "default": 0.7,
+       "min": 0.05,
+       "max": 2.0,
+       "step": 0.05
+      }
+     ],
+     "abc_top_k": [
+      "INT",
+      {
+       "advanced": true,
+       "default": 30,
+       "min": 1,
+       "max": 1000
+      }
+     ],
+     "abc_top_p": [
+      "FLOAT",
+      {
+       "advanced": true,
+       "default": 0.9,
+       "min": 0.01,
+       "max": 1.0,
+       "step": 0.01
+      }
+     ],
+     "abc_repetition_penalty": [
+      "FLOAT",
+      {
+       "advanced": true,
+       "default": 1.005,
+       "min": 1.0,
+       "max": 2.0,
+       "step": 0.005
+      }
+     ],
+     "abc_penalty_window": [
+      "INT",
+      {
+       "tooltip": "Number of recent tokens checked for repetition. Zero disables the penalty.",
+       "advanced": true,
+       "default": 100,
+       "min": 0,
+       "max": 100
+      }
+     ],
+     "loop_depth": [
+      "INT",
+      {
+       "tooltip": "Number of passes through the language model's shared layers for each generated token.",
+       "advanced": true,
+       "default": 2,
+       "min": 1,
+       "max": 20
+      }
+     ]
+    }
+   },
+   "input_order": {
+    "required": [
+     "clip",
+     "caption",
+     "lyrics",
+     "duration",
+     "seed",
+     "max_abc_tokens"
+    ],
+    "optional": [
+     "plan_mode",
+     "abc_temperature",
+     "abc_top_k",
+     "abc_top_p",
+     "abc_repetition_penalty",
+     "abc_penalty_window",
+     "loop_depth"
+    ]
+   },
+   "output": [
+    "STRING",
+    "STRING"
+   ],
+   "output_name": [
+    "abc",
+    "plan"
+   ],
+   "output_is_list": [
+    false,
+    false
+   ],
+   "output_node": false,
+   "category": "model/conditioning/ace",
+   "display_name": "ACE Music Flash Generate ABC"
+  },
+  "EmptyAceMusicFlashLatentAudio": {
+   "input": {
+    "required": {
+     "seconds": [
+      "FLOAT",
+      {
+       "default": 30,
+       "min": 0.04,
+       "max": 600,
+       "step": 0.04
+      }
+     ],
+     "batch_size": [
+      "INT",
+      {
+       "default": 1,
+       "min": 1,
+       "max": 4096
+      }
+     ]
+    }
+   },
+   "input_order": {
+    "required": [
+     "seconds",
+     "batch_size"
+    ]
+   },
+   "output": [
+    "LATENT"
+   ],
+   "output_name": [
+    "LATENT"
+   ],
+   "output_is_list": [
+    false
+   ],
+   "output_node": false,
+   "category": "model/latent/ace",
+   "display_name": "Empty ACE Music Flash Latent Audio"
+  },
+  "TextEncodeAceMusicFlash": {
+   "input": {
+    "required": {
+     "clip": [
+      "CLIP",
+      {}
+     ],
+     "caption": [
+      "STRING",
+      {
+       "multiline": true,
+       "dynamicPrompts": true
+      }
+     ],
+     "lyrics": [
+      "STRING",
+      {
+       "multiline": true,
+       "dynamicPrompts": true
+      }
+     ],
+     "duration": [
+      "FLOAT",
+      {
+       "tooltip": "Maximum duration in seconds. The song can finish earlier.",
+       "default": 30,
+       "min": 0.08,
+       "max": 600,
+       "step": 0.04
+      }
+     ],
+     "seed": [
+      "INT",
+      {
+       "default": 0,
+       "min": 0,
+       "max": 18446744073709551615,
+       "control_after_generate": true
+      }
+     ],
+     "use_abc": [
+      "BOOLEAN",
+      {
+       "display_name": "generate missing ABC",
+       "tooltip": "Generate a score here if the ABC input is empty.",
+       "advanced": true,
+       "default": false
+      }
+     ]
+    },
+    "optional": {
+     "plan_mode": [
+      "COMFY_DYNAMICCOMBO_V3",
+      {
+       "display_name": "Plan mode",
+       "options": [
+        {
+         "key": "generate",
+         "inputs": {
+          "required": {},
+          "optional": {
+           "plan_temperature": [
+            "FLOAT",
+            {
+             "advanced": true,
+             "default": 1.0,
+             "min": 0.05,
+             "max": 2.0,
+             "step": 0.05
+            }
+           ],
+           "plan_top_k": [
+            "INT",
+            {
+             "advanced": true,
+             "default": 30,
+             "min": 1,
+             "max": 1000
+            }
+           ],
+           "plan_top_p": [
+            "FLOAT",
+            {
+             "advanced": true,
+             "default": 0.9,
+             "min": 0.01,
+             "max": 1.0,
+             "step": 0.01
+            }
+           ],
+           "plan_repetition_penalty": [
+            "FLOAT",
+            {
+             "advanced": true,
+             "default": 1.0,
+             "min": 1.0,
+             "max": 2.0,
+             "step": 0.005
+            }
+           ],
+           "plan_penalty_window": [
+            "INT",
+            {
+             "tooltip": "Number of recent tokens checked for repetition. Zero disables the penalty.",
+             "advanced": true,
+             "default": 0,
+             "min": 0,
+             "max": 100
+            }
+           ]
+          }
+         }
+        },
+        {
+         "key": "use supplied plan",
+         "inputs": {
+          "required": {},
+          "optional": {
+           "plan": [
+            "STRING",
+            {
+             "tooltip": "Write a plan, connect the plan output of Generate ABC, or leave it empty.",
+             "default": "",
+             "multiline": true,
+             "placeholder": "YAML plan"
+            }
+           ]
+          }
+         }
+        }
+       ]
+      }
+     ],
+     "abc": [
+      "STRING",
+      {
+       "tooltip": "Connect Generate ABC, paste a score, or leave empty for music without a score.",
+       "default": "",
+       "multiline": true
+      }
+     ],
+     "music_temperature": [
+      "FLOAT",
+      {
+       "advanced": true,
+       "default": 1.0,
+       "min": 0.05,
+       "max": 2.0,
+       "step": 0.05
+      }
+     ],
+     "music_top_k": [
+      "INT",
+      {
+       "advanced": true,
+       "default": 100,
+       "min": 1,
+       "max": 1000
+      }
+     ],
+     "music_top_p": [
+      "FLOAT",
+      {
+       "advanced": true,
+       "default": 0.95,
+       "min": 0.01,
+       "max": 1.0,
+       "step": 0.01
+      }
+     ],
+     "music_repetition_penalty": [
+      "FLOAT",
+      {
+       "advanced": true,
+       "default": 1.2,
+       "min": 1.0,
+       "max": 2.0,
+       "step": 0.005
+      }
+     ],
+     "music_penalty_window": [
+      "INT",
+      {
+       "tooltip": "Number of recent tokens checked for repetition. Zero disables the penalty.",
+       "advanced": true,
+       "default": 50,
+       "min": 0,
+       "max": 100
+      }
+     ],
+     "abc_temperature": [
+      "FLOAT",
+      {
+       "advanced": true,
+       "default": 0.7,
+       "min": 0.05,
+       "max": 2.0,
+       "step": 0.05
+      }
+     ],
+     "abc_top_k": [
+      "INT",
+      {
+       "advanced": true,
+       "default": 30,
+       "min": 1,
+       "max": 1000
+      }
+     ],
+     "abc_top_p": [
+      "FLOAT",
+      {
+       "advanced": true,
+       "default": 0.9,
+       "min": 0.01,
+       "max": 1.0,
+       "step": 0.01
+      }
+     ],
+     "abc_repetition_penalty": [
+      "FLOAT",
+      {
+       "advanced": true,
+       "default": 1.005,
+       "min": 1.0,
+       "max": 2.0,
+       "step": 0.005
+      }
+     ],
+     "abc_penalty_window": [
+      "INT",
+      {
+       "tooltip": "Number of recent tokens checked for repetition. Zero disables the penalty.",
+       "advanced": true,
+       "default": 100,
+       "min": 0,
+       "max": 100
+      }
+     ],
+     "loop_depth": [
+      "INT",
+      {
+       "tooltip": "Number of passes through the language model's shared layers for each generated token.",
+       "advanced": true,
+       "default": 2,
+       "min": 1,
+       "max": 20
+      }
+     ]
+    }
+   },
+   "input_order": {
+    "required": [
+     "clip",
+     "caption",
+     "lyrics",
+     "duration",
+     "seed",
+     "use_abc"
+    ],
+    "optional": [
+     "plan_mode",
+     "abc",
+     "music_temperature",
+     "music_top_k",
+     "music_top_p",
+     "music_repetition_penalty",
+     "music_penalty_window",
+     "abc_temperature",
+     "abc_top_k",
+     "abc_top_p",
+     "abc_repetition_penalty",
+     "abc_penalty_window",
+     "loop_depth"
+    ]
+   },
+   "output": [
+    "CONDITIONING",
+    "FLOAT"
+   ],
+   "output_name": [
+    "CONDITIONING",
+    "seconds"
+   ],
+   "output_is_list": [
+    false,
+    false
+   ],
+   "output_node": false,
+   "category": "model/conditioning/ace",
+   "display_name": "ACE Music Flash Generate Music"
+  }
+ }
+}

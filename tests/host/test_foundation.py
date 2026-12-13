@@ -65,6 +65,18 @@ def test_the_node_type_snapshot_matches_the_server(comfy_path: Path, tmp_path: P
         )
 
 
+def test_the_optional_node_snapshot_matches_the_server(comfy_path: Path, tmp_path: Path) -> None:
+    """The optional engines' native nodes (ACE Music) are checked on the ComfyUI they were taken from: no release the
+    CI runs has them yet."""
+    from snapshot_node_types import OPTIONAL, comfyui_ref, take_snapshot
+
+    committed = json.loads(OPTIONAL.read_text(encoding="utf-8"))
+    if comfyui_ref(comfy_path) != committed["comfyui_ref"]:
+        pytest.skip(f"the optional snapshot was taken on ComfyUI {committed['comfyui_ref']}")
+    live = take_snapshot(comfy_path, tmp_path / "comfy", optional=True)
+    assert live["nodes"] == committed["nodes"], "re-run tools/snapshot_node_types.py --optional"
+
+
 def test_system_route(server: ComfyServer) -> None:
     data = server.get("/plenio/system")
     assert data["report"]["schema"] == "plenio.report/1"

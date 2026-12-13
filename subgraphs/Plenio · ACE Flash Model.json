@@ -1,0 +1,382 @@
+{
+ "revision": 0,
+ "last_node_id": 1,
+ "last_link_id": 0,
+ "nodes": [
+  {
+   "id": 1,
+   "type": "806010e9-c07d-5d04-b17b-3550b918d59a",
+   "pos": [
+    0,
+    0
+   ],
+   "size": [
+    340,
+    200
+   ],
+   "flags": {},
+   "order": 0,
+   "mode": 0,
+   "inputs": [
+    {
+     "localized_name": "ckpt_name",
+     "name": "ckpt_name",
+     "label": "checkpoint",
+     "type": "COMBO",
+     "widget": {
+      "name": "ckpt_name"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "MODEL",
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": null
+    },
+    {
+     "localized_name": "CLIP",
+     "name": "CLIP",
+     "type": "CLIP",
+     "links": null
+    },
+    {
+     "localized_name": "VAE",
+     "name": "VAE",
+     "type": "VAE",
+     "links": null
+    },
+    {
+     "localized_name": "engine",
+     "name": "engine",
+     "type": "PLENIO_ENGINE",
+     "links": null
+    }
+   ],
+   "title": "Plenio · ACE Flash Model",
+   "properties": {},
+   "widgets_values": [
+    "auto"
+   ]
+  }
+ ],
+ "links": [],
+ "version": 0.4,
+ "definitions": {
+  "subgraphs": [
+   {
+    "id": "806010e9-c07d-5d04-b17b-3550b918d59a",
+    "version": 1,
+    "state": {
+     "lastGroupId": 0,
+     "lastNodeId": 1503,
+     "lastLinkId": 7,
+     "lastRerouteId": 0
+    },
+    "revision": 0,
+    "config": {},
+    "name": "Plenio · ACE Flash Model",
+    "inputNode": {
+     "id": -10,
+     "bounding": [
+      -260,
+      0,
+      160,
+      60
+     ]
+    },
+    "outputNode": {
+     "id": -20,
+     "bounding": [
+      1140,
+      0,
+      160,
+      120
+     ]
+    },
+    "inputs": [
+     {
+      "id": "d0f03f19-15d1-590b-b621-517f574c09b1",
+      "name": "ckpt_name",
+      "type": "COMBO",
+      "linkIds": [
+       3
+      ],
+      "pos": [
+       0,
+       0
+      ],
+      "label": "checkpoint"
+     }
+    ],
+    "outputs": [
+     {
+      "id": "ad82c8f7-603e-500b-ad33-c2e5852d0ed5",
+      "name": "MODEL",
+      "type": "MODEL",
+      "linkIds": [
+       4
+      ],
+      "pos": [
+       0,
+       0
+      ]
+     },
+     {
+      "id": "77dc2341-a7c2-53d4-b922-1b3d1c600119",
+      "name": "CLIP",
+      "type": "CLIP",
+      "linkIds": [
+       5
+      ],
+      "pos": [
+       0,
+       20
+      ]
+     },
+     {
+      "id": "ee98639a-2f15-550e-825b-7cb2d2f12940",
+      "name": "VAE",
+      "type": "VAE",
+      "linkIds": [
+       6
+      ],
+      "pos": [
+       0,
+       40
+      ]
+     },
+     {
+      "id": "55a3902d-d412-545e-b4ef-af1cb7cfecf9",
+      "name": "engine",
+      "type": "PLENIO_ENGINE",
+      "linkIds": [
+       7
+      ],
+      "pos": [
+       0,
+       60
+      ]
+     }
+    ],
+    "widgets": [],
+    "nodes": [
+     {
+      "id": 1501,
+      "type": "PlenioModelChoice",
+      "pos": [
+       0,
+       0
+      ],
+      "size": [
+       340,
+       110
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [
+       {
+        "localized_name": "component",
+        "name": "component",
+        "type": "COMFY_DYNAMICCOMBO_V3",
+        "widget": {
+         "name": "component"
+        },
+        "link": null
+       },
+       {
+        "localized_name": "component.file",
+        "name": "component.file",
+        "type": "COMBO",
+        "widget": {
+         "name": "component.file"
+        },
+        "link": 3
+       }
+      ],
+      "outputs": [
+       {
+        "localized_name": "file",
+        "name": "file",
+        "type": "*",
+        "links": [
+         1
+        ]
+       }
+      ],
+      "title": "Music model",
+      "properties": {
+       "Node name for S&R": "PlenioModelChoice"
+      },
+      "widgets_values": [
+       "ace-music-flash",
+       "auto"
+      ]
+     },
+     {
+      "id": 1502,
+      "type": "CheckpointLoaderSimple",
+      "pos": [
+       400,
+       0
+      ],
+      "size": [
+       320,
+       100
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+       {
+        "localized_name": "ckpt_name",
+        "name": "ckpt_name",
+        "type": "COMBO",
+        "widget": {
+         "name": "ckpt_name"
+        },
+        "link": 1
+       }
+      ],
+      "outputs": [
+       {
+        "localized_name": "MODEL",
+        "name": "MODEL",
+        "type": "MODEL",
+        "links": [
+         4
+        ]
+       },
+       {
+        "localized_name": "CLIP",
+        "name": "CLIP",
+        "type": "CLIP",
+        "links": [
+         2,
+         5
+        ]
+       },
+       {
+        "localized_name": "VAE",
+        "name": "VAE",
+        "type": "VAE",
+        "links": [
+         6
+        ]
+       }
+      ],
+      "properties": {
+       "Node name for S&R": "CheckpointLoaderSimple"
+      },
+      "widgets_values": [
+       "ace_music_v1_flash_int8_convrot.safetensors"
+      ]
+     },
+     {
+      "id": 1503,
+      "type": "PlenioEngine",
+      "pos": [
+       780,
+       0
+      ],
+      "size": [
+       260,
+       60
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+       {
+        "localized_name": "clip",
+        "name": "clip",
+        "type": "CLIP",
+        "link": 2
+       }
+      ],
+      "outputs": [
+       {
+        "localized_name": "engine",
+        "name": "engine",
+        "type": "PLENIO_ENGINE",
+        "links": [
+         7
+        ]
+       }
+      ],
+      "properties": {
+       "Node name for S&R": "PlenioEngine"
+      },
+      "widgets_values": []
+     }
+    ],
+    "groups": [],
+    "links": [
+     {
+      "id": 1,
+      "origin_id": 1501,
+      "origin_slot": 0,
+      "target_id": 1502,
+      "target_slot": 0,
+      "type": "*"
+     },
+     {
+      "id": 2,
+      "origin_id": 1502,
+      "origin_slot": 1,
+      "target_id": 1503,
+      "target_slot": 0,
+      "type": "CLIP"
+     },
+     {
+      "id": 3,
+      "origin_id": -10,
+      "origin_slot": 0,
+      "target_id": 1501,
+      "target_slot": 1,
+      "type": "COMBO"
+     },
+     {
+      "id": 4,
+      "origin_id": 1502,
+      "origin_slot": 0,
+      "target_id": -20,
+      "target_slot": 0,
+      "type": "MODEL"
+     },
+     {
+      "id": 5,
+      "origin_id": 1502,
+      "origin_slot": 1,
+      "target_id": -20,
+      "target_slot": 1,
+      "type": "CLIP"
+     },
+     {
+      "id": 6,
+      "origin_id": 1502,
+      "origin_slot": 2,
+      "target_id": -20,
+      "target_slot": 2,
+      "type": "VAE"
+     },
+     {
+      "id": 7,
+      "origin_id": 1503,
+      "origin_slot": 0,
+      "target_id": -20,
+      "target_slot": 3,
+      "type": "PLENIO_ENGINE"
+     }
+    ],
+    "extra": {},
+    "category": "Plenio/Model",
+    "description": "Loads ACE Music v1 Flash (int8: planner, encoders, diffusion model and audio decoder in one file) and identifies it for the Plenio nodes. ACE Music v1 Flash Community License ([ACE Music](https://acemusic.ai))."
+   }
+  ]
+ },
+ "extra": {}
+}

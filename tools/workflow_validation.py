@@ -52,8 +52,23 @@ LEAK_PATTERNS = [
 ]
 
 
+OPTIONAL = PROJECT / "tools" / "data" / "node_types_optional.json"
+"""Native nodes of the optional music engines (ACE Music v1 Flash), from a ComfyUI that has them
+(``tools/snapshot_node_types.py --optional``): no ComfyUI the CI runs has them yet."""
+
+
+def optional_nodes() -> dict[str, Any]:
+    nodes: dict[str, Any] = (
+        json.loads(OPTIONAL.read_text(encoding="utf-8"))["nodes"] if OPTIONAL.is_file() else {}
+    )
+    return nodes
+
+
 def load_snapshot(path: Path = SNAPSHOT) -> dict[str, Any]:
+    """A snapshot; the pinned one (the default) with the optional engines' nodes added."""
     data: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
+    if path == SNAPSHOT:
+        data["nodes"] = {**optional_nodes(), **data["nodes"]}
     return data
 
 
@@ -62,12 +77,15 @@ TAGS = PROJECT / "tests" / "fixtures" / "node_types"
 
 
 def tag_snapshots() -> dict[str, dict[str, Any]]:
-    """Per tag, the snapshot the templates must hold on: that tag's native nodes with Plenio's own."""
+    """Per tag, the snapshot the templates must hold on: that tag's native nodes with Plenio's own. A tag without an
+    optional engine's nodes gets them as the snapshot of the ComfyUI that has them: such a ComfyUI reports the engine
+    as unsupported (``engine.unsupported``), and the rest of the template is still checked against the tag."""
     own = {k: v for k, v in load_snapshot()["nodes"].items() if k.startswith("Plenio")}
+    optional = optional_nodes()
     found = {}
     for path in sorted(TAGS.glob("v*.json")):
         tag = load_snapshot(path)
-        found[path.stem] = {**tag, "nodes": {**tag["nodes"], **own}}
+        found[path.stem] = {**tag, "nodes": {**optional, **tag["nodes"], **own}}
     return found
 
 

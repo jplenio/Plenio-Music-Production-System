@@ -1158,6 +1158,159 @@
    "category": "model/conditioning/minimax music",
    "display_name": "MiniMax Music3 Text Encode"
   },
+  "PlenioAceRender": {
+   "input": {
+    "required": {
+     "score": [
+      "STRING",
+      {
+       "tooltip": "The approved score (Song Sheet · Score).",
+       "forceInput": true,
+       "multiline": false
+      }
+     ],
+     "plan": [
+      "STRING",
+      {
+       "tooltip": "The approved plan (Song Sheet · Score).",
+       "forceInput": true,
+       "multiline": false
+      }
+     ],
+     "caption": [
+      "STRING",
+      {
+       "tooltip": "The approved caption (Song Sheet · Text).",
+       "forceInput": true,
+       "multiline": false
+      }
+     ],
+     "lyrics": [
+      "STRING",
+      {
+       "tooltip": "The approved lyrics (Song Sheet · Text).",
+       "forceInput": true,
+       "multiline": false
+      }
+     ],
+     "max_seconds": [
+      "FLOAT",
+      {
+       "tooltip": "The render ceiling (Song Sheet · Score: the score's length with headroom).",
+       "forceInput": true
+      }
+     ],
+     "plan_follows_score": [
+      "BOOLEAN",
+      {
+       "tooltip": "On: the plan takes tempo, metre and key from the score (after you changed them in the score). Off: the plan as approved - the music model reads tempo, metre and key from it.",
+       "default": false
+      }
+     ],
+     "caption_from": [
+      "COMBO",
+      {
+       "tooltip": "Which caption the music model reads: the plan's (ACE wrote it from your caption when it planned; the native way) or the sheet's (when you changed the caption after planning).",
+       "default": "the plan's caption",
+       "multiselect": false,
+       "options": [
+        "the plan's caption",
+        "the sheet's caption"
+       ]
+      }
+     ]
+    },
+    "optional": {
+     "engine": [
+      "PLENIO_ENGINE",
+      {
+       "tooltip": "From the model block: exact token counts for the lyrics budget."
+      }
+     ]
+    }
+   },
+   "input_order": {
+    "required": [
+     "score",
+     "plan",
+     "caption",
+     "lyrics",
+     "max_seconds",
+     "plan_follows_score",
+     "caption_from"
+    ],
+    "optional": [
+     "engine"
+    ]
+   },
+   "output": [
+    "STRING",
+    "STRING",
+    "STRING",
+    "STRING",
+    "FLOAT"
+   ],
+   "output_name": [
+    "abc",
+    "plan",
+    "caption",
+    "lyrics",
+    "duration"
+   ],
+   "output_is_list": [
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "output_node": false,
+   "category": "Plenio/ACE Music",
+   "display_name": "ACE Render Input"
+  },
+  "PlenioAceScore": {
+   "input": {
+    "required": {
+     "abc": [
+      "STRING",
+      {
+       "tooltip": "The abc output of ACE Music Flash Generate ABC.",
+       "forceInput": true,
+       "multiline": false
+      }
+     ],
+     "plan": [
+      "STRING",
+      {
+       "tooltip": "The plan output of ACE Music Flash Generate ABC.",
+       "forceInput": true,
+       "multiline": false
+      }
+     ]
+    }
+   },
+   "input_order": {
+    "required": [
+     "abc",
+     "plan"
+    ]
+   },
+   "output": [
+    "STRING",
+    "STRING"
+   ],
+   "output_name": [
+    "score",
+    "plan"
+   ],
+   "output_is_list": [
+    false,
+    false
+   ],
+   "output_node": false,
+   "category": "Plenio/ACE Music",
+   "display_name": "ACE Score"
+  },
   "PlenioApplyArrangement": {
    "input": {
     "required": {
@@ -4430,6 +4583,25 @@
          }
         },
         {
+         "key": "ace-music-flash",
+         "inputs": {
+          "required": {
+           "file": [
+            "COMBO",
+            {
+             "tooltip": "auto: the file of the ACE Music v1 Flash music model for this computer (Plenio Setup shows which and why). Or any file in models/checkpoints - a finetune, too.",
+             "default": "auto",
+             "multiselect": false,
+             "options": [
+              "auto",
+              "ace_music_v1_flash_int8_convrot.safetensors"
+             ]
+            }
+           ]
+          }
+         }
+        },
+        {
          "key": "flux2-klein",
          "inputs": {
           "required": {
@@ -5700,6 +5872,15 @@
        "multiline": false
       }
      ],
+     "plan": [
+      "STRING",
+      {
+       "tooltip": "ACE Music v1 Flash's plan (YAML: tempo, metre, key, production caption), owned with the score.",
+       "lazy": true,
+       "forceInput": true,
+       "multiline": false
+      }
+     ],
      "context_style": [
       "STRING",
       {
@@ -5792,6 +5973,7 @@
      "lyrics",
      "score",
      "artwork_prompt",
+     "plan",
      "context_style",
      "context_lyrics",
      "context_score",
@@ -5819,6 +6001,7 @@
     "FLOAT",
     "PLENIO_REPORT",
     "STRING",
+    "STRING",
     "STRING"
    ],
    "output_name": [
@@ -5831,9 +6014,11 @@
     "score_seconds",
     "report",
     "section_tags",
-    "plan_lyrics"
+    "plan_lyrics",
+    "plan"
    ],
    "output_is_list": [
+    false,
     false,
     false,
     false,

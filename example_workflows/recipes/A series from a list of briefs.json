@@ -764,6 +764,13 @@
      "link": 10
     },
     {
+     "localized_name": "plan",
+     "name": "plan",
+     "shape": 7,
+     "type": "STRING",
+     "link": null
+    },
+    {
      "localized_name": "context_style",
      "name": "context_style",
      "shape": 7,
@@ -931,6 +938,12 @@
      "links": [
       17
      ]
+    },
+    {
+     "localized_name": "plan",
+     "name": "plan",
+     "type": "STRING",
+     "links": null
     }
    ],
    "title": "Song Sheet · Text",
@@ -1390,6 +1403,13 @@
      "link": null
     },
     {
+     "localized_name": "plan",
+     "name": "plan",
+     "shape": 7,
+     "type": "STRING",
+     "link": null
+    },
+    {
      "localized_name": "context_style",
      "name": "context_style",
      "shape": 7,
@@ -1545,6 +1565,12 @@
     {
      "localized_name": "plan_lyrics",
      "name": "plan_lyrics",
+     "type": "STRING",
+     "links": null
+    },
+    {
+     "localized_name": "plan",
+     "name": "plan",
      "type": "STRING",
      "links": null
     }
@@ -2996,7 +3022,7 @@
    2,
    0,
    7,
-   11,
+   12,
    "PLENIO_BRIEF"
   ],
   [
@@ -3004,7 +3030,7 @@
    3,
    3,
    7,
-   12,
+   13,
    "PLENIO_ENGINE"
   ],
   [
@@ -3140,7 +3166,7 @@
    11,
    1,
    13,
-   13,
+   14,
    "PLENIO_REPORT"
   ],
   [
@@ -3148,7 +3174,7 @@
    8,
    1,
    13,
-   14,
+   15,
    "PLENIO_REPORT"
   ],
   [
@@ -3156,7 +3182,7 @@
    7,
    1,
    13,
-   5,
+   6,
    "STRING"
   ],
   [
@@ -3164,7 +3190,7 @@
    7,
    2,
    13,
-   6,
+   7,
    "STRING"
   ],
   [
@@ -3172,7 +3198,7 @@
    2,
    0,
    13,
-   11,
+   12,
    "PLENIO_BRIEF"
   ],
   [
@@ -3180,7 +3206,7 @@
    3,
    3,
    13,
-   12,
+   13,
    "PLENIO_ENGINE"
   ],
   [

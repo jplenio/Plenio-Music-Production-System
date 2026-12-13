@@ -777,6 +777,13 @@
      "link": 9
     },
     {
+     "localized_name": "plan",
+     "name": "plan",
+     "shape": 7,
+     "type": "STRING",
+     "link": null
+    },
+    {
      "localized_name": "context_style",
      "name": "context_style",
      "shape": 7,
@@ -937,6 +944,12 @@
     {
      "localized_name": "plan_lyrics",
      "name": "plan_lyrics",
+     "type": "STRING",
+     "links": null
+    },
+    {
+     "localized_name": "plan",
+     "name": "plan",
      "type": "STRING",
      "links": null
     }
@@ -2118,7 +2131,7 @@
    2,
    0,
    7,
-   11,
+   12,
    "PLENIO_BRIEF"
   ],
   [
@@ -2126,7 +2139,7 @@
    3,
    3,
    7,
-   12,
+   13,
    "PLENIO_ENGINE"
   ],
   [

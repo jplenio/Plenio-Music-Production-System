@@ -449,6 +449,111 @@
    }
   }
  },
+ "806010e9-c07d-5d04-b17b-3550b918d59a": {
+  "inputs": {
+   "ckpt_name": {
+    "tooltip": "The ACE Music v1 Flash checkpoint (models/checkpoints). auto: the file for this computer, chosen when the workflow runs (Plenio Setup shows which and why; config.toml can pin one). Or a file of your own in that folder."
+   }
+  },
+  "outputs": {
+   "0": {
+    "tooltip": "ACE Music's diffusion model."
+   },
+   "1": {
+    "tooltip": "ACE Music's language side: the plan and score, the encoders, the token counts."
+   },
+   "2": {
+    "tooltip": "ACE Music's audio decoder (48 kHz stereo)."
+   },
+   "3": {
+    "tooltip": "The music model's rules and exact tokenizer, for Write Song and the Song Sheets."
+   }
+  }
+ },
+ "4aa11937-5a95-546c-9c92-48be3fce3674": {
+  "inputs": {
+   "clip": {
+    "tooltip": "From the music model block."
+   },
+   "caption": {
+    "tooltip": "The final caption (Song Sheet · Text): what ACE plans for."
+   },
+   "lyrics": {
+    "tooltip": "What the planner reads (Song Sheet · Text's plan_lyrics): the lyrics, or a section form for an instrumental."
+   },
+   "duration": {
+    "tooltip": "The brief's length: the plan's duration, and so the take's."
+   },
+   "seed": {
+    "tooltip": "The plan seed: the same seed gives the same plan; another seed, another melody and form. The brief's song seed is added."
+   },
+   "song_seed": {
+    "tooltip": "From the brief: added to the plan seed, so every song of a series gets its own plan."
+   }
+  },
+  "outputs": {
+   "0": {
+    "tooltip": "The planned score (for Song Sheet · Score)."
+   },
+   "1": {
+    "tooltip": "The plan as ACE wrote it (for Song Sheet · Score)."
+   }
+  }
+ },
+ "e65231cb-9ed1-54d2-8c1c-ebf877d9c78f": {
+  "inputs": {
+   "model": {
+    "tooltip": "From the music model block."
+   },
+   "clip": {
+    "tooltip": "From the music model block."
+   },
+   "vae": {
+    "tooltip": "From the music model block."
+   },
+   "engine": {
+    "tooltip": "From the model block: exact token counts."
+   },
+   "score": {
+    "tooltip": "The approved score (Song Sheet · Score)."
+   },
+   "plan": {
+    "tooltip": "The approved plan (Song Sheet · Score)."
+   },
+   "caption": {
+    "tooltip": "The approved caption (Song Sheet · Text)."
+   },
+   "lyrics": {
+    "tooltip": "The approved lyrics (Song Sheet · Text)."
+   },
+   "max_seconds": {
+    "tooltip": "The take's length (Song Sheet · Score: the plan's duration, else the brief's length)."
+   },
+   "seed": {
+    "tooltip": "The take seed: another seed, another take of the same documents. It drives both the token and the audio sampling."
+   },
+   "plan_follows_score": {
+    "tooltip": "On: the plan takes tempo, metre and key from the score (after you changed them there). Off: the plan as approved."
+   },
+   "caption_from": {
+    "tooltip": "The plan's caption (as ACE does it natively) or the sheet's caption (after you changed it)."
+   }
+  },
+  "outputs": {
+   "0": {
+    "tooltip": "The rendered take."
+   },
+   "1": {
+    "tooltip": "The take's length in seconds."
+   },
+   "2": {
+    "tooltip": "The second take (seed + 1): rendered only when Best Take asks for it (lyrics fidelity high or highest, when the first take sang less than 96 % of the lyrics)."
+   },
+   "3": {
+    "tooltip": "The third take (seed + 2): rendered only when Best Take asks for it (lyrics fidelity highest, when neither take sang 96 % of the lyrics)."
+   }
+  }
+ },
  "b15b93f5-aa6c-53d1-a081-d23166dcc913": {
   "inputs": {
    "audio": {

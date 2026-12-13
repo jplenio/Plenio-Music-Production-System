@@ -16,6 +16,11 @@ checkout (``comfyui_ref``) so the host test compares native nodes only against t
 With ``--tag v0.44.2`` the tool takes the tag itself - a shallow clone of the local ComfyUI's git (nothing is
 downloaded) - and writes the native nodes of that tag to ``tests/fixtures/node_types/<tag>.json`` (phase 9.2): the
 templates are validated against every tag the CI's host tier runs on (``tools/workflow_validation.py``).
+
+With ``--optional`` the tool writes the native nodes of the optional music engines (``OPTIONAL_NODES``: ACE Music v1
+Flash) from a ComfyUI that has them to ``tools/data/node_types_optional.json``; the validator adds them to the
+pinned snapshot, and the tags without them skip the templates that need them. ACE Music is in no ComfyUI release
+yet (2026-12-13: master after v0.48.0), so this snapshot is taken from an untagged checkout and records it.
 """
 
 from __future__ import annotations
@@ -94,6 +99,17 @@ KEYS = (
 
 
 RELEASE_TAG = re.compile(r"v\d+\.\d+\.\d+")
+OPTIONAL_NODES = {
+    "ace_music_flash": [
+        "AceMusicFlashGenerateABC",
+        "TextEncodeAceMusicFlash",
+        "EmptyAceMusicFlashLatentAudio",
+    ],
+}
+"""Native nodes of optional music engines: not in every supported ComfyUI (``core.system.OPTIONAL_ENGINES``)."""
+OPTIONAL = PROJECT / "tools" / "data" / "node_types_optional.json"
+START_TIMEOUT = 900.0
+"""A cold start of ComfyUI with torch can take minutes on Windows."""
 
 
 def comfyui_ref(root: Path) -> str | None:
@@ -113,18 +129,20 @@ def comfyui_ref(root: Path) -> str | None:
     return ref if result.returncode == 0 and ref else None
 
 
-def take_snapshot(root: Path, base: Path) -> dict[str, Any]:
+def take_snapshot(root: Path, base: Path, optional: bool = False) -> dict[str, Any]:
     """The snapshot as this tool writes it, from a fresh server (Plenio only, no user data) in ``base``."""
     (base / "custom_nodes").mkdir(parents=True)
     copy_package(base / "custom_nodes")
     server = ComfyServer(root, base, node_packs=[PACKAGE_NAME])
-    server.start()
+    server.start(timeout=START_TIMEOUT)
     try:
         info = server.get("/object_info")
         version = server.get("/system_stats")["system"]["comfyui_version"]
     finally:
         server.stop()
     wanted = sorted(set(NATIVE_NODES) | {name for name in info if name.startswith("Plenio")})
+    if optional:
+        wanted = sorted(name for names in OPTIONAL_NODES.values() for name in names)
     missing = [name for name in wanted if name not in info]
     if missing:
         raise SystemExit(f"missing node types: {missing}")
@@ -179,6 +197,13 @@ def snapshot_tag(root: Path, tag: str) -> Path:
 
 def main() -> int:
     root = Path(os.environ["PLENIO_COMFYUI_ROOT"])
+    if "--optional" in sys.argv[1:]:
+        snapshot = take_snapshot(root, Path(tempfile.mkdtemp(prefix="plenio-snapshot-")), optional=True)
+        OPTIONAL.write_text(
+            json.dumps(snapshot, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n"
+        )
+        print(f"wrote {len(snapshot['nodes'])} optional node types to {OPTIONAL.relative_to(PROJECT)}")
+        return 0
     if "--tag" in sys.argv[1:]:
         tag = sys.argv[sys.argv.index("--tag") + 1]
         target = snapshot_tag(root, tag)

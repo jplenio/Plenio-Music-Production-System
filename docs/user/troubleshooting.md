@@ -11,7 +11,7 @@ The System Check (and Plenio Setup) name what needs attention as a finding with 
 | `comfyui.too_old` | ComfyUI is older than 0.41.0 | Update ComfyUI (*Open ComfyUI's releases*) |
 | `gpu.none` | no graphics card was found | YuE2 and MiniMax Music 3 need one; 0 · System Check and 4 · Enhance & Master run on the CPU |
 | `package.missing` | `av`, `PIL` or `scipy` is missing - ComfyUI installs them | Run the copied `pip install` line with ComfyUI's Python, or reinstall ComfyUI's requirements |
-| `engine.unsupported` | this ComfyUI has no nodes for ACE Music v1 Flash (they come with ComfyUI 0.48); the ACE Flash templates cannot run, every other template can | Update ComfyUI (*Open ComfyUI's releases*), or keep using the other templates |
+| `engine.unsupported` | this ComfyUI has no nodes for ACE Music v1 Flash (they come with a ComfyUI newer than 0.48.2); the ACE Flash templates cannot run, every other template can | Update ComfyUI (*Open ComfyUI's releases*), or keep using the other templates |
 | `model.missing` | a template needs a file you do not have (not a fault) | *Download* in Plenio Setup, or place the file as [Models and downloads](models.md) says |
 | `model.incomplete` | a model file has another size than the catalogue's - usually an interrupted download | *Download it again*, or replace the file |
 | `model.misplaced` | a model file is in a folder ComfyUI does not search | Add the copied line to `extra_model_paths.yaml` beside your other folders, or move the file; restart ComfyUI |

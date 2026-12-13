@@ -57,6 +57,7 @@ def test_render_ceiling_stays_in_the_host_range_on_its_step() -> None:
     assert ace.render_ceiling(10_000) == ace.MAX_SECONDS
     assert ace.render_ceiling(0.01) == ace.MIN_SECONDS
     assert ace.render_ceiling(30.03) == 30.04
+    assert ace.SCORE_SLACK > 1.05  # measured nominal lengths: up to +5 % over the planned duration
 
 
 def test_caption_with_tags_or_abc_is_refused() -> None:
@@ -114,8 +115,28 @@ def test_the_score_sheet_checks_score_and_plan_and_takes_the_scores_length() -> 
         check=("score", "plan"),
     )
     assert not [f for f in result.findings if f.severity == "error"]
-    assert any("longer than the brief" in f.message for f in result.findings)
-    assert result.score_seconds == ace.score_ceiling(21 * 60 / 128) == 21.32
+    # the render takes the plan's 40 s (not the brief's 8 s); the score's 21 * 60 / 128 = 9.84 s fit
+    assert not any("would be cut" in f.message for f in result.findings)
+    assert result.score_seconds == 40.0
+
+
+def test_the_render_takes_the_plans_duration_and_warns_when_the_score_is_longer() -> None:
+    from plenio.core import ace_plan
+    from tests.unit.test_ace_plan import ACE_SCORE, PLAN
+
+    short = ace_plan.set_field(PLAN, "duration", 5)
+    assert ace.render_seconds(short, 60) == 5.0
+    assert ace.render_seconds("bpm: 90\n", 60) == 60.0
+    assert ace.render_seconds("not: [valid", None) == ace.DEFAULT_MAX_SECONDS
+    result = ace.validate_documents(
+        {"score": ACE_SCORE, "plan": short},
+        instrumental=False,
+        tokenizer=None,
+        max_seconds=60,
+        check=("score",),
+    )
+    assert any("would be cut" in f.message for f in result.findings)
+    assert result.score_seconds == 5.0
 
 
 def test_an_empty_score_or_plan_is_an_error_in_the_score_sheet() -> None:
