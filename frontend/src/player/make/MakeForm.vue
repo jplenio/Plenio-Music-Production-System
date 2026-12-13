@@ -71,6 +71,12 @@ const groups = computed(() => grouped(templates.value, query.value))
 const vibes = computed(() => [...new Set(templates.value.map((t) => t.group))])
 const chosen = computed<StyleTemplate | null>(() => templates.value.find((t) => t.id === draft.fields.template) ?? null)
 const shownFields = computed(() => LIST_FIELDS.filter((name) => applies(name, draft)))
+/** The music model (2.5): the whole studio chooses where ComfyUI offers more than YuE2; a new take keeps its song's. */
+const engine = ref('yue2')
+const engines = computed(() => props.form.engines ?? [])
+const chosenEngine = computed(() => engines.value.find((e) => e.id === engine.value) ?? null)
+/** Chosen before, no longer offered (ComfyUI changed): said, never replaced. */
+const engineGone = computed(() => engine.value !== 'yue2' && engines.value.length > 0 && !chosenEngine.value)
 const lacking = computed(() => missing(draft))
 const editingNow = computed(() => !!props.editing)
 const isTake = computed(() => draft.again === 'take')
@@ -223,6 +229,7 @@ function start(): void {
     draft.documents = { ...(props.remake?.documents ?? NO_DOCUMENTS), ...(job.documents ?? {}) }
     studioFor(job.kind, job.studio ?? null)
     releaseNow.value = !!job.release_now
+    engine.value = job.engine?.id ?? 'yue2'
     return
   }
   if (props.remake?.start) {
@@ -290,7 +297,7 @@ async function generate(): Promise<void> {
   error.value = ''
   try {
     draft.releaseNow = hearsFirst.value ? releaseNow.value : undefined
-    const body = { ...requestOf(draft, spec.value, original.value), ...counts() }
+    const body = { ...requestOf(draft, spec.value, original.value), ...counts(), ...(full.value && !isTake.value && engine.value !== 'yue2' ? { engine: engine.value } : {}) }
     const job = props.editing ? await props.client.update(props.editing.id, body) : await props.client.create(body)
     if (!props.editing) {
       const choice = { preset: chosenPreset.value, count: count.value, several: several.value, releaseNow: releaseNow.value }
@@ -546,6 +553,14 @@ onBeforeUnmount(() => {
     <p v-else-if="full && form.studio?.unavailable" class="note">Every setting of the studio shows here once ComfyUI runs.</p>
 
     <footer class="go">
+      <div v-if="full && !isTake && engines.length > 1" class="many" role="group" aria-label="Music model">
+        <span class="label">Music model</span>
+        <div class="seg">
+          <button v-for="e in engines" :key="e.id" type="button" :class="{ on: engine === e.id }" @click="engine = e.id">{{ e.name }}</button>
+        </div>
+      </div>
+      <p v-if="full && !isTake && chosenEngine?.credit" class="note credit">Made with {{ chosenEngine.name }} - <a :href="chosenEngine.credit.url" target="_blank" rel="noopener">{{ chosenEngine.credit.name }}</a> ({{ chosenEngine.credit.url.replace('https://', '') }})</p>
+      <p v-if="engineGone" class="hint">This ComfyUI no longer offers the music model chosen before (it needs a ComfyUI newer than 0.48.2 and its model). Choose another one above.</p>
       <div v-if="full && !editingNow" class="many" role="group" aria-label="How many">
         <span class="label">How many</span>
         <div class="seg">
@@ -565,7 +580,7 @@ onBeforeUnmount(() => {
       </label>
       <p v-if="isTake" class="what"><Icon name="refresh" :size="15" /> {{ count > 1 ? `${count} new takes` : 'A new take' }} of {{ draft.base?.title }}{{ changedDocuments ? ' - as changed' : '' }}</p>
       <p v-else-if="summary(draft)" class="what"><Icon name="music" :size="15" /> {{ summary(draft) }}</p>
-      <button type="submit" class="generate" :disabled="sending || uploading || lacking.length > 0 || (status !== null && !status.may)">
+      <button type="submit" class="generate" :disabled="sending || uploading || engineGone || lacking.length > 0 || (status !== null && !status.may)">
         <span class="shine" />
         <Icon :name="editingNow ? 'check' : isTake ? 'refresh' : 'sparkles'" :size="22" />
         {{ sending ? (editingNow ? 'Saving …' : 'Sending …') : editingNow ? 'Save the changes' : isTake ? (count > 1 && full ? `Make ${count} takes` : 'Make the new take') : count > 1 && full ? (several === 'takes' ? `Generate · ${count} takes` : `Generate ${count} songs`) : 'Generate Song' }}

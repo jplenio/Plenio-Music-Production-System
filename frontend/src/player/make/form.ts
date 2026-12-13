@@ -26,6 +26,15 @@ export interface FormData {
   covers: boolean
   /** The whole studio (the admin, the player in your network): the Song API's fields of each template. */
   studio?: StudioForm
+  /** The music models the whole studio may choose (2.5): YuE2, and ACE Music v1 Flash where ComfyUI has it. */
+  engines?: Engine[]
+}
+
+/** A music model a song is made with; ``credit``: the attribution its licence asks for. */
+export interface Engine {
+  id: string
+  name: string
+  credit?: { name: string; url: string }
 }
 
 /** A field of the Song API (``GET /plenio/api/v1/templates/<id>``). */
@@ -117,6 +126,8 @@ export interface Stage {
 export interface MakeJob {
   id: string
   kind: Kind
+  /** The music model it is made with (2.5; a player before it names none: YuE2). */
+  engine?: Engine
   status: 'waiting' | 'sending' | 'queued' | 'running' | 'done' | 'failed' | 'cancelled'
   owner: { kind: string; name: string }
   mine: boolean
@@ -355,6 +366,8 @@ export interface MakeRequest {
   copies?: number
   /** Released at once: its maker does not hear it first. */
   release_now?: boolean
+  /** The music model (the whole studio; none: YuE2). */
+  engine?: string
 }
 
 /** The request for the server: the fields that apply, the recording for a cover; made again from a song, the song
@@ -387,6 +400,7 @@ export function retryRequest(job: MakeJob): MakeRequest {
   if (job.documents && Object.keys(job.documents).length) body.documents = job.documents
   if (job.studio) body.studio = job.studio
   if (job.release_now) body.release_now = true
+  if (job.engine && job.engine.id !== 'yue2') body.engine = job.engine.id
   return body
 }
 

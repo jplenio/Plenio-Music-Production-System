@@ -49,7 +49,12 @@ EXPECTED_FOR_S = 3600.0
 """Where removed songs go, below the library folder they were in; the library does not read it."""
 SKIP_DIRS = {".plenio-player", "__pycache__", ".git", RETIRED_DIR, WAITING_DIR}
 AUDIO_KINDS = ("flac", "mp3", "wav")
-ENGINE_NAMES = {"yue2": "YuE2", "minimax_music3": "MiniMax Music 3", "minimax": "MiniMax Music 3"}
+ENGINE_NAMES = {
+    "yue2": "YuE2",
+    "minimax_music3": "MiniMax Music 3",
+    "minimax": "MiniMax Music 3",
+    "ace_music_flash": "ACE Music v1 Flash",
+}
 RESOURCES = Path(__file__).resolve().parents[2] / "resources"
 SEED_TITLES = {"take seed": "take", "draft seed": "draft", "arrangement seed": "arrangement"}
 log = logging.getLogger("plenio.player")

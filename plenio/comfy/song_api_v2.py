@@ -34,6 +34,7 @@ from ..core.hashing import sha256_text
 from ..core.presets import with_preset
 from ..core.song_api import SongApiError
 from ..core.song_api_doc_v2 import API_VERSION, BASE, openapi_v2
+from ..core.system import ENGINE_NODES, OPTIONAL_ENGINES
 from . import host, routes, setup
 from . import song_api_v1 as v1
 from .shared import template_workflows
@@ -68,19 +69,39 @@ def store() -> JobStore:
         return _store
 
 
+def unsupported_engine(workflow: Any) -> str:
+    """The music model a template needs whose nodes this ComfyUI lacks ('' when it runs here): such a template is
+    not offered, and an order for it is refused - never run with another model."""
+    missing = host.missing_engines()
+    if not missing:
+        return ""
+    types = song_api.node_types(workflow)
+    return next((OPTIONAL_ENGINES[e][0] for e in missing if ENGINE_NODES.get(e) in types), "")
+
+
 def _templates(info: Any) -> dict[str, song_api.Template]:
     return {
         template_id: song_api.load_template(name, workflow, info)
         for template_id, (name, workflow) in song_api.api_templates(template_workflows()).items()
+        if not unsupported_engine(workflow)
     }
 
 
 def _template(template_id: str, info: Any) -> song_api.Template:
     found = song_api.api_templates(template_workflows()).get(template_id)
     if found is None:
-        known = ", ".join(sorted(song_api.api_templates(template_workflows())))
+        known = ", ".join(sorted(_templates(info)))
         raise SongApiError(
             "unknown_template", f"No template {template_id!r}.", hint=f"The templates: {known}.", status=404
+        )
+    engine = unsupported_engine(found[1])
+    if engine:
+        since = next(v[1] for v in OPTIONAL_ENGINES.values() if v[0] == engine)
+        raise SongApiError(
+            "not_supported",
+            f"This ComfyUI has no {engine} nodes; the template {template_id!r} cannot run here.",
+            hint=f"{engine} comes with {since}: update ComfyUI, or choose another template.",
+            status=409,
         )
     return song_api.load_template(found[0], found[1], info)
 

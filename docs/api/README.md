@@ -452,6 +452,7 @@ Every error has the same shape:
 | 403 | `remote_off` | this ComfyUI answers no other computer | |
 | 404 | `unknown_template`, `not_found` | no such template, job, song or file - or another caller's job | |
 | 409 | `needs_review` | an approval of a job that waits at no review stop | read the job |
+| 409 | `not_supported` | the template needs a music model this ComfyUI has no nodes for (the ACE Flash templates need a ComfyUI newer than 0.48.2); such templates are left out of `GET /templates` | update ComfyUI, or choose another template |
 | 413 | `too_large` | an upload over 200 MB | |
 | 415 | `unsupported_media_type` | not JSON, or not an audio file | |
 | 422 | `unknown_template` | `POST /songs/{id}/again`: no template makes the song | |

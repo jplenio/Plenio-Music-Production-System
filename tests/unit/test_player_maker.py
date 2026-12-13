@@ -1288,3 +1288,54 @@ def test_the_guests_hear_the_partys_songs_again_on_their_phones(servers: Any) ->
     # a song made before this party began is not this party's
     hub.publish({"live": True, "playing": True, "played": [{"id": made}]})
     assert call(guest_port, "GET", f"/{token}/api/party")[2]["songs"] == []
+
+
+class AceStudio(FakeStudio):
+    """A ComfyUI that serves the ACE Flash templates (``with_ace``) or not."""
+
+    def __init__(self, with_ace: bool) -> None:
+        super().__init__()
+        self.with_ace = with_ace
+
+    def template(self, template_id: str) -> dict[str, Any]:
+        self._check()
+        if template_id.startswith("ace-") and not self.with_ace:
+            raise StudioError(409, "not_supported", "This ComfyUI has no ACE Music v1 Flash nodes.")
+        return {
+            "id": template_id,
+            "fields": [{"id": "length", "choices": ["short (about 1:30)"]}],
+            "release": [],
+        }
+
+    def briefs(self, kind: str) -> dict[str, Any]:
+        self._check()
+        return {"briefs": [], "values": {}}
+
+
+@pytest.mark.parametrize("with_ace", [True, False])
+def test_the_whole_studio_may_choose_ace_where_comfyui_offers_it(tmp_path: Path, with_ace: bool) -> None:
+    """ACE Music v1 Flash (2.5): offered to the whole studio only, and only where ComfyUI serves its templates; the
+    party's guests keep YuE2. An unavailable choice is refused with what to do - never made with another model."""
+    studio = AceStudio(with_ace)
+    songs = PartySongs(Library([tmp_path]), tmp_path / "state", studio)  # type: ignore[arg-type]
+    songs.configure({"on": True})
+    offered = [e["id"] for e in songs.form(ADMIN)["engines"]]
+    assert offered == (["yue2", "ace_music_flash"] if with_ace else ["yue2"])
+    assert "engines" not in songs.form(GUEST)
+    with pytest.raises(MakerError) as refused:
+        songs.create(GUEST, {"fields": SONG, "engine": "ace_music_flash"})
+    assert refused.value.status == 403
+    if not with_ace:
+        with pytest.raises(MakerError) as missing:
+            songs.create(ADMIN, {"fields": SONG, "engine": "ace_music_flash"})
+        assert missing.value.status == 409 and "newer than 0.48.2" in str(missing.value)
+        return
+    made = songs.create(ADMIN, {"fields": SONG, "engine": "ace_music_flash"})
+    assert made["engine"] == {
+        "id": "ace_music_flash",
+        "name": "ACE Music v1 Flash",
+        "credit": {"name": "ACE Music", "url": "https://acemusic.ai"},
+    }
+    songs.tick()
+    assert studio.sent[0]["template"] == "ace-flash-song"
+    assert songs.create(ADMIN, {"fields": SONG})["engine"]["id"] == "yue2"

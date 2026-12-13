@@ -84,7 +84,24 @@ CREDITS = ("off", "spotlight", "drift")
 large as it begins, at every new section and as it ends, a small badge between; *drift* - the name floats
 across the picture all the way, glowing with the beat."""
 PARTY_ALBUM = re.compile(r"Party-Song \d{4}-\d{2}-\d{2}")
-TEMPLATES = {"song": "yue2-song", "cover": "yue2-cover"}
+ENGINES = {
+    "yue2": ("YuE2", {"song": "yue2-song", "cover": "yue2-cover"}),
+    "ace_music_flash": ("ACE Music v1 Flash", {"song": "ace-flash-song", "cover": "ace-flash-cover"}),
+}
+"""The music models a song can be made with: name and the Song API's templates. YuE2 for everybody; another one only
+for the whole studio (the admin, the player in your network) and only where ComfyUI serves its templates - the party's
+guests keep YuE2 (ACE Music's licence asks for a review before others generate with it)."""
+TEMPLATES = ENGINES["yue2"][1]
+ATTRIBUTION = {"ace_music_flash": {"name": "ACE Music", "url": "https://acemusic.ai"}}
+"""Credited wherever a song is made or played with the model (its licence asks for it)."""
+
+
+def template_of(job: Mapping[str, Any]) -> str:
+    """The Song API template a job runs: its music model's, for its kind."""
+    engine = ENGINES.get(str(job.get("engine") or "yue2"), ENGINES["yue2"])
+    return engine[1][str(job.get("kind") or "song")]
+
+
 SONG_FIELDS = (
     "template",
     "description",
@@ -679,6 +696,9 @@ class PartySongs:
             "documents": dict(DOCUMENT_LIMITS),
         }
         form["covers"] = self._covers(who)
+        engines = form.pop("engines", ["yue2"])
+        if self.full(who):
+            form["engines"] = [self._engine_view(e) for e in engines]
         studio = form.pop("studio_templates", None)
         if self.full(who):
             form["studio"] = (
@@ -706,6 +726,15 @@ class PartySongs:
             briefs = self.studio.briefs("song")
         except (StudioUnavailableError, StudioError):
             return None
+        engines = ["yue2"]
+        for engine, (_name, templates) in ENGINES.items():
+            if engine == "yue2":
+                continue
+            try:
+                self.studio.template(templates["song"])
+            except (StudioUnavailableError, StudioError):
+                continue  # not on this ComfyUI (too old, or the model's nodes missing): not offered
+            engines.append(engine)
 
         def field_of(template: Mapping[str, Any], name: str) -> Mapping[str, Any]:
             found: Mapping[str, Any] = next(
@@ -730,6 +759,7 @@ class PartySongs:
 
         return {
             "source": "studio",
+            "engines": engines,
             "studio_templates": {"song": described(song), "cover": described(cover)},
             "templates": [
                 {"id": b["id"], "name": b["name"], "group": b["group"], "fields": b.get("fields") or {}}
@@ -847,6 +877,7 @@ class PartySongs:
         if kind == "cover" and not self._covers(who):
             raise MakerError("The host lets guests make new songs only, no covers.", 403)
         documents = self._edits(data, kind) if again == "take" else {}
+        engine = self._engine(who, data)
         studio = self._studio_values(who, data, kind)
         takes, copies = self._counts(who, data)
         release_now = bool(data.get("release_now"))
@@ -873,6 +904,8 @@ class PartySongs:
             for number in range(count):
                 job = self._new_job(who, kind, again, base, documents, studio, fields, source)
                 job["release_now"] = release_now
+                if engine != "yue2":
+                    job["engine"] = engine
                 if group:
                     job["group"] = group
                     job["of"] = count if again == "take" or copies > 1 else takes
@@ -883,6 +916,35 @@ class PartySongs:
                 made.append(job)
             self._save()
         return self.view(made[0], who)
+
+    def _engine(self, who: Mapping[str, Any], data: Mapping[str, Any]) -> str:
+        """The music model a request asks for (YuE2 when it names none): another one only for the whole studio,
+        and only where ComfyUI offers it - an unavailable one is refused with what to do, never replaced."""
+        engine = str(data.get("engine") or "yue2")
+        if engine == "yue2":
+            return engine
+        if engine not in ENGINES:
+            raise MakerError(f"engine: one of {', '.join(ENGINES)}.")
+        name = ENGINES[engine][0]
+        if not self.full(who):
+            raise MakerError(f"{name} is for the whole studio (the admin, the player in your network).", 403)
+        offered = (self._form[1] if self._form else None) or self._form_from_studio() or {}
+        if engine not in offered.get("engines", ["yue2"]):
+            raise MakerError(
+                f"{name} is not available on this ComfyUI: it needs a ComfyUI newer than 0.48.2 and its model "
+                "(Plenio Setup). Choose YuE2, or update ComfyUI.",
+                409,
+            )
+        return engine
+
+    @staticmethod
+    def _engine_view(engine: str) -> dict[str, Any]:
+        engine = engine if engine in ENGINES else "yue2"
+        return {
+            "id": engine,
+            "name": ENGINES[engine][0],
+            **({"credit": ATTRIBUTION[engine]} if engine in ATTRIBUTION else {}),
+        }
 
     def _counts(self, who: Mapping[str, Any], data: Mapping[str, Any]) -> tuple[int, int]:
         """How many takes of the song, and how many songs of the form, a request orders: the whole studio up to
@@ -1454,6 +1516,7 @@ class PartySongs:
         out: dict[str, Any] = {
             "id": job["id"],
             "kind": job["kind"],
+            "engine": self._engine_view(str(job.get("engine") or "yue2")),
             "status": job["status"],
             "owner": {"kind": job["owner"].get("kind"), "name": job["owner"].get("name")},
             "mine": mine,
@@ -1689,7 +1752,7 @@ class PartySongs:
                 documents.pop("score", None)  # new words: the notes are planned anew for them
             documents.update(edits)
             request.update(
-                template=str(base.get("template") or TEMPLATES[str(job.get("kind") or "song")]),
+                template=str(base.get("template") or template_of(job)),
                 documents=documents,
                 seeds={k: v for k, v in (base.get("seeds") or {}).items() if k != "take"},
             )
@@ -1705,7 +1768,7 @@ class PartySongs:
                     fields.pop("theme", None)
                 fields["source.audio"] = audio
             fields = {k: v for k, v in fields.items() if v != "" or k in ("description",)}
-            request["template"] = TEMPLATES[str(job.get("kind") or "song")]
+            request["template"] = template_of(job)
         studio = job.get("studio") if job.get("full") else None
         if studio:
             fields.update(studio.get("fields") or {})

@@ -236,6 +236,14 @@ def _group_nodes(workflow: Mapping[str, Any], last: int) -> list[Mapping[str, An
     return found
 
 
+def node_types(workflow: Mapping[str, Any]) -> set[str]:
+    """Every node type of a workflow, inside its subgraph definitions too."""
+    graphs = [workflow, *((workflow.get("definitions") or {}).get("subgraphs") or [])]
+    return {
+        str(node.get("type")) for graph in graphs for node in graph.get("nodes") or [] if node.get("type")
+    }
+
+
 def song_nodes(workflow: Mapping[str, Any]) -> list[Mapping[str, Any]]:
     """The nodes of the song groups (the groups numbered up to the brief's), the brief first, then the others as
     the canvas shows them (group by group, top to bottom)."""

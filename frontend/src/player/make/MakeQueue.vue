@@ -56,6 +56,7 @@ const removeTitle = (job: MakeJob): string =>
         <p class="meta">
           <template v-if="owners">{{ job.owner.name }}{{ job.owner.kind === 'guest' ? '' : ` (${job.owner.kind})` }} · </template>
           ordered {{ timeOfDay(job.created) }}<template v-if="job.result?.title && job.status === 'done'"> · {{ job.label }}</template>
+          <template v-if="job.engine?.credit"> · {{ job.engine.name }} - <a :href="job.engine.credit.url" target="_blank" rel="noopener">{{ job.engine.credit.name }}</a></template>
         </p>
         <div v-if="job.status === 'running'" class="bar" :title="`about ${Math.round(job.estimate / 60)} minutes for this song`"><i :style="{ width: `${progressOf(job, now) * 100}%` }" /></div>
       </div>
