@@ -5,7 +5,7 @@
  */
 
 export const SHEET_STATE_SCHEMA = 'plenio.sheet_state/1'
-export const DOCUMENT_KINDS = ['title', 'style', 'lyrics', 'score', 'artwork_prompt'] as const
+export const DOCUMENT_KINDS = ['title', 'style', 'lyrics', 'score', 'artwork_prompt', 'plan'] as const
 export type DocumentKind = (typeof DOCUMENT_KINDS)[number]
 export type DocState = 'auto' | 'edited' | 'manual'
 

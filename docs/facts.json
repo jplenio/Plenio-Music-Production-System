@@ -1,6 +1,6 @@
 {
  "version": "2.0.4",
- "nodes": 39,
+ "nodes": 41,
  "blueprints": 14,
  "templates": 6,
  "recipes": 6,
@@ -12,9 +12,9 @@
   "all": 99
  },
  "tests": {
-  "python": 1852,
+  "python": 1858,
   "frontend": 789,
-  "all": 2641
+  "all": 2647
  },
  "comfyui": {
   "minimum": "0.41.0",

@@ -1,5 +1,6 @@
 """All Plenio nodes. One module per node (target-architecture section 8)."""
 
+from .ace import PlenioAceRender, PlenioAceScore
 from .arrangement import PlenioApplyArrangement, PlenioComposeArrangement
 from .audio_model import PlenioAudioModelLoader
 from .best_take import PlenioBestTake
@@ -70,6 +71,8 @@ NODES = (
     PlenioSystemCheck,
     PlenioSeed,
     PlenioCreativity,
+    PlenioAceScore,
+    PlenioAceRender,
     # experimental (next release): audio refinement and stems
     PlenioAudioModelLoader,
     PlenioRefine,

@@ -228,7 +228,7 @@ def evaluate_sheet(
     if resolution.conflicts:
         pass  # nothing to validate until the user decides
     elif rules is not None:
-        checked = tuple(k for k in ("style", "lyrics", "score") if k in kinds)
+        checked = tuple(k for k in ("style", "lyrics", "score", "plan") if k in kinds)
         result = rules.validate_documents(
             docs,
             instrumental=instrumental,

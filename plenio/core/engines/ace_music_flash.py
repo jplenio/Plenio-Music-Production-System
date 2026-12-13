@@ -22,7 +22,9 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any, Protocol
 
+from .. import ace_plan
 from .. import lyrics as lyrics_rules
+from .. import score as score_rules
 from ..diagnostics import Finding, error, info, warning
 from ..timefmt import clock as _clock
 
@@ -138,6 +140,36 @@ def render_ceiling(max_seconds: float | None) -> float:
     seconds = float(max_seconds) if max_seconds else DEFAULT_MAX_SECONDS
     seconds = min(max(seconds, MIN_SECONDS), MAX_SECONDS)
     return round(round(seconds / DURATION_STEP) * DURATION_STEP, 2)
+
+
+def score_ceiling(score_seconds: float) -> float:
+    """The duration for an approved score: its length with headroom (x 1.15 + 10 s, as for YuE2), so the music model
+    is not cut before the score ends; it can still end earlier."""
+    return render_ceiling(score_seconds * 1.15 + 10.0)
+
+
+def check_score(score: str, *, instrumental: bool) -> tuple[list[Finding], float | None]:
+    """Findings and the nominal score duration (``None`` without a valid score). ACE renders from an approved
+    score: an empty one is an error (the host would write a score of its own)."""
+    if not score.strip():
+        return [
+            error("No score: the ACE templates render from an approved score; plan one first.", "score")
+        ], None
+    analysis = score_rules.analyze(ace_plan.abc_in(score))
+    if not analysis.ok:
+        return [error(d.message, f"score bar {d.bar}" if d.bar else "score") for d in analysis.errors], None
+    findings: list[Finding] = [
+        warning(d.message, "score") for d in analysis.diagnostics if d.severity == "warning"
+    ]
+    if not analysis.voices["Vocal"]["notes"] and not analysis.voices["Ins"]["notes"]:
+        findings.append(error("The score contains only rests; add notes in the score editor.", "score"))
+    if instrumental and analysis.voices["Vocal"]["notes"]:
+        findings.append(
+            warning(
+                "The song is instrumental, but the score's Vocal voice has notes; ACE may sing them.", "score"
+            )
+        )
+    return findings, analysis.duration_s
 
 
 # --- budget -------------------------------------------------------------------------------------
@@ -318,12 +350,26 @@ def validate_documents(
     sparse: bool = False,
 ) -> Validation:
     """Validate the documents a Song Sheet owns; ``score_seconds`` is the render ceiling (the node's duration)."""
-    caption, lyrics = docs.get("style", ""), docs.get("lyrics", "")
+    caption, lyrics, score = docs.get("style", ""), docs.get("lyrics", ""), docs.get("score", "")
     findings: list[Finding] = []
     if "style" in check:
         findings += check_style(caption, instrumental=instrumental)
     if "lyrics" in check:
         findings += check_lyrics(lyrics, instrumental=instrumental)
+    score_seconds: float | None = None
+    if "score" in check:
+        score_findings, score_seconds = check_score(score, instrumental=instrumental)
+        findings += score_findings
+        if score_seconds and max_seconds and score_seconds > max_seconds:
+            findings.append(
+                warning(
+                    f"The score lasts {_clock(score_seconds)}, longer than the brief's {_clock(max_seconds)}; "
+                    "the render takes the score's length.",
+                    "score",
+                )
+            )
+    if "plan" in check:
+        findings += ace_plan.check_plan(docs.get("plan", ""), score)
     if max_seconds and max_seconds > MAX_SECONDS:
         findings.append(
             warning(
@@ -348,7 +394,8 @@ def validate_documents(
                     "lyrics",
                 )
             )
-    return Validation(tuple(findings), "full", render_ceiling(max_seconds), result)
+    ceiling = score_ceiling(score_seconds) if score_seconds else render_ceiling(max_seconds)
+    return Validation(tuple(findings), "full", ceiling, result)
 
 
 # --- writing guidance ---------------------------------------------------------------------------

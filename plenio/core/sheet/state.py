@@ -20,8 +20,9 @@ from ..hashing import canonical_json
 SHEET_STATE_SCHEMA = "plenio.sheet_state/1"
 _ACCEPTED_SCHEMAS = frozenset({SHEET_STATE_SCHEMA})
 
-DOCUMENT_KINDS: tuple[str, ...] = ("title", "style", "lyrics", "score", "artwork_prompt")
-"""Every document a Song Sheet can own, in display order."""
+DOCUMENT_KINDS: tuple[str, ...] = ("title", "style", "lyrics", "score", "artwork_prompt", "plan")
+"""Every document a Song Sheet can own, in display order. ``plan`` (2.5): ACE Music v1 Flash's YAML plan, owned
+with the score; the other engines have none."""
 
 
 class DocState(str, Enum):

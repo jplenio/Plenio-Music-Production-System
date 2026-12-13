@@ -91,7 +91,8 @@ const TAB_OF: Record<DocumentKind, Tab> = {
   score: 'score',
   style: 'style',
   title: 'details',
-  artwork_prompt: 'details'
+  artwork_prompt: 'details',
+  plan: 'score'
 }
 const TAB_LABELS: Record<Tab, string> = { lyrics: 'Lyrics', score: 'Score', style: 'Style', details: 'Title & artwork' }
 const BASE_LABELS: Record<DocumentKind, string> = {
@@ -99,9 +100,10 @@ const BASE_LABELS: Record<DocumentKind, string> = {
   style: 'Style',
   lyrics: 'Lyrics',
   score: 'Score (ABC)',
-  artwork_prompt: 'Artwork prompt'
+  artwork_prompt: 'Artwork prompt',
+  plan: 'Plan (YAML: what ACE Music reads for tempo, metre, key and caption)'
 }
-const ROWS: Record<DocumentKind, number> = { title: 1, style: 3, lyrics: 16, score: 18, artwork_prompt: 3 }
+const ROWS: Record<DocumentKind, number> = { title: 1, style: 3, lyrics: 16, score: 18, artwork_prompt: 3, plan: 10 }
 
 // The engine names the style document (MiniMax Music 3: a multi-line caption); the editor knows no engines.
 const caption = computed(() => props.payload?.style_label === 'caption')

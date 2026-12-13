@@ -31,7 +31,11 @@ DOC_TOOLTIPS = {
     "lyrics": "Lyrics draft with [Tag] sections.",
     "score": "Score draft (native two-voice ABC).",
     "artwork_prompt": "The cover art prompt draft (for the optional Cover Art block); shown and editable in the sheet.",
+    "plan": "ACE Music v1 Flash's plan (YAML: tempo, metre, key, production caption), owned with the score.",
 }
+OUTPUT_KINDS = DOCUMENT_KINDS[:5]
+"""The documents' outputs in the order of 1.x and 2.0; later documents (``plan``) are added after the other outputs,
+so the slots of saved workflows stay where they were."""
 CONTEXT = ("context_style", "context_lyrics", "context_score")
 EVENT = "plenio.sheet"
 
@@ -125,7 +129,7 @@ class PlenioSongSheet(io.ComfyNode):
             outputs=[
                 *[
                     io.String.Output(display_name=kind, tooltip=f"Final {kind.replace('_', ' ')}.")
-                    for kind in DOCUMENT_KINDS
+                    for kind in OUTPUT_KINDS
                 ],
                 io.Combo.Output(
                     display_name="planning_mode",
@@ -146,6 +150,11 @@ class PlenioSongSheet(io.ComfyNode):
                         "What the YuE2 planner reads: for an instrumental song, a section form for the brief's "
                         "length (never sung - the render keeps [instrumental]); otherwise the lyrics."
                     ),
+                ),
+                io.String.Output(
+                    display_name="plan",
+                    tooltip="Final plan (ACE Music v1 Flash): what the music model reads for tempo, metre, key and "
+                    "caption. Empty for the other engines.",
                 ),
             ],
             hidden=[io.Hidden.unique_id],
@@ -263,7 +272,8 @@ class PlenioSongSheet(io.ComfyNode):
             report.source,
             report.source_id,
         )
-        documents: list[Any] = [evaluation.text(kind) for kind in DOCUMENT_KINDS]
+        documents: list[Any] = [evaluation.text(kind) for kind in OUTPUT_KINDS]
+        plan: Any = evaluation.text("plan")
         final_score = evaluation.text("score") if "score" in evaluation.owned else ""
         tags = score_rules.section_tags(final_score) if final_score.strip() else ""
         derived: list[Any] = [evaluation.planning_mode, evaluation.score_seconds]
@@ -271,7 +281,8 @@ class PlenioSongSheet(io.ComfyNode):
         plan_lyrics: Any = writing.plan_lyrics(final_lyrics or "", brief)
         report_out: Any = report
         if evaluation.waiting_for_approval:
-            documents = [host.execution_blocker(None)] * len(DOCUMENT_KINDS)
+            documents = [host.execution_blocker(None)] * len(OUTPUT_KINDS)
+            plan = host.execution_blocker(None)
             derived = [host.execution_blocker(None)] * 2
             tags = host.execution_blocker(None)
             plan_lyrics = host.execution_blocker(None)
@@ -284,7 +295,7 @@ class PlenioSongSheet(io.ComfyNode):
                 {"status": report.status.value, "markdown": _markdown(evaluation, arrangement)}
             ],
         }
-        return io.NodeOutput(*documents, *derived, report_out, tags, plan_lyrics, ui=ui)
+        return io.NodeOutput(*documents, *derived, report_out, tags, plan_lyrics, plan, ui=ui)
 
 
 def _follow_series(brief: Any, waiting: bool) -> None:

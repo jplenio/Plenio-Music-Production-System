@@ -101,3 +101,25 @@ def test_validation_reports_the_budget() -> None:
     )
     assert result.budget is not None and result.score_seconds == 60.0
     assert "characters" in ace.describe_budget(result.to_dict()["budget"])
+
+
+def test_the_score_sheet_checks_score_and_plan_and_takes_the_scores_length() -> None:
+    from tests.unit.test_ace_plan import ACE_SCORE, PLAN
+
+    result = ace.validate_documents(
+        {"style": "Folk waltz", "lyrics": "[Verse]\nla\n", "score": ACE_SCORE, "plan": PLAN},
+        instrumental=False,
+        tokenizer=None,
+        max_seconds=8,
+        check=("score", "plan"),
+    )
+    assert not [f for f in result.findings if f.severity == "error"]
+    assert any("longer than the brief" in f.message for f in result.findings)
+    assert result.score_seconds == ace.score_ceiling(21 * 60 / 128) == 21.32
+
+
+def test_an_empty_score_or_plan_is_an_error_in_the_score_sheet() -> None:
+    result = ace.validate_documents(
+        {"score": "", "plan": ""}, instrumental=False, tokenizer=None, check=("score", "plan")
+    )
+    assert {f.where for f in result.findings if f.severity == "error"} == {"score", "plan"}
