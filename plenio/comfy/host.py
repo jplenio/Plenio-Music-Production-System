@@ -22,7 +22,7 @@ from .. import __version__
 from ..core.assets import Asset, asset_folder, missing_files
 from ..core.config import CONFIG_FILE_NAME, PlenioConfig
 from ..core.dependencies import probe
-from ..core.engines import EngineInfo, minimax, yue2
+from ..core.engines import EngineInfo, ace_music_flash, minimax, yue2
 from ..core.errors import PlenioError, PlenioModelError, PlenioUserError
 from ..core.models import (
     AUDIO_MODEL_FOLDERS,
@@ -34,7 +34,7 @@ from ..core.models import (
     take_inventory,
     yue2_checkpoint_problem,
 )
-from ..core.system import Device, SystemFacts
+from ..core.system import ENGINE_NODES, Device, SystemFacts
 
 log = logging.getLogger("plenio")
 
@@ -505,6 +505,37 @@ class _MiniMaxTokenizer:
         return len(tokens["minimax_music3"][0])
 
 
+class _AceMusicFlashTokenizer:
+    """Exact ACE Music v1 Flash counts: the music model's tokenizer (its 512/2048-token limits)."""
+
+    def __init__(self, tokenizer: Any):
+        self._tokenizer = tokenizer
+
+    def prompt_tokens(self, text: str) -> int:
+        return len(self._tokenizer.dit.encode(text, add_special_tokens=False).ids)
+
+
+def _ace_music_flash_model(clip: Any, tokenizer: Any) -> dict[str, Any]:
+    import hashlib
+
+    kind = type(tokenizer)
+    data = getattr(tokenizer, "tokenizer_data", {}) or {}
+
+    def digest(key: str) -> str | None:
+        raw = data.get(key)
+        if raw is None:
+            return None
+        raw = raw.cpu().numpy().tobytes() if hasattr(raw, "cpu") else bytes(raw)
+        return hashlib.sha256(raw).hexdigest()
+
+    return {
+        "text_encoder": type(getattr(clip, "cond_stage_model", None)).__name__,
+        "tokenizer": f"{kind.__module__}.{kind.__name__}",
+        "lm_tokenizer_sha256": digest("ace_lm_tokenizer_json"),
+        "dit_tokenizer_sha256": digest("ace_dit_tokenizer_json"),
+    }
+
+
 def detect_engine(clip: Any) -> EngineInfo:
     """Identify the music model behind a CLIP object and return its engine descriptor."""
     import hashlib
@@ -535,12 +566,23 @@ def detect_engine(clip: Any) -> EngineInfo:
             model,
             _MiniMaxTokenizer(tokenizer),
         )
+    if kind.__name__ == "AceMusicFlashTokenizer" and kind.__module__.endswith(
+        "text_encoders.ace_music_flash"
+    ):
+        return EngineInfo(
+            ace_music_flash.ENGINE_ID,
+            ace_music_flash.RULES_VERSION,
+            ace_music_flash.capabilities(),
+            _ace_music_flash_model(clip, tokenizer),
+            _AceMusicFlashTokenizer(tokenizer),
+        )
     detected = f"{kind.__module__}.{kind.__name__}" if tokenizer is not None else "no tokenizer"
     raise PlenioModelError(
         f"The connected model is not a supported music model (text encoder tokenizer: {detected}).",
         hint="Connect the CLIP output of a Plenio Model block: YuE2 (checkpoint yue2_3b_int8_convrot.safetensors, or "
-        "a YuE2 finetune in ComfyUI's format - one file with the music model, its text side and the audio decoder) "
-        "or MiniMax Music 3 (text encoder minimax_music3_text_encoder_pruned_int8_convrot.safetensors, type minimax). "
+        "a YuE2 finetune in ComfyUI's format - one file with the music model, its text side and the audio decoder), "
+        "MiniMax Music 3 (text encoder minimax_music3_text_encoder_pruned_int8_convrot.safetensors, type minimax) "
+        "or ACE Music v1 Flash (checkpoint ace_music_v1_flash_int8_convrot.safetensors, ComfyUI 0.48 or newer). "
         "GGUF files and m-a-p's Transformers layout do not load as a ComfyUI checkpoint.",
     )
 
@@ -1115,7 +1157,15 @@ def system_facts(
         asset_root=str(asset_root(config)),
         asset_folders={asset_id: str(path) for asset_id, path in config.asset_paths.items()},
         disk_free_bytes=_free_bytes(models_directory()),
+        missing_engines=missing_engines(),
     )
+
+
+def missing_engines() -> tuple[str, ...]:
+    """The optional music engines whose nodes this ComfyUI does not have (``core.system.OPTIONAL_ENGINES``)."""
+    import nodes
+
+    return tuple(sorted(e for e, node in ENGINE_NODES.items() if node not in nodes.NODE_CLASS_MAPPINGS))
 
 
 def _free_bytes(folder: Path) -> int | None:

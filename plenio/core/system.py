@@ -70,6 +70,8 @@ class SystemFacts:
     """The YuE2 files of ``models/checkpoints``: file name -> what keeps it from loading (empty: nothing does)."""
     disk_free_bytes: int | None = None
     """Free space on the drive of ComfyUI's models folder (``None``: not measured)."""
+    missing_engines: tuple[str, ...] = ()
+    """Optional music engines whose native nodes this ComfyUI does not have (engine ids, ``OPTIONAL_ENGINES``)."""
 
 
 @dataclass(frozen=True)
@@ -109,6 +111,8 @@ FINDINGS: Mapping[str, str] = {
     "comfyui.too_old": "ComfyUI is older than the oldest version Plenio supports",
     "gpu.none": "no graphics card was found",
     "package.missing": "a package ComfyUI installs itself is missing",
+    "engine.unsupported": "this ComfyUI has no nodes for an optional music model (not a fault: the other templates "
+    "work)",
     "model.missing": "a model file a template needs is not installed (not a fault: Setup offers the download)",
     "model.incomplete": "a model file has another size than the catalogue's (an interrupted download?)",
     "model.misplaced": "a model file is in a folder ComfyUI does not search",
@@ -120,6 +124,13 @@ FINDINGS: Mapping[str, str] = {
     "disk.low": "the models drive has less free space than the missing files need",
 }
 """Every finding id with what it means. The ids are stable: Setup, the API and the troubleshooting guide use them."""
+OPTIONAL_ENGINES: Mapping[str, tuple[str, str, tuple[str, ...]]] = {
+    "ace_music_flash": ("ACE Music v1 Flash", "0.48", ("ace-music-flash",)),
+}
+"""Music engines a supported ComfyUI may lack: engine id -> (name, the first ComfyUI with its nodes, its catalogue
+components). Without the nodes, their files are not offered for download."""
+ENGINE_NODES: Mapping[str, str] = {"ace_music_flash": "TextEncodeAceMusicFlash"}
+"""The node type whose presence says the host has an optional engine."""
 _PIP_NAMES = {"PIL": "pillow"}
 COMFYUI_RELEASES = "https://github.com/Comfy-Org/ComfyUI/releases"
 DISK_SPARE = 2 * GIB
@@ -139,6 +150,8 @@ class Rule:
     basis: str
     writer: str = ""
     """The default writer's Gemma 4 12B file for this row (``plenio.core.llm.gemma``)."""
+    ace: str = ""
+    """ACE Music v1 Flash (optional templates 6-8)."""
 
     def matches(self, vram_gib: float) -> bool:
         return vram_gib >= self.low and (self.high is None or vram_gib < self.high)
@@ -186,6 +199,7 @@ def hardware_rows(
         yue2 = picks("yue2", vram=vram)
         minimax = picks("minimax-dit", "minimax-text-encoder", vram=vram)
         cover = picks("flux2-klein", "flux2-text-encoder", vram=vram)
+        ace = picks("ace-music-flash", vram=vram)
         writer = ""
         if assets is not None and gemma.wanted(vram) in assets:
             asset = assets[gemma.wanted(vram)]
@@ -193,7 +207,7 @@ def hardware_rows(
         if "writer-native" in components:
             native = gemma.native_pick(components["writer-native"], vram, {}, has_12b=True)
             writer += f"{'; ' if writer else ''}without llama.cpp: `{native.file.rsplit('.', 1)[0]}`"
-        chosen = [p.variant for p in (*yue2, *minimax, *cover) if p.variant is not None]
+        chosen = [p.variant for p in (*yue2, *minimax, *cover, *ace) if p.variant is not None]
         measured = bool(chosen) and all(v.basis.startswith("measured") for v in chosen)
         rows.append(
             Rule(
@@ -205,6 +219,7 @@ def hardware_rows(
                 _row_cell(cover) if cover else "",
                 "measured" if measured else "estimate (the catalogue's memory thresholds)",
                 writer,
+                _row_cell(ace) if ace else "",
             )
         )
     return tuple(rows)
@@ -250,6 +265,7 @@ def _recommendations(devices: tuple[Device, ...], rows: tuple[Rule, ...] = ()) -
             "fields on auto take these files (Model Choice decides on the card it runs on; a file you choose wins).",
             f"YuE2: {rule.yue2}.",
             f"MiniMax Music 3: {rule.minimax}.",
+            *([f"ACE Music v1 Flash (optional): {rule.ace}."] if rule.ace else []),
             f"Cover Art (optional): {rule.cover_art}.",
             f"Writer (Gemma 4 12B (auto), the templates' default): {rule.writer}.",
         ]
@@ -360,8 +376,9 @@ def _file_findings(
     gpu = largest_gpu(facts.devices)
     vram = (gpu.total_bytes or 0) / GIB if gpu is not None and gpu.total_bytes else None
     needed = 0
+    unsupported = {c for e in facts.missing_engines if e in OPTIONAL_ENGINES for c in OPTIONAL_ENGINES[e][2]}
     for component in (components or {}).values():
-        if not component.templates:
+        if not component.templates or component.id in unsupported:
             continue
         chosen = pick(component, vram_gib=vram, installed=facts.models)
         if chosen.installed or chosen.variant is None:
@@ -440,6 +457,18 @@ def check_system(
         messages.append(
             f"ComfyUI {facts.comfyui_version} (supported: >= {minimum}), frontend {facts.frontend_version}."
         )
+    for engine in facts.missing_engines:
+        if engine in OPTIONAL_ENGINES:
+            name, since, _ = OPTIONAL_ENGINES[engine]
+            finding(
+                Finding(
+                    "engine.unsupported",
+                    Status.OK,
+                    f"This ComfyUI has no {name} nodes (they come with ComfyUI {since}); its templates cannot run "
+                    "here, every other template can.",
+                    Fix("Open ComfyUI's releases", "open_url", {"url": COMFYUI_RELEASES}),
+                )
+            )
     messages.append(
         f"Plenio {facts.plenio_version}, Python {facts.python_version}, torch {facts.torch_version}, {facts.platform}."
     )
@@ -561,6 +590,7 @@ def check_system(
                 "vram": rule.label,
                 "yue2": rule.yue2,
                 "minimax": rule.minimax,
+                "ace": rule.ace,
                 "cover_art": rule.cover_art,
                 "writer": rule.writer,
                 "basis": rule.basis,
@@ -700,13 +730,13 @@ def to_markdown(report: Report) -> str:
         "What the model fields on auto take on each card, with nothing installed (the model plan; an installed file "
         "that runs is kept).",
         "",
-        "| VRAM | YuE2 | MiniMax Music 3 | Cover Art | Writer (default) | Basis |",
-        "|---|---|---|---|---|---|",
+        "| VRAM | YuE2 | MiniMax Music 3 | ACE Music v1 Flash | Cover Art | Writer (default) | Basis |",
+        "|---|---|---|---|---|---|---|",
     ]
     for rule in report.data.get("rules", []):
         marker = "**this machine** - " if rule["this_machine"] else ""
         lines.append(
-            f"| {marker}{rule['vram']} | {_cell(rule['yue2'])} | {_cell(rule['minimax'])} | "
+            f"| {marker}{rule['vram']} | {_cell(rule['yue2'])} | {_cell(rule['minimax'])} | {_cell(rule.get('ace', ''))} | "
             f"{_cell(rule['cover_art'])} | {_cell(rule.get('writer', ''))} | {_cell(rule['basis'])} |"
         )
     lines += ["", "### Recommendations"]

@@ -36,6 +36,13 @@ KINDS: dict[str, dict[str, Any]] = {
         "vae.decoder.conv.weight",
         "text_encoders.yue2_tokenizer_json",
     ),
+    "ace-music-flash-checkpoint": tensors(
+        "model.diffusion_model.layers.0.weight",
+        "vae.decoder_stream.0.weight",
+        "text_encoders.lm.layers.0.weight",
+        "text_encoders.prompt_encoder.layers.0.weight",
+        "text_encoders.lyrics_encoder.layers.0.weight",
+    ),
     "yue2-text-lora": tensors(
         "text_encoders.model.layers.0.mlp.down_proj.lora_down.weight",
         "text_encoders.model.layers.0.mlp.down_proj.lora_up.weight",
@@ -72,6 +79,12 @@ NEAR_MISSES: dict[str, dict[str, Any]] = {
     "gemma4-text": tensors(*layers(2), model__embed_tokens__weight=[256000, 2304]),
     # m-a-p's Transformers layout of YuE2
     "yue2-checkpoint": tensors(*layers(2), "lm_head.weight"),
+    # a YuE2 checkpoint: music model and decoder, but YuE2's text side
+    "ace-music-flash-checkpoint": tensors(
+        "model.diffusion_model.layers.0.weight",
+        "vae.decoder.conv.weight",
+        "text_encoders.yue2_tokenizer_json",
+    ),
 }
 
 

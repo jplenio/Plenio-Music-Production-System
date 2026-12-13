@@ -37,6 +37,17 @@ The list below is the model catalogue Plenio's templates are built from (`resour
 | `pytorch_model.bin` (UniverSR) | `audio_sr` | 229 MB | CC BY 4.0 (weights); MIT (code) | **optional**: HQ 2 · Regenerate Highs, with the HQ Mastering switch on |
 | FLUX.2 Klein files (below) | | 16.1 GB | Apache-2.0 | Cover Art (on; the *Cover Art* card switches it off) |
 
+### 6-8 · ACE Flash · Song, Cover and DAW
+
+| File | Folder | Size | Licence | |
+|---|---|---|---|---|
+| `ace_music_v1_flash_int8_convrot.safetensors` | `checkpoints` | 6.9 GB | ACE Music v1 Flash Community License ([ACE Music](https://acemusic.ai)) | needed: plan, score and music in one file |
+| Gemma 4 12B, a GGUF ([the writer](#the-writer-gemma-4-12b)) | `LLM` | 9.8 or 6.7 GB | Apache-2.0 | needed: one already on your computer, else fetched by Plenio for your graphics card |
+| `sheetsage2_bf16.safetensors` | `audio_encoders` | 1.4 GB | CC BY-NC 4.0 | Cover only (score transcription) |
+
+The ACE templates are optional: without the checkpoint, every other template works as before. A ComfyUI
+without the ACE Music nodes (older than 0.48) shows these templates as not supported by this ComfyUI.
+
 ### Audio HQ 2 (UniverSR), in the Master block of templates 1-5
 
 | File | Folder | Size | Licence |

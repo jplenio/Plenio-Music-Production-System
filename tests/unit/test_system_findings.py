@@ -145,6 +145,17 @@ def test_config_error() -> None:
     assert "unknown settings" in item["text"]
 
 
+def test_a_host_without_ace_nodes_is_its_own_finding_and_offers_no_ace_download() -> None:
+    without = {f: s for f, s in EVERY_DEFAULT.items() if not f.startswith("ace_music")}
+    report = check(models=without, missing_engines=("ace_music_flash",))
+    (item,) = found(report, "engine.unsupported")
+    assert item["severity"] == "ok" and "0.48" in item["text"]
+    assert not [m for m in found(report, "model.missing") if "ace_music" in m["text"]]
+    # with the nodes, a missing ACE checkpoint is an ordinary missing file - when a template needs it
+    plain = check(models=without)
+    assert not found(plain, "engine.unsupported")
+
+
 def test_disk_low_counts_the_missing_files() -> None:
     installed = {f: s for f, s in EVERY_DEFAULT.items() if "minimax" not in f}
     report = check(models=installed, disk_free_bytes=3 * GIB)

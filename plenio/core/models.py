@@ -407,6 +407,8 @@ def _yue2_checkpoint(header: Header) -> str | None:
     tokenizer = any(key.endswith("yue2_tokenizer_json") for key in header)
     if music and decoder and tokenizer:
         return None
+    if _starts(header, "text_encoders.lm.") and _starts(header, "text_encoders.lyrics_encoder."):
+        return "an ACE Music v1 Flash checkpoint, not YuE2: use it in an ACE Flash template"
     if not music and any(key.startswith("model.layers.") or key == "lm_head.weight" for key in header):
         return (
             "in m-a-p's Transformers layout, which ComfyUI does not load: take the file made for ComfyUI (a "
@@ -421,6 +423,24 @@ def _yue2_checkpoint(header: Header) -> str | None:
         )
         if not there
     ]
+    return f"without {', '.join(missing)}: Load Checkpoint needs them all in one file"
+
+
+def _ace_music_flash_checkpoint(header: Header) -> str | None:
+    """ACE Music v1 Flash in ComfyUI's format: the music model, the audio decoder and its three text towers (the
+    language model that plans and writes the score, the prompt and the lyrics encoders) in one file."""
+    parts = (
+        ("the music model", _starts(header, "model.diffusion_model.")),
+        ("the audio decoder", _starts(header, "vae.")),
+        ("the language model", _starts(header, "text_encoders.lm.")),
+        ("the prompt encoder", _starts(header, "text_encoders.prompt_encoder.")),
+        ("the lyrics encoder", _starts(header, "text_encoders.lyrics_encoder.")),
+    )
+    missing = [part for part, there in parts if not there]
+    if not missing:
+        return None
+    if any(key.endswith("yue2_tokenizer_json") for key in header):
+        return "a YuE2 checkpoint, not ACE Music v1 Flash"
     return f"without {', '.join(missing)}: Load Checkpoint needs them all in one file"
 
 
@@ -546,6 +566,7 @@ def _gemma4(header: Header) -> str | None:
 
 SNIFFERS: Mapping[str, Callable[[Header], str | None]] = {
     "yue2-checkpoint": _yue2_checkpoint,
+    "ace-music-flash-checkpoint": _ace_music_flash_checkpoint,
     "yue2-text-lora": _yue2_text_lora,
     "sheetsage": _sheetsage,
     "minimax-dit": _minimax_dit,

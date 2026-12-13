@@ -180,7 +180,7 @@ def test_duplicates_ranks_and_the_schema_are_refused() -> None:
 
 
 def test_the_shipped_catalogue_is_pinned_hashed_and_ranked() -> None:
-    assert len(COMPONENTS) == 12 and len(CATALOGUE) == 18
+    assert len(COMPONENTS) == 13 and len(CATALOGUE) == 19
     for found in COMPONENTS.values():
         for item in found.variants:
             hub = item.hub

@@ -297,6 +297,30 @@ templates = ["3 · MiniMax · Song"]
   basis = "estimate (the hardware table of 1.6)"
 
 [[component]]
+id = "ace-music-flash"
+title = "ACE Music v1 Flash music model"
+folder = "checkpoints"
+loader = { node = "CheckpointLoaderSimple", input = "ckpt_name" }
+accepts = "ace-music-flash-checkpoint"
+templates = []
+
+  [[component.variant]]
+  id = "ace-music-v1-flash-int8"
+  file = "ace_music_v1_flash_int8_convrot.safetensors"
+  url = "https://huggingface.co/Comfy-Org/ACE-Music-V1-Flash/resolve/2af5ac7828712fb1cffb6aece3b57726e5cb9e3d/checkpoints/ace_music_v1_flash_int8_convrot.safetensors"
+  bytes = 6916029163
+  sha256 = "488199ccb20e60b094a89b4f0a1e3a1d490a474e82eafe81ccb7c8baaa7fa71f"
+  licence = "ACE Music v1 Flash Community License"
+  role = "ACE Music v1 Flash music model (int8): plan, score and music in one file"
+  default = true
+  gated = false
+  quality = 2
+  speed = 3
+  vram_min_gib = 8.0
+  vram_full_gib = 12.0
+  basis = "runs on 16 GB (rendered 2026-12, RTX 5060 Ti); the thresholds: estimate"
+
+[[component]]
 id = "flux2-klein"
 title = "FLUX.2 Klein image model (cover art)"
 folder = "diffusion_models"
