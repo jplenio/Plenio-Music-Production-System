@@ -2035,7 +2035,7 @@ def ace_plan() -> Blueprint:
                 "FLOAT",
                 [(plan, "duration")],
                 label="seconds",
-                tooltip="The brief's length: the plan's duration, and so the take's.",
+                tooltip="The brief's target length: the plan's duration, and so the take's.",
             ),
             BlueprintInput(
                 "seed",
@@ -2502,6 +2502,8 @@ def models_note_text(template: str) -> str:
             "4 · Enhance & Master",
             "5 · YuE2 · DAW",
             "6 · ACE Flash · Song",
+            "7 · ACE Flash · Cover",
+            "8 · ACE Flash · DAW",
         ):
             files = [m.file for m in catalogue if name in m.templates]
             rows.append(f"| {name} | {', '.join(f'`{f}`' for f in files)} |")
@@ -3587,6 +3589,236 @@ def yue2_cover(bp: dict[str, Blueprint]) -> tuple[Graph, App]:
     return g, App(inputs, [takes_preview, preview, export])
 
 
+ABOUT_ACE_COVER = f"""# 7 · ACE Flash · Cover
+
+**Source -> Transcribe Score -> Arrange -> Song Sheet · Score -> lyrics (ASR, writer or section tags) -> Song Sheet · Text -> ACE Score (plan from the score) -> ACE Flash Render -> Master -> Export**
+
+1. Load the **source** recording (upload in *Load Audio*; up to 5:00 - trim longer songs with the optional *Excerpt* node).
+2. In **Cover Brief** choose the **mode**, the target style and what happens to the vocals (*original lyrics*, *instrumental* or *new lyrics*); *harmony* keeps or replaces the original chords.
+3. Press **Run**: SheetSage2 transcribes the source (once; later runs reuse it). With *new cover every run* the run goes on to the export.
+4. With *one cover, stop to review* the run **stops at Song Sheet · Score** (check the score, *Approve*), then at **Song Sheet · Text** (check the lyrics and the caption, *Approve*).
+5. Run again to render: **ACE Music v1 Flash** performs the approved score. Its **plan** (tempo, metre, key, caption, duration) is written from the approved score's header, the approved caption and the score's length - nothing ACE reads is planned anew.
+
+**Original lyrics** are what *Transcribe Lyrics* hears in the source (Qwen3-ASR), placed into the score's sections and checked by **Fix Misheard Words**; your text always wins.
+
+{CREATIVE_COVER_TEXT}
+
+{WRITER_TEXT}
+
+{STATUS_TEXT}
+
+**Creativity** (the brief's slider) shapes the writer here; ACE renders with its native sampling.
+
+{FIDELITY_TEXT}
+
+{SEEDS_TEXT}
+
+{FINISH_TEXT}
+
+{COVER_TEXT}
+
+{STEMS_TEXT}
+
+{HQ_TEXT}
+
+**Models:** every file, its folder and the files for a smaller or larger graphics card are in the note *Models · what goes where* on the left. ACE Music v1 Flash needs a ComfyUI newer than 0.48.2. SheetSage2 is **CC BY-NC 4.0 (non-commercial)**; ACE Music v1 Flash: **ACE Music v1 Flash Community License**; [ACE Music](https://acemusic.ai).
+"""
+
+
+def ace_cover(bp: dict[str, Blueprint]) -> tuple[Graph, App]:
+    g = Graph()
+    g.extra["plenio_api"] = {"id": "ace-flash-cover", "kind": "cover"}  # API v2
+    about_note(g, ABOUT_ACE_COVER, height=1300)
+    source = g.add("LoadAudio", (0, COLUMN_ONE_Y), size=(360, 140), title="Source recording")
+    excerpt = g.add(
+        "TrimAudioDuration",
+        (0, COLUMN_ONE_Y + 230),
+        size=(360, 110),
+        mode=4,
+        title="Excerpt (optional)",
+        widgets={"start_index": 0.0, "duration": 120.0},
+    )
+    brief = g.add(
+        "PlenioCoverBrief",
+        (COVER_BRIEF_X, 0),
+        size=(
+            BRIEF_WIDTH,
+            640 + CREATIVITY_ROW + COVER_FIELD_ROWS * SLOT_HEIGHT + SUMMARY_ROOM + COVER_TEXT_ROOM,
+        ),  # + field outputs
+        widgets={
+            "mode": "new cover every run",
+            "template": "pop/dance-pop-vocal",
+            "vocals": "original lyrics",
+            "vocals.language": "",
+            "harmony": "keep original chords",
+            **template_widgets("pop/dance-pop-vocal", "original lyrics"),
+        },
+    )
+    model_node = g.add_subgraph(bp["ace_model"], (0, 1700), size=MODEL_BLOCK_SIZE)
+    dx = COVER_BRIEF_X
+    transcribe = g.add_subgraph(bp["transcribe"], (460 + dx, 0), size=(340, 160))
+    tools = g.add(
+        "PlenioScoreTools",
+        (460 + dx, 220),
+        size=(340, 120 + SUMMARY_ROOM),
+        widgets={"operation": "prepare from brief"},
+    )
+    score_sheet = song_sheet(g, (880 + dx, 0), "Song Sheet · Score", "score")
+    arrange_node = g.add_subgraph(bp["arrange"], (460 + dx, 650), size=(WRITER_WIDTH, 260), title="Arrange")
+    arrangement = arrangement_seed(g, arrange_node, (460 + dx, 960), keep=False)
+    asr = g.add(
+        "PlenioTranscribeLyrics",
+        (1380 + dx, 0),
+        size=(340, 200 + SUMMARY_ROOM),
+        title="Transcribe Lyrics",
+        labels={"language": "source language (original lyrics: Cover Brief)"},
+    )
+    write = g.add_subgraph(bp["write"], (1380 + dx, 360), size=(WRITER_WIDTH, 260))
+    draft = draft_seed(g, write, (1380 + dx, 680), keep=False)
+    writer = writer_model(g, (0, WRITER_Y))
+    heard = g.add_subgraph(
+        bp["heard_check"], (1380 + dx, 960), size=(WRITER_WIDTH, 170), title="Fix Misheard Words"
+    )
+    source_switch = g.add("ComfySwitchNode", (1800 + dx, 0), size=(260, 90), title="Original or new lyrics")
+    tags_switch = g.add(
+        "ComfySwitchNode", (1800 + dx, 165), size=(260, 90), title="Instrumental: section tags"
+    )
+    text_sheet = song_sheet(g, (2135 + dx, 0), "Song Sheet · Text")
+    seed = take_seed(g, (2620 + dx, 0))
+    # the plan is written from the approved documents (score header, caption, the score's length): the score
+    # sheet comes before the text sheet here, so the plan cannot be reviewed with the score
+    ace_score = g.add(
+        "PlenioAceScore", (2620 + dx, 230), size=(320, 140 + SUMMARY_ROOM), title="ACE Score · plan"
+    )
+    render = g.add_subgraph(bp["ace_render"], (2620 + dx, 480), size=(320, 330))
+    check_lyrics = g.add(
+        "PlenioTranscribeLyrics",
+        (3000 + dx, 480),
+        size=(340, 200 + SUMMARY_ROOM),
+        mode=4,
+        title="Check sung lyrics (optional)",
+    )
+
+    g.link(source, "AUDIO", excerpt, "audio")
+    g.link(source, "AUDIO", brief, "source")
+    g.link(excerpt, "AUDIO", transcribe, "audio")
+    g.link(transcribe, "score", tools, "score")
+    g.link(brief, "brief", tools, "brief")
+    g.link(writer, "model", write, "model")
+    g.link(writer, "model", arrange_node, "model")
+    g.link(tools, "score", arrange_node, "score")
+    g.link(brief, "brief", arrange_node, "brief")
+    g.link(brief, "song_seed", arrange_node, "song_seed")
+    g.link(model_node, "engine", arrange_node, "engine")
+    g.link(arrange_node, "score", score_sheet, "score")
+    g.link(arrange_node, "report", score_sheet, "arrangement")
+    g.link(transcribe, "timeline", score_sheet, "timeline")
+    g.link(excerpt, "AUDIO", score_sheet, "reference_audio")
+    g.link(brief, "brief", score_sheet, "brief")
+    g.link(model_node, "engine", score_sheet, "engine")
+    g.link(excerpt, "AUDIO", asr, "audio")
+    g.link(score_sheet, "score", asr, "score")
+    g.link(transcribe, "timeline", asr, "timeline")
+    g.link(brief, "brief", asr, "brief")
+    g.link(brief, "brief", write, "brief")
+    g.link(brief, "song_seed", write, "song_seed")
+    g.link(model_node, "engine", write, "engine")
+    g.link(score_sheet, "score", write, "score")
+    g.link(asr, "language", write, "language")
+    g.link(asr, "lyrics", write, "reference_lyrics")
+    g.link(asr, "lyrics", heard, "lyrics")
+    g.link(asr, "report", heard, "report")
+    g.link(brief, "brief", heard, "brief")
+    g.link(asr, "language", heard, "language")
+    g.link(writer, "model", heard, "model")
+    g.link(brief, "use_source_lyrics", source_switch, "switch")
+    g.link(heard, "lyrics", source_switch, "on_true")
+    g.link(write, "lyrics", source_switch, "on_false")
+    g.link(brief, "instrumental", tags_switch, "switch")
+    g.link(score_sheet, "section_tags", tags_switch, "on_true")
+    g.link(source_switch, "output", tags_switch, "on_false")
+    for kind in ("title", "style", "artwork_prompt"):
+        g.link(write, kind, text_sheet, kind)
+    g.link(tags_switch, "output", text_sheet, "lyrics")
+    g.link(score_sheet, "score", text_sheet, "context_score")
+    g.link(transcribe, "timeline", text_sheet, "timeline")
+    g.link(brief, "brief", text_sheet, "brief")
+    g.link(model_node, "engine", text_sheet, "engine")
+    g.link(score_sheet, "score", ace_score, "abc")
+    g.link(text_sheet, "style", ace_score, "caption")
+    for source_node, name in ((model_node, "MODEL"), (model_node, "CLIP"), (model_node, "VAE")):
+        g.link(source_node, name, render, name.lower())
+    g.link(model_node, "engine", render, "engine")
+    g.link(score_sheet, "score", render, "score")
+    g.link(ace_score, "plan", render, "plan")
+    g.link(text_sheet, "style", render, "caption")
+    g.link(text_sheet, "lyrics", render, "lyrics")
+    g.link(score_sheet, "score_seconds", render, "max_seconds")
+    g.link(seed, "seed", render, "seed")
+    best = best_take(
+        g, (2620 + dx, 870), take=(render, "AUDIO"), render=render, lyrics=(text_sheet, "lyrics"), brief=brief
+    )
+    g.link(best, "audio", check_lyrics, "audio")
+    g.link(text_sheet, "lyrics", check_lyrics, "expected_lyrics")
+    master_block, preview, export = finish(
+        g,
+        bp,
+        3880 + dx,
+        audio=(best, "audio"),
+        title=(text_sheet, "title"),
+        artwork=(text_sheet, "artwork_prompt"),
+        reports=[
+            (score_sheet, "report"),
+            (text_sheet, "report"),
+            (transcribe, "report"),
+            (check_lyrics, "report"),
+            (heard, "report"),
+            (best, "report"),
+        ],
+        group="7 · FINISH",
+        sheet_music="PDF (A4)",
+        export_size=(380, 584 + SUMMARY_ROOM),
+        brief=brief,
+    )
+    sung_pitch = g.add(
+        "PlenioSungPitch",
+        (460 + dx, 480),
+        size=(WRITER_WIDTH, 106),
+        title="Sung Pitch (for the editor)",
+        widgets={"separation": SEPARATION_MODEL},
+        properties=model(SEPARATION_MODEL),
+    )
+    g.link(excerpt, "AUDIO", text_sheet, "reference_audio")
+    g.link(excerpt, "AUDIO", sung_pitch, "audio")
+    g.link(sung_pitch, "sung_pitch", score_sheet, "sung_pitch")
+    g.link(sung_pitch, "sung_pitch", text_sheet, "sung_pitch")
+    g.link(sung_pitch, "vocals", asr, "vocals")
+    switch = hq_switch(g, master_block)
+    preset = preset_field(g)
+    g.group("1 · SOURCE", [switch, writer, preset, source, excerpt])
+    g.group("2 · COVER", [brief])
+    g.group("3 · SCORE", [transcribe, tools, score_sheet, sung_pitch, arrange_node, arrangement])
+    g.group("4 · LYRICS", [asr, heard, write, draft, source_switch, tags_switch])
+    g.group("5 · TEXT", [text_sheet])
+    g.group("6 · RENDER", [seed, ace_score, render, best, check_lyrics])
+    g.group("MUSIC MODEL", [model_node], color=MODEL_GROUP)
+    make_room(g, brief, CREATIVITY_ROW + COVER_FIELD_ROWS * SLOT_HEIGHT)
+    g.align()
+    cover_over(g, "6 · RENDER")
+    controls = ["mode", "template", "description", "genre", "mood", "vocals"]
+    controls += ["vocals.language", "vocals.voice", "harmony", "arrangement", "song_flow_closeness"]
+    controls += ["lyrics_closeness", "creativity", "lyrics_fidelity", "original_notes"]
+    inputs = [
+        (source, "audio"),
+        (switch, "hq_mastering"),
+        (writer, "model"),
+        *[(brief, name) for name in controls],
+    ]
+    inputs += [(node, name) for node in (seed, draft, arrangement) for name in SEED_CONTROLS]
+    inputs += [(score_sheet, "sheet_state"), (text_sheet, "sheet_state")]
+    return g, App(inputs, [preview, export])
+
+
 ABOUT_MINIMAX = f"""# 3 · MiniMax · Song
 
 **Brief -> Write Song -> Song Sheet -> MiniMax Render -> Master (Audio HQ, EQ, loudness) -> Export**
@@ -3700,7 +3932,7 @@ ABOUT_ACE = f"""# 6 · ACE Flash · Song
 {SONG_MODES_TEXT.format(sheets="s")}
 3. Press **Run**. The writer model drafts title, caption, lyrics and an artwork prompt; **ACE Music v1 Flash** plans the song - a **score** (melody and chords, the same two voices as YuE2's) and a short **plan** (tempo, metre, key, caption, duration) - and renders exactly that score and plan.
 
-**Inspect and edit:** *Song Sheet · Text* holds caption and lyrics; *Song Sheet · Score* holds the score and, in its *plan* field, the plan. ACE plays the score as approved and reads tempo, metre and key **from the plan**: when you change them in the score, switch on *plan follows score* in the render block (the sheet notes where plan and score differ). The take lasts the plan's **duration** - raise it when you lengthen the score. Caption and lyrics must fit ACE's limits (4 096 characters for the planner, 2 048 tokens of lyrics); the sheets count them and stop before the render instead of letting the end be dropped.
+**Inspect and edit:** *Song Sheet · Text* holds caption and lyrics; *Song Sheet · Score* holds the score and, in its *plan* field, the plan. ACE plays the score as approved and reads tempo, metre and key **from the plan**: when you change them in the score, switch on *plan follows score* in the render block (the sheet notes where plan and score differ). The take lasts at most the plan's **duration** (ACE can end earlier) - raise it when you lengthen the score. Caption and lyrics must fit ACE's limits (4 096 characters for the planner, 2 048 tokens of lyrics); the sheets count them and stop before the render instead of letting the end be dropped.
 
 {STATUS_TEXT}
 
@@ -3765,7 +3997,7 @@ def ace_song(bp: dict[str, Blueprint]) -> tuple[Graph, App]:
     g.link(model_node, "engine", text_sheet, "engine")
     g.link(model_node, "CLIP", plan, "clip")
     g.link(brief, "song_seed", plan, "song_seed")
-    g.link(brief, "max_seconds", plan, "duration")
+    g.link(brief, "target_seconds", plan, "duration")
     g.link(text_sheet, "style", plan, "caption")
     g.link(text_sheet, "plan_lyrics", plan, "lyrics")
     g.link(plan, "score", score_sheet, "score")
@@ -3967,6 +4199,158 @@ def yue2_daw(bp: dict[str, Blueprint]) -> tuple[Graph, App]:
     g.align()
     cover_over(g, "5 · RENDER")
     yue2_loras(g, model_node)
+    return g, song_app(
+        brief, seed, draft, [text_sheet, score_sheet], preview, export, writer=writer, hq_mastering=switch
+    )
+
+
+ABOUT_ACE_DAW = f"""# 8 · ACE Flash · DAW
+
+**Brief -> Write Song -> Song Sheet · Text -> Score Tools (new score from brief) -> ACE Score (plan from the score) -> Song Sheet · DAW -> ACE Flash Render -> Master -> Export**
+
+Write the song yourself and let **ACE Music v1 Flash** perform it: the lyrics come from the writer (or from you), the **score** is yours. ACE reads the same two voices and chord symbols as YuE2:
+
+- **Vocal** -> `V: Vocal` - the sung melody, one voice.
+- **Instrument** -> `V: Ins` - the instrumental melody, one voice.
+- **Chords** -> the chord symbols over the Vocal voice.
+- **Guide** -> **not sent to ACE**: your own notes for playback and for MIDI export.
+
+How to work:
+
+1. In **Song Brief** describe the song (genre, mood, length, tempo, key, meter). *one song, stop to review* is the default.
+2. Press **Run**. The writer drafts title, caption and lyrics; *Score Tools* builds an **empty score** from the brief, and *ACE Score* writes the **plan** ACE reads (tempo, metre, key, caption, duration) from it.
+3. The run **stops at Song Sheet · DAW**. Compose in the piano roll (or import a MIDI file), set chords, name the sections, correct the lyrics in *Song Sheet · Text*. **Approve** both sheets.
+4. Run again: ACE renders **exactly the score you approved**. *plan follows score* is on here, so a tempo, metre or key you changed in the score reaches the plan; the take lasts at most the plan's **duration** (raise it in the plan field when your score grows longer - the sheet warns).
+
+**Empty score:** a score of rests stops the render - ACE would otherwise write a score of its own (the Song Sheet says so).
+
+{WRITER_TEXT}
+
+{STATUS_TEXT}
+
+**Creativity** (the brief's slider) shapes the writer here; ACE renders with its native sampling.
+
+{FIDELITY_TEXT}
+
+{SEEDS_TEXT}
+
+{FINISH_TEXT}
+
+{COVER_TEXT}
+
+{STEMS_TEXT}
+
+{HQ_TEXT}
+
+**Models:** every file, its folder and the files for a smaller or larger graphics card are in the note *Models · what goes where* on the left. ACE Music v1 Flash needs a ComfyUI newer than 0.48.2. Weights: **ACE Music v1 Flash Community License**; [ACE Music](https://acemusic.ai).
+"""
+
+
+def ace_daw(bp: dict[str, Blueprint]) -> tuple[Graph, App]:
+    g = Graph()
+    g.extra["plenio_api"] = {"id": "ace-flash-daw", "kind": "song"}  # API v2
+    about_note(g, ABOUT_ACE_DAW, height=1300)
+    brief = g.add(
+        "PlenioSongBrief",
+        (0, COLUMN_ONE_Y),
+        size=(
+            BRIEF_WIDTH,
+            690 + CREATIVITY_ROW + LYRICS_ROOM + SONG_FIELD_ROWS * SLOT_HEIGHT + SUMMARY_ROOM,
+        ),  # + field outputs
+        widgets={
+            "mode": "one song, stop to review",
+            "template": "pop/singer-songwriter-acoustic-vocal",
+            "length": "short (about 1:30)",
+            "vocals": "sung",
+            **template_widgets("pop/singer-songwriter-acoustic-vocal"),
+        },
+    )
+    model_node = g.add_subgraph(bp["ace_model"], (0, COLUMN_ONE_Y + 940), size=MODEL_BLOCK_SIZE)
+    write = g.add_subgraph(bp["write"], (460, 0), size=(WRITER_WIDTH, 220))
+    draft = draft_seed(g, write, (460, 280), keep=True)
+    writer = writer_model(g, (0, WRITER_Y))
+    text_sheet = song_sheet(g, (900, 0), "Song Sheet · Text")
+    tools = g.add(
+        "PlenioScoreTools",
+        (1400, 0),
+        size=(340, 130 + SUMMARY_ROOM),
+        title="Score Tools · new score from brief",
+        widgets={"operation": "new score from brief"},
+    )
+    ace_score = g.add("PlenioAceScore", (1400, 330), size=(340, 140 + SUMMARY_ROOM), title="ACE Score · plan")
+    # always stops for review, as the YuE2 DAW template: the score starts as rests and is composed there
+    score_sheet = g.add(
+        "PlenioSongSheet",
+        (1820, 0),
+        size=SHEET_SIZE,
+        title="Song Sheet · DAW",
+        widgets={"review": "stop for review"},
+        labels={"sheet_state": "Song Sheet · DAW"},
+        properties={"plenio_editor_layout": "daw"},
+    )
+    score_sheet.color, score_sheet.bgcolor = SHEET_LOOKS["daw"]
+    seed = take_seed(g, (2320, 0))
+    render = g.add_subgraph(
+        bp["ace_render"],
+        (2320, 230),
+        size=(320, 330),
+        widgets={"plan_follows_score": True, "caption_from": "the sheet's caption"},
+    )
+    g.link(brief, "brief", write, "brief")
+    g.link(brief, "song_seed", write, "song_seed")
+    g.link(model_node, "engine", write, "engine")
+    g.link(writer, "model", write, "model")
+    for kind in ("title", "style", "lyrics", "artwork_prompt"):
+        g.link(write, kind, text_sheet, kind)
+    g.link(brief, "brief", text_sheet, "brief")
+    g.link(model_node, "engine", text_sheet, "engine")
+    g.link(brief, "brief", tools, "brief")
+    g.link(tools, "score", ace_score, "abc")
+    g.link(text_sheet, "style", ace_score, "caption")
+    g.link(brief, "target_seconds", ace_score, "seconds")
+    g.link(ace_score, "score", score_sheet, "score")
+    g.link(ace_score, "plan", score_sheet, "plan")
+    g.link(text_sheet, "style", score_sheet, "context_style")
+    g.link(text_sheet, "lyrics", score_sheet, "context_lyrics")
+    g.link(brief, "brief", score_sheet, "brief")
+    g.link(model_node, "engine", score_sheet, "engine")
+    for source, name in ((model_node, "MODEL"), (model_node, "CLIP"), (model_node, "VAE")):
+        g.link(source, name, render, name.lower())
+    g.link(model_node, "engine", render, "engine")
+    g.link(score_sheet, "score", render, "score")
+    g.link(score_sheet, "plan", render, "plan")
+    g.link(text_sheet, "style", render, "caption")
+    g.link(text_sheet, "lyrics", render, "lyrics")
+    g.link(score_sheet, "score_seconds", render, "max_seconds")
+    g.link(seed, "seed", render, "seed")
+    best = best_take(
+        g, (2320, 620), take=(render, "AUDIO"), render=render, lyrics=(text_sheet, "lyrics"), brief=brief
+    )
+    master_block, preview, export = finish(
+        g,
+        bp,
+        2720,
+        audio=(best, "audio"),
+        title=(text_sheet, "title"),
+        artwork=(text_sheet, "artwork_prompt"),
+        reports=[(text_sheet, "report"), (score_sheet, "report")],
+        group="6 · FINISH",
+        sheet_music="PDF (A4)",
+        export_size=(385, 554 + SUMMARY_ROOM),
+        keep_seeds=True,
+        brief=brief,
+    )
+    switch = hq_switch(g, master_block)
+    preset = preset_field(g)
+    g.group("1 · SONG", [switch, writer, preset, brief])
+    g.group("2 · WRITE", [write, draft])
+    g.group("3 · TEXT", [text_sheet])
+    g.group("4 · DAW", [tools, ace_score, score_sheet])
+    g.group("5 · RENDER", [seed, render, best])
+    g.group("MUSIC MODEL", [model_node], color=MODEL_GROUP)
+    make_room(g, brief, CREATIVITY_ROW + LYRICS_ROOM + SONG_FIELD_ROWS * SLOT_HEIGHT)
+    g.align()
+    cover_over(g, "5 · RENDER")
     return g, song_app(
         brief, seed, draft, [text_sheet, score_sheet], preview, export, writer=writer, hq_mastering=switch
     )
@@ -4418,6 +4802,8 @@ def templates(bp: dict[str, Blueprint]) -> list[tuple[str, Graph, list[Blueprint
     daw, daw_app = yue2_daw(bp)
     enhance, enhance_app = enhance_master(bp)
     ace, ace_app = ace_song(bp)
+    ace_daw_graph, ace_daw_app = ace_daw(bp)
+    ace_cover_graph, ace_cover_app = ace_cover(bp)
     check, check_app = system_check()
     # every template's Models note, made last (the other node ids stay as they were)
     for graph, name in (
@@ -4427,6 +4813,8 @@ def templates(bp: dict[str, Blueprint]) -> list[tuple[str, Graph, list[Blueprint
         (minimax, "3 · MiniMax · Song"),
         (enhance, "4 · Enhance & Master"),
         (ace, "6 · ACE Flash · Song"),
+        (ace_cover_graph, "7 · ACE Flash · Cover"),
+        (ace_daw_graph, "8 · ACE Flash · DAW"),
         (daw, "5 · YuE2 · DAW"),
     ):
         models_note(graph, name)
@@ -4478,6 +4866,26 @@ def templates(bp: dict[str, Blueprint]) -> list[tuple[str, Graph, list[Blueprint
             ace,
             [bp["ace_model"], bp["write"], bp["ace_plan"], bp["ace_render"], *finish_bps],
             ace_app,
+        ),
+        (
+            "7 · ACE Flash · Cover",
+            ace_cover_graph,
+            [
+                bp["ace_model"],
+                bp["write"],
+                bp["transcribe"],
+                bp["arrange"],
+                bp["heard_check"],
+                bp["ace_render"],
+                *finish_bps,
+            ],
+            ace_cover_app,
+        ),
+        (
+            "8 · ACE Flash · DAW",
+            ace_daw_graph,
+            [bp["ace_model"], bp["write"], bp["ace_render"], *finish_bps],
+            ace_daw_app,
         ),
     ]
 

@@ -356,6 +356,12 @@
      "links": [
       27
      ]
+    },
+    {
+     "localized_name": "target_seconds",
+     "name": "target_seconds",
+     "type": "FLOAT",
+     "links": null
     }
    ],
    "properties": {

@@ -122,6 +122,8 @@ def test_template_inventory_and_optional_packages() -> None:
         "4 · Enhance & Master",
         "5 · YuE2 · DAW",
         "6 · ACE Flash · Song",
+        "7 · ACE Flash · Cover",
+        "8 · ACE Flash · DAW",
     }
     assert rows["1 · YuE2 · Song"]["ready"] and rows["4 · Enhance & Master"]["ready"]
     assert rows["5 · YuE2 · DAW"]["ready"]  # the same model and writer as the song template
@@ -143,7 +145,10 @@ def test_template_inventory_and_optional_packages() -> None:
     row = next(
         line for line in markdown.splitlines() if line.startswith("| [`sheetsage2_bf16.safetensors`](")
     )
-    assert "| `models/audio_encoders` | 1.4 GB | CC BY-NC 4.0 | 2 · YuE2 · Cover | missing |" in row
+    assert (
+        "| `models/audio_encoders` | 1.4 GB | CC BY-NC 4.0 | 2 · YuE2 · Cover, 7 · ACE Flash · Cover | missing |"
+        in row
+    )
 
 
 def test_warnings_for_old_comfyui_cpu_only_and_missing_packages() -> None:

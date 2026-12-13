@@ -589,8 +589,23 @@
        {
         "localized_name": "plan",
         "name": "plan",
+        "shape": 7,
         "type": "STRING",
         "link": 4
+       },
+       {
+        "localized_name": "caption",
+        "name": "caption",
+        "shape": 7,
+        "type": "STRING",
+        "link": null
+       },
+       {
+        "localized_name": "seconds",
+        "name": "seconds",
+        "shape": 7,
+        "type": "FLOAT",
+        "link": null
        }
       ],
       "outputs": [

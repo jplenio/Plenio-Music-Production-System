@@ -352,6 +352,12 @@
      "name": "creativity",
      "type": "INT",
      "links": null
+    },
+    {
+     "localized_name": "target_seconds",
+     "name": "target_seconds",
+     "type": "FLOAT",
+     "links": null
     }
    ],
    "properties": {

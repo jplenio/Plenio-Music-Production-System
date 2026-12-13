@@ -57,7 +57,7 @@ def test_render_ceiling_stays_in_the_host_range_on_its_step() -> None:
     assert ace.render_ceiling(10_000) == ace.MAX_SECONDS
     assert ace.render_ceiling(0.01) == ace.MIN_SECONDS
     assert ace.render_ceiling(30.03) == 30.04
-    assert ace.SCORE_SLACK > 1.05  # measured nominal lengths: up to +5 % over the planned duration
+    assert ace.SCORE_SLACK > 1.11  # measured nominal lengths: up to +11 % over the planned duration
 
 
 def test_caption_with_tags_or_abc_is_refused() -> None:
@@ -116,7 +116,7 @@ def test_the_score_sheet_checks_score_and_plan_and_takes_the_scores_length() -> 
     )
     assert not [f for f in result.findings if f.severity == "error"]
     # the render takes the plan's 40 s (not the brief's 8 s); the score's 21 * 60 / 128 = 9.84 s fit
-    assert not any("would be cut" in f.message for f in result.findings)
+    assert not any("may be cut" in f.message for f in result.findings)
     assert result.score_seconds == 40.0
 
 
@@ -135,7 +135,7 @@ def test_the_render_takes_the_plans_duration_and_warns_when_the_score_is_longer(
         max_seconds=60,
         check=("score",),
     )
-    assert any("would be cut" in f.message for f in result.findings)
+    assert any("may be cut" in f.message for f in result.findings)
     assert result.score_seconds == 5.0
 
 

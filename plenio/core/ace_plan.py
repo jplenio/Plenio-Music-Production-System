@@ -214,6 +214,24 @@ def conflicts(plan: Mapping[str, Any], score: str) -> list[Conflict]:
     return found
 
 
+def plan_from_score(score: str, caption: str, duration: float | None) -> str:
+    """A plan for a score ACE did not plan (a cover's transcription, a score drawn by hand): tempo, metre and key
+    from the score's header, the caption, the duration - the fields in ACE's order and form (sorted, ``B♭ minor``,
+    beats per bar). A field the score does not give is left out (the music model reads 'N/A')."""
+    meta = score_meta(score)
+    plan: dict[str, Any] = {"caption": " ".join(caption.split())}
+    if meta["bpm"] is not None:
+        plan["bpm"] = meta["bpm"]
+    if duration:
+        plan["duration"] = int(duration) if float(duration).is_integer() else round(float(duration), 2)
+    if meta["key"]:
+        plan["keyscale"] = keyscale(meta["key"])
+    if meta["beats"] is not None:
+        plan["timesignature"] = meta["beats"]
+    dumped: str = _yaml().safe_dump(plan, allow_unicode=True, sort_keys=True, width=80)
+    return dumped
+
+
 def reconcile(text: str, score: str, *, caption: str | None = None) -> str:
     """The plan with tempo, metre and key taken from the score (and the caption, when given)."""
     result = strip_think(text)

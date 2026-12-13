@@ -482,7 +482,7 @@
     "tooltip": "What the planner reads (Song Sheet · Text's plan_lyrics): the lyrics, or a section form for an instrumental."
    },
    "duration": {
-    "tooltip": "The brief's length: the plan's duration, and so the take's."
+    "tooltip": "The brief's target length: the plan's duration, and so the take's."
    },
    "seed": {
     "tooltip": "The plan seed: the same seed gives the same plan; another seed, another melody and form. The brief's song seed is added."

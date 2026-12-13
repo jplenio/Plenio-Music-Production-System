@@ -129,6 +129,22 @@ def test_broken_plans_fail_clearly(text: str, message: str) -> None:
         ace_plan.parse_plan(text)
 
 
+def test_a_plan_written_from_a_score_reads_as_aces_own() -> None:
+    text = ace_plan.plan_from_score(ACE_SCORE, "  Folk waltz,\n warm accordion ", 52.0)
+    plan = ace_plan.parse_plan(text)
+    assert plan == {
+        "bpm": 128,
+        "caption": "Folk waltz, warm accordion",
+        "duration": 52,
+        "keyscale": "B♭ major",
+        "timesignature": 3,
+    }
+    assert list(plan) == sorted(plan) and ace_plan.conflicts(plan, ACE_SCORE) == []
+    assert ace_plan.check_plan(text, ACE_SCORE) == []
+    # a score without a header still gets a plan the encoder accepts (the model reads 'N/A' for the rest)
+    assert ace_plan.parse_plan(ace_plan.plan_from_score("", "Ambient", None)) == {"caption": "Ambient"}
+
+
 def test_the_effective_plan_takes_the_nodes_duration() -> None:
     assert "duration: 52.4\n" in ace_plan.effective_plan(PLAN, 52.4)
     assert ace_plan.effective_plan("bpm: 90", 30).endswith("\nduration: 30")

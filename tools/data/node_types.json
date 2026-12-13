@@ -1196,7 +1196,7 @@
      "max_seconds": [
       "FLOAT",
       {
-       "tooltip": "The render ceiling (Song Sheet · Score: the score's length with headroom).",
+       "tooltip": "The brief's length: the render's duration when the plan has none.",
        "forceInput": true
       }
      ],
@@ -1278,21 +1278,42 @@
        "forceInput": true,
        "multiline": false
       }
-     ],
+     ]
+    },
+    "optional": {
      "plan": [
       "STRING",
       {
-       "tooltip": "The plan output of ACE Music Flash Generate ABC.",
+       "tooltip": "The plan output of ACE Music Flash Generate ABC; not connected or empty: a plan is written from the score.",
        "forceInput": true,
        "multiline": false
+      }
+     ],
+     "caption": [
+      "STRING",
+      {
+       "tooltip": "The caption (Song Sheet · Text) for a plan written from the score.",
+       "forceInput": true,
+       "multiline": false
+      }
+     ],
+     "seconds": [
+      "FLOAT",
+      {
+       "tooltip": "The duration for a plan written from the score (the brief's length); not connected: the score's own length (a cover's transcription).",
+       "forceInput": true
       }
      ]
     }
    },
    "input_order": {
     "required": [
-     "abc",
-     "plan"
+     "abc"
+    ],
+    "optional": [
+     "plan",
+     "caption",
+     "seconds"
     ]
    },
    "output": [
@@ -5751,7 +5772,8 @@
     "STRING",
     "INT",
     "BOOLEAN",
-    "INT"
+    "INT",
+    "FLOAT"
    ],
    "output_name": [
     "brief",
@@ -5773,9 +5795,11 @@
     "arrangement",
     "genre_closeness",
     "lines_under_singing",
-    "creativity"
+    "creativity",
+    "target_seconds"
    ],
    "output_is_list": [
+    false,
     false,
     false,
     false,

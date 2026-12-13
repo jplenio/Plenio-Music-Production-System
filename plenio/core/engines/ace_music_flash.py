@@ -142,14 +142,16 @@ def render_ceiling(max_seconds: float | None) -> float:
     return round(round(seconds / DURATION_STEP) * DURATION_STEP, 2)
 
 
-SCORE_SLACK = 1.10
-"""A planned score's nominal length is close to the plan's duration (measured on five plans of 40-60 s: up to
-+5 %); beyond this factor the Song Sheet warns that the render would end before the score."""
+SCORE_SLACK = 1.20
+"""How much longer than the plan's duration a score may be before the Song Sheet warns. Measured on six plans ACE
+wrote itself (40-114 s): the score's nominal length ran 0 to +11 % over the duration, and the music stage still
+ended at or before the duration (it is a limit: 107.6 s of 113.5 s once)."""
 
 
 def render_seconds(plan: str, max_seconds: float | None) -> float:
-    """The render's duration: the approved plan's ``duration`` (what the score was planned for; the host writes the
-    node's duration into the plan, so an untouched plan renders as natively), else the brief's length."""
+    """The render's duration (a limit: ACE can end earlier): the approved plan's ``duration`` (what the score was planned for; the host writes the
+    node's duration into the plan, so an untouched plan renders as natively), else ``max_seconds`` (the caller
+    passes the brief's target length where it has it)."""
     return render_ceiling(ace_plan.plan_seconds(plan) or max_seconds)
 
 
@@ -365,12 +367,12 @@ def validate_documents(
     if "score" in check:
         score_findings, score_seconds = check_score(score, instrumental=instrumental)
         findings += score_findings
-        planned = render_seconds(docs.get("plan", ""), max_seconds)
+        planned = render_seconds(docs.get("plan", ""), target_seconds or max_seconds)
         if score_seconds and score_seconds > planned * SCORE_SLACK:
             findings.append(
                 warning(
-                    f"The score lasts {_clock(score_seconds)}, the render {_clock(planned)} (the plan's duration): "
-                    "the end of the score would be cut. Raise the plan's duration.",
+                    f"The score lasts {_clock(score_seconds)}, the render at most {_clock(planned)} (the plan's "
+                    "duration): the end of the score may be cut. Raise the plan's duration.",
                     "score",
                 )
             )
@@ -400,7 +402,9 @@ def validate_documents(
                     "lyrics",
                 )
             )
-    return Validation(tuple(findings), "full", render_seconds(docs.get("plan", ""), max_seconds), result)
+    # ACE fills the whole duration: without a plan's own, the brief's target length (not the ceiling with headroom)
+    seconds = render_seconds(docs.get("plan", ""), target_seconds or max_seconds)
+    return Validation(tuple(findings), "full", seconds, result)
 
 
 # --- writing guidance ---------------------------------------------------------------------------

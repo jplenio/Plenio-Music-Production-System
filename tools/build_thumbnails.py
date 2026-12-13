@@ -103,6 +103,22 @@ CARDS = {
         "ACE Music v1 Flash · Community License",
         (220, 90, 110),
     ),
+    "7 · ACE Flash · Cover": Card(
+        "7",
+        "ACE Flash · Cover",
+        "New version of a recording, by ACE",
+        ("Source", "Score sheet", "Lyrics", "Text sheet", "Plan · render", "Master · Export"),
+        "ACE Music v1 Flash + SheetSage2",
+        (240, 120, 80),
+    ),
+    "8 · ACE Flash · DAW": Card(
+        "8",
+        "ACE Flash · DAW",
+        "Compose it, ACE performs it",
+        ("Brief", "Write", "Empty score · plan", "Piano roll · MIDI", "Render", "Master · Export"),
+        "ACE Music v1 Flash · Community License",
+        (200, 110, 170),
+    ),
 }
 
 

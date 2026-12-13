@@ -360,6 +360,12 @@
       15,
       44
      ]
+    },
+    {
+     "localized_name": "target_seconds",
+     "name": "target_seconds",
+     "type": "FLOAT",
+     "links": null
     }
    ],
    "properties": {
@@ -3134,6 +3140,12 @@
      "localized_name": "creativity",
      "name": "creativity",
      "type": "INT",
+     "links": null
+    },
+    {
+     "localized_name": "target_seconds",
+     "name": "target_seconds",
+     "type": "FLOAT",
      "links": null
     }
    ],

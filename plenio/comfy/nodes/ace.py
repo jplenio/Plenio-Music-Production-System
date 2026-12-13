@@ -33,14 +33,33 @@ class PlenioAceScore(io.ComfyNode):
             description=(
                 "Takes the score and the plan ACE Music v1 Flash wrote (ACE Music Flash Generate ABC) into "
                 "Plenio's form: the score without its final blank line, so the Song Sheet and the score editor read "
-                "it; ACE Render Input gives the ending back. Nothing else changes."
+                "it; ACE Render Input gives the ending back. Nothing else changes. Without a plan (a cover's "
+                "transcription, a score drawn by hand) it writes one: tempo, metre and key from the score, the "
+                "caption, the duration."
             ),
             inputs=[
                 io.String.Input(
                     "abc", force_input=True, tooltip="The abc output of ACE Music Flash Generate ABC."
                 ),
                 io.String.Input(
-                    "plan", force_input=True, tooltip="The plan output of ACE Music Flash Generate ABC."
+                    "plan",
+                    force_input=True,
+                    optional=True,
+                    tooltip="The plan output of ACE Music Flash Generate ABC; not connected or empty: a plan is "
+                    "written from the score.",
+                ),
+                io.String.Input(
+                    "caption",
+                    force_input=True,
+                    optional=True,
+                    tooltip="The caption (Song Sheet · Text) for a plan written from the score.",
+                ),
+                io.Float.Input(
+                    "seconds",
+                    force_input=True,
+                    optional=True,
+                    tooltip="The duration for a plan written from the score (the brief's length); not connected: "
+                    "the score's own length (a cover's transcription).",
                 ),
             ],
             outputs=[
@@ -50,10 +69,21 @@ class PlenioAceScore(io.ComfyNode):
         )
 
     @classmethod
-    def execute(cls, abc: str, plan: str) -> io.NodeOutput:
-        score, body = ace_plan.abc_in(abc), ace_plan.strip_think(plan)
+    def execute(
+        cls, abc: str, plan: str = "", caption: str = "", seconds: float | None = None
+    ) -> io.NodeOutput:
+        score, body = ace_plan.abc_in(abc), ace_plan.strip_think(plan or "")
+        written = not body.strip()
+        if written:
+            if seconds is None:
+                seconds = ace.check_score(score, instrumental=False)[1]
+            body = ace_plan.plan_from_score(
+                score, caption or "", ace.render_ceiling(seconds) if seconds else None
+            )
         findings = ace_plan.check_plan(body, score)
         lines = [f"- {f.message}" for f in findings] or ["- plan and score agree on tempo, metre and key"]
+        if written:
+            lines.insert(0, "- plan written from the score's header, the caption and the duration")
         summary = {"status": "ok", "markdown": "**ACE score and plan**\n" + "\n".join(lines)}
         return io.NodeOutput(score, body, ui={"plenio_summary": [summary]})
 
@@ -148,7 +178,7 @@ class PlenioAceRender(io.ComfyNode):
         duration = ace.render_seconds(body, max_seconds)
         meta = ace_plan.parse_plan(body)
         lines = [
-            f"- duration: {clock(duration)}",
+            f"- duration: at most {clock(duration)} (the plan's; ACE can end earlier)",
             f"- plan: {meta.get('bpm', 'N/A')} BPM, {meta.get('timesignature', 'N/A')} beats, "
             f"{meta.get('keyscale', 'N/A')}",
             f"- budget: {ace.describe_budget(budget.to_dict())}",

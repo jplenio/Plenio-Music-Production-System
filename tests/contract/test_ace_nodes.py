@@ -27,7 +27,17 @@ def test_the_generated_score_goes_in_without_its_blank_line_and_comes_out_with_i
         score, plan, "Folk waltz", LYRICS, 21.32
     ).result
     assert abc == ACE_SCORE  # byte for byte as ACE wrote it
-    assert plan_out == plan and caption == "Folk waltz" and lyrics == LYRICS and duration == 21.32
+    # the take lasts the plan's duration (40 s), not the sheet's fallback
+    assert plan_out == plan and caption == "Folk waltz" and lyrics == LYRICS and duration == 40.0
+
+
+def test_without_a_plan_ace_score_writes_one_from_the_score(comfy_path: Path) -> None:
+    n = nodes(comfy_path)
+    _, plan = n.score.execute(ACE_SCORE, "", "Folk waltz").result
+    # the score's own length when no duration is given: 21 beats at 128 BPM = 9.84 s
+    assert plan == "bpm: 128\ncaption: Folk waltz\nduration: 9.84\nkeyscale: B♭ major\ntimesignature: 3\n"
+    _, plan = n.score.execute(ACE_SCORE, "  ", "Folk waltz", 90.0).result
+    assert "duration: 90\n" in plan
 
 
 def test_an_empty_score_or_plan_stops_before_the_render(comfy_path: Path) -> None:

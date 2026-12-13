@@ -388,6 +388,11 @@ class PlenioSongBrief(io.ComfyNode):
                 # appended: saved links keep their slots; the brief's final values (a field left empty gives
                 # the template's), e.g. for Export Release's tags
                 *field_outputs(SONG_FIELD_OUTPUTS),
+                # appended (2.5): the length itself, for a music model that fills the whole duration it is
+                # given (ACE Music plans and renders exactly that long; max_seconds is a ceiling with headroom)
+                io.Float.Output(
+                    display_name="target_seconds", tooltip="The target length in seconds (no headroom)."
+                ),
             ],
         )
 
@@ -481,6 +486,7 @@ class PlenioSongBrief(io.ComfyNode):
             brief.instrumental,
             brief.song_seed,
             *field_values(brief, SONG_FIELD_OUTPUTS),
+            brief.target_seconds,
             ui={
                 "plenio_summary": [
                     {
