@@ -180,6 +180,52 @@ def test_a_song_brings_its_times_and_its_notation(songs: Path) -> None:
     assert detail["files"]["audio"] == "River.flac" and "original" not in detail["files"]
 
 
+def test_a_songs_page_names_who_wrote_the_score_and_every_model(tmp_path: Path) -> None:
+    """The song's details: the ABC composer with everything the record keeps of it (seed, planned length,
+    ACE's plan and model), and every model file, by its component's title - the ACE checkpoint that wrote the
+    score too. A song made before the ABC composer has neither, and its page says what it said before."""
+    folder = tmp_path / "plenio"
+    folder.mkdir()
+    composer = {
+        "composer": "ACE Music v1 Flash",
+        "engine": "ace_music_flash",
+        "seed": 7,
+        "duration": 90.0,
+        "plan": "bpm: 96\ncaption: a bright invented tune\nduration: 90",
+        "model": {"text_encoder": "AceMusicFlashTextEncoder", "checkpoint": "ace-flash.safetensors"},
+    }
+    reports = [{"node": "Song Sheet", "data": {"song_form": {"composer": composer}}}]
+    models = {
+        "3:101": {"component": "yue2", "file": "yue2.safetensors"},
+        "21:1001": {"component": "flux2-klein", "file": "klein.safetensors"},
+    }
+    (folder / "Hybrid.plenio.json").write_text(
+        json.dumps(record("Hybrid", reports=reports, models=models)), encoding="utf-8"
+    )
+    (folder / "Old.plenio.json").write_text(json.dumps(record("Old")), encoding="utf-8")
+    library = Library([folder])
+    found = {s["title"]: s for s in library.songs()}
+    hybrid = song_detail(library.song(found["Hybrid"]["id"]))  # type: ignore[arg-type]
+    assert hybrid["composer"] == composer
+    assert hybrid["models"] == [
+        {
+            "node": "21:1001",
+            "component": "flux2-klein",
+            "title": "FLUX.2 Klein image model (cover art)",
+            "file": "klein.safetensors",
+        },
+        {"node": "3:101", "component": "yue2", "title": "YuE2 music model", "file": "yue2.safetensors"},
+        {
+            "node": "",
+            "component": "ace-music-flash",
+            "title": "ACE Music v1 Flash music model (the score)",
+            "file": "ace-flash.safetensors",
+        },
+    ]
+    old = song_detail(library.song(found["Old"]["id"]))  # type: ignore[arg-type]
+    assert old["composer"] == {} and old["models"] == []
+
+
 def test_a_song_brings_what_its_take_sings(tmp_path: Path) -> None:
     """Owner's request 2026-10-23: the lyrics as written and as the take sings them, both to follow. A song
     exported before has no sung version (an empty one, so the page offers the written lyrics only)."""

@@ -25,6 +25,7 @@ from pathlib import Path
 from typing import Any
 
 from ..core import brief as brief_rules
+from ..core import composer as composer_rules
 from ..core import creativity as creativity_rules
 from ..core import subtitles as subtitle_rules
 from ..core.errors import PlenioError
@@ -676,6 +677,51 @@ def _estimated_lines(
     return list(timed.to_timing()["lines"])
 
 
+@functools.cache
+def _component_titles() -> dict[str, str]:
+    """The catalogue's title of every model component (``yue2``: *YuE2 music model*), for the song's page."""
+    from ..core.models import load_components
+
+    try:
+        return {key: component.title for key, component in load_components(RESOURCES / "models.toml").items()}
+    except (PlenioError, OSError, ValueError):  # the page still shows the component's id
+        return {}
+
+
+def model_files(record: Mapping[str, Any]) -> list[dict[str, str]]:
+    """Every model file the record says the song was made with (its ``models``: the template's model blocks
+    by node), with the catalogue's title of its component; the ACE checkpoint that wrote a score, when the
+    ABC composer was ACE Music v1 Flash, too."""
+    titles = _component_titles()
+    found: list[dict[str, str]] = []
+    models = record.get("models")
+    for node, entry in sorted((models or {}).items() if isinstance(models, Mapping) else []):
+        if not isinstance(entry, Mapping):
+            continue
+        component = _text(entry.get("component"))
+        found.append(
+            {
+                "node": str(node),
+                "component": component,
+                "title": titles.get(component, component),
+                "file": _text(entry.get("file")),
+            }
+        )
+    composer = composer_rules.from_reports(record.get("reports") or [])
+    checkpoint = _text((composer.get("model") or {}).get("checkpoint")) if composer else ""
+    if checkpoint and not any(row["file"] == checkpoint for row in found):
+        component = "ace-music-flash" if composer.get("engine") == "ace_music_flash" else ""
+        found.append(
+            {
+                "node": "",
+                "component": component,
+                "title": f"{titles.get(component, component or 'model')} (the score)",
+                "file": checkpoint,
+            }
+        )
+    return found
+
+
 def song_detail(song: Song, cache: Path | None = None) -> dict[str, Any]:
     """Everything the song's page needs: the documents, the notation, the times, the files. With ``cache``,
     a song without measured times gets the score's place in its recording estimated (``plenio.player.align``),
@@ -765,6 +811,10 @@ def song_detail(song: Song, cache: Path | None = None) -> dict[str, Any]:
         "record_path": str(song.record),
         "licences": record.get("licences") or [],
         "versions": record.get("versions") or {},
+        # who wrote the score (the ABC composer: its seed, the planned length, ACE's plan and model) and every
+        # model file the song was made with
+        "composer": composer_rules.from_reports(record.get("reports") or []),
+        "models": model_files(record),
     }
 
 

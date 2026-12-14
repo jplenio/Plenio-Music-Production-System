@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from plenio.player.song_page import (
+    composer_facts,
     date_time,
     made_facts,
     mastering_facts,
@@ -186,6 +187,40 @@ def test_the_page_says_how_it_was_made() -> None:
         label == "Dynamics" for label, _value, _note in mastering
     )  # a link has no value of its own
     assert ("HQ mastering", "off", "") in mastering
+
+
+def test_the_page_names_who_wrote_the_score_and_with_what() -> None:
+    """With the ABC composer on ACE Music v1 Flash: the lyrics' writer and the score's composer apart, no YuE2
+    plan sampling, the composer's seed, length, model and plan with the score, its checkpoint with the models."""
+    composer = {
+        "composer": "ACE Music v1 Flash",
+        "engine": "ace_music_flash",
+        "seed": 7,
+        "duration": 90.0,
+        "plan": "bpm: 96\ncaption: an invented bright tune",
+        "model": {"checkpoint": "ace-flash.safetensors", "text_encoder": "AceMusicFlashTextEncoder"},
+    }
+    sampling = {"plan": {"temperature": 0.9, "top_p": 0.95, "top_k": 50}}
+    detail = detail_of(
+        writer="gemma-4-e4b", composer=composer, sampling=sampling, notation={"abc": "X:1\nK:C\nCDEF|"}
+    )
+    facts = {label: value for label, value, _note in song_facts(detail)}
+    assert facts["Lyrics by"] == "gemma-4-e4b" and facts["Score (ABC) by"] == "ACE Music v1 Flash"
+    assert "Lyrics and score by" not in facts and "YuE2 plan sampling" not in facts
+    rows = {label: value for label, value, _note in composer_facts(detail)}
+    assert rows["Composer seed"] == "7" and rows["Planned length"] == "1:30 (90 s)"
+    assert (
+        rows["Checkpoint"] == "ace-flash.safetensors" and rows["Text encoder"] == "AceMusicFlashTextEncoder"
+    )
+    page = render(detail, record_of(), relative_link(detail["files"]))
+    assert "ACE Music v1 Flash&#x27;s plan" in page and "an invented bright tune" in page
+    assert "Score (ABC) model" in page and "ace-flash.safetensors" in page
+    # a song made before the ABC composer says what it said before
+    old = {
+        label: value for label, value, _note in song_facts(detail_of(writer="gemma-4-e4b", sampling=sampling))
+    }
+    assert old["Lyrics and score by"] == "gemma-4-e4b" and "YuE2 plan sampling" in old
+    assert composer_facts(detail_of()) == []
 
 
 def test_a_model_chosen_by_model_choice_is_named_from_the_record() -> None:

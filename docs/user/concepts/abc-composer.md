@@ -56,6 +56,7 @@ A cover does not compose: its score is **transcribed from the recording** (Sheet
 ## In the Player, the plug-in and the API
 
 - **Plenio Player:** the whole studio shows *ABC composer* next to the writer model for YuE2 songs; it is saved with the studio's other choices.
+- **A song's details:** the Player's *Details* tab and the song's page say *Lyrics by* and *Score (ABC) by*, and show the composer's seed, the planned length, ACE's plan, its checkpoint, text encoder and tokenizers; *Models* lists every model file the song was made with.
 - **Plenio VST3:** under *More → The studio*, where the server offers it.
 - **Song API v2:** the field `score.composer` of `yue2-song` (`"YuE2"` or `"ACE Music v1 Flash"`). Left out, a song is made as before. API v1 has no such field and makes every song with YuE2's score, as in 1.6.0.
 

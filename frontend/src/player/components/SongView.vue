@@ -32,7 +32,7 @@ import {
   videoFor,
 } from '../store'
 import { linesFor, sungOf, versionFor } from '../lyricsVersion'
-import { madeFacts, songFacts } from '../songFacts'
+import { composerFacts, madeFacts, modelFacts, songFacts } from '../songFacts'
 import { cheerLine, cheers } from '../reactions'
 import { formatTime, sectionName } from '../timing'
 import { similarSongs, takesOf } from '../similar'
@@ -138,7 +138,10 @@ const tabs = computed(() =>
   ).filter(([, , shown]) => shown)
 )
 
-const facts = computed(() => (song.value ? songFacts(song.value) : []))
+const facts = computed(() => (song.value ? songFacts(song.value, detail.value?.composer) : []))
+const composer = computed(() => composerFacts(detail.value?.composer))
+const composerPlan = computed(() => (detail.value?.composer && typeof detail.value.composer.plan === 'string' ? detail.value.composer.plan : ''))
+const modelsUsed = computed(() => (song.value && !song.value.other ? modelFacts(song.value, detail.value?.models) : []))
 const made = computed(() => (song.value && !song.value.other ? madeFacts(song.value) : []))
 const partyCheers = computed(() => (song.value ? cheerLine(cheers[song.value.id]) : ''))
 const loudness = computed(() => {
@@ -376,6 +379,18 @@ function timingSourceText(source: string, note?: string): string {
       <div v-if="made.length" class="block">
         <h3>How it was made</h3>
         <dl><template v-for="f in made" :key="f.label"><dt>{{ f.label }}</dt><dd>{{ f.value }}<small v-if="f.note" class="note"> ({{ f.note }})</small></dd></template></dl>
+      </div>
+      <div v-if="composer.length" class="block" :class="{ wide: composerPlan }">
+        <h3>The score (ABC)</h3>
+        <dl><template v-for="f in composer" :key="f.label"><dt>{{ f.label }}</dt><dd>{{ f.value }}<small v-if="f.note" class="note"> ({{ f.note }})</small></dd></template></dl>
+        <template v-if="composerPlan">
+          <h4>{{ detail?.composer?.composer }}'s plan</h4>
+          <pre class="plan">{{ composerPlan }}</pre>
+        </template>
+      </div>
+      <div v-if="modelsUsed.length" class="block">
+        <h3>Models</h3>
+        <dl><template v-for="(f, i) in modelsUsed" :key="`m-${i}`"><dt>{{ f.label }}</dt><dd class="model-file">{{ f.value }}</dd></template></dl>
       </div>
       <div class="block">
         <h3>The sound</h3>
@@ -755,6 +770,21 @@ dd {
   word-break: break-word;
 }
 /* a field left empty: the brief's default, or the writer's choice */
+/* the ABC composer's plan as it wrote it, and model files */
+.block h4 {
+  margin: 14px 0 6px;
+  font: 600 12px var(--font);
+  color: var(--muted);
+}
+pre.plan {
+  margin: 0;
+  white-space: pre-wrap;
+  font: 12px/1.5 ui-monospace, monospace;
+  color: rgba(255, 255, 255, 0.85);
+}
+dd.model-file {
+  font: 12px ui-monospace, monospace;
+}
 dd.fallback {
   color: rgba(255, 255, 255, 0.7);
 }

@@ -5,7 +5,7 @@
  * default value, says that the writer chose. A recording (Enhance & Master) and other music have no brief:
  * they show what there is.
  */
-import type { Brief, SamplingStage, SongSummary } from './api'
+import type { Brief, ModelUsed, SamplingStage, ScoreComposer, SongSummary } from './api'
 import { CREATIVITY_REFERENCE, describeCreativity, describeSampling, isReference } from './creativity'
 import { formatTime } from './timing'
 
@@ -61,7 +61,45 @@ export function madeFacts(s: SongSummary): Fact[] {
   return out
 }
 
-export function songFacts(s: SongSummary): Fact[] {
+/** The ABC composer's part of a song's page: who wrote the score, with what seed, for how long, and - for ACE
+ * Music v1 Flash - its model (checkpoint, text encoder, tokenizers). Every field the record has is shown; ACE's
+ * plan is shown apart, as text. */
+export function composerFacts(c: ScoreComposer | Record<string, never> | null | undefined): Fact[] {
+  if (!c || typeof c.composer !== 'string') return []
+  const out: Fact[] = [{ label: 'Score (ABC) by', value: c.composer, note: c.composer === 'YuE2' ? 'the default' : '' }]
+  out.push({ label: 'Composer seed', value: String(c.seed ?? '') })
+  if (typeof c.duration === 'number') out.push({ label: 'Planned length', value: `${formatTime(c.duration)} (${c.duration} s)` })
+  const model = (c.model ?? {}) as Record<string, unknown>
+  for (const [key, value] of Object.entries(model)) {
+    out.push({ label: MODEL_LABELS[key] ?? sentence(key), value: String(value) })
+  }
+  for (const [key, value] of Object.entries(c)) {
+    if (KNOWN_COMPOSER_KEYS.has(key) || value === null || typeof value === 'object') continue
+    out.push({ label: sentence(key), value: String(value) })
+  }
+  return out
+}
+
+const KNOWN_COMPOSER_KEYS = new Set(['composer', 'engine', 'seed', 'duration', 'plan', 'model'])
+const MODEL_LABELS: Record<string, string> = {
+  checkpoint: 'Checkpoint',
+  text_encoder: 'Text encoder',
+  tokenizer: 'Tokenizer',
+  lm_tokenizer_sha256: 'LM tokenizer (SHA-256)',
+  dit_tokenizer_sha256: 'DiT tokenizer (SHA-256)',
+}
+const sentence = (key: string): string => (key.charAt(0).toUpperCase() + key.slice(1)).replace(/_/g, ' ')
+
+/** Every model the song was made with: the writer of the lyrics, then each model file of the record, by its
+ * component's title. */
+export function modelFacts(s: SongSummary, models: ModelUsed[] | null | undefined): Fact[] {
+  const out: Fact[] = []
+  if (s.writer) out.push({ label: 'Writer (lyrics)', value: s.writer })
+  for (const m of models ?? []) out.push({ label: m.title || m.component || 'Model', value: m.file })
+  return out
+}
+
+export function songFacts(s: SongSummary, composer?: ScoreComposer | Record<string, never> | null): Fact[] {
   const b = s.brief
   if (!b.kind) return plainFacts(s)
   const sources = b.sources ?? {}
@@ -108,9 +146,15 @@ export function songFacts(s: SongSummary): Fact[] {
   if (cover && b.original_notes !== null && b.original_notes !== undefined) field('Original notes', 'original_notes', String(b.original_notes))
   field('Lines under the singing', 'lines_under_singing', b.lines_under_singing ? 'on' : 'off')
   if (b.creativity !== null && b.creativity !== undefined) field('Creativity', 'creativity', describeCreativity(b.creativity))
-  out.push(...samplingFacts(s))
+  // with the ABC composer in the record, the lyrics' writer and the score's composer apart; a score another
+  // composer wrote had no YuE2 plan, so its sampling is left out
+  const wrote = composer && typeof composer.composer === 'string' ? composer.composer : ''
+  out.push(...samplingFacts(s).filter((f) => !(wrote && wrote !== 'YuE2' && f.label === 'YuE2 plan sampling')))
   out.push({ label: 'Model', value: s.model || 'a recording (Enhance & Master)' })
-  if (s.writer) out.push({ label: 'Lyrics and score by', value: s.writer })
+  if (wrote) {
+    if (s.writer) out.push({ label: 'Lyrics by', value: s.writer })
+    out.push({ label: 'Score (ABC) by', value: wrote })
+  } else if (s.writer) out.push({ label: 'Lyrics and score by', value: s.writer })
   out.push({ label: 'Kind', value: s.kind })
   return out
 }

@@ -12,9 +12,9 @@
   "all": 99
  },
  "tests": {
-  "python": 1875,
-  "frontend": 790,
-  "all": 2665
+  "python": 1877,
+  "frontend": 795,
+  "all": 2672
  },
  "comfyui": {
   "minimum": "0.41.0",

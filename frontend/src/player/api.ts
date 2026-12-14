@@ -188,6 +188,34 @@ export interface SongDetail extends SongSummary {
   retire_to: string
   licences: string[]
   versions: Record<string, string>
+  /** Who wrote the score (the ABC composer): empty for a song made before it, or a cover (it keeps its
+   * transcription). Missing for other music. */
+  composer?: ScoreComposer | Record<string, never>
+  /** Every model file the song was made with, by the record (missing for other music). */
+  models?: ModelUsed[]
+}
+
+/** The ABC composer of a song, as its record keeps it. */
+export interface ScoreComposer {
+  /** ``YuE2`` or ``ACE Music v1 Flash``. */
+  composer: string
+  engine: string
+  seed: number
+  /** The length the score was planned for, in seconds. */
+  duration?: number
+  /** ACE Music v1 Flash's plan: tempo, key, metre, caption and length as it wrote them. */
+  plan?: string
+  /** The model that wrote the score: its checkpoint, text encoder, tokenizers. */
+  model?: Record<string, string>
+  [more: string]: unknown
+}
+
+/** A model file of the song: the catalogue's title of its component and the file. */
+export interface ModelUsed {
+  node: string
+  component: string
+  title: string
+  file: string
 }
 
 export interface Playlist {

@@ -200,11 +200,14 @@ def song_facts(song: Mapping[str, Any]) -> list[Fact]:
     if brief.get("creativity") is not None:
         field("Creativity", "creativity", describe_creativity(brief["creativity"]))
     sampling = song.get("sampling") or {}
+    wrote = _composer_name(song)
     for stage, label in SAMPLING_LABELS:
         values = sampling.get(stage)
         if not isinstance(values, Mapping):
             continue
         if stage == "arrangement" and brief.get("arrangement") in (None, "", "off"):
+            continue
+        if stage == "plan" and wrote and wrote != "YuE2":  # another composer wrote the score: no YuE2 plan
             continue
         text = (
             str(values.get("temperature"))
@@ -213,9 +216,53 @@ def song_facts(song: Mapping[str, Any]) -> list[Fact]:
         )
         out.append((label, text, ""))
     out.append(("Model", str(song.get("model") or "a recording (Enhance & Master)"), ""))
-    if song.get("writer"):
+    # with the ABC composer in the record, the lyrics' writer and the score's composer apart
+    if wrote:
+        if song.get("writer"):
+            out.append(("Lyrics by", str(song["writer"]), ""))
+        out.append(("Score (ABC) by", wrote, ""))
+    elif song.get("writer"):
         out.append(("Lyrics and score by", str(song["writer"]), ""))
     out.append(("Kind", str(song.get("kind") or ""), ""))
+    return out
+
+
+def _composer_name(song: Mapping[str, Any]) -> str:
+    composer = song.get("composer")
+    return str(composer.get("composer") or "") if isinstance(composer, Mapping) else ""
+
+
+COMPOSER_MODEL_LABELS = {
+    "checkpoint": "Checkpoint",
+    "text_encoder": "Text encoder",
+    "tokenizer": "Tokenizer",
+    "lm_tokenizer_sha256": "LM tokenizer (SHA-256)",
+    "dit_tokenizer_sha256": "DiT tokenizer (SHA-256)",
+}
+
+
+def composer_facts(song: Mapping[str, Any]) -> list[Fact]:
+    """Who wrote the score (the ABC composer) and everything the record keeps of it - as the player's song page
+    says it (``frontend/src/player/songFacts.ts``): the seed, the planned length, the model's files and
+    tokenizers. The plan is shown apart."""
+    composer = song.get("composer")
+    name = _composer_name(song)
+    if not name or not isinstance(composer, Mapping):
+        return []
+    out: list[Fact] = [("Score (ABC) by", name, "the default" if name == "YuE2" else "")]
+    out.append(("Composer seed", str(composer.get("seed", "")), ""))
+    duration = composer.get("duration")
+    if isinstance(duration, (int, float)):
+        out.append(("Planned length", f"{clock(duration)} ({duration:g} s)", ""))
+    model = composer.get("model")
+    for key, value in model.items() if isinstance(model, Mapping) else []:
+        out.append((COMPOSER_MODEL_LABELS.get(key, key.replace("_", " ").capitalize()), str(value), ""))
+    for key, value in composer.items():
+        if key in ("composer", "engine", "seed", "duration", "plan", "model") or isinstance(
+            value, (Mapping, list)
+        ):
+            continue
+        out.append((key.replace("_", " ").capitalize(), str(value), ""))
     return out
 
 
@@ -631,6 +678,9 @@ def render(
     facts = song_facts(song)
     made = made_facts(song)
     models = model_facts(record)
+    checkpoint = str(((song.get("composer") or {}).get("model") or {}).get("checkpoint") or "")
+    if checkpoint and all(value != checkpoint for _, value, _ in models):
+        models.append(("Score (ABC) model", checkpoint, _composer_name(song)))
     seeds = [
         (SEED_LABELS.get(str(name), str(name)), str(value), "")
         for name, value in (song.get("seeds") or {}).items()
@@ -655,8 +705,14 @@ def render(
     if sound:
         sections.append(("sound", "The sound", _dl(sound)))
     score = str(((song.get("notation") or {}).get("abc")) or "").strip()
-    if score:
-        body = _copyable("score", "The score (ABC notation)", score, kind="code")
+    composer = composer_facts(song)
+    plan = str((song.get("composer") or {}).get("plan") or "").strip()
+    if score or composer:
+        body = _dl(composer) if composer else ""
+        if plan:
+            body += _copyable("plan", f"{_composer_name(song)}'s plan", plan, kind="code")
+        if score:
+            body += _copyable("score", "The score (ABC notation)", score, kind="code")
         if files.get("pdf"):
             body += f'<p class="hint"><a href="{_e(link("pdf", files["pdf"]))}">The sheet music (PDF)</a></p>'
         sections.append(("score", "Score", body))

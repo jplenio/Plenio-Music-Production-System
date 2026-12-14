@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import type { SongSummary } from '../src/player/api'
-import { OPEN, songFacts } from '../src/player/songFacts'
+import type { ScoreComposer, SongSummary } from '../src/player/api'
+import { composerFacts, modelFacts, OPEN, songFacts } from '../src/player/songFacts'
 
 function song(over: Partial<SongSummary>): SongSummary {
   return {
@@ -88,5 +88,58 @@ describe('the song page shows every field of the brief', () => {
   it('a recording and other music show only what they have', () => {
     const other = songFacts(song({ other: true, kind: 'other', model: '', writer: '', artist: 'Someone', genre: 'jazz' }))
     expect(other.map((f) => f.label)).toEqual(['Genre', 'Length', 'Artist', 'Year', 'Kind'])
+  })
+})
+
+describe('the ABC composer on the song page', () => {
+  const ace = {
+    composer: 'ACE Music v1 Flash',
+    engine: 'ace_music_flash',
+    seed: 7,
+    duration: 90,
+    plan: 'bpm: 96',
+    model: { checkpoint: 'ace-flash.safetensors', text_encoder: 'AceMusicFlashTextEncoder', lm_tokenizer_sha256: 'ab12' },
+  }
+
+  it('names the lyrics writer and the score composer apart', () => {
+    const facts = songFacts(song({ writer: 'gemma-4-e4b', brief: { kind: 'song' } }), ace)
+    expect(facts.find((f) => f.label === 'Lyrics by')?.value).toBe('gemma-4-e4b')
+    expect(facts.find((f) => f.label === 'Score (ABC) by')?.value).toBe('ACE Music v1 Flash')
+    expect(facts.some((f) => f.label === 'Lyrics and score by')).toBe(false)
+  })
+
+  it('leaves out the YuE2 plan sampling when ACE wrote the score', () => {
+    const sampling = { plan: { temperature: 0.92, top_p: 0.95, top_k: 50 }, take: { temperature: 1.1, top_p: 0.97, top_k: 150 } }
+    const labels = (c: ScoreComposer) => songFacts(song({ brief: { kind: 'song' }, sampling }), c).map((f) => f.label)
+    expect(labels(ace)).not.toContain('YuE2 plan sampling')
+    expect(labels(ace)).toContain('YuE2 take sampling')
+    expect(labels({ composer: 'YuE2', engine: 'yue2', seed: 1 })).toContain('YuE2 plan sampling')
+  })
+
+  it('keeps the old line for a song made before the composer', () => {
+    const facts = songFacts(song({ writer: 'gemma-4-e4b', brief: { kind: 'song' } }), {})
+    expect(facts.find((f) => f.label === 'Lyrics and score by')?.value).toBe('gemma-4-e4b')
+  })
+
+  it('shows everything the record keeps of the composer and its model', () => {
+    const facts = Object.fromEntries(composerFacts(ace).map((f) => [f.label, f.value]))
+    expect(facts).toMatchObject({
+      'Score (ABC) by': 'ACE Music v1 Flash',
+      'Composer seed': '7',
+      'Planned length': '1:30 (90 s)',
+      Checkpoint: 'ace-flash.safetensors',
+      'Text encoder': 'AceMusicFlashTextEncoder',
+      'LM tokenizer (SHA-256)': 'ab12',
+    })
+    expect(composerFacts({})).toEqual([])
+    expect(composerFacts({ composer: 'YuE2', engine: 'yue2', seed: 3 })[0]).toEqual({ label: 'Score (ABC) by', value: 'YuE2', note: 'the default' })
+  })
+
+  it('lists the writer and every model file', () => {
+    const facts = modelFacts(song({ writer: 'gemma-4-e4b' }), [{ node: '3:101', component: 'yue2', title: 'YuE2 music model', file: 'yue2.safetensors' }])
+    expect(facts).toEqual([
+      { label: 'Writer (lyrics)', value: 'gemma-4-e4b' },
+      { label: 'YuE2 music model', value: 'yue2.safetensors' },
+    ])
   })
 })

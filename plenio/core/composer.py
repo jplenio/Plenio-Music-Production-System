@@ -89,6 +89,19 @@ def engines_used(reports: Sequence[Mapping[str, Any]]) -> set[str]:
     return found
 
 
+def from_reports(reports: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+    """Where the song's score came from (``provenance``'s mapping), as the last report that has it says; empty
+    for a song made before the ABC composer, or with no composer (a cover keeps its transcription)."""
+    found: dict[str, Any] = {}
+    for report in reports:
+        data = report.get("data") if isinstance(report, Mapping) else None
+        form = data.get("song_form") if isinstance(data, Mapping) else None
+        composer = form.get("composer") if isinstance(form, Mapping) else None
+        if isinstance(composer, Mapping) and isinstance(composer.get("composer"), str):
+            found = dict(composer)
+    return found
+
+
 def for_yue2(abc: str) -> str:
     """ACE's score as the YuE2 path keeps it (the dialect is the same; ACE ends with a blank line)."""
     return ace_plan.abc_in(abc)
