@@ -161,10 +161,13 @@
     "tooltip": "From the brief: 0 steady, 50 the reference (the native defaults), 100 experimental (the default), 200 adventurous - the sampling of this block follows it. Here: the plan's temperature, top-p and top-k (how freely YuE2 picks notes, chords and rhythms)."
    },
    "composer": {
-    "tooltip": "Choose who writes the notes. YuE2 always renders the audio. ACE Music v1 Flash needs its checkpoint (Plenio Setup) and a ComfyUI newer than 0.48.2. Using your existing score: change the composer for the next new score."
+    "tooltip": "Choose who writes the notes. YuE2 always renders the audio. ACE Music v1 Flash needs its checkpoint (Plenio Setup) and a ComfyUI newer than 0.48.2; without them YuE2 writes the score. Using your existing score: change the composer for the next new score."
    },
    "seconds": {
     "tooltip": "From the brief (target_seconds): the length ACE Music v1 Flash plans for. YuE2 does not read it."
+   },
+   "abc_loop": {
+    "tooltip": "From the brief (abc_loop): how often ACE Music v1 Flash's language model goes through its shared layers for each note - more is slower and more careful. YuE2 does not read it."
    }
   },
   "outputs": {
@@ -207,6 +210,9 @@
    },
    "creativity": {
     "tooltip": "From the brief: 0 steady, 50 the reference (the native defaults), 100 experimental (the default), 200 adventurous - the sampling of this block follows it. Here: the take's temperature, top-p and top-k (how freely YuE2 performs the score)."
+   },
+   "steps": {
+    "tooltip": "From the brief (yue2_steps): sampling steps of every take - more is slower and cleaner, fewer faster. Unconnected: 32."
    }
   },
   "outputs": {
@@ -279,6 +285,9 @@
    },
    "creativity": {
     "tooltip": "From the brief: 0 steady, 50 the reference (the native defaults), 100 experimental (the default), 200 adventurous - the sampling of this block follows it. Here: the take's temperature, top-p and top-k (how freely YuE2 performs the score)."
+   },
+   "steps": {
+    "tooltip": "From the brief (yue2_steps): sampling steps of every take - more is slower and cleaner, fewer faster. Unconnected: 32."
    }
   },
   "outputs": {

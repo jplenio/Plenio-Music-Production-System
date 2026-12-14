@@ -63,6 +63,8 @@ def test_the_song_briefs_fields_come_out_one_by_one(comfy_path: Path) -> None:
         "lines_under_singing": True,
         "creativity": 75,
         "target_seconds": 180.0,
+        "abc_loop": 3,
+        "yue2_steps": 32,
     }
     # the summary says what the chosen creative mode does (its tooltip names no modes any more), and the creativity
     summary = output.ui["plenio_summary"][0]["markdown"]

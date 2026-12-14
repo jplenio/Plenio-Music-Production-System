@@ -94,7 +94,7 @@ def test_the_brief_lists_need_no_token(server: ComfyServer, config) -> None:
     status, _headers, data = raw(server, "/plenio/brief/choices?kind=song", REMOTE)
     assert status == 200 and data, data
     status, _headers, data = raw(server, "/plenio/presets?template=yue2-song", REMOTE)  # the Preset field's
-    assert status == 200 and len(data["presets"]) == 6 and data["changes"], data
+    assert status == 200 and len(data["presets"]) == 4 and data["changes"], data
 
 
 def test_a_token_sees_its_own_runs_in_v1_and_the_queue(

@@ -79,7 +79,12 @@ def test_discovery_names_the_five_templates_and_the_presets(restartable: ComfySe
         "minimax-song",
         "enhance-master",
     }
-    assert [p["id"] for p in restartable.get(f"{BASE}/presets")["presets"]][:2] == ["best", "party"]
+    assert [p["id"] for p in restartable.get(f"{BASE}/presets")["presets"]] == [
+        "draft",
+        "standard",
+        "high",
+        "ultra",
+    ]
     v1 = restartable.get("/plenio/api/v1/templates")["templates"]
     assert {t["id"] for t in v1} == {"yue2-song", "yue2-cover"}  # v1 as 1.6.0
 

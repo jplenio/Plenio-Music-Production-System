@@ -31,7 +31,7 @@ from ..core.api.events import EventHub, TooManyStreamsError
 from ..core.api.jobstore import ACTIVE, ENDED, Job, JobStore
 from ..core.errors import PlenioUserError
 from ..core.hashing import sha256_text
-from ..core.presets import with_preset
+from ..core.presets import offered, with_preset
 from ..core.song_api import SongApiError
 from ..core.song_api_doc_v2 import API_VERSION, BASE, openapi_v2
 from ..core.system import ENGINE_NODES, OPTIONAL_ENGINES
@@ -324,7 +324,7 @@ async def template_detail(request: web.Request) -> web.StreamResponse:
 
 
 async def presets(request: web.Request) -> web.StreamResponse:
-    found = v1._presets()
+    found = offered(v1._presets())
     return web.json_response(
         {
             "presets": [

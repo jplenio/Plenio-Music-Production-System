@@ -565,10 +565,22 @@ def _free_mib() -> int | None:
         return None
 
 
-def ace_compose(caption: str, lyrics: str, duration: float, seed: int) -> tuple[str, str, dict[str, Any]]:
+def ace_unavailable() -> str:
+    """Why ACE Music v1 Flash cannot write a score here ('' when it can): what to do, in a few words."""
+    if "ace_music_flash" in missing_engines():
+        return "update ComfyUI to a version newer than 0.48.2"
+    if model_file("checkpoints", ACE_CHECKPOINT) is None:
+        return "download it in Plenio Setup"
+    return ""
+
+
+def ace_compose(
+    caption: str, lyrics: str, duration: float, seed: int, loop_depth: int = 2
+) -> tuple[str, str, dict[str, Any]]:
     """ACE Music v1 Flash writes a score and its plan (the native Generate ABC, plan generated): only the
     checkpoint's text encoder is loaded - no diffusion model, no VAE - and it leaves the graphics card before
-    this returns, also after an error or a cancel. Returns the native ABC, the plan and the model's identity."""
+    this returns, also after an error or a cancel. ``loop_depth``: passes through the language model's shared
+    layers per token (ComfyUI's node: 2). Returns the native ABC, the plan and the model's identity."""
     import gc
 
     try:
@@ -586,7 +598,11 @@ def ace_compose(caption: str, lyrics: str, duration: float, seed: int) -> tuple[
             f"The ACE Music v1 Flash checkpoint ({ACE_CHECKPOINT}) is not in ComfyUI's checkpoints folder.",
             hint="Open Plenio Setup and download ACE Music v1 Flash, or set the ABC composer to YuE2.",
         )
-    log.info("Plenio: ACE Music v1 Flash writes the score (its text encoder only; %s MiB free)", _free_mib())
+    log.info(
+        "Plenio: ACE Music v1 Flash writes the score (its text encoder only, loop %d; %s MiB free)",
+        loop_depth,
+        _free_mib(),
+    )
     _model, clip, _vae, _vision = comfy.sd.load_checkpoint_guess_config(
         str(path),
         output_vae=False,
@@ -617,6 +633,7 @@ def ace_compose(caption: str, lyrics: str, duration: float, seed: int) -> tuple[
                 duration=duration,
                 seed=seed,
                 plan_mode={"plan_mode": "generate"},
+                loop_depth=loop_depth,
             )
         except Exception as error:
             if is_out_of_memory(error):

@@ -2,7 +2,7 @@
  "id": "a5f390ed-d4cb-5c2e-8537-2f04fa3ebe66",
  "revision": 0,
  "last_node_id": 23,
- "last_link_id": 55,
+ "last_link_id": 56,
  "nodes": [
   {
    "id": 1,
@@ -37,7 +37,7 @@
    ],
    "size": [
     520,
-    1250
+    1350
    ],
    "flags": {},
    "order": 1,
@@ -222,6 +222,24 @@
       "name": "lyrics_fidelity"
      },
      "link": null
+    },
+    {
+     "localized_name": "abc_loop",
+     "name": "abc_loop",
+     "type": "INT",
+     "widget": {
+      "name": "abc_loop"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "yue2_steps",
+     "name": "yue2_steps",
+     "type": "INT",
+     "widget": {
+      "name": "yue2_steps"
+     },
+     "link": null
     }
    ],
    "outputs": [
@@ -362,6 +380,20 @@
      "name": "target_seconds",
      "type": "FLOAT",
      "links": null
+    },
+    {
+     "localized_name": "abc_loop",
+     "name": "abc_loop",
+     "type": "INT",
+     "links": null
+    },
+    {
+     "localized_name": "yue2_steps",
+     "name": "yue2_steps",
+     "type": "INT",
+     "links": [
+      56
+     ]
     }
    ],
    "properties": {
@@ -387,7 +419,9 @@
     70,
     false,
     100,
-    "standard"
+    "standard",
+    3,
+    32
    ]
   },
   {
@@ -395,7 +429,7 @@
    "type": "be8d0fd4-8ce7-561b-8778-c59f81c6c6b4",
    "pos": [
     0.0,
-    2108.0
+    2208.0
    ],
    "size": [
     380,
@@ -1412,6 +1446,16 @@
       "name": "creativity"
      },
      "link": 27
+    },
+    {
+     "localized_name": "steps",
+     "name": "steps",
+     "label": "YuE2 steps",
+     "type": "INT",
+     "widget": {
+      "name": "steps"
+     },
+     "link": 56
     }
    ],
    "outputs": [
@@ -1455,7 +1499,8 @@
     "full",
     0,
     360.0,
-    100
+    100,
+    32
    ]
   },
   {
@@ -2330,12 +2375,12 @@
     }
    ],
    "outputs": [],
-   "title": "Preset",
+   "title": "Performance Preset",
    "properties": {
     "Node name for S&R": "PlenioPreset"
    },
    "widgets_values": [
-    "none"
+    "standard"
    ]
   },
   {
@@ -2343,7 +2388,7 @@
    "type": "PlenioLoras",
    "pos": [
     0.0,
-    2316.0
+    2416.0
    ],
    "size": [
     380,
@@ -2935,6 +2980,14 @@
    22,
    1,
    "CLIP"
+  ],
+  [
+   56,
+   2,
+   22,
+   11,
+   10,
+   "INT"
   ]
  ],
  "groups": [
@@ -2945,7 +2998,7 @@
     2990,
     -110.0,
     905,
-    2092.0
+    2192.0
    ],
    "color": "#9e4452",
    "font_size": 32,
@@ -2971,7 +3024,7 @@
     -30,
     -110.0,
     580,
-    2092.0
+    2192.0
    ],
    "color": "#3f789e",
    "font_size": 32,
@@ -2984,7 +3037,7 @@
     590,
     -110.0,
     460,
-    2092.0
+    2192.0
    ],
    "color": "#2f7d6d",
    "font_size": 32,
@@ -2997,7 +3050,7 @@
     1090,
     -110.0,
     480,
-    2092.0
+    2192.0
    ],
    "color": "#557a35",
    "font_size": 32,
@@ -3010,7 +3063,7 @@
     1610,
     -110.0,
     900,
-    2092.0
+    2192.0
    ],
    "color": "#6e4f9e",
    "font_size": 32,
@@ -3023,7 +3076,7 @@
     2550,
     -110.0,
     400,
-    2092.0
+    2192.0
    ],
    "color": "#9a6a2c",
    "font_size": 32,
@@ -3034,7 +3087,7 @@
    "title": "MUSIC MODEL",
    "bounding": [
     -30.0,
-    2022.0,
+    2122.0,
     440.0,
     754.0
    ],
@@ -6382,7 +6435,7 @@
     "state": {
      "lastGroupId": 0,
      "lastNodeId": 818,
-     "lastLinkId": 64,
+     "lastLinkId": 67,
      "lastRerouteId": 0
     },
     "revision": 0,
@@ -6394,7 +6447,7 @@
       -260,
       0,
       160,
-      240
+      260
      ]
     },
     "outputNode": {
@@ -6549,6 +6602,21 @@
        0,
        180
       ]
+     },
+     {
+      "id": "d11b43eb-9f6a-5f19-baaa-fdbe2a173c8d",
+      "name": "steps",
+      "type": "INT",
+      "linkIds": [
+       61,
+       62,
+       63
+      ],
+      "pos": [
+       0,
+       200
+      ],
+      "label": "YuE2 steps"
      }
     ],
     "outputs": [
@@ -6557,7 +6625,7 @@
       "name": "AUDIO",
       "type": "AUDIO",
       "linkIds": [
-       61
+       64
       ],
       "pos": [
        0,
@@ -6569,7 +6637,7 @@
       "name": "seconds",
       "type": "FLOAT",
       "linkIds": [
-       62
+       65
       ],
       "pos": [
        0,
@@ -6581,7 +6649,7 @@
       "name": "second",
       "type": "AUDIO",
       "linkIds": [
-       63
+       66
       ],
       "pos": [
        0,
@@ -6593,7 +6661,7 @@
       "name": "third",
       "type": "AUDIO",
       "linkIds": [
-       64
+       67
       ],
       "pos": [
        0,
@@ -6740,7 +6808,7 @@
         "type": "FLOAT",
         "links": [
          1,
-         62
+         65
         ]
        }
       ],
@@ -6906,7 +6974,7 @@
         "widget": {
          "name": "steps"
         },
-        "link": null
+        "link": 61
        },
        {
         "localized_name": "cfg",
@@ -7002,7 +7070,7 @@
         "name": "AUDIO",
         "type": "AUDIO",
         "links": [
-         61
+         64
         ]
        }
       ],
@@ -7396,7 +7464,7 @@
         "widget": {
          "name": "steps"
         },
-        "link": null
+        "link": 62
        },
        {
         "localized_name": "cfg",
@@ -7492,7 +7560,7 @@
         "name": "AUDIO",
         "type": "AUDIO",
         "links": [
-         63
+         66
         ]
        }
       ],
@@ -7804,7 +7872,7 @@
         "widget": {
          "name": "steps"
         },
-        "link": null
+        "link": 63
        },
        {
         "localized_name": "cfg",
@@ -7900,7 +7968,7 @@
         "name": "AUDIO",
         "type": "AUDIO",
         "links": [
-         64
+         67
         ]
        }
       ],
@@ -8538,6 +8606,30 @@
      },
      {
       "id": 61,
+      "origin_id": -10,
+      "origin_slot": 10,
+      "target_id": 804,
+      "target_slot": 5,
+      "type": "INT"
+     },
+     {
+      "id": 62,
+      "origin_id": -10,
+      "origin_slot": 10,
+      "target_id": 810,
+      "target_slot": 5,
+      "type": "INT"
+     },
+     {
+      "id": 63,
+      "origin_id": -10,
+      "origin_slot": 10,
+      "target_id": 815,
+      "target_slot": 5,
+      "type": "INT"
+     },
+     {
+      "id": 64,
       "origin_id": 805,
       "origin_slot": 0,
       "target_id": -20,
@@ -8545,7 +8637,7 @@
       "type": "AUDIO"
      },
      {
-      "id": 62,
+      "id": 65,
       "origin_id": 801,
       "origin_slot": 1,
       "target_id": -20,
@@ -8553,7 +8645,7 @@
       "type": "FLOAT"
      },
      {
-      "id": 63,
+      "id": 66,
       "origin_id": 811,
       "origin_slot": 0,
       "target_id": -20,
@@ -8561,7 +8653,7 @@
       "type": "AUDIO"
      },
      {
-      "id": 64,
+      "id": 67,
       "origin_id": 816,
       "origin_slot": 0,
       "target_id": -20,
@@ -8571,7 +8663,7 @@
     ],
     "extra": {},
     "category": "Plenio/YuE2",
-    "description": "Renders the final style, lyrics and score with YuE2 exactly as given (native nodes, 32 steps). The take seed drives both the token and the audio sampling. A second and a third take (seed + 1, + 2) render only when Best Take asks for them (the brief's lyrics fidelity)."
+    "description": "Renders the final style, lyrics and score with YuE2 exactly as given (native nodes, the brief's steps, 32 unless set). The take seed drives both the token and the audio sampling. A second and a third take (seed + 1, + 2) render only when Best Take asks for them (the brief's lyrics fidelity)."
    },
    {
     "id": "259b88ba-7c57-57fb-b73e-58f691fe4b56",
@@ -10934,6 +11026,10 @@
     [
      6,
      "model"
+    ],
+    [
+     2,
+     "yue2_steps"
     ],
     [
      2,

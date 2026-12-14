@@ -408,8 +408,9 @@ export function retryRequest(job: MakeJob): MakeRequest {
 
 /** The fields the simple form asks itself (and the work mode, fixed): not again in the studio's. */
 const OWN = new Set<string>(['mode', 'template', 'description', 'genre', 'mood', 'tempo', 'length', 'vocals', 'language', 'voice', 'theme', 'lyrics_from', 'lyrics', 'key', 'meter', 'source.audio'])
-// the ABC composer (2.5, YuE2 templates only): who writes the score - YuE2 always renders the audio
-const STUDIO_FIRST = ['writer.model', 'score.composer', 'finish.hq_mastering', 'finish.cover_art']
+// the ABC composer (2.5, YuE2 templates only): who writes the score - YuE2 always renders the audio; then the quality
+// the performance presets set (2.5), up front where it is seen
+const STUDIO_FIRST = ['writer.model', 'score.composer', 'abc_loop', 'yue2_steps', 'lyrics_fidelity', 'finish.hq_mastering', 'finish.cover_art']
 
 export interface StudioGroup {
   title: string
@@ -493,6 +494,8 @@ export function studioSummary(values: StudioValues | undefined): string {
   const r = values.release
   const formats = ['flac', 'mp3', 'wav'].filter((k) => r[k] === true).map((k) => k.toUpperCase())
   return [
+    typeof f.abc_loop === 'number' ? `ABC loop ${f.abc_loop}` : '',
+    typeof f.yue2_steps === 'number' ? `YuE2 ${f.yue2_steps} steps` : '',
     f['finish.hq_mastering'] === true ? 'HQ mastering on' : 'HQ mastering off',
     f['finish.cover_art'] === false ? 'no cover art' : 'cover art on',
     typeof f['writer.model'] === 'string' ? String(f['writer.model']).replace(/\.(gguf|safetensors)$/i, '') : '',

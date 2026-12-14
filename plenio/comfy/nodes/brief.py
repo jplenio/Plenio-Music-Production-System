@@ -8,6 +8,7 @@ from typing import Any
 
 from comfy_api.latest import io
 
+from ...core import performance
 from ...core.arrangement import canonical_name
 from ...core.brief import (
     ARRANGEMENT_DEFAULT,
@@ -376,6 +377,28 @@ class PlenioSongBrief(io.ComfyNode):
                     optional=True,
                     tooltip=FIDELITY_TOOLTIP,
                 ),
+                # appended (2.5): the quality of the score and of the takes in the YuE2 templates - a workflow
+                # saved without them, and an older API prompt, take the standard (YuE2's 32 steps as before)
+                io.Int.Input(
+                    "abc_loop",
+                    display_name=performance.LOOP_LABEL,
+                    default=performance.LOOP_DEFAULT,
+                    optional=True,
+                    min=performance.LOOP_MIN,
+                    max=performance.LOOP_MAX,
+                    step=1,
+                    tooltip=performance.LOOP_TOOLTIP,
+                ),
+                io.Int.Input(
+                    "yue2_steps",
+                    display_name=performance.STEPS_LABEL,
+                    default=performance.STEPS_DEFAULT,
+                    optional=True,
+                    min=performance.STEPS_MIN,
+                    max=performance.STEPS_MAX,
+                    step=1,
+                    tooltip=performance.STEPS_TOOLTIP,
+                ),
             ],
             outputs=[
                 Brief.Output(
@@ -392,6 +415,11 @@ class PlenioSongBrief(io.ComfyNode):
                 # given (ACE Music plans and renders exactly that long; max_seconds is a ceiling with headroom)
                 io.Float.Output(
                     display_name="target_seconds", tooltip="The target length in seconds (no headroom)."
+                ),
+                # appended (2.5): for the YuE2 Plan block's ABC composer and the YuE2 Render block's sampler
+                io.Int.Output(display_name="abc_loop", tooltip="ACE's loop depth, for the ABC composer."),
+                io.Int.Output(
+                    display_name="yue2_steps", tooltip="YuE2's steps per take, for the render block."
                 ),
             ],
         )
@@ -441,6 +469,8 @@ class PlenioSongBrief(io.ComfyNode):
         lines_under_singing: bool = False,
         creativity: int = CREATIVITY_DEFAULT,
         lyrics_fidelity: str = FIDELITY_DEFAULT,
+        abc_loop: int = performance.LOOP_DEFAULT,
+        yue2_steps: int = performance.STEPS_DEFAULT,
     ) -> io.NodeOutput:
         chosen = None if template == "none" else template_library().get(template)
         # an unknown mode stops here, with the list to choose from; the pre-release name "simple" is read as "off"
@@ -487,6 +517,8 @@ class PlenioSongBrief(io.ComfyNode):
             brief.song_seed,
             *field_values(brief, SONG_FIELD_OUTPUTS),
             brief.target_seconds,
+            performance.loop_depth(abc_loop),
+            performance.steps(yue2_steps),
             ui={
                 "plenio_summary": [
                     {

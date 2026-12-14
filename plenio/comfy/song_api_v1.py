@@ -33,7 +33,7 @@ from ..core import brief as brief_rules
 from ..core import song_api
 from ..core.access import Route
 from ..core.errors import PlenioUserError
-from ..core.presets import load_presets, template_changes, with_preset
+from ..core.presets import load_presets, offered, template_changes, with_preset
 from ..core.release import RECORD_SCHEMA
 from ..core.song_api import SongApiError
 from ..core.song_api_doc import openapi
@@ -262,9 +262,9 @@ def _presets() -> dict[str, Any]:
 
 
 async def presets_get(request: web.Request) -> web.StreamResponse:
-    """The six presets, and - with ``?template=<API id>`` - what each changes in that template (its *Preset*
-    field applies it in the page)."""
-    presets = _presets()
+    """The performance presets, and - with ``?template=<API id>`` - what each changes in that template (its
+    *Performance Preset* field applies it in the page)."""
+    presets = offered(_presets())
     answer: dict[str, Any] = {
         "presets": [{"id": p.id, "name": p.name, "text": p.text} for p in presets.values()]
     }
@@ -307,7 +307,7 @@ def _v1_templates() -> dict[str, tuple[str, Any]]:
 
 def _templates(info: InfoLookup) -> dict[str, song_api.Template]:
     return {
-        template_id: song_api.load_template(name, workflow, info, hidden=song_api.V1_HIDDEN_NODES)
+        template_id: song_api.load_template(name, workflow, info, **song_api.V1_VIEW)
         for template_id, (name, workflow) in _v1_templates().items()
     }
 
@@ -319,7 +319,7 @@ def _template(template_id: str, info: InfoLookup) -> song_api.Template:
         raise SongApiError(
             "unknown_template", f"No template {template_id!r}.", hint=f"The templates: {known}.", status=404
         )
-    return song_api.load_template(found[0], found[1], info, hidden=song_api.V1_HIDDEN_NODES)
+    return song_api.load_template(found[0], found[1], info, **song_api.V1_VIEW)
 
 
 async def _body(request: web.Request) -> dict[str, Any]:
@@ -1088,7 +1088,12 @@ async def models_info(request: web.Request) -> web.StreamResponse:
     from ..core.models import take_inventory
     from .shared import model_catalogue
 
-    catalogue = model_catalogue()
+    # a v1 song's score is YuE2's (V1_PINNED): ACE Music v1 Flash is no file its templates need
+    catalogue = {
+        key: model
+        for key, model in model_catalogue().items()
+        if model.component not in song_api.V1_UNUSED_COMPONENTS
+    }
     inventory = take_inventory(catalogue, host.locate_model)
     answer = song_api.models_answer(catalogue, inventory, _templates(_lookup()).values())
     # since 2.0 a template's model blocks choose by the plan: whether it runs, and what is missing, follow the
@@ -1123,7 +1128,7 @@ def _plan_readiness(templates: Any, catalogue: Any) -> dict[str, dict[str, Any]]
         incomplete: list[str] = []
         size = 0
         for component in components.values():
-            if template.name not in component.templates:
+            if template.name not in component.templates or component.id in song_api.V1_UNUSED_COMPONENTS:
                 continue
             if component.id in chosen:
                 try:

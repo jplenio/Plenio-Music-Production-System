@@ -1165,8 +1165,8 @@
       "COMBO",
       {
        "display_name": "ABC composer",
-       "tooltip": "Choose who writes the notes. YuE2 always renders the audio. ACE Music v1 Flash needs its checkpoint (Plenio Setup) and a ComfyUI newer than 0.48.2.",
-       "default": "YuE2",
+       "tooltip": "Choose who writes the notes. YuE2 always renders the audio. ACE Music v1 Flash needs its checkpoint (Plenio Setup) and a ComfyUI newer than 0.48.2; without them YuE2 writes the score.",
+       "default": "ACE Music v1 Flash",
        "multiselect": false,
        "options": [
         "YuE2",
@@ -1214,6 +1214,16 @@
        "tooltip": "The song's target length (the brief's target_seconds): what ACE plans for. Unconnected: 180 s.",
        "forceInput": true
       }
+     ],
+     "abc_loop": [
+      "INT",
+      {
+       "display_name": "ABC loop (ACE)",
+       "tooltip": "How often ACE Music v1 Flash's language model goes through its shared layers per token of the score: 1 is the fastest, 3 the standard; more takes longer. Only when ACE writes the score.",
+       "default": 3,
+       "min": 1,
+       "max": 6
+      }
      ]
     }
    },
@@ -1226,7 +1236,8 @@
     ],
     "optional": [
      "yue2_score",
-     "seconds"
+     "seconds",
+     "abc_loop"
     ]
    },
    "output": [
@@ -2124,8 +2135,8 @@
       "COMBO",
       {
        "display_name": "ABC composer",
-       "tooltip": "Choose who writes the notes. YuE2 always renders the audio. ACE Music v1 Flash needs its checkpoint (Plenio Setup) and a ComfyUI newer than 0.48.2.",
-       "default": "YuE2",
+       "tooltip": "Choose who writes the notes. YuE2 always renders the audio. ACE Music v1 Flash needs its checkpoint (Plenio Setup) and a ComfyUI newer than 0.48.2; without them YuE2 writes the score.",
+       "default": "ACE Music v1 Flash",
        "multiselect": false,
        "options": [
         "YuE2",
@@ -2671,6 +2682,17 @@
        "step": 1,
        "display": "slider"
       }
+     ],
+     "yue2_steps": [
+      "INT",
+      {
+       "display_name": "YuE2 steps",
+       "tooltip": "Sampling steps of each YuE2 take: 32 is the standard; fewer is faster, more takes longer. The time of a take grows with the steps; the memory it needs does not.",
+       "default": 32,
+       "min": 8,
+       "max": 100,
+       "step": 1
+      }
      ]
     },
     "hidden": {
@@ -2701,7 +2723,8 @@
      "creativity",
      "source",
      "lyrics_fidelity",
-     "original_notes"
+     "original_notes",
+     "yue2_steps"
     ],
     "hidden": [
      "prompt",
@@ -2727,6 +2750,7 @@
     "INT",
     "BOOLEAN",
     "INT",
+    "INT",
     "INT"
    ],
    "output_name": [
@@ -2748,9 +2772,11 @@
     "lyrics_closeness",
     "lines_under_singing",
     "creativity",
-    "original_notes"
+    "original_notes",
+    "yue2_steps"
    ],
    "output_is_list": [
+    false,
     false,
     false,
     false,
@@ -4906,17 +4932,15 @@
      "preset": [
       "COMBO",
       {
-       "tooltip": "none: the template as it is. best, party, sketch, full, takes, instrumental: the player's presets - the node's help page lists what each sets.",
-       "default": "none",
+       "tooltip": "draft: ABC loop 1, 16 steps. standard: the template (loop 3, 32 steps). high: 48 steps, best of 2 takes. ultra (experimental): loop 4, 64 steps, best of 3 takes, HQ mastering. none: sets nothing.",
+       "default": "standard",
        "multiselect": false,
        "options": [
         "none",
-        "best",
-        "party",
-        "sketch",
-        "full",
-        "takes",
-        "instrumental"
+        "draft",
+        "standard",
+        "high",
+        "ultra"
        ]
       }
      ]
@@ -4932,7 +4956,7 @@
    "output_is_list": [],
    "output_node": false,
    "category": "Plenio/Song",
-   "display_name": "Preset"
+   "display_name": "Performance Preset"
   },
   "PlenioRefine": {
    "input": {
@@ -5866,6 +5890,28 @@
         "highest - best of 3 takes"
        ]
       }
+     ],
+     "abc_loop": [
+      "INT",
+      {
+       "display_name": "ABC loop (ACE)",
+       "tooltip": "How often ACE Music v1 Flash's language model goes through its shared layers per token of the score: 1 is the fastest, 3 the standard; more takes longer. Only when ACE writes the score.",
+       "default": 3,
+       "min": 1,
+       "max": 6,
+       "step": 1
+      }
+     ],
+     "yue2_steps": [
+      "INT",
+      {
+       "display_name": "YuE2 steps",
+       "tooltip": "Sampling steps of each YuE2 take: 32 is the standard; fewer is faster, more takes longer. The time of a take grows with the steps; the memory it needs does not.",
+       "default": 32,
+       "min": 8,
+       "max": 100,
+       "step": 1
+      }
      ]
     }
    },
@@ -5887,7 +5933,9 @@
      "genre_closeness",
      "lines_under_singing",
      "creativity",
-     "lyrics_fidelity"
+     "lyrics_fidelity",
+     "abc_loop",
+     "yue2_steps"
     ]
    },
    "output": [
@@ -5911,7 +5959,9 @@
     "INT",
     "BOOLEAN",
     "INT",
-    "FLOAT"
+    "FLOAT",
+    "INT",
+    "INT"
    ],
    "output_name": [
     "brief",
@@ -5934,9 +5984,13 @@
     "genre_closeness",
     "lines_under_singing",
     "creativity",
-    "target_seconds"
+    "target_seconds",
+    "abc_loop",
+    "yue2_steps"
    ],
    "output_is_list": [
+    false,
+    false,
     false,
     false,
     false,

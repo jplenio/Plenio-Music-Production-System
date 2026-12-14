@@ -303,6 +303,7 @@ folder = "checkpoints"
 loader = { node = "CheckpointLoaderSimple", input = "ckpt_name" }
 accepts = "ace-music-flash-checkpoint"
 templates = ["6 · ACE Flash · Song", "7 · ACE Flash · Cover", "8 · ACE Flash · DAW"]
+optional_templates = ["1 · YuE2 · Song"]
 
   [[component.variant]]
   id = "ace-music-v1-flash-int8"

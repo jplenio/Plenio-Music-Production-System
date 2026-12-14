@@ -1668,11 +1668,11 @@ def yue2_plan() -> Blueprint:
                 "COMBO",
                 [(composer, "composer"), (second_composer, "composer")],
                 widget=True,
-                default="YuE2",
+                default="ACE Music v1 Flash",
                 label="ABC composer",
                 tooltip="Choose who writes the notes. YuE2 always renders the audio. ACE Music v1 Flash needs its "
-                "checkpoint (Plenio Setup) and a ComfyUI newer than 0.48.2. Using your existing score: change the "
-                "composer for the next new score.",
+                "checkpoint (Plenio Setup) and a ComfyUI newer than 0.48.2; without them YuE2 writes the score. "
+                "Using your existing score: change the composer for the next new score.",
             ),
             BlueprintInput(
                 "seconds",
@@ -1681,6 +1681,14 @@ def yue2_plan() -> Blueprint:
                 label="target seconds",
                 tooltip="From the brief (target_seconds): the length ACE Music v1 Flash plans for. YuE2 does not "
                 "read it.",
+            ),
+            BlueprintInput(
+                "abc_loop",
+                "INT",
+                [(composer, "abc_loop"), (second_composer, "abc_loop")],
+                label="ABC loop",
+                tooltip="From the brief (abc_loop): how often ACE Music v1 Flash's language model goes through its "
+                "shared layers for each note - more is slower and more careful. YuE2 does not read it.",
             ),
         ],
         [
@@ -1759,7 +1767,8 @@ def yue2_render() -> Blueprint:
     return Blueprint(
         "Plenio · YuE2 Render",
         "Plenio/YuE2",
-        "Renders the final style, lyrics and score with YuE2 exactly as given (native nodes, 32 steps). The take "
+        "Renders the final style, lyrics and score with YuE2 exactly as given (native nodes, the brief's steps, "
+        "32 unless set). The take "
         "seed drives both the token and the audio sampling. A second and a third take (seed + 1, + 2) render only "
         "when Best Take asks for them (the brief's lyrics fidelity).",
         g,
@@ -1798,6 +1807,15 @@ def yue2_render() -> Blueprint:
                 tooltip=CREATIVITY
                 + " Here: the take's temperature, top-p and top-k (how freely YuE2 performs the "
                 "score).",
+            ),
+            # 2.5, at the end: a block saved before keeps its inputs' order (and its 32 steps)
+            BlueprintInput(
+                "steps",
+                "INT",
+                [(c["sampler"], "steps") for c in chains],
+                label="YuE2 steps",
+                tooltip="From the brief (yue2_steps): sampling steps of every take - more is slower and cleaner, "
+                "fewer faster. Unconnected: 32.",
             ),
         ],
         [
@@ -1966,6 +1984,15 @@ def yue2_takes() -> Blueprint:
                 tooltip=CREATIVITY
                 + " Here: the take's temperature, top-p and top-k (how freely YuE2 performs the "
                 "score).",
+            ),
+            # 2.5, at the end: a block saved before keeps its inputs' order (and its 32 steps)
+            BlueprintInput(
+                "steps",
+                "INT",
+                [(sampler, "steps"), *((c["sampler"], "steps") for c in retakes)],
+                label="YuE2 steps",
+                tooltip="From the brief (yue2_steps): sampling steps of every take - more is slower and cleaner, "
+                "fewer faster. Unconnected: 32.",
             ),
         ],
         [
@@ -2407,17 +2434,23 @@ def composer_choice(g: Graph, plan: Node) -> Node:
         (0, COMPOSER_Y),
         size=COMPOSER_SIZE,
         title="ABC composer",
-        widgets={"composer": "YuE2"},
+        widgets={"composer": "ACE Music v1 Flash"},
     )
     g.link(choice, "composer", plan, "composer")
     return choice
 
 
 def preset_field(g: Graph) -> Node:
-    """The template's *Preset* field in group 1 under the switches and the writer (PD 7.1): one of the player's six
-    presets sets the template's fields in the page. Made last, so that the template's other node ids stay as they
-    were."""
-    return g.add("PlenioPreset", (0, PRESET_Y), size=PRESET_SIZE, title="Preset", widgets={"preset": "none"})
+    """The template's *Performance Preset* field in group 1 under the switches and the writer (PD 7.1): one of the
+    player's performance presets sets the template's quality settings in the page; *standard* is what the template
+    has. Made last, so that the template's other node ids stay as they were."""
+    return g.add(
+        "PlenioPreset",
+        (0, PRESET_Y),
+        size=PRESET_SIZE,
+        title="Performance Preset",
+        widgets={"preset": "standard"},
+    )
 
 
 BEST_TAKE_SIZE = (320, 150 + SUMMARY_ROOM)
@@ -2710,6 +2743,8 @@ BRIEF_WIDTH = 520
 WIDEN = BRIEF_WIDTH - 380
 SLOT_HEIGHT = 20
 SONG_FIELD_ROWS = 15
+PERFORMANCE_ROWS = 5
+"""The Song Brief's ABC loop and YuE2 steps (2.5): two fields and two outputs."""
 COVER_FIELD_ROWS = 13
 CREATIVITY_ROW = 30
 """The creativity slider's row (owner's request 2026-10-19)."""
@@ -3205,7 +3240,11 @@ def yue2_song(bp: dict[str, Blueprint]) -> tuple[Graph, App]:
         (0, COLUMN_ONE_Y + COMPOSER_ROOM),
         size=(
             BRIEF_WIDTH,
-            690 + CREATIVITY_ROW + LYRICS_ROOM + SONG_FIELD_ROWS * SLOT_HEIGHT + SUMMARY_ROOM,
+            690
+            + CREATIVITY_ROW
+            + LYRICS_ROOM
+            + (SONG_FIELD_ROWS + PERFORMANCE_ROWS) * SLOT_HEIGHT
+            + SUMMARY_ROOM,
         ),  # + field outputs
         widgets={
             "mode": "new song every run",
@@ -3300,13 +3339,16 @@ def yue2_song(bp: dict[str, Blueprint]) -> tuple[Graph, App]:
     g.group("4 · SCORE", [plan, plan_seed_node, tools, arrange_node, arrangement, score_sheet])
     g.group("5 · RENDER", [seed, render, best])
     g.group("MUSIC MODEL", [model_node], color=MODEL_GROUP)
-    make_room(g, brief, CREATIVITY_ROW + LYRICS_ROOM + SONG_FIELD_ROWS * SLOT_HEIGHT)
+    make_room(g, brief, CREATIVITY_ROW + LYRICS_ROOM + (SONG_FIELD_ROWS + PERFORMANCE_ROWS) * SLOT_HEIGHT)
     g.align()
     cover_over(g, "5 · RENDER")
     yue2_loras(g, model_node)
     # 2.5: made last, so the template's earlier node and link ids stay; it stands inside group 1 (above the brief)
     composer = composer_choice(g, plan)
     g.join("1 · SONG", composer)
+    # 2.5, made last: the brief's ABC loop and YuE2 steps (the performance presets)
+    g.link(brief, "abc_loop", plan, "abc_loop")
+    g.link(brief, "yue2_steps", render, "steps")
     return g, song_app(
         brief,
         seed,
@@ -3319,6 +3361,7 @@ def yue2_song(bp: dict[str, Blueprint]) -> tuple[Graph, App]:
         arrangement=arrangement,
         hq_mastering=switch,
         composer=composer,
+        yue2=True,
     )
 
 
@@ -3335,6 +3378,7 @@ def song_app(
     arrangement: Node | None = None,
     hq_mastering: Node | None = None,
     composer: Node | None = None,
+    yue2: bool = False,
 ) -> App:
     # The sung options only: App Mode (frontend 1.52) drops controls of the option that is not selected,
     # so the instrumental options are set in the graph. The sheets' editor buttons work in App mode too:
@@ -3368,8 +3412,9 @@ def song_app(
     inputs[2:2] = [
         *([(hq_mastering, "hq_mastering")] if hq_mastering is not None else []),
         (writer, "model"),
-        # 2.5: who writes the score (the YuE2 plan block), next to the writer
-        *([(composer, "composer")] if composer is not None else []),
+        # 2.5: who writes the score (the YuE2 plan block), next to the writer, and the performance settings
+        *([(composer, "composer"), (brief, "abc_loop")] if composer is not None else []),
+        *([(brief, "yue2_steps")] if yue2 else []),
     ]
     inputs += [(node, name) for node in (seed, draft) for name in SEED_CONTROLS]
     if arrangement is not None:
@@ -3442,7 +3487,7 @@ def yue2_cover(bp: dict[str, Blueprint]) -> tuple[Graph, App]:
         (COVER_BRIEF_X, 0),
         size=(
             BRIEF_WIDTH,
-            640 + CREATIVITY_ROW + COVER_FIELD_ROWS * SLOT_HEIGHT + SUMMARY_ROOM + COVER_TEXT_ROOM,
+            640 + CREATIVITY_ROW + (COVER_FIELD_ROWS + 3) * SLOT_HEIGHT + SUMMARY_ROOM + COVER_TEXT_ROOM,
         ),  # + field outputs
         # the owner's defaults since 0.4.3: a pop style template (genre and mood come from it), the
         # original lyrics in the language detected from the singing, the original chords
@@ -3644,7 +3689,7 @@ def yue2_cover(bp: dict[str, Blueprint]) -> tuple[Graph, App]:
     g.group("5 · TEXT", [text_sheet])
     g.group("6 · RENDER", [seed, render, best, check_vocals, takes_preview, check_lyrics])
     g.group("MUSIC MODEL", [model_node, adapter, adapter_switch], color=MODEL_GROUP)
-    make_room(g, brief, CREATIVITY_ROW + COVER_FIELD_ROWS * SLOT_HEIGHT)
+    make_room(g, brief, CREATIVITY_ROW + (COVER_FIELD_ROWS + 3) * SLOT_HEIGHT)
     g.align()
     cover_over(g, "6 · RENDER")
     yue2_loras(g, model_node)
@@ -3653,11 +3698,14 @@ def yue2_cover(bp: dict[str, Blueprint]) -> tuple[Graph, App]:
     controls = ["mode", "template", "description", "genre", "mood", "vocals"]
     controls += ["vocals.language", "vocals.voice", "harmony", "arrangement", "song_flow_closeness"]
     controls += ["lyrics_closeness", "creativity", "lyrics_fidelity", "original_notes"]
+    # 2.5, made last: the brief's YuE2 steps (the performance presets)
+    g.link(brief, "yue2_steps", render, "steps")
     inputs = [
         (source, "audio"),
         (switch, "hq_mastering"),
         (writer, "model"),
         *[(brief, name) for name in controls],
+        (brief, "yue2_steps"),
     ]
     inputs += [(node, name) for node in (seed, draft, arrangement) for name in SEED_CONTROLS]
     inputs += [(score_sheet, "sheet_state"), (text_sheet, "sheet_state")]
@@ -3718,7 +3766,7 @@ def ace_cover(bp: dict[str, Blueprint]) -> tuple[Graph, App]:
         (COVER_BRIEF_X, 0),
         size=(
             BRIEF_WIDTH,
-            640 + CREATIVITY_ROW + COVER_FIELD_ROWS * SLOT_HEIGHT + SUMMARY_ROOM + COVER_TEXT_ROOM,
+            640 + CREATIVITY_ROW + (COVER_FIELD_ROWS + 3) * SLOT_HEIGHT + SUMMARY_ROOM + COVER_TEXT_ROOM,
         ),  # + field outputs
         widgets={
             "mode": "new cover every run",
@@ -3877,7 +3925,7 @@ def ace_cover(bp: dict[str, Blueprint]) -> tuple[Graph, App]:
     g.group("5 · TEXT", [text_sheet])
     g.group("6 · RENDER", [seed, ace_score, render, best, check_lyrics])
     g.group("MUSIC MODEL", [model_node], color=MODEL_GROUP)
-    make_room(g, brief, CREATIVITY_ROW + COVER_FIELD_ROWS * SLOT_HEIGHT)
+    make_room(g, brief, CREATIVITY_ROW + (COVER_FIELD_ROWS + 3) * SLOT_HEIGHT)
     g.align()
     cover_over(g, "6 · RENDER")
     controls = ["mode", "template", "description", "genre", "mood", "vocals"]
@@ -3940,7 +3988,11 @@ def minimax_song(bp: dict[str, Blueprint]) -> tuple[Graph, App]:
         (0, COLUMN_ONE_Y),
         size=(
             BRIEF_WIDTH,
-            690 + CREATIVITY_ROW + LYRICS_ROOM + SONG_FIELD_ROWS * SLOT_HEIGHT + SUMMARY_ROOM,
+            690
+            + CREATIVITY_ROW
+            + LYRICS_ROOM
+            + (SONG_FIELD_ROWS + PERFORMANCE_ROWS) * SLOT_HEIGHT
+            + SUMMARY_ROOM,
         ),  # + field outputs
         widgets={
             "mode": "new song every run",
@@ -3994,7 +4046,7 @@ def minimax_song(bp: dict[str, Blueprint]) -> tuple[Graph, App]:
     g.group("3 · SHEET", [sheet])
     g.group("4 · RENDER", [seed, render, best])
     g.group("MUSIC MODEL", [model_node], color=MODEL_GROUP)
-    make_room(g, brief, CREATIVITY_ROW + LYRICS_ROOM + SONG_FIELD_ROWS * SLOT_HEIGHT)
+    make_room(g, brief, CREATIVITY_ROW + LYRICS_ROOM + (SONG_FIELD_ROWS + PERFORMANCE_ROWS) * SLOT_HEIGHT)
     g.align()
     cover_over(g, "4 · RENDER")
     return g, song_app(brief, seed, draft, [sheet], preview, export, writer=writer, hq_mastering=switch)
@@ -4042,7 +4094,11 @@ def ace_song(bp: dict[str, Blueprint]) -> tuple[Graph, App]:
         (0, COLUMN_ONE_Y),
         size=(
             BRIEF_WIDTH,
-            690 + CREATIVITY_ROW + LYRICS_ROOM + SONG_FIELD_ROWS * SLOT_HEIGHT + SUMMARY_ROOM,
+            690
+            + CREATIVITY_ROW
+            + LYRICS_ROOM
+            + (SONG_FIELD_ROWS + PERFORMANCE_ROWS) * SLOT_HEIGHT
+            + SUMMARY_ROOM,
         ),  # + field outputs
         widgets={
             "mode": "new song every run",
@@ -4113,7 +4169,7 @@ def ace_song(bp: dict[str, Blueprint]) -> tuple[Graph, App]:
     g.group("4 · SCORE", [plan, plan_seed_node, score_sheet])
     g.group("5 · RENDER", [seed, render, best])
     g.group("MUSIC MODEL", [model_node], color=MODEL_GROUP)
-    make_room(g, brief, CREATIVITY_ROW + LYRICS_ROOM + SONG_FIELD_ROWS * SLOT_HEIGHT)
+    make_room(g, brief, CREATIVITY_ROW + LYRICS_ROOM + (SONG_FIELD_ROWS + PERFORMANCE_ROWS) * SLOT_HEIGHT)
     g.align()
     cover_over(g, "5 · RENDER")
     return g, song_app(
@@ -4184,7 +4240,11 @@ def yue2_daw(bp: dict[str, Blueprint]) -> tuple[Graph, App]:
         (0, COLUMN_ONE_Y),
         size=(
             BRIEF_WIDTH,
-            690 + CREATIVITY_ROW + LYRICS_ROOM + SONG_FIELD_ROWS * SLOT_HEIGHT + SUMMARY_ROOM,
+            690
+            + CREATIVITY_ROW
+            + LYRICS_ROOM
+            + (SONG_FIELD_ROWS + PERFORMANCE_ROWS) * SLOT_HEIGHT
+            + SUMMARY_ROOM,
         ),  # + field outputs
         widgets={
             "mode": "one song, stop to review",
@@ -4270,12 +4330,22 @@ def yue2_daw(bp: dict[str, Blueprint]) -> tuple[Graph, App]:
     g.group("4 · DAW", [tools, score_sheet])
     g.group("5 · RENDER", [seed, render, best])
     g.group("MUSIC MODEL", [model_node], color=MODEL_GROUP)
-    make_room(g, brief, CREATIVITY_ROW + LYRICS_ROOM + SONG_FIELD_ROWS * SLOT_HEIGHT)
+    make_room(g, brief, CREATIVITY_ROW + LYRICS_ROOM + (SONG_FIELD_ROWS + PERFORMANCE_ROWS) * SLOT_HEIGHT)
     g.align()
     cover_over(g, "5 · RENDER")
     yue2_loras(g, model_node)
+    # 2.5, made last: the brief's YuE2 steps (the performance presets)
+    g.link(brief, "yue2_steps", render, "steps")
     return g, song_app(
-        brief, seed, draft, [text_sheet, score_sheet], preview, export, writer=writer, hq_mastering=switch
+        brief,
+        seed,
+        draft,
+        [text_sheet, score_sheet],
+        preview,
+        export,
+        writer=writer,
+        hq_mastering=switch,
+        yue2=True,
     )
 
 
@@ -4330,7 +4400,11 @@ def ace_daw(bp: dict[str, Blueprint]) -> tuple[Graph, App]:
         (0, COLUMN_ONE_Y),
         size=(
             BRIEF_WIDTH,
-            690 + CREATIVITY_ROW + LYRICS_ROOM + SONG_FIELD_ROWS * SLOT_HEIGHT + SUMMARY_ROOM,
+            690
+            + CREATIVITY_ROW
+            + LYRICS_ROOM
+            + (SONG_FIELD_ROWS + PERFORMANCE_ROWS) * SLOT_HEIGHT
+            + SUMMARY_ROOM,
         ),  # + field outputs
         widgets={
             "mode": "one song, stop to review",
@@ -4423,7 +4497,7 @@ def ace_daw(bp: dict[str, Blueprint]) -> tuple[Graph, App]:
     g.group("4 · DAW", [tools, ace_score, score_sheet])
     g.group("5 · RENDER", [seed, render, best])
     g.group("MUSIC MODEL", [model_node], color=MODEL_GROUP)
-    make_room(g, brief, CREATIVITY_ROW + LYRICS_ROOM + SONG_FIELD_ROWS * SLOT_HEIGHT)
+    make_room(g, brief, CREATIVITY_ROW + LYRICS_ROOM + (SONG_FIELD_ROWS + PERFORMANCE_ROWS) * SLOT_HEIGHT)
     g.align()
     cover_over(g, "5 · RENDER")
     return g, song_app(

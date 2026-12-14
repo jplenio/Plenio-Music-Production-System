@@ -596,10 +596,26 @@ def _seed_name(title: str, taken: set[str]) -> str:
 
 
 def load_template(
-    name: str, workflow: Mapping[str, Any], info: InfoLookup, *, hidden: frozenset[str] = frozenset()
+    name: str,
+    workflow: Mapping[str, Any],
+    info: InfoLookup,
+    *,
+    hidden: frozenset[str] = frozenset(),
+    hidden_fields: frozenset[str] = frozenset(),
+    pinned: Mapping[str, Mapping[str, Any]] | None = None,
 ) -> Template:
     """The API's view of a template (``extra.plenio_api`` must be there), with the node definitions of ``info``;
-    the nodes of a type in ``hidden`` give no field (API v1: ``V1_HIDDEN_NODES``)."""
+    the nodes of a type in ``hidden`` and the fields in ``hidden_fields`` give no field, and ``pinned`` (node type
+    -> input -> value) sets widgets of the template before it runs (API v1: ``V1_HIDDEN_NODES``,
+    ``V1_HIDDEN_FIELDS``, ``V1_PINNED``)."""
+    if pinned:
+        own: dict[str, Any] = copy.deepcopy(dict(workflow))
+        for node in _top_nodes(own):
+            pins = pinned.get(str(node.get("type")))
+            node_info = info(str(node.get("type"))) if pins else None
+            if pins and node_info is not None:
+                _set_widgets(own, int(node["id"]), node_info, pins)
+        workflow = own
     marker = (workflow.get("extra") or {}).get(MARKER)
     if not isinstance(marker, Mapping) or not marker.get("id"):
         raise SongApiError("unknown_template", f"The workflow {name!r} is not a Song API template.")
@@ -707,11 +723,30 @@ def load_template(
         ),
         name=name,
         workflow=workflow,
-        fields=tuple(fields),
+        fields=tuple(
+            f for f in fields if f.id not in hidden_fields and f.id not in _unused_brief_fields(brief)
+        ),
         release=tuple(release),
         seeds=tuple(seeds),
         sheets=tuple((kind, owners[kind]) for kind in DOCUMENT_KINDS if kind in owners),
     )
+
+
+BRIEF_OUTPUT_FIELDS = frozenset({"abc_loop", "yue2_steps"})
+"""The Song Brief's fields that act only through their output of the same name (2.5: the ABC loop reaches the YuE2
+Plan block's composer, the YuE2 steps its Render block): offered only where the template links that output - a
+MiniMax or ACE template has them on its brief, and they would do nothing there."""
+
+
+def _unused_brief_fields(brief: Mapping[str, Any] | None) -> set[str]:
+    if brief is None:
+        return set()
+    linked = {
+        str(slot.get("name"))
+        for slot in brief.get("outputs") or []
+        if isinstance(slot, Mapping) and slot.get("links")
+    }
+    return set(BRIEF_OUTPUT_FIELDS - linked)
 
 
 def sheet_owners(workflow: Mapping[str, Any]) -> dict[str, int]:
@@ -735,7 +770,17 @@ def switch_nodes(workflow: Mapping[str, Any], switch: str) -> list[Mapping[str, 
 V1_TEMPLATES = ("yue2-song", "yue2-cover")
 V1_HIDDEN_NODES = frozenset({"PlenioComposerChoice"})
 """Nodes of a later version that give API v1 no field: v1 answers as 1.6.0 did (the ABC composer, 2.5, is v2's
-``score.composer``; a v1 song keeps the template's default, YuE2)."""
+``score.composer``)."""
+V1_HIDDEN_FIELDS = frozenset({"abc_loop", "yue2_steps"})
+"""The Song Brief's fields of a later version (2.5, the performance settings) that API v1 does not offer: a v1 song
+renders with YuE2's 32 steps, as before."""
+V1_PINNED: Mapping[str, Mapping[str, Any]] = {"PlenioComposerChoice": {"composer": "YuE2"}}
+"""What a v1 song keeps whatever the template now chooses: YuE2 writes its score, as in 1.6.0 (2.5's templates
+let ACE Music v1 Flash write it)."""
+V1_UNUSED_COMPONENTS = frozenset({"ace-music-flash"})
+"""Catalogue components a v1 song never loads (its score is YuE2's): left out of v1's ``GET /models``."""
+V1_VIEW: dict[str, Any] = {"hidden": V1_HIDDEN_NODES, "hidden_fields": V1_HIDDEN_FIELDS, "pinned": V1_PINNED}
+"""``load_template``'s arguments for API v1."""
 """The templates API v1 runs - as in 1.6.0 (phase 5.1); API v2 runs every template that carries the marker."""
 
 

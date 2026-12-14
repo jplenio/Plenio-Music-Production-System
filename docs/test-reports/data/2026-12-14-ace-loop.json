@@ -1,0 +1,88 @@
+{
+ "device": "NVIDIA GeForce RTX 5060 Ti",
+ "runs": [
+  {
+   "duration": 90.0,
+   "loop_depth": 1,
+   "seconds": 25.2,
+   "peak_allocated_mib": 4655,
+   "peak_reserved_mib": 4670,
+   "free_before_mib": 15172,
+   "abc_chars": 1333,
+   "abc_bars": 99
+  },
+  {
+   "duration": 90.0,
+   "loop_depth": 2,
+   "seconds": 31.5,
+   "peak_allocated_mib": 4704,
+   "peak_reserved_mib": 4722,
+   "free_before_mib": 10665,
+   "abc_chars": 1462,
+   "abc_bars": 102
+  },
+  {
+   "duration": 90.0,
+   "loop_depth": 3,
+   "seconds": 37.9,
+   "peak_allocated_mib": 4748,
+   "peak_reserved_mib": 4772,
+   "free_before_mib": 10665,
+   "abc_chars": 1444,
+   "abc_bars": 98
+  },
+  {
+   "duration": 90.0,
+   "loop_depth": 4,
+   "seconds": 49.5,
+   "peak_allocated_mib": 4794,
+   "peak_reserved_mib": 4824,
+   "free_before_mib": 10665,
+   "abc_chars": 1497,
+   "abc_bars": 106
+  },
+  {
+   "duration": 180.0,
+   "loop_depth": 1,
+   "seconds": 42.6,
+   "peak_allocated_mib": 4655,
+   "peak_reserved_mib": 4824,
+   "free_before_mib": 10665,
+   "abc_chars": 2631,
+   "abc_bars": 190
+  },
+  {
+   "duration": 180.0,
+   "loop_depth": 2,
+   "seconds": 54.4,
+   "peak_allocated_mib": 4704,
+   "peak_reserved_mib": 4824,
+   "free_before_mib": 10665,
+   "abc_chars": 2606,
+   "abc_bars": 208
+  },
+  {
+   "duration": 180.0,
+   "loop_depth": 3,
+   "seconds": 69.7,
+   "peak_allocated_mib": 4748,
+   "peak_reserved_mib": 4824,
+   "free_before_mib": 10665,
+   "abc_chars": 2665,
+   "abc_bars": 203
+  },
+  {
+   "duration": 180.0,
+   "loop_depth": 4,
+   "seconds": 81.3,
+   "peak_allocated_mib": 4794,
+   "peak_reserved_mib": 4824,
+   "free_before_mib": 10665,
+   "abc_chars": 2600,
+   "abc_bars": 203
+  }
+ ],
+ "load_seconds": 1.4,
+ "rss_after_load_mib": 4533,
+ "rss_peak_note": "rss measured after load only"
+}

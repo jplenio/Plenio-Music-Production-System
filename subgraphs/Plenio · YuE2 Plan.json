@@ -104,6 +104,16 @@
      "label": "target seconds",
      "type": "FLOAT",
      "link": null
+    },
+    {
+     "localized_name": "abc_loop",
+     "name": "abc_loop",
+     "label": "ABC loop",
+     "type": "INT",
+     "widget": {
+      "name": "abc_loop"
+     },
+     "link": null
     }
    ],
    "outputs": [
@@ -129,7 +139,8 @@
     true,
     "full",
     100,
-    "YuE2"
+    "ACE Music v1 Flash",
+    3
    ]
   }
  ],
@@ -143,7 +154,7 @@
     "state": {
      "lastGroupId": 0,
      "lastNodeId": 711,
-     "lastLinkId": 43,
+     "lastLinkId": 45,
      "lastRerouteId": 0
     },
     "revision": 0,
@@ -155,7 +166,7 @@
       -260,
       0,
       160,
-      240
+      260
      ]
     },
     "outputNode": {
@@ -304,6 +315,20 @@
        180
       ],
       "label": "target seconds"
+     },
+     {
+      "id": "3adbeef0-05c2-5ae5-b81e-3c975d94601b",
+      "name": "abc_loop",
+      "type": "INT",
+      "linkIds": [
+       42,
+       43
+      ],
+      "pos": [
+       0,
+       200
+      ],
+      "label": "ABC loop"
      }
     ],
     "outputs": [
@@ -312,7 +337,7 @@
       "name": "score",
       "type": "STRING",
       "linkIds": [
-       42
+       44
       ],
       "pos": [
        0,
@@ -324,7 +349,7 @@
       "name": "form_report",
       "type": "PLENIO_REPORT",
       "linkIds": [
-       43
+       45
       ],
       "pos": [
        0,
@@ -956,7 +981,7 @@
         "name": "score",
         "type": "STRING",
         "links": [
-         42
+         44
         ]
        },
        {
@@ -964,7 +989,7 @@
         "name": "report",
         "type": "PLENIO_REPORT",
         "links": [
-         43
+         45
         ]
        }
       ],
@@ -1107,6 +1132,15 @@
          "name": "composer"
         },
         "link": 38
+       },
+       {
+        "localized_name": "abc_loop",
+        "name": "abc_loop",
+        "type": "INT",
+        "widget": {
+         "name": "abc_loop"
+        },
+        "link": 42
        }
       ],
       "outputs": [
@@ -1132,7 +1166,8 @@
        "Node name for S&R": "PlenioAbcComposer"
       },
       "widgets_values": [
-       "YuE2"
+       "ACE Music v1 Flash",
+       3
       ]
      },
      {
@@ -1190,6 +1225,15 @@
          "name": "composer"
         },
         "link": 39
+       },
+       {
+        "localized_name": "abc_loop",
+        "name": "abc_loop",
+        "type": "INT",
+        "widget": {
+         "name": "abc_loop"
+        },
+        "link": 43
        }
       ],
       "outputs": [
@@ -1215,7 +1259,8 @@
        "Node name for S&R": "PlenioAbcComposer"
       },
       "widgets_values": [
-       "YuE2"
+       "ACE Music v1 Flash",
+       3
       ]
      }
     ],
@@ -1551,6 +1596,22 @@
      },
      {
       "id": 42,
+      "origin_id": -10,
+      "origin_slot": 10,
+      "target_id": 710,
+      "target_slot": 6,
+      "type": "INT"
+     },
+     {
+      "id": 43,
+      "origin_id": -10,
+      "origin_slot": 10,
+      "target_id": 711,
+      "target_slot": 6,
+      "type": "INT"
+     },
+     {
+      "id": 44,
       "origin_id": 708,
       "origin_slot": 0,
       "target_id": -20,
@@ -1558,7 +1619,7 @@
       "type": "STRING"
      },
      {
-      "id": 43,
+      "id": 45,
       "origin_id": 708,
       "origin_slot": 1,
       "target_id": -20,

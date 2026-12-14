@@ -248,7 +248,10 @@ def test_loaders_match_the_model_catalogue(name: str) -> None:
         assert file in catalogue and catalogue[file].default, file
         assert entry == catalogue[file].download_entry()
     assert required == {m.file for m in catalogue.values() if name in m.templates}
-    assert optional == {m.file for m in catalogue.values() if name in m.optional_templates}
+    # the ABC composer loads ACE Music v1 Flash's checkpoint itself (host.ace_compose): no loader in the YuE2 song,
+    # no download entry for ComfyUI's dialog (a ComfyUI without ACE's nodes would offer it for nothing)
+    by_composer = {"ace_music_v1_flash_int8_convrot.safetensors"} if name == "1 · YuE2 · Song" else set()
+    assert optional == {m.file for m in catalogue.values() if name in m.optional_templates} - by_composer
 
 
 def test_no_app_control_is_an_advanced_widget() -> None:
@@ -971,7 +974,8 @@ YUE2_SCORE_WORKFLOWS = [
 @pytest.mark.parametrize("name", YUE2_SCORE_WORKFLOWS)
 def test_every_yue2_planner_passes_an_abc_composer(name: str) -> None:
     """2.5: each YuE2 planner feeds only an ABC Composer (lazy: it plans only when YuE2 composes); the workflow
-    holds none of ACE Music's own nodes, so it stays valid on a ComfyUI without them; YuE2 composes by default."""
+    holds none of ACE Music's own nodes, so it stays valid on a ComfyUI without them; ACE Music v1 Flash composes by
+    default (where it is not set up, YuE2 writes the score)."""
     root = Path(__file__).resolve().parents[2]
     workflow = json.loads((root / name).read_text(encoding="utf-8"))
     nodes = _nodes(workflow)
@@ -983,7 +987,9 @@ def test_every_yue2_planner_passes_an_abc_composer(name: str) -> None:
     for planner in planners:
         targets = {link["target_id"] for link in links if link["origin_id"] == planner["id"]}
         assert targets and targets <= composers
-    assert all(n["widgets_values"][0] == "YuE2" for n in nodes if n.get("type") == "PlenioAbcComposer")
+    assert all(
+        n["widgets_values"][0] == "ACE Music v1 Flash" for n in nodes if n.get("type") == "PlenioAbcComposer"
+    )
 
 
 def test_the_standalone_ace_templates_have_no_abc_composer() -> None:

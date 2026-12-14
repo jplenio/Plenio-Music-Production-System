@@ -2,7 +2,7 @@
  "id": "dac7a916-31bb-521d-b75c-0944f452bb94",
  "revision": 0,
  "last_node_id": 38,
- "last_link_id": 107,
+ "last_link_id": 108,
  "nodes": [
   {
    "id": 1,
@@ -144,7 +144,7 @@
    ],
    "size": [
     520,
-    1070
+    1130
    ],
    "flags": {},
    "order": 3,
@@ -309,6 +309,15 @@
       "name": "original_notes"
      },
      "link": null
+    },
+    {
+     "localized_name": "yue2_steps",
+     "name": "yue2_steps",
+     "type": "INT",
+     "widget": {
+      "name": "yue2_steps"
+     },
+     "link": null
     }
    ],
    "outputs": [
@@ -447,6 +456,14 @@
      "name": "original_notes",
      "type": "INT",
      "links": null
+    },
+    {
+     "localized_name": "yue2_steps",
+     "name": "yue2_steps",
+     "type": "INT",
+     "links": [
+      108
+     ]
     }
    ],
    "properties": {
@@ -469,7 +486,8 @@
     false,
     100,
     "standard",
-    100
+    100,
+    32
    ]
   },
   {
@@ -2184,6 +2202,16 @@
       "name": "creativity"
      },
      "link": 63
+    },
+    {
+     "localized_name": "steps",
+     "name": "steps",
+     "label": "YuE2 steps",
+     "type": "INT",
+     "widget": {
+      "name": "steps"
+     },
+     "link": 108
     }
    ],
    "outputs": [
@@ -2221,7 +2249,8 @@
     "full",
     360.0,
     1,
-    100
+    100,
+    32
    ]
   },
   {
@@ -3446,12 +3475,12 @@
     }
    ],
    "outputs": [],
-   "title": "Preset",
+   "title": "Performance Preset",
    "properties": {
     "Node name for S&R": "PlenioPreset"
    },
    "widgets_values": [
-    "none"
+    "standard"
    ]
   },
   {
@@ -4469,6 +4498,14 @@
    37,
    1,
    "CLIP"
+  ],
+  [
+   108,
+   4,
+   19,
+   22,
+   11,
+   "INT"
   ]
  ],
  "groups": [
@@ -11190,7 +11227,7 @@
     "state": {
      "lastGroupId": 0,
      "lastNodeId": 921,
-     "lastLinkId": 70,
+     "lastLinkId": 73,
      "lastRerouteId": 0
     },
     "revision": 0,
@@ -11202,7 +11239,7 @@
       -260,
       0,
       160,
-      260
+      280
      ]
     },
     "outputNode": {
@@ -11371,6 +11408,21 @@
        0,
        200
       ]
+     },
+     {
+      "id": "97ca3840-e8c5-5ac4-85d6-4e4d199cbea6",
+      "name": "steps",
+      "type": "INT",
+      "linkIds": [
+       68,
+       69,
+       70
+      ],
+      "pos": [
+       0,
+       220
+      ],
+      "label": "YuE2 steps"
      }
     ],
     "outputs": [
@@ -11379,7 +11431,7 @@
       "name": "takes",
       "type": "AUDIO",
       "linkIds": [
-       68
+       71
       ],
       "pos": [
        0,
@@ -11391,7 +11443,7 @@
       "name": "second",
       "type": "AUDIO",
       "linkIds": [
-       69
+       72
       ],
       "pos": [
        0,
@@ -11403,7 +11455,7 @@
       "name": "third",
       "type": "AUDIO",
       "linkIds": [
-       70
+       73
       ],
       "pos": [
        0,
@@ -11887,7 +11939,7 @@
         "widget": {
          "name": "steps"
         },
-        "link": null
+        "link": 68
        },
        {
         "localized_name": "cfg",
@@ -12045,7 +12097,7 @@
         "name": "outputs",
         "type": "COMFY_MATCHTYPE_V3",
         "links": [
-         68
+         71
         ]
        }
       ],
@@ -12441,7 +12493,7 @@
         "widget": {
          "name": "steps"
         },
-        "link": null
+        "link": 69
        },
        {
         "localized_name": "cfg",
@@ -12537,7 +12589,7 @@
         "name": "AUDIO",
         "type": "AUDIO",
         "links": [
-         69
+         72
         ]
        }
       ],
@@ -12849,7 +12901,7 @@
         "widget": {
          "name": "steps"
         },
-        "link": null
+        "link": 70
        },
        {
         "localized_name": "cfg",
@@ -12945,7 +12997,7 @@
         "name": "AUDIO",
         "type": "AUDIO",
         "links": [
-         70
+         73
         ]
        }
       ],
@@ -13639,6 +13691,30 @@
      },
      {
       "id": 68,
+      "origin_id": -10,
+      "origin_slot": 11,
+      "target_id": 906,
+      "target_slot": 5,
+      "type": "INT"
+     },
+     {
+      "id": 69,
+      "origin_id": -10,
+      "origin_slot": 11,
+      "target_id": 913,
+      "target_slot": 5,
+      "type": "INT"
+     },
+     {
+      "id": 70,
+      "origin_id": -10,
+      "origin_slot": 11,
+      "target_id": 918,
+      "target_slot": 5,
+      "type": "INT"
+     },
+     {
+      "id": 71,
       "origin_id": 908,
       "origin_slot": 0,
       "target_id": -20,
@@ -13646,7 +13722,7 @@
       "type": "AUDIO"
      },
      {
-      "id": 69,
+      "id": 72,
       "origin_id": 914,
       "origin_slot": 0,
       "target_id": -20,
@@ -13654,7 +13730,7 @@
       "type": "AUDIO"
      },
      {
-      "id": 70,
+      "id": 73,
       "origin_id": 919,
       "origin_slot": 0,
       "target_id": -20,
@@ -16083,6 +16159,10 @@
     [
      4,
      "original_notes"
+    ],
+    [
+     4,
+     "yue2_steps"
     ],
     [
      21,

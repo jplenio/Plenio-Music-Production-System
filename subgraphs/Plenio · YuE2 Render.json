@@ -102,6 +102,16 @@
       "name": "creativity"
      },
      "link": null
+    },
+    {
+     "localized_name": "steps",
+     "name": "steps",
+     "label": "YuE2 steps",
+     "type": "INT",
+     "widget": {
+      "name": "steps"
+     },
+     "link": null
     }
    ],
    "outputs": [
@@ -139,7 +149,8 @@
     "full",
     0,
     360.0,
-    100
+    100,
+    32
    ]
   }
  ],
@@ -153,7 +164,7 @@
     "state": {
      "lastGroupId": 0,
      "lastNodeId": 818,
-     "lastLinkId": 64,
+     "lastLinkId": 67,
      "lastRerouteId": 0
     },
     "revision": 0,
@@ -165,7 +176,7 @@
       -260,
       0,
       160,
-      240
+      260
      ]
     },
     "outputNode": {
@@ -320,6 +331,21 @@
        0,
        180
       ]
+     },
+     {
+      "id": "d11b43eb-9f6a-5f19-baaa-fdbe2a173c8d",
+      "name": "steps",
+      "type": "INT",
+      "linkIds": [
+       61,
+       62,
+       63
+      ],
+      "pos": [
+       0,
+       200
+      ],
+      "label": "YuE2 steps"
      }
     ],
     "outputs": [
@@ -328,7 +354,7 @@
       "name": "AUDIO",
       "type": "AUDIO",
       "linkIds": [
-       61
+       64
       ],
       "pos": [
        0,
@@ -340,7 +366,7 @@
       "name": "seconds",
       "type": "FLOAT",
       "linkIds": [
-       62
+       65
       ],
       "pos": [
        0,
@@ -352,7 +378,7 @@
       "name": "second",
       "type": "AUDIO",
       "linkIds": [
-       63
+       66
       ],
       "pos": [
        0,
@@ -364,7 +390,7 @@
       "name": "third",
       "type": "AUDIO",
       "linkIds": [
-       64
+       67
       ],
       "pos": [
        0,
@@ -511,7 +537,7 @@
         "type": "FLOAT",
         "links": [
          1,
-         62
+         65
         ]
        }
       ],
@@ -677,7 +703,7 @@
         "widget": {
          "name": "steps"
         },
-        "link": null
+        "link": 61
        },
        {
         "localized_name": "cfg",
@@ -773,7 +799,7 @@
         "name": "AUDIO",
         "type": "AUDIO",
         "links": [
-         61
+         64
         ]
        }
       ],
@@ -1167,7 +1193,7 @@
         "widget": {
          "name": "steps"
         },
-        "link": null
+        "link": 62
        },
        {
         "localized_name": "cfg",
@@ -1263,7 +1289,7 @@
         "name": "AUDIO",
         "type": "AUDIO",
         "links": [
-         63
+         66
         ]
        }
       ],
@@ -1575,7 +1601,7 @@
         "widget": {
          "name": "steps"
         },
-        "link": null
+        "link": 63
        },
        {
         "localized_name": "cfg",
@@ -1671,7 +1697,7 @@
         "name": "AUDIO",
         "type": "AUDIO",
         "links": [
-         64
+         67
         ]
        }
       ],
@@ -2309,6 +2335,30 @@
      },
      {
       "id": 61,
+      "origin_id": -10,
+      "origin_slot": 10,
+      "target_id": 804,
+      "target_slot": 5,
+      "type": "INT"
+     },
+     {
+      "id": 62,
+      "origin_id": -10,
+      "origin_slot": 10,
+      "target_id": 810,
+      "target_slot": 5,
+      "type": "INT"
+     },
+     {
+      "id": 63,
+      "origin_id": -10,
+      "origin_slot": 10,
+      "target_id": 815,
+      "target_slot": 5,
+      "type": "INT"
+     },
+     {
+      "id": 64,
       "origin_id": 805,
       "origin_slot": 0,
       "target_id": -20,
@@ -2316,7 +2366,7 @@
       "type": "AUDIO"
      },
      {
-      "id": 62,
+      "id": 65,
       "origin_id": 801,
       "origin_slot": 1,
       "target_id": -20,
@@ -2324,7 +2374,7 @@
       "type": "FLOAT"
      },
      {
-      "id": 63,
+      "id": 66,
       "origin_id": 811,
       "origin_slot": 0,
       "target_id": -20,
@@ -2332,7 +2382,7 @@
       "type": "AUDIO"
      },
      {
-      "id": 64,
+      "id": 67,
       "origin_id": 816,
       "origin_slot": 0,
       "target_id": -20,
@@ -2342,7 +2392,7 @@
     ],
     "extra": {},
     "category": "Plenio/YuE2",
-    "description": "Renders the final style, lyrics and score with YuE2 exactly as given (native nodes, 32 steps). The take seed drives both the token and the audio sampling. A second and a third take (seed + 1, + 2) render only when Best Take asks for them (the brief's lyrics fidelity)."
+    "description": "Renders the final style, lyrics and score with YuE2 exactly as given (native nodes, the brief's steps, 32 unless set). The take seed drives both the token and the audio sampling. A second and a third take (seed + 1, + 2) render only when Best Take asks for them (the brief's lyrics fidelity)."
    }
   ]
  },

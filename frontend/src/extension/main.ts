@@ -54,7 +54,7 @@ import { SETUP_COMMAND, installSetupTab } from './setupTab'
 import { installSeedsFollowMode } from './seedsFollowMode'
 import { SHEET_STATE_TYPE, onApprovedWhileWaiting, setFetcher, sheetStateWidget } from './sheetStateWidget'
 import { FINISH_SWITCH_TYPE, finishSwitchWidget, refreshFinishSwitches, setCover } from './finishSwitch'
-import { NONE as NO_PRESET, PRESET_NODE, applyChanges, changesFor } from './preset'
+import { NONE as NO_PRESET, PRESET_NODE, applyChanges, changesFor, changesKnown, presetModified, presetTitle } from './preset'
 import { RELOAD_HINT, codeIsStale, importOrReload, loadFresh } from './staleCode'
 import { addStemMixer } from './stemMixer'
 import { installStyles } from './style'
@@ -153,7 +153,7 @@ async function applyPresetChoice(preset: string): Promise<void> {
   const template = graphNow?.extra?.plenio_api?.id
   const toast = comfyApp.extensionManager?.toast
   if (!graphNow || !template) {
-    toast?.add({ severity: 'info', summary: 'Preset', detail: 'This workflow is not a Plenio template: the preset sets nothing here.', life: 8000 })
+    toast?.add({ severity: 'info', summary: 'Performance Preset', detail: 'This workflow is not a Plenio template: the preset sets nothing here.', life: 8000 })
     return
   }
   try {
@@ -165,7 +165,7 @@ async function applyPresetChoice(preset: string): Promise<void> {
     ;(comfyApp.graph as { setDirtyCanvas?: (a: boolean, b: boolean) => void } | undefined)?.setDirtyCanvas?.(true, true)
     const workflow = comfyApp.extensionManager?.workflow?.activeWorkflow as { changeTracker?: { checkState?: () => void } } | undefined
     workflow?.changeTracker?.checkState?.()
-    toast?.add({ severity: 'success', summary: 'Preset', detail: changed.length ? `Set: ${changed.join(', ')} (Ctrl+Z takes it back)` : 'Everything was set already.', life: 6000 })
+    toast?.add({ severity: 'success', summary: 'Performance Preset', detail: changed.length ? `Set: ${changed.join(', ')} (Ctrl+Z takes it back)` : 'Everything was set already.', life: 6000 })
   } catch (error) {
     console.error('Plenio: the preset could not be applied', error)
   }
@@ -375,6 +375,23 @@ const sheetJobs = new SheetMusicJobs(sheetHost, (outcome) => {
           own?.(value)
           void applyPresetChoice(String(value))
         }
+      }
+      // the title shown names the preset and says "(modified)" once a setting differs from it (2.5): drawn only -
+      // the node's own title, saved with the workflow and sent with the prompt, stays as it is
+      const proto = nodeType.prototype as ComfyNode & { title?: string; getTitle?: () => string }
+      const ownTitle = proto.getTitle
+      proto.getTitle = function (this: ComfyNode & { title?: string }) {
+        const base = ownTitle?.call(this) ?? this.title ?? ''
+        const preset = String(this.widgets?.find((w) => w.name === 'preset')?.value ?? NO_PRESET)
+        const graphNow = comfyApp.graph as (GraphNodes & { extra?: { plenio_api?: { id?: string } } }) | undefined
+        const template = graphNow?.extra?.plenio_api?.id
+        let modified = false
+        if (template && graphNow && preset !== NO_PRESET) {
+          const changes = changesKnown(template)
+          if (changes === undefined) void changesFor(comfyApi, template).catch(() => undefined)
+          else modified = presetModified(graphNow, changes[preset] ?? [])
+        }
+        return presetTitle(base, preset, modified)
       }
     }
     if (nodeData.name === 'PlenioEQ') {

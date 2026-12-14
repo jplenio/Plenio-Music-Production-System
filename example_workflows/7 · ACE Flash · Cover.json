@@ -144,7 +144,7 @@
    ],
    "size": [
     520,
-    1070
+    1130
    ],
    "flags": {},
    "order": 3,
@@ -309,6 +309,15 @@
       "name": "original_notes"
      },
      "link": null
+    },
+    {
+     "localized_name": "yue2_steps",
+     "name": "yue2_steps",
+     "type": "INT",
+     "widget": {
+      "name": "yue2_steps"
+     },
+     "link": null
     }
    ],
    "outputs": [
@@ -443,6 +452,12 @@
      "name": "original_notes",
      "type": "INT",
      "links": null
+    },
+    {
+     "localized_name": "yue2_steps",
+     "name": "yue2_steps",
+     "type": "INT",
+     "links": null
     }
    ],
    "properties": {
@@ -465,7 +480,8 @@
     false,
     100,
     "standard",
-    100
+    100,
+    32
    ]
   },
   {
@@ -3229,12 +3245,12 @@
     }
    ],
    "outputs": [],
-   "title": "Preset",
+   "title": "Performance Preset",
    "properties": {
     "Node name for S&R": "PlenioPreset"
    },
    "widgets_values": [
-    "none"
+    "standard"
    ]
   },
   {

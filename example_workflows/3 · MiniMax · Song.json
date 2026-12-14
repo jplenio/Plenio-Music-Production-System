@@ -37,7 +37,7 @@
    ],
    "size": [
     520,
-    1250
+    1350
    ],
    "flags": {},
    "order": 1,
@@ -222,6 +222,24 @@
       "name": "lyrics_fidelity"
      },
      "link": null
+    },
+    {
+     "localized_name": "abc_loop",
+     "name": "abc_loop",
+     "type": "INT",
+     "widget": {
+      "name": "abc_loop"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "yue2_steps",
+     "name": "yue2_steps",
+     "type": "INT",
+     "widget": {
+      "name": "yue2_steps"
+     },
+     "link": null
     }
    ],
    "outputs": [
@@ -358,6 +376,18 @@
      "name": "target_seconds",
      "type": "FLOAT",
      "links": null
+    },
+    {
+     "localized_name": "abc_loop",
+     "name": "abc_loop",
+     "type": "INT",
+     "links": null
+    },
+    {
+     "localized_name": "yue2_steps",
+     "name": "yue2_steps",
+     "type": "INT",
+     "links": null
     }
    ],
    "properties": {
@@ -383,7 +413,9 @@
     70,
     false,
     100,
-    "standard"
+    "standard",
+    3,
+    32
    ]
   },
   {
@@ -391,7 +423,7 @@
    "type": "a469aeef-bca2-5738-b40d-1130a141291b",
    "pos": [
     0.0,
-    2108.0
+    2208.0
    ],
    "size": [
     380,
@@ -2026,12 +2058,12 @@
     }
    ],
    "outputs": [],
-   "title": "Preset",
+   "title": "Performance Preset",
    "properties": {
     "Node name for S&R": "PlenioPreset"
    },
    "widgets_values": [
-    "none"
+    "standard"
    ]
   },
   {
@@ -2421,7 +2453,7 @@
     2050,
     -110.0,
     900,
-    2092.0
+    2192.0
    ],
    "color": "#9a6a2c",
    "font_size": 32,
@@ -2447,7 +2479,7 @@
     -30,
     -110.0,
     580,
-    2092.0
+    2192.0
    ],
    "color": "#3f789e",
    "font_size": 32,
@@ -2460,7 +2492,7 @@
     590,
     -110.0,
     460,
-    2092.0
+    2192.0
    ],
    "color": "#2f7d6d",
    "font_size": 32,
@@ -2473,7 +2505,7 @@
     1090,
     -110.0,
     480,
-    2092.0
+    2192.0
    ],
    "color": "#557a35",
    "font_size": 32,
@@ -2486,7 +2518,7 @@
     1610,
     -110.0,
     400,
-    2092.0
+    2192.0
    ],
    "color": "#6e4f9e",
    "font_size": 32,
@@ -2497,7 +2529,7 @@
    "title": "MUSIC MODEL",
    "bounding": [
     -30.0,
-    2022.0,
+    2122.0,
     320.0,
     116.0
    ],

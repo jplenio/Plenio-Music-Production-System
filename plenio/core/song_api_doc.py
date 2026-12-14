@@ -92,11 +92,24 @@ def _request(template: Template) -> dict[str, Any]:
             },
             "preset": {
                 "type": "string",
-                "enum": ["best", "party", "sketch", "full", "takes", "instrumental"],
+                "enum": [
+                    "draft",
+                    "standard",
+                    "high",
+                    "ultra",
+                    "best",
+                    "party",
+                    "sketch",
+                    "full",
+                    "takes",
+                    "instrumental",
+                ],
                 "description": (
-                    "Plenio 2.0: one of the player's six presets (resources/presets/make.json) - its fields and "
-                    "release values are used where the request names none; what the request names wins. "
-                    "'takes' sets only its fields here (a job is one take)."
+                    "One of the performance presets (Plenio 2.5: draft, standard, high, ultra; "
+                    "resources/presets/make.json) - the quality fields it sets (abc_loop, yue2_steps, "
+                    "lyrics_fidelity, finish.hq_mastering) are used where the request names none; what the request "
+                    "names wins. The six presets of 2.0 (best ... instrumental) are still taken as before; 'takes' "
+                    "sets only its fields here (a job is one take)."
                 ),
             },
             "stems": {

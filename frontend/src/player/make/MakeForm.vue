@@ -19,7 +19,7 @@ import Icon from '../components/Icon.vue'
 import ComboField from './ComboField.vue'
 import StudioPanel from './StudioPanel.vue'
 import type { MakeClient } from './client'
-import { applyPreset, BUILT_IN_PRESETS, formatOf, presetMatters, presetOf, type MakePreset } from './presets'
+import { applyPreset, BUILT_IN_PRESETS, formatOf, matchingPreset, presetLine, presetMatters, presetModified, presetOf, type MakePreset } from './presets'
 import { AGAIN_TEXT, LABELS, LIST_FIELDS, LYRICS_IDEA, OWN_LYRICS, VOCALS_TEXT, againStudio, applies, clock, fieldsOf, fromTemplate, grouped, missing, optionsFor, ownAllowed, requestOf, studioStart, summary, surprise, timeOfDay, untilText } from './form'
 import type { Again, Draft, FormData, Kind, MakeJob, MakeStatus, Remake, SongDocuments, StudioSpec, StudioValues, StyleTemplate } from './form'
 import { rememberOf, restoredFields, restoredKind, type Remembered } from './remember'
@@ -125,9 +125,18 @@ function usePreset(preset: MakePreset): void {
   light(applied.set.filter((name) => !name.includes('.')))
 }
 function savePreset(): void {
-  emit('savePreset', presetOf(presetName.value, draft, several.value === 'takes' ? count.value : 1))
+  const preset = presetOf(presetName.value, draft)
+  emit('savePreset', preset)
+  chosenPreset.value = preset.id
   naming.value = false
   presetName.value = ''
+}
+/** The preset the form shows as chosen: the one picked, else the ready-made one whose quality the form has. */
+const activePreset = computed(() => presets.value.find((p) => p.id === chosenPreset.value) ?? matchingPreset(presets.value, draft, spec.value))
+/** ``Standard (modified)`` once a setting differs from the preset (2.5). */
+const activeModified = computed(() => !!activePreset.value && presetModified(activePreset.value, draft, spec.value))
+function presetLabel(p: MakePreset): string {
+  return p.id === activePreset.value?.id && activeModified.value ? `${p.name} (modified)` : p.name
 }
 /** The request's count: takes of one song, or songs of this form - only the whole studio orders several. */
 function counts(): { takes?: number; copies?: number } {
@@ -424,20 +433,24 @@ onBeforeUnmount(() => {
       </button>
     </div>
 
-    <section v-if="!editingNow && presets.length" class="presets" aria-label="Presets">
-      <span class="label"><Icon name="sliders" :size="14" /> Presets</span>
+    <section v-if="!editingNow && presets.length" class="presets" aria-label="Performance presets">
+      <span class="label"><Icon name="sliders" :size="14" /> Performance presets</span>
       <div class="row">
-        <button v-for="p in presets" :key="p.id" type="button" class="preset" :class="{ on: chosenPreset === p.id, mine: !p.builtIn }" :title="p.text || `Your preset “${p.name}”`" @click="usePreset(p)">
-          <Icon :name="p.icon" :size="15" /> {{ p.name }}
+        <button v-for="p in presets" :key="p.id" type="button" class="preset" :class="{ on: activePreset?.id === p.id, mine: !p.builtIn, modified: activePreset?.id === p.id && activeModified }" :title="[p.text || `Your preset “${p.name}”`, presetLine(p)].filter(Boolean).join(' - ')" @click="usePreset(p)">
+          <Icon :name="p.icon" :size="15" /> {{ presetLabel(p) }}
           <span v-if="!p.builtIn" class="x" title="Forget this preset" @click.stop="emit('deletePreset', p.id)"><Icon name="close" :size="12" /></span>
         </button>
-        <button v-if="props.presets && !naming" type="button" class="preset add" title="Keep every setting of the form under a name" @click="naming = true"><Icon name="plus" :size="15" /> Save as preset…</button>
+        <button v-if="props.presets && !naming" type="button" class="preset add" title="Keep the quality settings of the form under a name" @click="naming = true"><Icon name="plus" :size="15" /> Save as preset…</button>
         <form v-if="naming" class="name" @submit.prevent="savePreset">
-          <input v-model="presetName" maxlength="40" placeholder="A name - e.g. My party jazz" aria-label="The preset's name" @keydown.esc="naming = false" />
+          <input v-model="presetName" maxlength="40" placeholder="A name - e.g. My overnight quality" aria-label="The preset's name" @keydown.esc="naming = false" />
           <button type="submit" class="ghost small">Save</button>
         </form>
       </div>
-      <p v-if="chosenPreset" class="preset-note">{{ presets.find((p) => p.id === chosenPreset)?.text || 'Your preset' }} - change anything below.</p>
+      <p v-if="activePreset" class="preset-note">
+        <b>{{ presetLabel(activePreset) }}</b>{{ activePreset.text ? ` - ${activePreset.text}` : '' }}
+        <span v-if="presetLine(activePreset)" class="sets">{{ presetLine(activePreset) }}</span>
+        <span v-if="activeModified" class="sets">Changed below - choose the preset again to take its settings.</span>
+      </p>
     </section>
 
     <p v-if="draft.again === 'cover'" class="note original"><Icon name="mic" :size="15" /> The original: <b>{{ draft.base?.title }}</b> from the library{{ draft.base?.seconds ? ` · ${clock(draft.base.seconds)}` : '' }} - its melody, form and tempo stay.</p>
@@ -674,6 +687,14 @@ onBeforeUnmount(() => {
   background: rgba(10, 8, 18, 0.55);
   color: #fff;
   font: 14px var(--font);
+}
+.preset.modified {
+  border-style: dashed;
+}
+.preset-note .sets {
+  display: block;
+  opacity: 0.75;
+  font-size: 0.92em;
 }
 .preset-note {
   margin: 0;

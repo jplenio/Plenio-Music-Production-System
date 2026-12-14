@@ -7,7 +7,7 @@
   "error": {
    "code": "invalid_value",
    "message": "There is no preset 'loud'.",
-   "hint": "Presets: best, party, sketch, full, takes, instrumental.",
+   "hint": "Presets: draft, standard, high, ultra.",
    "field": "preset"
   }
  }

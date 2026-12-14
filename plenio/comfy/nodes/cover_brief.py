@@ -8,6 +8,7 @@ from typing import Any
 
 from comfy_api.latest import io
 
+from ...core import performance
 from ...core.brief import (
     ARRANGEMENT_DEFAULT,
     CLOSENESS_DEFAULT,
@@ -321,6 +322,18 @@ class PlenioCoverBrief(io.ComfyNode):
                     display_mode=io.NumberDisplay.slider,
                     tooltip=ORIGINAL_NOTES_TOOLTIP,
                 ),
+                # appended (2.5): the takes' quality - a workflow saved without it, and an older API prompt, render
+                # with YuE2's 32 steps as before
+                io.Int.Input(
+                    "yue2_steps",
+                    display_name=performance.STEPS_LABEL,
+                    default=performance.STEPS_DEFAULT,
+                    optional=True,
+                    min=performance.STEPS_MIN,
+                    max=performance.STEPS_MAX,
+                    step=1,
+                    tooltip=performance.STEPS_TOOLTIP,
+                ),
             ],
             outputs=[
                 Brief.Output(display_name="brief", tooltip="The cover brief."),
@@ -335,6 +348,10 @@ class PlenioCoverBrief(io.ComfyNode):
                 ),
                 # appended: saved links keep their slots
                 *field_outputs(COVER_FIELD_OUTPUTS),
+                # appended (2.5): for the YuE2 Takes block's samplers
+                io.Int.Output(
+                    display_name="yue2_steps", tooltip="YuE2's steps per take, for the takes block."
+                ),
             ],
             hidden=[io.Hidden.prompt, io.Hidden.unique_id],
         )
@@ -379,6 +396,7 @@ class PlenioCoverBrief(io.ComfyNode):
         source: Any = None,
         lyrics_fidelity: str = FIDELITY_DEFAULT,
         original_notes: int = ORIGINAL_NOTES_DEFAULT,
+        yue2_steps: int = performance.STEPS_DEFAULT,
     ) -> io.NodeOutput:
         chosen = None if template == "none" else template_library().get(template)
         # an unknown mode stops here, with the list to choose from; the pre-release name "simple" is read as "off"
@@ -425,5 +443,6 @@ class PlenioCoverBrief(io.ComfyNode):
                 replace(brief, vocals=VOCAL_LABELS[brief.vocals], harmony=HARMONY_LABELS[brief.harmony]),
                 COVER_FIELD_OUTPUTS,
             ),
+            performance.steps(yue2_steps),
             ui={"plenio_summary": [{"status": status, "markdown": _summary(brief, title_from)}]},
         )

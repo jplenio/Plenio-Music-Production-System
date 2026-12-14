@@ -19,12 +19,20 @@ def ace_calls(comfy_path: Path, monkeypatch: pytest.MonkeyPatch) -> list[tuple[A
 
     calls: list[tuple[Any, ...]] = []
 
-    def compose(caption: str, lyrics: str, duration: float, seed: int) -> tuple[str, str, dict[str, Any]]:
+    def compose(
+        caption: str, lyrics: str, duration: float, seed: int, loop_depth: int = 2
+    ) -> tuple[str, str, dict[str, Any]]:
         calls.append((caption, lyrics, duration, seed))
+        loops.append(loop_depth)
         return ACE_SCORE, "bpm: 128\nduration: 60\n", {"checkpoint": host.ACE_CHECKPOINT}
 
+    loops.clear()
     monkeypatch.setattr(host, "ace_compose", compose)
+    monkeypatch.setattr(host, "ace_unavailable", lambda: "")
     return calls
+
+
+loops: list[int] = []
 
 
 def composer() -> Any:
@@ -69,9 +77,49 @@ def test_an_ace_score_yue2_cannot_read_stops_with_the_bar(
     from plenio.core.errors import PlenioValidationError
 
     monkeypatch.setattr(host, "ace_compose", lambda *a: ("X:1\nK:C\nnot abc\n\n", "", {}))
+    monkeypatch.setattr(
+        host, "ace_unavailable", lambda: ""
+    )  # set up: a bad score stops, YuE2 does not stand in
     with pytest.raises(PlenioValidationError) as error:
         composer().execute(composer=ACE, style="pop", lyrics="la", seed=1)
     assert error.value.hint
+
+
+def test_ace_is_the_default_and_its_loop_comes_from_the_brief(ace_calls: list[tuple[Any, ...]]) -> None:
+    """2.5: the templates choose ACE; the ABC loop reaches ACE and the record (3 when a saved workflow has none)."""
+    from plenio.comfy.nodes.composer import PlenioComposerChoice
+    from plenio.core import composer as rules
+
+    assert rules.PREFERRED == ACE
+    for node in (composer(), PlenioComposerChoice):
+        options = node.define_schema().inputs[0]
+        assert options.default == ACE
+    out = composer().execute(composer=ACE, style="pop", lyrics="la", seed=3, abc_loop=4)
+    assert loops == [4] and out.result[1].data["loop"] == 4
+    assert "loop 4" in out.ui["plenio_summary"][0]["markdown"]
+    composer().execute(composer=ACE, style="pop", lyrics="la", seed=3)
+    composer().execute(composer=ACE, style="pop", lyrics="la", seed=3, abc_loop=99)
+    assert loops == [4, 3, 6]
+
+
+def test_where_ace_is_not_set_up_yue2_writes_the_score_and_says_why(
+    comfy_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """No checkpoint, or a ComfyUI without ACE Music: YuE2's score, a yellow line, the reason in the record."""
+    from plenio.comfy import host
+    from plenio.comfy.nodes.composer import PlenioComposerChoice
+
+    monkeypatch.setattr(host, "ace_unavailable", lambda: "download it in Plenio Setup")
+    monkeypatch.setattr(host, "ace_compose", lambda *a: pytest.fail("ACE must not run"))
+    node = composer()
+    assert node.check_lazy_status(composer=ACE, yue2_score=None) == ["yue2_score"]
+    out = node.execute(composer=ACE, style="pop", lyrics="la", seed=7, yue2_score="X:1\n")
+    assert out.result[0] == "X:1\n"
+    assert out.result[1].data["composer"] == "YuE2" and "Plenio Setup" in out.result[1].data["fallback"]
+    assert out.ui["plenio_summary"][0]["status"] == "warning"
+    choice = PlenioComposerChoice.execute(composer=ACE)
+    line = choice.ui["plenio_summary"][0]
+    assert line["status"] == "warning" and "YuE2 writes the score" in line["markdown"]
 
 
 def test_without_ace_the_error_says_what_to_do(comfy_path: Path) -> None:

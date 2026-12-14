@@ -1,8 +1,9 @@
 """The ABC composer of the YuE2 workflows (2.5): who writes the score that YuE2 then performs.
 
-YuE2 plans the score itself, as before; or ACE Music v1 Flash writes it - only its score crosses into the YuE2
-path, which renders every take. ACE's plan stays in the provenance; its music tokens, conditioning, sampler and
-decoder are never used here.
+ACE Music v1 Flash writes it (the templates' choice: its scores are the better ones), or YuE2 plans it itself, as
+before 2.5 - only the score crosses into the YuE2 path, which renders every take. ACE's plan stays in the
+provenance; its music tokens, conditioning, sampler and decoder are never used here. Where ACE cannot run - a
+ComfyUI without its nodes, no checkpoint - YuE2 writes the score and the run says so.
 """
 
 from __future__ import annotations
@@ -18,6 +19,9 @@ YUE2 = "YuE2"
 ACE = "ACE Music v1 Flash"
 CHOICES: tuple[str, ...] = (YUE2, ACE)
 DEFAULT = YUE2
+"""What an absent or unknown saved value means: a workflow from before the ABC composer planned with YuE2."""
+PREFERRED = ACE
+"""The templates' and a new node's choice (2.5): ACE writes the score where it can run."""
 ENGINE_OF = {YUE2: "yue2", ACE: ace.ENGINE_ID}
 """The engine id of each composer (the record's provenance; the licence of ACE comes with its id)."""
 
@@ -36,6 +40,11 @@ def choice(value: Any) -> str:
 def summary(composer: str) -> str:
     """The active summary: who wrote the score, who performs it."""
     return f"Score by {choice(composer)} · Audio by YuE2"
+
+
+def fallback_note(reason: str) -> str:
+    """Why YuE2 wrote the score although ACE was chosen: ``reason`` says what to do (update ComfyUI, download)."""
+    return f"ACE Music v1 Flash is not set up here ({reason}) - YuE2 wrote the score"
 
 
 def caption(style: str) -> str:
@@ -59,20 +68,27 @@ def provenance(
     duration: float | None = None,
     plan: str = "",
     model: Mapping[str, Any] | None = None,
+    loop: int | None = None,
+    fallback: str = "",
 ) -> dict[str, Any]:
     """Where the score came from, for the release record: the composer, its engine id, the seed and, for ACE,
-    the plan it wrote and the model's identity."""
+    its loop depth, the plan it wrote and the model's identity; ``fallback`` says why YuE2 wrote a score that ACE
+    was chosen for."""
     data: dict[str, Any] = {
         "composer": choice(composer),
         "engine": ENGINE_OF[choice(composer)],
         "seed": int(seed),
     }
+    if loop is not None:
+        data["loop"] = int(loop)
     if duration is not None:
         data["duration"] = duration
     if plan:
         data["plan"] = plan
     if model:
         data["model"] = dict(model)
+    if fallback:
+        data["fallback"] = fallback
     return data
 
 

@@ -1,8 +1,8 @@
 /**
- * Presets for making a song (owner's request 2026-10-26: configurations of every field, kept under a name, and some
- * ready-made - such as the best quality with cover art): the form's fields, the whole studio's values (HQ mastering,
- * cover art, lyrics fidelity, the formats …) and how many takes. A preset sets only what applies to the one who uses
- * it: the party's guests get its form fields (a length, the vocals), the whole studio everything.
+ * Performance presets for making a song (2.5; before, presets of every field since 2026-10-26): *Draft*, *Standard*,
+ * *High Quality* and *Ultra (experimental)* set the quality only - the ABC loop, the YuE2 steps, the lyrics fidelity
+ * and HQ mastering - never what the song is. One's own preset keeps the quality settings of the form under a name;
+ * one kept before 2.5 still sets what it kept. The chosen preset reads *(modified)* once a setting differs.
  */
 import makePresets from '../../../../resources/presets/make.json'
 import { nearestLength, type Draft, type FormData, type StudioSpec } from './form'
@@ -22,29 +22,69 @@ export interface MakePreset {
   takes?: number
 }
 
-/** The six ready-made presets: one file for the player, the Song API and the templates' preset field
- * (``resources/presets/make.json``). */
+/** The ready-made performance presets: one file for the player, the Song API and the templates' Performance Preset
+ * field (``resources/presets/make.json``; its ``legacy`` list, 2.0's six, is the API's only). */
 export const BUILT_IN_PRESETS: MakePreset[] = (makePresets.presets as unknown as Omit<MakePreset, 'builtIn'>[]).map((preset) => ({
   ...preset,
   builtIn: true
 }))
 
-/** The form's fields a preset keeps: every field of the form but the description (that is the song, not a setting). */
+/** The form's fields a preset kept before 2.5 (every field of the form but the description): read, still applied. */
 const KEPT_FIELDS = ['template', 'genre', 'mood', 'tempo', 'length', 'vocals', 'language', 'voice', 'theme', 'key', 'meter']
 
-/** A preset of the form as it is now: its fields, the whole studio's values, the takes. */
-export function presetOf(name: string, draft: Draft, takes = 1, id = `my-${Date.now().toString(36)}`): MakePreset {
-  const fields: Record<string, string> = {}
-  for (const key of KEPT_FIELDS) if (draft.fields[key]) fields[key] = draft.fields[key]
+/** What a performance preset sets: the Song API's field ids of the quality, in the order they are told. */
+export const PERFORMANCE_FIELDS = ['abc_loop', 'yue2_steps', 'lyrics_fidelity', 'finish.hq_mastering'] as const
+
+/** A performance preset of the form as it is now: its quality settings, nothing of the song. */
+export function presetOf(name: string, draft: Draft, id = `my-${Date.now().toString(36)}`): MakePreset {
+  const fields: Record<string, unknown> = {}
+  for (const key of PERFORMANCE_FIELDS) if (draft.studio && key in draft.studio.fields) fields[key] = draft.studio.fields[key]
   return {
     id,
     name: name.trim().slice(0, 40) || 'My preset',
     text: '',
     icon: 'save',
-    fields,
-    studio: draft.studio ? { fields: { ...draft.studio.fields }, release: { ...draft.studio.release } } : undefined,
-    takes: takes > 1 ? takes : undefined,
+    fields: {},
+    studio: { fields },
   }
+}
+
+/** What a preset sets, in a line: ``ABC loop 3 · YuE2 32 steps · lyrics fidelity standard · HQ mastering off``. */
+export function presetLine(preset: MakePreset): string {
+  const f = preset.studio?.fields ?? {}
+  return [
+    'abc_loop' in f ? `ABC loop ${f.abc_loop}` : '',
+    'yue2_steps' in f ? `YuE2 ${f.yue2_steps} steps` : '',
+    'lyrics_fidelity' in f ? `lyrics fidelity ${String(f.lyrics_fidelity).replace(/ - /, ', ')}` : '',
+    'finish.hq_mastering' in f ? `HQ mastering ${f['finish.hq_mastering'] ? 'on' : 'off'}` : '',
+  ]
+    .filter(Boolean)
+    .join(' · ')
+}
+
+/** Whether the form differs from what the preset sets - of the fields it sets that the form has (``spec``: the
+ * whole studio's fields, ``null`` without them). */
+export function presetModified(preset: MakePreset, draft: Draft, spec: StudioSpec | null): boolean {
+  for (const [name, value] of Object.entries(preset.fields)) {
+    if (name in draft.fields && name !== 'length' && draft.fields[name] !== value) return true
+  }
+  if (!spec || !draft.studio) return false
+  for (const part of ['fields', 'release'] as const) {
+    const fields = part === 'fields' ? spec.fields : spec.release
+    for (const [id, value] of Object.entries(preset.studio?.[part] ?? {})) {
+      const field = fields.find((f) => f.id === id)
+      if (!field || field.fixed) continue
+      const now = id in draft.studio[part] ? draft.studio[part][id] : field.default
+      if (now !== value) return true
+    }
+  }
+  return false
+}
+
+/** The ready-made preset the form's quality is (the first whose settings it has), ``null`` when none. */
+export function matchingPreset(presets: MakePreset[], draft: Draft, spec: StudioSpec | null): MakePreset | null {
+  if (!spec) return null
+  return presets.find((p) => p.builtIn && Object.keys(p.studio?.fields ?? {}).length && !presetModified(p, draft, spec)) ?? null
 }
 
 /** The user's presets as kept, checked (a state file edited by hand, an older version). */

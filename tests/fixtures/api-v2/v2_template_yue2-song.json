@@ -673,6 +673,38 @@
     ]
    },
    {
+    "id": "abc_loop",
+    "label": "ABC loop (ACE)",
+    "type": "integer",
+    "default": 3,
+    "description": "How often ACE Music v1 Flash's language model goes through its shared layers per token of the score: 1 is the fastest, 3 the standard; more takes longer. Only when ACE writes the score.",
+    "node": {
+     "id": 2,
+     "type": "PlenioSongBrief",
+     "title": "Song Brief"
+    },
+    "group": "1 · SONG",
+    "minimum": 1.0,
+    "maximum": 6.0,
+    "step": 1.0
+   },
+   {
+    "id": "yue2_steps",
+    "label": "YuE2 steps",
+    "type": "integer",
+    "default": 32,
+    "description": "Sampling steps of each YuE2 take: 32 is the standard; fewer is faster, more takes longer. The time of a take grows with the steps; the memory it needs does not.",
+    "node": {
+     "id": 2,
+     "type": "PlenioSongBrief",
+     "title": "Song Brief"
+    },
+    "group": "1 · SONG",
+    "minimum": 8.0,
+    "maximum": 100.0,
+    "step": 1.0
+   },
+   {
     "id": "finish.hq_mastering",
     "label": "HQ mastering",
     "type": "boolean",
@@ -723,8 +755,8 @@
     "id": "score.composer",
     "label": "ABC composer",
     "type": "choice",
-    "default": "YuE2",
-    "description": "Choose who writes the notes. YuE2 always renders the audio. ACE Music v1 Flash needs its checkpoint (Plenio Setup) and a ComfyUI newer than 0.48.2.",
+    "default": "ACE Music v1 Flash",
+    "description": "Choose who writes the notes. YuE2 always renders the audio. ACE Music v1 Flash needs its checkpoint (Plenio Setup) and a ComfyUI newer than 0.48.2; without them YuE2 writes the score.",
     "node": {
      "id": 27,
      "type": "PlenioComposerChoice",

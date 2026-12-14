@@ -3911,6 +3911,22 @@
         "description": "standard: one take. high: a second take when the first sang under 96 % of the words as written; the better is kept. highest: a third when neither reached 96 %. Takes longer (up to 2x or 3x).",
         "default": "standard"
        },
+       "abc_loop": {
+        "type": "integer",
+        "minimum": 1.0,
+        "maximum": 6.0,
+        "title": "ABC loop (ACE)",
+        "description": "How often ACE Music v1 Flash's language model goes through its shared layers per token of the score: 1 is the fastest, 3 the standard; more takes longer. Only when ACE writes the score.",
+        "default": 3
+       },
+       "yue2_steps": {
+        "type": "integer",
+        "minimum": 8.0,
+        "maximum": 100.0,
+        "title": "YuE2 steps",
+        "description": "Sampling steps of each YuE2 take: 32 is the standard; fewer is faster, more takes longer. The time of a take grows with the steps; the memory it needs does not.",
+        "default": 32
+       },
        "finish.hq_mastering": {
         "type": "boolean",
         "title": "HQ mastering",
@@ -3939,8 +3955,8 @@
          "ACE Music v1 Flash"
         ],
         "title": "ABC composer",
-        "description": "Choose who writes the notes. YuE2 always renders the audio. ACE Music v1 Flash needs its checkpoint (Plenio Setup) and a ComfyUI newer than 0.48.2.",
-        "default": "YuE2"
+        "description": "Choose who writes the notes. YuE2 always renders the audio. ACE Music v1 Flash needs its checkpoint (Plenio Setup) and a ComfyUI newer than 0.48.2; without them YuE2 writes the score.",
+        "default": "ACE Music v1 Flash"
        }
       },
       "required": []
@@ -4195,6 +4211,10 @@
      "preset": {
       "type": "string",
       "enum": [
+       "draft",
+       "standard",
+       "high",
+       "ultra",
        "best",
        "party",
        "sketch",
@@ -4202,7 +4222,7 @@
        "takes",
        "instrumental"
       ],
-      "description": "Plenio 2.0: one of the player's six presets (resources/presets/make.json) - its fields and release values are used where the request names none; what the request names wins. 'takes' sets only its fields here (a job is one take)."
+      "description": "One of the performance presets (Plenio 2.5: draft, standard, high, ultra; resources/presets/make.json) - the quality fields it sets (abc_loop, yue2_steps, lyrics_fidelity, finish.hq_mastering) are used where the request names none; what the request names wins. The six presets of 2.0 (best ... instrumental) are still taken as before; 'takes' sets only its fields here (a job is one take)."
      },
      "stems": {
       "type": "boolean",
@@ -4669,6 +4689,14 @@
         "description": "How many of the source's notes YuE2 gets: 100 all. Less leaves out the least important of the instrument line and chords (an instrumental's melody too; a sung one keeps all), nothing new; 0 about a quarter.",
         "default": 100
        },
+       "yue2_steps": {
+        "type": "integer",
+        "minimum": 8.0,
+        "maximum": 100.0,
+        "title": "YuE2 steps",
+        "description": "Sampling steps of each YuE2 take: 32 is the standard; fewer is faster, more takes longer. The time of a take grows with the steps; the memory it needs does not.",
+        "default": 32
+       },
        "finish.hq_mastering": {
         "type": "boolean",
         "title": "HQ mastering",
@@ -4967,6 +4995,10 @@
      "preset": {
       "type": "string",
       "enum": [
+       "draft",
+       "standard",
+       "high",
+       "ultra",
        "best",
        "party",
        "sketch",
@@ -4974,7 +5006,7 @@
        "takes",
        "instrumental"
       ],
-      "description": "Plenio 2.0: one of the player's six presets (resources/presets/make.json) - its fields and release values are used where the request names none; what the request names wins. 'takes' sets only its fields here (a job is one take)."
+      "description": "One of the performance presets (Plenio 2.5: draft, standard, high, ultra; resources/presets/make.json) - the quality fields it sets (abc_loop, yue2_steps, lyrics_fidelity, finish.hq_mastering) are used where the request names none; what the request names wins. The six presets of 2.0 (best ... instrumental) are still taken as before; 'takes' sets only its fields here (a job is one take)."
      },
      "stems": {
       "type": "boolean",
@@ -5724,6 +5756,10 @@
      "preset": {
       "type": "string",
       "enum": [
+       "draft",
+       "standard",
+       "high",
+       "ultra",
        "best",
        "party",
        "sketch",
@@ -5731,7 +5767,7 @@
        "takes",
        "instrumental"
       ],
-      "description": "Plenio 2.0: one of the player's six presets (resources/presets/make.json) - its fields and release values are used where the request names none; what the request names wins. 'takes' sets only its fields here (a job is one take)."
+      "description": "One of the performance presets (Plenio 2.5: draft, standard, high, ultra; resources/presets/make.json) - the quality fields it sets (abc_loop, yue2_steps, lyrics_fidelity, finish.hq_mastering) are used where the request names none; what the request names wins. The six presets of 2.0 (best ... instrumental) are still taken as before; 'takes' sets only its fields here (a job is one take)."
      },
      "stems": {
       "type": "boolean",
@@ -6338,6 +6374,10 @@
      "preset": {
       "type": "string",
       "enum": [
+       "draft",
+       "standard",
+       "high",
+       "ultra",
        "best",
        "party",
        "sketch",
@@ -6345,7 +6385,7 @@
        "takes",
        "instrumental"
       ],
-      "description": "Plenio 2.0: one of the player's six presets (resources/presets/make.json) - its fields and release values are used where the request names none; what the request names wins. 'takes' sets only its fields here (a job is one take)."
+      "description": "One of the performance presets (Plenio 2.5: draft, standard, high, ultra; resources/presets/make.json) - the quality fields it sets (abc_loop, yue2_steps, lyrics_fidelity, finish.hq_mastering) are used where the request names none; what the request names wins. The six presets of 2.0 (best ... instrumental) are still taken as before; 'takes' sets only its fields here (a job is one take)."
      },
      "stems": {
       "type": "boolean",
@@ -6837,6 +6877,14 @@
         "description": "standard: one take. high: a second take when the first sang under 96 % of the words as written; the better is kept. highest: a third when neither reached 96 %. Takes longer (up to 2x or 3x).",
         "default": "standard"
        },
+       "yue2_steps": {
+        "type": "integer",
+        "minimum": 8.0,
+        "maximum": 100.0,
+        "title": "YuE2 steps",
+        "description": "Sampling steps of each YuE2 take: 32 is the standard; fewer is faster, more takes longer. The time of a take grows with the steps; the memory it needs does not.",
+        "default": 32
+       },
        "finish.hq_mastering": {
         "type": "boolean",
         "title": "HQ mastering",
@@ -7099,6 +7147,10 @@
      "preset": {
       "type": "string",
       "enum": [
+       "draft",
+       "standard",
+       "high",
+       "ultra",
        "best",
        "party",
        "sketch",
@@ -7106,7 +7158,7 @@
        "takes",
        "instrumental"
       ],
-      "description": "Plenio 2.0: one of the player's six presets (resources/presets/make.json) - its fields and release values are used where the request names none; what the request names wins. 'takes' sets only its fields here (a job is one take)."
+      "description": "One of the performance presets (Plenio 2.5: draft, standard, high, ultra; resources/presets/make.json) - the quality fields it sets (abc_loop, yue2_steps, lyrics_fidelity, finish.hq_mastering) are used where the request names none; what the request names wins. The six presets of 2.0 (best ... instrumental) are still taken as before; 'takes' sets only its fields here (a job is one take)."
      },
      "stems": {
       "type": "boolean",
@@ -7870,6 +7922,10 @@
      "preset": {
       "type": "string",
       "enum": [
+       "draft",
+       "standard",
+       "high",
+       "ultra",
        "best",
        "party",
        "sketch",
@@ -7877,7 +7933,7 @@
        "takes",
        "instrumental"
       ],
-      "description": "Plenio 2.0: one of the player's six presets (resources/presets/make.json) - its fields and release values are used where the request names none; what the request names wins. 'takes' sets only its fields here (a job is one take)."
+      "description": "One of the performance presets (Plenio 2.5: draft, standard, high, ultra; resources/presets/make.json) - the quality fields it sets (abc_loop, yue2_steps, lyrics_fidelity, finish.hq_mastering) are used where the request names none; what the request names wins. The six presets of 2.0 (best ... instrumental) are still taken as before; 'takes' sets only its fields here (a job is one take)."
      },
      "stems": {
       "type": "boolean",
@@ -8642,6 +8698,10 @@
      "preset": {
       "type": "string",
       "enum": [
+       "draft",
+       "standard",
+       "high",
+       "ultra",
        "best",
        "party",
        "sketch",
@@ -8649,7 +8709,7 @@
        "takes",
        "instrumental"
       ],
-      "description": "Plenio 2.0: one of the player's six presets (resources/presets/make.json) - its fields and release values are used where the request names none; what the request names wins. 'takes' sets only its fields here (a job is one take)."
+      "description": "One of the performance presets (Plenio 2.5: draft, standard, high, ultra; resources/presets/make.json) - the quality fields it sets (abc_loop, yue2_steps, lyrics_fidelity, finish.hq_mastering) are used where the request names none; what the request names wins. The six presets of 2.0 (best ... instrumental) are still taken as before; 'takes' sets only its fields here (a job is one take)."
      },
      "stems": {
       "type": "boolean",
@@ -9407,6 +9467,10 @@
      "preset": {
       "type": "string",
       "enum": [
+       "draft",
+       "standard",
+       "high",
+       "ultra",
        "best",
        "party",
        "sketch",
@@ -9414,7 +9478,7 @@
        "takes",
        "instrumental"
       ],
-      "description": "Plenio 2.0: one of the player's six presets (resources/presets/make.json) - its fields and release values are used where the request names none; what the request names wins. 'takes' sets only its fields here (a job is one take)."
+      "description": "One of the performance presets (Plenio 2.5: draft, standard, high, ultra; resources/presets/make.json) - the quality fields it sets (abc_loop, yue2_steps, lyrics_fidelity, finish.hq_mastering) are used where the request names none; what the request names wins. The six presets of 2.0 (best ... instrumental) are still taken as before; 'takes' sets only its fields here (a job is one take)."
      },
      "stems": {
       "type": "boolean",

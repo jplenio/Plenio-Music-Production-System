@@ -268,10 +268,30 @@ describe('the Preset field', () => {
     expect(switches).toEqual([['cover', false]])
   })
 
-  it('the player reads the six presets of the shared file', async () => {
+  it('the player reads the performance presets of the shared file', async () => {
     const { BUILT_IN_PRESETS } = await import('../src/player/make/presets')
-    expect(BUILT_IN_PRESETS.map((p) => p.id)).toEqual(['best', 'party', 'sketch', 'full', 'takes', 'instrumental'])
+    expect(BUILT_IN_PRESETS.map((p) => p.id)).toEqual(['draft', 'standard', 'high', 'ultra'])
     expect(BUILT_IN_PRESETS.every((p) => p.builtIn)).toBe(true)
+  })
+
+  it('titles the node with the preset, and "(modified)" once a widget differs from it', async () => {
+    const { presetModified, presetTitle } = await import('../src/extension/preset')
+    expect(presetTitle('Performance Preset', 'none', false)).toBe('Performance Preset')
+    expect(presetTitle('Performance Preset', 'standard', false)).toBe('Performance Preset · Standard')
+    expect(presetTitle('', 'high', true)).toBe('Performance Preset · High Quality (modified)')
+    expect(presetTitle('Preset', 'best', false)).toBe('Performance Preset · Best quality') // a 2.0 workflow's
+    expect(presetTitle('Speed', 'draft', false)).toBe('Speed · Draft')
+    const steps = { name: 'yue2_steps', value: 32 }
+    const graph = { nodes: [{ id: 2, widgets: [steps] }] as never[] }
+    const changes = [
+      { field: 'yue2_steps', node: 2, input: 'yue2_steps', value: 32 },
+      { field: 'gone', node: 9, input: 'x', value: 1 },
+      { field: 'finish.hq_mastering', switch: 'hq', value: false },
+    ]
+    expect(presetModified(graph, changes)).toBe(false)
+    expect(presetModified(graph, changes, () => true)).toBe(true)
+    steps.value = 40
+    expect(presetModified(graph, changes, () => false)).toBe(true)
   })
 })
 

@@ -2,7 +2,7 @@
  "id": "9636130e-6f72-5b33-a1b9-97c929135bfd",
  "revision": 0,
  "last_node_id": 28,
- "last_link_id": 75,
+ "last_link_id": 77,
  "nodes": [
   {
    "id": 1,
@@ -37,7 +37,7 @@
    ],
    "size": [
     520,
-    1250
+    1350
    ],
    "flags": {},
    "order": 1,
@@ -222,6 +222,24 @@
       "name": "lyrics_fidelity"
      },
      "link": null
+    },
+    {
+     "localized_name": "abc_loop",
+     "name": "abc_loop",
+     "type": "INT",
+     "widget": {
+      "name": "abc_loop"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "yue2_steps",
+     "name": "yue2_steps",
+     "type": "INT",
+     "widget": {
+      "name": "yue2_steps"
+     },
+     "link": null
     }
    ],
    "outputs": [
@@ -368,6 +386,22 @@
      "links": [
       18
      ]
+    },
+    {
+     "localized_name": "abc_loop",
+     "name": "abc_loop",
+     "type": "INT",
+     "links": [
+      76
+     ]
+    },
+    {
+     "localized_name": "yue2_steps",
+     "name": "yue2_steps",
+     "type": "INT",
+     "links": [
+      77
+     ]
     }
    ],
    "properties": {
@@ -393,7 +427,9 @@
     70,
     false,
     100,
-    "standard"
+    "standard",
+    3,
+    32
    ]
   },
   {
@@ -401,7 +437,7 @@
    "type": "be8d0fd4-8ce7-561b-8778-c59f81c6c6b4",
    "pos": [
     0.0,
-    2346.0
+    2446.0
    ],
    "size": [
     380,
@@ -1066,6 +1102,16 @@
      "label": "target seconds",
      "type": "FLOAT",
      "link": 18
+    },
+    {
+     "localized_name": "abc_loop",
+     "name": "abc_loop",
+     "label": "ABC loop",
+     "type": "INT",
+     "widget": {
+      "name": "abc_loop"
+     },
+     "link": 76
     }
    ],
    "outputs": [
@@ -1095,7 +1141,8 @@
     true,
     "full",
     100,
-    "YuE2"
+    "ACE Music v1 Flash",
+    3
    ]
   },
   {
@@ -1768,6 +1815,16 @@
       "name": "creativity"
      },
      "link": 45
+    },
+    {
+     "localized_name": "steps",
+     "name": "steps",
+     "label": "YuE2 steps",
+     "type": "INT",
+     "widget": {
+      "name": "steps"
+     },
+     "link": 77
     }
    ],
    "outputs": [
@@ -1811,7 +1868,8 @@
     "full",
     0,
     360.0,
-    100
+    100,
+    32
    ]
   },
   {
@@ -2696,12 +2754,12 @@
     }
    ],
    "outputs": [],
-   "title": "Preset",
+   "title": "Performance Preset",
    "properties": {
     "Node name for S&R": "PlenioPreset"
    },
    "widgets_values": [
-    "none"
+    "standard"
    ]
   },
   {
@@ -2709,7 +2767,7 @@
    "type": "PlenioLoras",
    "pos": [
     0.0,
-    2554.0
+    2654.0
    ],
    "size": [
     380,
@@ -2877,7 +2935,7 @@
     "Node name for S&R": "PlenioComposerChoice"
    },
    "widgets_values": [
-    "YuE2"
+    "ACE Music v1 Flash"
    ]
   },
   {
@@ -2901,7 +2959,7 @@
     "Node name for S&R": "MarkdownNote"
    },
    "widgets_values": [
-    "# Models · what goes where\n\nThe model blocks' fields are on **auto**: when the template runs, each takes the file that suits this computer's graphics card - the one listed below or a lighter or larger variant of it (the field shows which) -, and a file that is not there stops the run with its folder and download link. Put each file into its folder below - or into a folder of your `extra_model_paths.yaml`. The optional files ComfyUI offers when the template opens (*Missing models*). **0 · System Check** lists what is there and what is missing.\n\n## Needed\n- [yue2_3b_int8_convrot.safetensors](https://huggingface.co/Comfy-Org/YuE2/resolve/2f76ca75e6ee094169de899cc7fc99d6887e2196/checkpoints/yue2_3b_int8_convrot.safetensors) · 4.0 GB · CC BY-NC 4.0  \n  YuE2 3B music model (int8)\n- [flux-2-klein-4b.safetensors](https://huggingface.co/Comfy-Org/Flux-2-Klein-4B/resolve/5b3abca5c0dc1ecd4eaf3340868d09063fc1c965/split_files/diffusion_models/flux-2-klein-4b.safetensors) · 7.8 GB · Apache-2.0  \n  FLUX.2 Klein 4B image model (distilled, cover art)\n- [qwen_3_4b.safetensors](https://huggingface.co/Comfy-Org/Flux-2-Klein-4B/resolve/5b3abca5c0dc1ecd4eaf3340868d09063fc1c965/split_files/text_encoders/qwen_3_4b.safetensors) · 8.0 GB · Apache-2.0  \n  Qwen3 4B text encoder of FLUX.2 Klein\n- [flux2-vae.safetensors](https://huggingface.co/Comfy-Org/Flux-2-Dev/resolve/9630c1b4b6e690497ae0c19bb6b1b35d4ebedcb7/split_files/vae/flux2-vae.safetensors) · 336 MB · Apache-2.0  \n  FLUX.2 image VAE\n\n## Optional\n- [ar_lora_inst_v3abc_comfyui.safetensors](https://huggingface.co/Mothersuperior/YuE2-instrumental-cot-full-loras/resolve/947f2f4b28978b2b6c3e316e6a87925c76bf3c4b/ar_lora_inst_v3abc_comfyui.safetensors) · 213 MB · CC BY-NC 4.0  \n  the instrumental adapter in the model block (bypassed until you switch it on)\n- [pytorch_model.bin](https://huggingface.co/woongzip1/universr-audio/resolve/1c3294844285af851b6ffa56cbde4e43cd41fc2b/pytorch_model.bin) · 229 MB · CC BY 4.0 (weights); MIT (inference code)  \n  HQ mastering (the *HQ Mastering* card): UniverSR regenerates the highs above 8.2 kHz\n- [model_bs_roformer_ep_17_sdr_9.6568.ckpt](https://github.com/ZFTurbo/Music-Source-Separation-Training/releases/download/v1.0.12/model_bs_roformer_ep_17_sdr_9.6568.ckpt) · 527 MB · MIT (trainer); trained on MUSDB18-HQ, whose dataset terms are research-oriented  \n  stems (the Master's *stems* switch); when it is there, Export Release also hears the lyrics on the vocal stem - their times get more exact\n\n## Where they go\n\n```\n📂 ComfyUI/\n└── 📂 models/\n    ├── 📂 audio_separation/ (stems, the vocal stem for the lyrics times)\n    │   └── model_bs_roformer_ep_17_sdr_9.6568.ckpt\n    ├── 📂 audio_sr/ (HQ mastering)\n    │   └── pytorch_model.bin\n    ├── 📂 checkpoints/\n    │   └── yue2_3b_int8_convrot.safetensors\n    ├── 📂 diffusion_models/\n    │   └── flux-2-klein-4b.safetensors\n    ├── 📂 loras/ (the instrumental adapter)\n    │   └── ar_lora_inst_v3abc_comfyui.safetensors\n    ├── 📂 text_encoders/\n    │   └── qwen_3_4b.safetensors\n    ├── 📂 vae/\n    │   └── flux2-vae.safetensors\n    └── 📂 plenio/asr/ (Plenio fetches these)\n        ├── qwen3-asr-1.7b-hf/\n        └── qwen3-forcedaligner-0.6b-hf/\n```\n\nThe lyrics ASR (Qwen3-ASR 1.7B, 4.1 GB, and its aligner, 1.8 GB) times the lyrics subtitles and hears a cover's words: Plenio downloads it into `models/plenio/asr` the first time it is needed. Offline (`PLENIO_OFFLINE=1`) it names the files to place.\n\n## The writer\n\n*Gemma 4 12B (auto)* in *Writer model* (the default) uses the Gemma 4 12B GGUF already on this computer (`models/LLM`, LM Studio's models, the Hugging Face cache). Without one, the first song downloads the file for this graphics card into `models/LLM`: [gemma-4-12b-it-Q6_K.gguf](https://huggingface.co/unsloth/gemma-4-12b-it-GGUF/resolve/fc034cfff751157913579611efad8462ac1be606/gemma-4-12b-it-Q6_K.gguf) · 9.8 GB from 16 GB of VRAM, [gemma-4-12B-it-qat-UD-Q4_K_XL.gguf](https://huggingface.co/unsloth/gemma-4-12B-it-qat-GGUF/resolve/980b060c40a8539ac159e0501a3e0f66a6365af3/gemma-4-12B-it-qat-UD-Q4_K_XL.gguf) · 6.7 GB below (Apache-2.0). Offline (`PLENIO_OFFLINE=1`) it names the file to place.\n\n*Writer model* also takes any other GGUF in `models/LLM`, a model of a running LM Studio, Ollama, llama.cpp, vLLM or Jan, or ComfyUI's lighter text model [gemma4_e4b_it_fp8_scaled.safetensors](https://huggingface.co/Comfy-Org/gemma-4/resolve/63d0f7c476756b88910170c1df75e2384ea1af31/text_encoders/gemma4_e4b_it_fp8_scaled.safetensors) · 9.1 GB in `text_encoders/`. Only the one chosen is loaded.\n\n## Your graphics card\n\n| Graphics card | Music model | Cover Art | Writer |\n|---|---|---|---|\n| below 8 GB | `yue2_3b_int8_convrot` (4.0 GB) - runs with offloading: slower | `flux-2-klein-4b-fp8` (4.1 GB) + `qwen_3_4b_fp4_flux2` (3.8 GB) - runs with offloading: slower | `gemma-4-12B-it-qat-UD-Q4_K_XL.gguf` (6.7 GB); without llama.cpp: `gemma4_e2b_it_int8_convrot` |\n| 8-12 GB | `yue2_3b_int8_convrot` (4.0 GB) - runs with offloading: slower | `flux-2-klein-4b-fp8` (4.1 GB) + `qwen_3_4b_fp4_flux2` (3.8 GB) - runs on the card | `gemma-4-12B-it-qat-UD-Q4_K_XL.gguf` (6.7 GB); without llama.cpp: `gemma4_e2b_it_int8_convrot` |\n| 12-16 GB | `yue2_3b_int8_convrot` (4.0 GB) - runs on the card | `flux-2-klein-4b-fp8` (4.1 GB) + `qwen_3_4b_fp4_flux2` (3.8 GB) - runs on the card | `gemma-4-12B-it-qat-UD-Q4_K_XL.gguf` (6.7 GB); without llama.cpp: `gemma4_e4b_it_fp8_scaled` |\n| 16-24 GB | `yue2_3b_int8_convrot` (4.0 GB) - runs on the card | `flux-2-klein-4b` (7.8 GB) + `qwen_3_4b` (8.0 GB) - runs on the card | `gemma-4-12B-it-qat-UD-Q4_K_XL.gguf` (6.7 GB); without llama.cpp: `gemma4_12b_int8_convrot` |\n| 24 GB and more | `yue2_3b_bf16` (7.8 GB) - runs on the card | `flux-2-klein-4b` (7.8 GB) + `qwen_3_4b` (8.0 GB) - runs on the card | `gemma-4-12b-it-Q6_K.gguf` (9.8 GB); without llama.cpp: `gemma4_12b_int8_convrot` |\n\nNo graphics card: the music models are not practical on the CPU; 0 · System Check and 4 · Enhance & Master run on it.\n\n**Files for another card** (choose them in the loader nodes - nothing is switched by itself):\n- instead of `yue2_3b_int8_convrot.safetensors`: [yue2_3b_bf16.safetensors](https://huggingface.co/Comfy-Org/YuE2/resolve/2f76ca75e6ee094169de899cc7fc99d6887e2196/checkpoints/yue2_3b_bf16.safetensors) · 7.8 GB · `checkpoints/`\n- instead of `flux-2-klein-4b.safetensors`: [flux-2-klein-4b-fp8.safetensors](https://huggingface.co/black-forest-labs/FLUX.2-klein-4b-fp8/resolve/5b4408e59397a4a37ccb46afe426d8ed86379441/flux-2-klein-4b-fp8.safetensors) · 4.1 GB · `diffusion_models/`\n- instead of `qwen_3_4b.safetensors`: [qwen_3_4b_fp4_flux2.safetensors](https://huggingface.co/Comfy-Org/Flux-2-Klein-4B/resolve/5f526678002e43af5551dadb73ce2e8c91b43afe/split_files/text_encoders/qwen_3_4b_fp4_flux2.safetensors) · 3.8 GB · `text_encoders/`\n\nLicences: [docs/user/licensing.md](https://github.com/jplenio/Plenio-Music-Production-System/blob/main/docs/user/licensing.md) · every file: [docs/user/models.md](https://github.com/jplenio/Plenio-Music-Production-System/blob/main/docs/user/models.md)\n"
+    "# Models · what goes where\n\nThe model blocks' fields are on **auto**: when the template runs, each takes the file that suits this computer's graphics card - the one listed below or a lighter or larger variant of it (the field shows which) -, and a file that is not there stops the run with its folder and download link. Put each file into its folder below - or into a folder of your `extra_model_paths.yaml`. The optional files ComfyUI offers when the template opens (*Missing models*). **0 · System Check** lists what is there and what is missing.\n\n## Needed\n- [yue2_3b_int8_convrot.safetensors](https://huggingface.co/Comfy-Org/YuE2/resolve/2f76ca75e6ee094169de899cc7fc99d6887e2196/checkpoints/yue2_3b_int8_convrot.safetensors) · 4.0 GB · CC BY-NC 4.0  \n  YuE2 3B music model (int8)\n- [flux-2-klein-4b.safetensors](https://huggingface.co/Comfy-Org/Flux-2-Klein-4B/resolve/5b3abca5c0dc1ecd4eaf3340868d09063fc1c965/split_files/diffusion_models/flux-2-klein-4b.safetensors) · 7.8 GB · Apache-2.0  \n  FLUX.2 Klein 4B image model (distilled, cover art)\n- [qwen_3_4b.safetensors](https://huggingface.co/Comfy-Org/Flux-2-Klein-4B/resolve/5b3abca5c0dc1ecd4eaf3340868d09063fc1c965/split_files/text_encoders/qwen_3_4b.safetensors) · 8.0 GB · Apache-2.0  \n  Qwen3 4B text encoder of FLUX.2 Klein\n- [flux2-vae.safetensors](https://huggingface.co/Comfy-Org/Flux-2-Dev/resolve/9630c1b4b6e690497ae0c19bb6b1b35d4ebedcb7/split_files/vae/flux2-vae.safetensors) · 336 MB · Apache-2.0  \n  FLUX.2 image VAE\n\n## Optional\n- [ar_lora_inst_v3abc_comfyui.safetensors](https://huggingface.co/Mothersuperior/YuE2-instrumental-cot-full-loras/resolve/947f2f4b28978b2b6c3e316e6a87925c76bf3c4b/ar_lora_inst_v3abc_comfyui.safetensors) · 213 MB · CC BY-NC 4.0  \n  the instrumental adapter in the model block (bypassed until you switch it on)\n- [pytorch_model.bin](https://huggingface.co/woongzip1/universr-audio/resolve/1c3294844285af851b6ffa56cbde4e43cd41fc2b/pytorch_model.bin) · 229 MB · CC BY 4.0 (weights); MIT (inference code)  \n  HQ mastering (the *HQ Mastering* card): UniverSR regenerates the highs above 8.2 kHz\n- [model_bs_roformer_ep_17_sdr_9.6568.ckpt](https://github.com/ZFTurbo/Music-Source-Separation-Training/releases/download/v1.0.12/model_bs_roformer_ep_17_sdr_9.6568.ckpt) · 527 MB · MIT (trainer); trained on MUSDB18-HQ, whose dataset terms are research-oriented  \n  stems (the Master's *stems* switch); when it is there, Export Release also hears the lyrics on the vocal stem - their times get more exact\n- [ace_music_v1_flash_int8_convrot.safetensors](https://huggingface.co/Comfy-Org/ACE-Music-V1-Flash/resolve/2af5ac7828712fb1cffb6aece3b57726e5cb9e3d/checkpoints/ace_music_v1_flash_int8_convrot.safetensors) · 6.9 GB · ACE Music v1 Flash Community License  \n  ACE Music v1 Flash music model (int8): plan, score and music in one file\n\n## Where they go\n\n```\n📂 ComfyUI/\n└── 📂 models/\n    ├── 📂 audio_separation/ (stems, the vocal stem for the lyrics times)\n    │   └── model_bs_roformer_ep_17_sdr_9.6568.ckpt\n    ├── 📂 audio_sr/ (HQ mastering)\n    │   └── pytorch_model.bin\n    ├── 📂 checkpoints/\n    │   ├── ace_music_v1_flash_int8_convrot.safetensors\n    │   └── yue2_3b_int8_convrot.safetensors\n    ├── 📂 diffusion_models/\n    │   └── flux-2-klein-4b.safetensors\n    ├── 📂 loras/ (the instrumental adapter)\n    │   └── ar_lora_inst_v3abc_comfyui.safetensors\n    ├── 📂 text_encoders/\n    │   └── qwen_3_4b.safetensors\n    ├── 📂 vae/\n    │   └── flux2-vae.safetensors\n    └── 📂 plenio/asr/ (Plenio fetches these)\n        ├── qwen3-asr-1.7b-hf/\n        └── qwen3-forcedaligner-0.6b-hf/\n```\n\nThe lyrics ASR (Qwen3-ASR 1.7B, 4.1 GB, and its aligner, 1.8 GB) times the lyrics subtitles and hears a cover's words: Plenio downloads it into `models/plenio/asr` the first time it is needed. Offline (`PLENIO_OFFLINE=1`) it names the files to place.\n\n## The writer\n\n*Gemma 4 12B (auto)* in *Writer model* (the default) uses the Gemma 4 12B GGUF already on this computer (`models/LLM`, LM Studio's models, the Hugging Face cache). Without one, the first song downloads the file for this graphics card into `models/LLM`: [gemma-4-12b-it-Q6_K.gguf](https://huggingface.co/unsloth/gemma-4-12b-it-GGUF/resolve/fc034cfff751157913579611efad8462ac1be606/gemma-4-12b-it-Q6_K.gguf) · 9.8 GB from 16 GB of VRAM, [gemma-4-12B-it-qat-UD-Q4_K_XL.gguf](https://huggingface.co/unsloth/gemma-4-12B-it-qat-GGUF/resolve/980b060c40a8539ac159e0501a3e0f66a6365af3/gemma-4-12B-it-qat-UD-Q4_K_XL.gguf) · 6.7 GB below (Apache-2.0). Offline (`PLENIO_OFFLINE=1`) it names the file to place.\n\n*Writer model* also takes any other GGUF in `models/LLM`, a model of a running LM Studio, Ollama, llama.cpp, vLLM or Jan, or ComfyUI's lighter text model [gemma4_e4b_it_fp8_scaled.safetensors](https://huggingface.co/Comfy-Org/gemma-4/resolve/63d0f7c476756b88910170c1df75e2384ea1af31/text_encoders/gemma4_e4b_it_fp8_scaled.safetensors) · 9.1 GB in `text_encoders/`. Only the one chosen is loaded.\n\n## Your graphics card\n\n| Graphics card | Music model | Cover Art | Writer |\n|---|---|---|---|\n| below 8 GB | `yue2_3b_int8_convrot` (4.0 GB) - runs with offloading: slower | `flux-2-klein-4b-fp8` (4.1 GB) + `qwen_3_4b_fp4_flux2` (3.8 GB) - runs with offloading: slower | `gemma-4-12B-it-qat-UD-Q4_K_XL.gguf` (6.7 GB); without llama.cpp: `gemma4_e2b_it_int8_convrot` |\n| 8-12 GB | `yue2_3b_int8_convrot` (4.0 GB) - runs with offloading: slower | `flux-2-klein-4b-fp8` (4.1 GB) + `qwen_3_4b_fp4_flux2` (3.8 GB) - runs on the card | `gemma-4-12B-it-qat-UD-Q4_K_XL.gguf` (6.7 GB); without llama.cpp: `gemma4_e2b_it_int8_convrot` |\n| 12-16 GB | `yue2_3b_int8_convrot` (4.0 GB) - runs on the card | `flux-2-klein-4b-fp8` (4.1 GB) + `qwen_3_4b_fp4_flux2` (3.8 GB) - runs on the card | `gemma-4-12B-it-qat-UD-Q4_K_XL.gguf` (6.7 GB); without llama.cpp: `gemma4_e4b_it_fp8_scaled` |\n| 16-24 GB | `yue2_3b_int8_convrot` (4.0 GB) - runs on the card | `flux-2-klein-4b` (7.8 GB) + `qwen_3_4b` (8.0 GB) - runs on the card | `gemma-4-12B-it-qat-UD-Q4_K_XL.gguf` (6.7 GB); without llama.cpp: `gemma4_12b_int8_convrot` |\n| 24 GB and more | `yue2_3b_bf16` (7.8 GB) - runs on the card | `flux-2-klein-4b` (7.8 GB) + `qwen_3_4b` (8.0 GB) - runs on the card | `gemma-4-12b-it-Q6_K.gguf` (9.8 GB); without llama.cpp: `gemma4_12b_int8_convrot` |\n\nNo graphics card: the music models are not practical on the CPU; 0 · System Check and 4 · Enhance & Master run on it.\n\n**Files for another card** (choose them in the loader nodes - nothing is switched by itself):\n- instead of `yue2_3b_int8_convrot.safetensors`: [yue2_3b_bf16.safetensors](https://huggingface.co/Comfy-Org/YuE2/resolve/2f76ca75e6ee094169de899cc7fc99d6887e2196/checkpoints/yue2_3b_bf16.safetensors) · 7.8 GB · `checkpoints/`\n- instead of `flux-2-klein-4b.safetensors`: [flux-2-klein-4b-fp8.safetensors](https://huggingface.co/black-forest-labs/FLUX.2-klein-4b-fp8/resolve/5b4408e59397a4a37ccb46afe426d8ed86379441/flux-2-klein-4b-fp8.safetensors) · 4.1 GB · `diffusion_models/`\n- instead of `qwen_3_4b.safetensors`: [qwen_3_4b_fp4_flux2.safetensors](https://huggingface.co/Comfy-Org/Flux-2-Klein-4B/resolve/5f526678002e43af5551dadb73ce2e8c91b43afe/split_files/text_encoders/qwen_3_4b_fp4_flux2.safetensors) · 3.8 GB · `text_encoders/`\n\nLicences: [docs/user/licensing.md](https://github.com/jplenio/Plenio-Music-Production-System/blob/main/docs/user/licensing.md) · every file: [docs/user/models.md](https://github.com/jplenio/Plenio-Music-Production-System/blob/main/docs/user/models.md)\n"
    ]
   }
  ],
@@ -3505,6 +3563,22 @@
    8,
    8,
    "*"
+  ],
+  [
+   76,
+   2,
+   21,
+   8,
+   10,
+   "INT"
+  ],
+  [
+   77,
+   2,
+   22,
+   15,
+   10,
+   "INT"
   ]
  ],
  "groups": [
@@ -3515,7 +3589,7 @@
     2990,
     -110.0,
     900,
-    2330.0
+    2430.0
    ],
    "color": "#9e4452",
    "font_size": 32,
@@ -3541,7 +3615,7 @@
     -30,
     -110.0,
     580,
-    2330.0
+    2430.0
    ],
    "color": "#3f789e",
    "font_size": 32,
@@ -3554,7 +3628,7 @@
     590,
     -110.0,
     460,
-    2330.0
+    2430.0
    ],
    "color": "#2f7d6d",
    "font_size": 32,
@@ -3567,7 +3641,7 @@
     1090,
     -110.0,
     480,
-    2330.0
+    2430.0
    ],
    "color": "#557a35",
    "font_size": 32,
@@ -3580,7 +3654,7 @@
     1610,
     -110.0,
     900,
-    2330.0
+    2430.0
    ],
    "color": "#6e4f9e",
    "font_size": 32,
@@ -3593,7 +3667,7 @@
     2550,
     -110.0,
     400,
-    2330.0
+    2430.0
    ],
    "color": "#9a6a2c",
    "font_size": 32,
@@ -3604,7 +3678,7 @@
    "title": "MUSIC MODEL",
    "bounding": [
     -30.0,
-    2260.0,
+    2360.0,
     440.0,
     754.0
    ],
@@ -6952,7 +7026,7 @@
     "state": {
      "lastGroupId": 0,
      "lastNodeId": 711,
-     "lastLinkId": 43,
+     "lastLinkId": 45,
      "lastRerouteId": 0
     },
     "revision": 0,
@@ -6964,7 +7038,7 @@
       -260,
       0,
       160,
-      240
+      260
      ]
     },
     "outputNode": {
@@ -7113,6 +7187,20 @@
        180
       ],
       "label": "target seconds"
+     },
+     {
+      "id": "3adbeef0-05c2-5ae5-b81e-3c975d94601b",
+      "name": "abc_loop",
+      "type": "INT",
+      "linkIds": [
+       42,
+       43
+      ],
+      "pos": [
+       0,
+       200
+      ],
+      "label": "ABC loop"
      }
     ],
     "outputs": [
@@ -7121,7 +7209,7 @@
       "name": "score",
       "type": "STRING",
       "linkIds": [
-       42
+       44
       ],
       "pos": [
        0,
@@ -7133,7 +7221,7 @@
       "name": "form_report",
       "type": "PLENIO_REPORT",
       "linkIds": [
-       43
+       45
       ],
       "pos": [
        0,
@@ -7765,7 +7853,7 @@
         "name": "score",
         "type": "STRING",
         "links": [
-         42
+         44
         ]
        },
        {
@@ -7773,7 +7861,7 @@
         "name": "report",
         "type": "PLENIO_REPORT",
         "links": [
-         43
+         45
         ]
        }
       ],
@@ -7916,6 +8004,15 @@
          "name": "composer"
         },
         "link": 38
+       },
+       {
+        "localized_name": "abc_loop",
+        "name": "abc_loop",
+        "type": "INT",
+        "widget": {
+         "name": "abc_loop"
+        },
+        "link": 42
        }
       ],
       "outputs": [
@@ -7941,7 +8038,8 @@
        "Node name for S&R": "PlenioAbcComposer"
       },
       "widgets_values": [
-       "YuE2"
+       "ACE Music v1 Flash",
+       3
       ]
      },
      {
@@ -7999,6 +8097,15 @@
          "name": "composer"
         },
         "link": 39
+       },
+       {
+        "localized_name": "abc_loop",
+        "name": "abc_loop",
+        "type": "INT",
+        "widget": {
+         "name": "abc_loop"
+        },
+        "link": 43
        }
       ],
       "outputs": [
@@ -8024,7 +8131,8 @@
        "Node name for S&R": "PlenioAbcComposer"
       },
       "widgets_values": [
-       "YuE2"
+       "ACE Music v1 Flash",
+       3
       ]
      }
     ],
@@ -8360,6 +8468,22 @@
      },
      {
       "id": 42,
+      "origin_id": -10,
+      "origin_slot": 10,
+      "target_id": 710,
+      "target_slot": 6,
+      "type": "INT"
+     },
+     {
+      "id": 43,
+      "origin_id": -10,
+      "origin_slot": 10,
+      "target_id": 711,
+      "target_slot": 6,
+      "type": "INT"
+     },
+     {
+      "id": 44,
       "origin_id": 708,
       "origin_slot": 0,
       "target_id": -20,
@@ -8367,7 +8491,7 @@
       "type": "STRING"
      },
      {
-      "id": 43,
+      "id": 45,
       "origin_id": 708,
       "origin_slot": 1,
       "target_id": -20,
@@ -10409,7 +10533,7 @@
     "state": {
      "lastGroupId": 0,
      "lastNodeId": 818,
-     "lastLinkId": 64,
+     "lastLinkId": 67,
      "lastRerouteId": 0
     },
     "revision": 0,
@@ -10421,7 +10545,7 @@
       -260,
       0,
       160,
-      240
+      260
      ]
     },
     "outputNode": {
@@ -10576,6 +10700,21 @@
        0,
        180
       ]
+     },
+     {
+      "id": "d11b43eb-9f6a-5f19-baaa-fdbe2a173c8d",
+      "name": "steps",
+      "type": "INT",
+      "linkIds": [
+       61,
+       62,
+       63
+      ],
+      "pos": [
+       0,
+       200
+      ],
+      "label": "YuE2 steps"
      }
     ],
     "outputs": [
@@ -10584,7 +10723,7 @@
       "name": "AUDIO",
       "type": "AUDIO",
       "linkIds": [
-       61
+       64
       ],
       "pos": [
        0,
@@ -10596,7 +10735,7 @@
       "name": "seconds",
       "type": "FLOAT",
       "linkIds": [
-       62
+       65
       ],
       "pos": [
        0,
@@ -10608,7 +10747,7 @@
       "name": "second",
       "type": "AUDIO",
       "linkIds": [
-       63
+       66
       ],
       "pos": [
        0,
@@ -10620,7 +10759,7 @@
       "name": "third",
       "type": "AUDIO",
       "linkIds": [
-       64
+       67
       ],
       "pos": [
        0,
@@ -10767,7 +10906,7 @@
         "type": "FLOAT",
         "links": [
          1,
-         62
+         65
         ]
        }
       ],
@@ -10933,7 +11072,7 @@
         "widget": {
          "name": "steps"
         },
-        "link": null
+        "link": 61
        },
        {
         "localized_name": "cfg",
@@ -11029,7 +11168,7 @@
         "name": "AUDIO",
         "type": "AUDIO",
         "links": [
-         61
+         64
         ]
        }
       ],
@@ -11423,7 +11562,7 @@
         "widget": {
          "name": "steps"
         },
-        "link": null
+        "link": 62
        },
        {
         "localized_name": "cfg",
@@ -11519,7 +11658,7 @@
         "name": "AUDIO",
         "type": "AUDIO",
         "links": [
-         63
+         66
         ]
        }
       ],
@@ -11831,7 +11970,7 @@
         "widget": {
          "name": "steps"
         },
-        "link": null
+        "link": 63
        },
        {
         "localized_name": "cfg",
@@ -11927,7 +12066,7 @@
         "name": "AUDIO",
         "type": "AUDIO",
         "links": [
-         64
+         67
         ]
        }
       ],
@@ -12565,6 +12704,30 @@
      },
      {
       "id": 61,
+      "origin_id": -10,
+      "origin_slot": 10,
+      "target_id": 804,
+      "target_slot": 5,
+      "type": "INT"
+     },
+     {
+      "id": 62,
+      "origin_id": -10,
+      "origin_slot": 10,
+      "target_id": 810,
+      "target_slot": 5,
+      "type": "INT"
+     },
+     {
+      "id": 63,
+      "origin_id": -10,
+      "origin_slot": 10,
+      "target_id": 815,
+      "target_slot": 5,
+      "type": "INT"
+     },
+     {
+      "id": 64,
       "origin_id": 805,
       "origin_slot": 0,
       "target_id": -20,
@@ -12572,7 +12735,7 @@
       "type": "AUDIO"
      },
      {
-      "id": 62,
+      "id": 65,
       "origin_id": 801,
       "origin_slot": 1,
       "target_id": -20,
@@ -12580,7 +12743,7 @@
       "type": "FLOAT"
      },
      {
-      "id": 63,
+      "id": 66,
       "origin_id": 811,
       "origin_slot": 0,
       "target_id": -20,
@@ -12588,7 +12751,7 @@
       "type": "AUDIO"
      },
      {
-      "id": 64,
+      "id": 67,
       "origin_id": 816,
       "origin_slot": 0,
       "target_id": -20,
@@ -12598,7 +12761,7 @@
     ],
     "extra": {},
     "category": "Plenio/YuE2",
-    "description": "Renders the final style, lyrics and score with YuE2 exactly as given (native nodes, 32 steps). The take seed drives both the token and the audio sampling. A second and a third take (seed + 1, + 2) render only when Best Take asks for them (the brief's lyrics fidelity)."
+    "description": "Renders the final style, lyrics and score with YuE2 exactly as given (native nodes, the brief's steps, 32 unless set). The take seed drives both the token and the audio sampling. A second and a third take (seed + 1, + 2) render only when Best Take asks for them (the brief's lyrics fidelity)."
    },
    {
     "id": "259b88ba-7c57-57fb-b73e-58f691fe4b56",
@@ -14965,6 +15128,14 @@
     [
      27,
      "composer"
+    ],
+    [
+     2,
+     "abc_loop"
+    ],
+    [
+     2,
+     "yue2_steps"
     ],
     [
      2,

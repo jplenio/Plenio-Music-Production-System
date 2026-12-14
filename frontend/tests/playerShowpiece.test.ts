@@ -7,7 +7,7 @@ import { embedUrl, searchHelp, searchTutorials, TOPICS, TUTORIALS } from '../src
 import { layoutOf, PHONE_MAX, TABLET_MAX } from '../src/player/layout'
 import { indexMarks } from '../src/player/listIndex'
 import type { Draft, FormData, StudioSpec } from '../src/player/make/form'
-import { applyPreset, BUILT_IN_PRESETS, formatOf, presetMatters, presetOf, presetsOf } from '../src/player/make/presets'
+import { applyPreset, BUILT_IN_PRESETS, formatOf, matchingPreset, PERFORMANCE_FIELDS, presetLine, presetMatters, presetModified, presetOf, presetsOf } from '../src/player/make/presets'
 import { cheerLine, cheers, flight, floating, MAX_FLOATING, receive, REACTION_EMOJI, spread } from '../src/player/reactions'
 import { nextIdOf, playsToItsEnd } from '../src/player/store'
 
@@ -83,58 +83,69 @@ const draft = (kind: 'song' | 'cover' = 'song', studio = true): Draft => ({
   studio: studio ? { fields: {}, release: {} } : undefined,
 })
 
-describe('presets for making a song', () => {
-  it('ship ready-made ones, among them the best quality with cover art', () => {
-    const best = BUILT_IN_PRESETS.find((p) => p.id === 'best')
-    expect(best?.studio?.fields).toMatchObject({ 'finish.hq_mastering': true, 'finish.cover_art': true })
-    expect(new Set(BUILT_IN_PRESETS.map((p) => p.id)).size).toBe(BUILT_IN_PRESETS.length)
+describe('performance presets for making a song', () => {
+  const QUALITY: StudioSpec = {
+    ...SPEC,
+    fields: [
+      ...SPEC.fields,
+      { id: 'abc_loop', label: 'ABC loop (ACE)', type: 'integer', default: 3, description: '', group: 'Song', minimum: 1, maximum: 6 },
+      { id: 'yue2_steps', label: 'YuE2 steps', type: 'integer', default: 32, description: '', group: 'Song', minimum: 8, maximum: 100 },
+    ],
+  }
+  const preset = (id: string) => BUILT_IN_PRESETS.find((p) => p.id === id)!
+
+  it('are Draft, Standard, High Quality and Ultra - the quality only, nothing of the song', () => {
+    expect(BUILT_IN_PRESETS.map((p) => p.id)).toEqual(['draft', 'standard', 'high', 'ultra'])
+    for (const p of BUILT_IN_PRESETS) {
+      expect(Object.keys(p.studio?.fields ?? {}).sort()).toEqual([...PERFORMANCE_FIELDS].sort())
+      expect(p.fields).toEqual({})
+      expect(p.takes).toBeUndefined()
+    }
+    expect(presetLine(preset('draft'))).toBe('ABC loop 1 · YuE2 16 steps · lyrics fidelity standard · HQ mastering off')
+    expect(presetLine(preset('ultra'))).toBe('ABC loop 4 · YuE2 64 steps · lyrics fidelity highest, best of 3 takes · HQ mastering on')
   })
 
-  it('set the fields that apply - the nearest length, the studio values the template has, never a fixed one', () => {
+  it('set the studio values the template has - the length and the vocals stay', () => {
     const d = draft()
-    const party = BUILT_IN_PRESETS.find((p) => p.id === 'party')!
-    const applied = applyPreset(party, d, FORM, SPEC)
-    expect(d.fields.length).toBe('short (about 1:30)')
-    expect(d.studio?.fields).toEqual({ 'finish.hq_mastering': false, 'finish.cover_art': true, lyrics_fidelity: 'standard' })
-    expect(applied).toEqual({ set: ['length', 'finish.hq_mastering', 'finish.cover_art', 'lyrics_fidelity'], takes: 1 })
-    const best = applyPreset(BUILT_IN_PRESETS.find((p) => p.id === 'best')!, d, FORM, SPEC)
-    expect(best.set).toContain('flac')
-    expect(best.set).not.toContain('mp3') // fixed by the template
-    expect(applyPreset(BUILT_IN_PRESETS.find((p) => p.id === 'takes')!, d, FORM, SPEC).takes).toBe(3)
+    const applied = applyPreset(preset('high'), d, FORM, QUALITY)
+    expect(d.fields.length).toBe('about 2:00')
+    expect(d.studio?.fields).toEqual({ abc_loop: 3, yue2_steps: 48, lyrics_fidelity: 'high - best of 2 takes', 'finish.hq_mastering': false })
+    expect(applied).toEqual({ set: ['abc_loop', 'yue2_steps', 'lyrics_fidelity', 'finish.hq_mastering'], takes: 1 })
+    // a template without the YuE2 fields (MiniMax): only what it has
+    const other = draft()
+    expect(applyPreset(preset('draft'), other, FORM, SPEC).set).toEqual(['lyrics_fidelity', 'finish.hq_mastering'])
   })
 
-  it('give a guest (no whole studio) only the form fields, and a cover no length', () => {
-    const cover = draft('cover', false)
-    const applied = applyPreset(BUILT_IN_PRESETS.find((p) => p.id === 'sketch')!, cover, FORM, null)
-    expect(applied).toEqual({ set: [], takes: 1 })
-    expect(cover.fields.length).toBe('about 2:00')
-    const instrumental = BUILT_IN_PRESETS.find((p) => p.id === 'instrumental')!
-    expect(presetMatters(instrumental, cover, FORM, false)).toBe(true) // a cover may be instrumental too
-    expect(presetMatters(BUILT_IN_PRESETS.find((p) => p.id === 'best')!, cover, FORM, false)).toBe(false)
+  it('give a guest (no whole studio) nothing - they are the whole studio\'s', () => {
+    const d = draft('song', false)
+    expect(applyPreset(preset('ultra'), d, FORM, null)).toEqual({ set: [], takes: 1 })
+    expect(presetMatters(preset('ultra'), d, FORM, false)).toBe(false)
+    expect(presetMatters(preset('ultra'), draft(), FORM, true)).toBe(true)
+    expect(formatOf(preset('draft'))).toBeNull()
   })
 
-  it('keep their length and vocals when a style is chosen after them - the style fills the rest', () => {
-    const party = BUILT_IN_PRESETS.find((p) => p.id === 'party')!
-    expect(formatOf(party)?.fields).toEqual({ length: 'short (about 1:30)' })
-    expect(formatOf(party)?.studio).toBeUndefined()
-    expect(formatOf(BUILT_IN_PRESETS.find((p) => p.id === 'instrumental')!)?.fields).toEqual({ vocals: 'instrumental' })
-    expect(formatOf(BUILT_IN_PRESETS.find((p) => p.id === 'best')!)).toBeNull()
-    // a style's template set a long song: the preset's length comes back
+  it('show which one the form is, and "(modified)" once a setting differs', () => {
     const d = draft()
-    d.fields.length = 'about 4:00'
-    applyPreset(formatOf(party)!, d, FORM, null)
-    expect(d.fields.length).toBe('short (about 1:30)')
+    // the template's own values are the Standard preset
+    expect(matchingPreset(BUILT_IN_PRESETS, d, QUALITY)?.id).toBe('standard')
+    expect(presetModified(preset('standard'), d, QUALITY)).toBe(false)
+    applyPreset(preset('draft'), d, FORM, QUALITY)
+    expect(matchingPreset(BUILT_IN_PRESETS, d, QUALITY)?.id).toBe('draft')
+    d.studio!.fields.yue2_steps = 20
+    expect(presetModified(preset('draft'), d, QUALITY)).toBe(true)
+    expect(matchingPreset(BUILT_IN_PRESETS, d, QUALITY)).toBeNull()
+    expect(matchingPreset(BUILT_IN_PRESETS, d, null)).toBeNull()
   })
 
-  it('of your own keep the form and the studio values under a name, and come back checked', () => {
+  it('of your own keep the quality settings under a name; one kept before 2.5 comes back checked', () => {
     const d = draft()
     d.fields.genre = 'jazz'
-    d.studio = { fields: { 'finish.cover_art': true }, release: { flac: true } }
-    const mine = presetOf('  Late night jazz  ', d, 2, 'my-1')
-    expect(mine).toMatchObject({ id: 'my-1', name: 'Late night jazz', fields: { genre: 'jazz', length: 'about 2:00', vocals: 'sung' }, takes: 2 })
-    expect(mine.fields).not.toHaveProperty('description')
+    d.studio = { fields: { abc_loop: 2, yue2_steps: 40, 'finish.cover_art': true }, release: { flac: true } }
+    const mine = presetOf('  Overnight  ', d, 'my-1')
+    expect(mine).toMatchObject({ id: 'my-1', name: 'Overnight', fields: {}, studio: { fields: { abc_loop: 2, yue2_steps: 40 } } })
+    expect(mine.takes).toBeUndefined()
     const kept = presetsOf([mine, { id: 7 }, null, { id: 'x', name: 'Odd', fields: { description: 'no', genre: 'rock' }, takes: 9 }])
-    expect(kept.map((p) => p.name)).toEqual(['Late night jazz', 'Odd'])
+    expect(kept.map((p) => p.name)).toEqual(['Overnight', 'Odd'])
     expect(kept[1].fields).toEqual({ genre: 'rock' })
     expect(kept[1].takes).toBeUndefined()
     expect(presetsOf('nonsense')).toEqual([])

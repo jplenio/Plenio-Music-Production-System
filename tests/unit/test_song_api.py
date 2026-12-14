@@ -57,7 +57,7 @@ version), a field gone or renamed needs an entry in FIELD_ALIASES and a line in 
 
 def template(template_id: str) -> song_api.Template:
     name, workflow = TEMPLATES[template_id]
-    return load_template(name, workflow, NODES.get, hidden=song_api.V1_HIDDEN_NODES)
+    return load_template(name, workflow, NODES.get, **song_api.V1_VIEW)
 
 
 def fixture(name: str) -> dict[str, Any]:
@@ -126,12 +126,23 @@ VARIANTS = {
 def test_a_request_makes_the_prompt_the_frontend_makes(template_id: str, variant: str) -> None:
     """The fixtures: the same changes made in ComfyUI's frontend with its own widgets and modes
     (tools/frontend_prompts.mjs) - a DynamicCombo's new choice with its defaults, the Cover Art switch, an
-    optional node switched on."""
-    found = template(template_id)
+    optional node switched on. The template as API v2 and the player read it; v1's view pins YuE2 as the score's
+    composer and is otherwise the same."""
+    name, workflow = TEMPLATES[template_id]
+    found = load_template(name, workflow, NODES.get)
     keep = {s.id: s.value for s in found.seeds}
     prepared = prepare(found, {"fields": VARIANTS[(template_id, variant)], "seeds": keep}, NODES.get)
-    assert prepared.prompt == fixture(f"{template_id}.{variant}.json")["prompt"]
+    expected = fixture(f"{template_id}.{variant}.json")["prompt"]
+    assert prepared.prompt == expected
     assert prepared.warnings == []
+    v1 = prepare(
+        template(template_id), {"fields": VARIANTS[(template_id, variant)], "seeds": keep}, NODES.get
+    )
+    pinned = {
+        key: {**node, "inputs": {**node["inputs"], **song_api.V1_PINNED.get(node["class_type"], {})}}
+        for key, node in expected.items()
+    }
+    assert v1.prompt == pinned
 
 
 def test_a_new_dynamic_choice_brings_its_input_slots_into_the_workflow() -> None:

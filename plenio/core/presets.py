@@ -1,8 +1,12 @@
-"""The six ways to make a song - *Best quality*, *Party - fast* ... - from one file (``resources/presets/make.json``),
-read by the player's *Make a song*, the Song API (``"preset"`` in a job request) and the templates' *Preset* field.
+"""The performance presets - *Draft*, *Standard*, *High Quality*, *Ultra (experimental)* (2.5) - from one file
+(``resources/presets/make.json``), read by the player's *Make a song*, the Song API (``"preset"`` in a job request)
+and the templates' *Performance Preset* field.
 
-A preset names the Song API's field ids and values: the form's fields (``length``, ``vocals``), the whole studio's
-(``finish.hq_mastering``, ``lyrics_fidelity``), the release's (``mp3``), and how many takes (the player's).
+A performance preset sets the quality only - the Song API's field ids and values of the ABC loop (``abc_loop``), the
+YuE2 steps (``yue2_steps``), the lyrics fidelity and HQ mastering - never what the song is (its length, vocals,
+style). The six presets of 2.0 (*Best quality*, *Party - fast* ...) are the file's ``legacy`` list: no longer
+offered, still applied as before when a request or a saved workflow names one. A preset may also name the form's
+fields (``length``, ``vocals``), the release's (``mp3``) and how many takes (the player's).
 
 Standard library only.
 """
@@ -32,6 +36,8 @@ class Preset:
     """The Song API's fields it sets: the form's and the whole studio's together."""
     release: Mapping[str, Any] = field(default_factory=dict)
     takes: int = 1
+    listed: bool = True
+    """Offered (the performance presets); False: a preset of 2.0 that requests may still name."""
 
 
 def load_presets(path: Path) -> dict[str, Preset]:
@@ -39,17 +45,24 @@ def load_presets(path: Path) -> dict[str, Preset]:
     if raw.get("schema") != SCHEMA:
         raise PlenioUserError(f"{path.name} is not a presets file ({SCHEMA}).")
     out: dict[str, Preset] = {}
-    for item in raw.get("presets", []):
-        studio = item.get("studio") or {}
-        out[str(item["id"])] = Preset(
-            id=str(item["id"]),
-            name=str(item["name"]),
-            text=str(item.get("text", "")),
-            fields={**(studio.get("fields") or {}), **(item.get("fields") or {})},
-            release=dict(studio.get("release") or {}),
-            takes=int(item.get("takes", 1)),
-        )
+    for part, listed in (("presets", True), ("legacy", False)):
+        for item in raw.get(part, []):
+            studio = item.get("studio") or {}
+            out[str(item["id"])] = Preset(
+                id=str(item["id"]),
+                name=str(item["name"]),
+                text=str(item.get("text", "")),
+                fields={**(studio.get("fields") or {}), **(item.get("fields") or {})},
+                release=dict(studio.get("release") or {}),
+                takes=int(item.get("takes", 1)),
+                listed=listed,
+            )
     return out
+
+
+def offered(presets: Mapping[str, Preset]) -> dict[str, Preset]:
+    """The presets offered to choose from (the performance presets), in their order."""
+    return {key: preset for key, preset in presets.items() if preset.listed}
 
 
 def with_preset(request: Mapping[str, Any], presets: Mapping[str, Preset]) -> dict[str, Any]:
@@ -64,7 +77,7 @@ def with_preset(request: Mapping[str, Any], presets: Mapping[str, Preset]) -> di
             "invalid_value",
             f"There is no preset {str(name)[:40]!r}.",
             field="preset",
-            hint=f"Presets: {', '.join(presets)}.",
+            hint=f"Presets: {', '.join(offered(presets))}.",
         )
     preset = presets[name]
     for part, values in (("fields", preset.fields), ("release", preset.release)):

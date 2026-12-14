@@ -1,16 +1,18 @@
-# Preset
+# Performance Preset
 
-Sets the template's fields for one way of making a song - the same six presets as the Plenio Player's *Make a song* and the Song API's `"preset"`:
+Sets the template's **quality** in one choice - never what the song is (its length, vocals, style and lyrics stay as you set them). The same presets as the Plenio Player's *Make a song* and the Song API's `"preset"`:
 
-| Preset | What it sets |
-|---|---|
-| `best` - Best quality | HQ mastering and cover art on, lyrics fidelity *highest - best of 3 takes* (the player and the API also save an MP3) |
-| `party` - Party - fast | about 1:30, cover art on, HQ mastering off, lyrics fidelity *standard* |
-| `sketch` - Quick sketch | about 1:00, cover art and HQ mastering off, lyrics fidelity *standard* |
-| `full` - Full song | about 3:00, HQ mastering and cover art on, lyrics fidelity *high - best of 2 takes* |
-| `takes` - Three takes | cover art on (the player makes three takes; in a template, set the batch count beside *Run*) |
-| `instrumental` - Instrumental | vocals *instrumental*, cover art on |
+| Preset | ABC loop (ACE) | YuE2 steps | Lyrics fidelity | HQ mastering |
+|---|---|---|---|---|
+| `draft` - Draft | 1 | 16 | standard | off |
+| `standard` - Standard (the templates as shipped) | 3 | 32 | standard | off |
+| `high` - High Quality | 3 | 48 | high - best of 2 takes | off |
+| `ultra` - Ultra (experimental) | 4 | 64 | highest - best of 3 takes | on |
 
-Choosing one changes the fields in the nodes - the Song Brief's length, vocals and lyrics fidelity, the *HQ Mastering & Cover Art* cards - where you see them; **Ctrl+Z** takes the change back. A field the template does not have is left alone. `none` sets nothing.
+Choosing one changes the fields where you see them - the Song Brief's *ABC loop (ACE)*, *YuE2 steps* and *lyrics fidelity*, the *HQ Mastering* card; **Ctrl+Z** takes the change back. A field the template does not have is left alone: a MiniMax or ACE Flash template has no YuE2 steps or ABC loop, a cover no ABC loop. `none` sets nothing.
 
-The node does nothing when the workflow runs: it has no outputs. The presets live in one file, `resources/presets/make.json`.
+The node's title names the preset, and says **(modified)** once one of its settings differs in the workflow - *Performance Preset · Standard (modified)*. Only the title shown changes: the node's own title is saved as it is.
+
+**What they cost.** The ABC loop is how often ACE's language model runs its shared layers per token while it writes the score: more is slower; its graphics memory stays about the same (measured: [the report](../../docs/test-reports/2026-12-14-performance-presets.md)). YuE2 steps are the sampling steps of every take: the render's time grows with them, its memory does not. *best of 2/3 takes* renders up to two or three times. *Ultra* is experimental: more steps and loops were not heard to be better yet.
+
+The node does nothing when the workflow runs: it has no outputs. The presets live in one file, `resources/presets/make.json`; a workflow saved with one of 2.0's six presets (*best*, *party*, *sketch*, *full*, *takes*, *instrumental*) still opens and runs, and the Song API still accepts them.

@@ -6,63 +6,47 @@
  "body": {
   "presets": [
    {
-    "id": "best",
-    "name": "Best quality",
-    "text": "HQ mastering, cover art, the best of three takes for the words, FLAC and MP3 - takes longest",
+    "id": "draft",
+    "name": "Draft",
+    "text": "The fastest way to hear an idea",
     "fields": {
-     "finish.hq_mastering": true,
-     "finish.cover_art": true,
-     "lyrics_fidelity": "highest - best of 3 takes"
-    }
-   },
-   {
-    "id": "party",
-    "name": "Party - fast",
-    "text": "About 1:30 with cover art, ready in a few minutes",
-    "fields": {
-     "finish.hq_mastering": false,
-     "finish.cover_art": true,
+     "abc_loop": 1,
+     "yue2_steps": 16,
      "lyrics_fidelity": "standard",
-     "length": "short (about 1:30)"
+     "finish.hq_mastering": false
     }
    },
    {
-    "id": "sketch",
-    "name": "Quick sketch",
-    "text": "About 1:00, no cover art - the fastest way to hear an idea",
+    "id": "standard",
+    "name": "Standard",
+    "text": "What the templates do - a good song in a few minutes",
     "fields": {
-     "finish.hq_mastering": false,
-     "finish.cover_art": false,
+     "abc_loop": 3,
+     "yue2_steps": 32,
      "lyrics_fidelity": "standard",
-     "length": "very short (about 1:00)"
+     "finish.hq_mastering": false
     }
    },
    {
-    "id": "full",
-    "name": "Full song",
-    "text": "About 3:00, HQ mastering, cover art, the better of two takes",
+    "id": "high",
+    "name": "High Quality",
+    "text": "A cleaner take, and the better of two for the words - takes about twice as long",
     "fields": {
-     "finish.hq_mastering": true,
-     "finish.cover_art": true,
+     "abc_loop": 3,
+     "yue2_steps": 48,
      "lyrics_fidelity": "high - best of 2 takes",
-     "length": "standard (about 3:00)"
+     "finish.hq_mastering": false
     }
    },
    {
-    "id": "takes",
-    "name": "Three takes",
-    "text": "One song, sung and played three times - keep the take you like best",
+    "id": "ultra",
+    "name": "Ultra (experimental)",
+    "text": "Everything at its most careful, with HQ mastering - takes longest",
     "fields": {
-     "finish.cover_art": true
-    }
-   },
-   {
-    "id": "instrumental",
-    "name": "Instrumental",
-    "text": "No singing - for the background, a video, a game",
-    "fields": {
-     "finish.cover_art": true,
-     "vocals": "instrumental"
+     "abc_loop": 4,
+     "yue2_steps": 64,
+     "lyrics_fidelity": "highest - best of 3 takes",
+     "finish.hq_mastering": true
     }
    }
   ]

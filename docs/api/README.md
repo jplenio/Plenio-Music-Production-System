@@ -201,7 +201,7 @@ All paths are below the base address `/plenio/api/v2`.
 | `GET /templates` | The templates the API runs, with what they need |
 | `GET /templates/{id}` | A template's fields - type, default, choices or range, description, the choice it depends on -, its release fields, seeds and documents |
 | `GET /briefs` | The style templates of the brief and, per field, every value they have (`?kind=song` or `cover`) |
-| `GET /presets` | The player's six presets and what each sets |
+| `GET /presets` | The performance presets and what each sets |
 | `GET /models` | The model files the templates need: installed or missing, sizes, licences |
 | `GET /models/plan` | The model plan for this computer: the variants each template would use |
 | `GET /writers` | The writer models a form may offer |
@@ -235,7 +235,7 @@ All paths are below the base address `/plenio/api/v2`.
 ```json
 {
   "template": "yue2-song",
-  "preset": "party",
+  "preset": "standard",
   "fields": {"genre": "art pop", "vocals": "sung", "theme": "dreams", "length": 200, "finish.cover_art": true},
   "release": {"folder": "plenio/My-App", "album": "Dreams", "artist": "Anna", "mp3": true},
   "seeds": {"take": 1234},
@@ -251,7 +251,7 @@ All paths are below the base address `/plenio/api/v2`.
 |---|---|
 | `template` | **Required.** One of the five (`GET /templates` lists them). |
 | `fields` | The song part of the template. The brief's fields by their name (`genre`, `mood`, `length`, `vocals`, `language`, `voice`, `theme`, `creativity` …), the other nodes' as `<node>.<input>`: `writer.model`, `finish.hq_mastering`, `finish.cover_art`, a cover's `source.audio`. A field you leave out keeps the template's value. Every field: [fields.md](fields.md). |
-| `preset` | One of the player's presets (`best`, `party`, `sketch`, `full`, `takes`, `instrumental`; `GET /presets`): its values are used where the request names none. |
+| `preset` | One of the performance presets (`draft`, `standard`, `high`, `ultra`; `GET /presets`): the quality it sets - the ABC loop, the YuE2 steps, the lyrics fidelity and HQ mastering - is used where the request names none. The six presets of 2.0 (`best`, `party`, `sketch`, `full`, `takes`, `instrumental`) are still taken as before. |
 | `release` | Export Release's fields: `folder` (below ComfyUI's output folder), `naming`, `flac`, `mp3`, `wav`, `artist`, `album`, `sheet_music`, `lyrics_srt` … |
 | `seeds` | A seed per part (`draft`, `plan`, `arrangement`, `take`, `cover`; 0 … 4294967295). The same fields and seeds make the same song; a seed you leave out is drawn anew. |
 | `documents` | The Song Sheets' documents (`title`, `style`, `lyrics`, `score`, `artwork_prompt`). A document you give is kept as *manual*: your own lyrics, your own title. |

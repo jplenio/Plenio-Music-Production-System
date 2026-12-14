@@ -673,6 +673,22 @@
     ]
    },
    {
+    "id": "yue2_steps",
+    "label": "YuE2 steps",
+    "type": "integer",
+    "default": 32,
+    "description": "Sampling steps of each YuE2 take: 32 is the standard; fewer is faster, more takes longer. The time of a take grows with the steps; the memory it needs does not.",
+    "node": {
+     "id": 2,
+     "type": "PlenioSongBrief",
+     "title": "Song Brief"
+    },
+    "group": "1 · SONG",
+    "minimum": 8.0,
+    "maximum": 100.0,
+    "step": 1.0
+   },
+   {
     "id": "finish.hq_mastering",
     "label": "HQ mastering",
     "type": "boolean",
