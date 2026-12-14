@@ -17,6 +17,10 @@ pytestmark = pytest.mark.host
 def test_a_party_song_through_v2(server: ComfyServer, fake_models: None) -> None:
     studio = Studio(lambda: server.url)
     assert studio.has_v2()
+    # the form's template is v2's, as the song is made (2.5): the ABC composer, the ABC loop and the YuE2 steps,
+    # which API v1 hides, are there for the player's performance presets
+    fields = {f["id"] for f in studio.template("yue2-song")["fields"]}
+    assert {"score.composer", "abc_loop", "yue2_steps", "lyrics_fidelity"} <= fields, sorted(fields)
     kinds: list[str] = []
     stop = threading.Event()
 

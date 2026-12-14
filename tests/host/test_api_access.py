@@ -95,6 +95,15 @@ def test_the_brief_lists_need_no_token(server: ComfyServer, config) -> None:
     assert status == 200 and data, data
     status, _headers, data = raw(server, "/plenio/presets?template=yue2-song", REMOTE)  # the Preset field's
     assert status == 200 and len(data["presets"]) == 4 and data["changes"], data
+    # the page's template, not API v1's view: every performance setting is set and counts for *(modified)*
+    for preset, changes in data["changes"].items():
+        assert {c["field"] for c in changes} == {
+            "abc_loop",
+            "yue2_steps",
+            "lyrics_fidelity",
+            "finish.hq_mastering",
+        }, preset
+    assert {c["field"]: c["value"] for c in data["changes"]["draft"]}["yue2_steps"] == 16
 
 
 def test_a_token_sees_its_own_runs_in_v1_and_the_queue(

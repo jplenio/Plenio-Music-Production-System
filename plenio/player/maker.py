@@ -278,7 +278,9 @@ class Studio:
         return dict(self._call("GET", "/", timeout=4.0))
 
     def template(self, template_id: str) -> dict[str, Any]:
-        return dict(self._call("GET", f"/templates/{template_id}"))
+        """A template as the songs are made with it: from API v2 where ComfyUI has it (v1 shows the templates as
+        1.6.0 did - no ABC composer, no ABC loop or YuE2 steps, no ACE template)."""
+        return dict(self._call("GET", f"/templates/{template_id}", api="v2" if self.has_v2() else "v1"))
 
     def briefs(self, kind: str) -> dict[str, Any]:
         return dict(self._call("GET", f"/briefs?kind={kind}"))

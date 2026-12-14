@@ -813,6 +813,35 @@ def test_the_studio_client_says_why_and_asks_only_this_computer() -> None:
         Studio(lambda: None).queue()
 
 
+@pytest.mark.parametrize("v2", [True, False])
+def test_the_studio_reads_its_templates_as_it_makes_the_songs(
+    monkeypatch: pytest.MonkeyPatch, v2: bool
+) -> None:
+    """The player makes its songs through API v2 where ComfyUI has it, so it reads the templates there too: v1 shows
+    them as 1.6.0 did (no ABC composer, no ABC loop or YuE2 steps, no ACE template), and the form would offer none
+    of them. A Plenio before 2.0 answers v1 only."""
+    studio = Studio(lambda: "http://127.0.0.1:8188")
+    asked: list[tuple[str, str]] = []
+
+    def call(method: str, path: str, body: Any = None, *, api: str = "v1", **_: Any) -> dict[str, Any]:
+        asked.append((path, api))
+        if api == "v2" and not v2:
+            raise maker_module.StudioError(404, "not_found", "no v2")
+        return {"id": path}
+
+    monkeypatch.setattr(studio, "_call", call)
+    studio.template("yue2-song")
+    studio.template("ace-flash-song")
+    reads = [entry for entry in asked if entry[0].startswith("/templates/")]
+    assert reads == [
+        ("/templates/yue2-song", "v2" if v2 else "v1"),
+        ("/templates/ace-flash-song", "v2" if v2 else "v1"),
+    ]
+
+
+# --- the routes ---------------------------------------------------------------------------------------------
+
+
 def call(
     port: int, method: str, path: str, body: Any = None, raw: bytes | None = None, **headers: str
 ) -> tuple[int, dict[str, str], Any]:

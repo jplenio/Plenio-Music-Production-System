@@ -270,7 +270,7 @@ async def presets_get(request: web.Request) -> web.StreamResponse:
     }
     template_id = request.query.get("template", "")
     if template_id:
-        template = _template(template_id, _lookup())
+        template = _page_template(template_id, _lookup())
         answer["changes"] = {p.id: template_changes(template, p) for p in presets.values()}
     return web.json_response(answer)
 
@@ -310,6 +310,15 @@ def _templates(info: InfoLookup) -> dict[str, song_api.Template]:
         template_id: song_api.load_template(name, workflow, info, **song_api.V1_VIEW)
         for template_id, (name, workflow) in _v1_templates().items()
     }
+
+
+def _page_template(template_id: str, info: InfoLookup) -> song_api.Template:
+    """A template as its page has it - every field, 2.5's ABC loop and YuE2 steps too -, for its *Performance
+    Preset* field: not API v1's view, which hides what 1.6.0 did not offer."""
+    found = song_api.api_templates(template_workflows()).get(template_id)
+    if found is None:
+        raise SongApiError("unknown_template", f"No template {template_id!r}.", status=404)
+    return song_api.load_template(found[0], found[1], info)
 
 
 def _template(template_id: str, info: InfoLookup) -> song_api.Template:
