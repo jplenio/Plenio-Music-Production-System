@@ -29,6 +29,10 @@ All notable changes of the current version and the one before. Versions follow s
 - **Song API v2 lists only templates this ComfyUI can run.** An order for a template whose music model has no nodes here is refused with `not_supported` (409) and what to do - it is never made with another model. `/plenio/api/v1` is unchanged.
 - **System Check** tells a missing ACE checkpoint apart from a ComfyUI too old for ACE Music.
 
+### Fixed
+
+- **App mode: the HQ Mastering and Cover Art cards no longer cover the next field.** In the narrow panel their descriptions wrapped to three lines and hid the writer model's label; a description now shows two lines at most, the whole of it in the card's tooltip.
+
 ## 2.0.4 - 2026-12-03
 
 **No folder of this computer in a node's error, a YuE2 of another depth checked before it sings, more sound choices for a shared player and its files saved out of it, and lyrics up to 6000 characters.**
