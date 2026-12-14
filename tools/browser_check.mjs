@@ -424,8 +424,9 @@ const queueSheetExport = (folder, title, elsewhere = false) =>
     set(exporter, 'naming', '{title}')
     set(exporter, 'sheet_music', 'PDF (A4)')
     set(exporter, 'sheet_music_size', 'compact')
-    // the PDF is checked here: hear the song, not its vocal stem (a separation on a CPU server takes minutes)
-    set(exporter, 'lyrics_timing', 'the song')
+    // the PDF is checked here, not the subtitles: no lyrics recognition, which takes minutes on a CPU runner (the
+    // first export passed in 3.6 min in one run and timed out after 5 in the next)
+    set(exporter, 'lyrics_srt', false)
     const out = (node, name) => node.outputs.findIndex((o) => o.name === name)
     const inp = (node, name) => node.inputs.findIndex((i) => i.name === name)
     audio.connect(out(audio, 'AUDIO'), exporter, inp(exporter, 'audio'))

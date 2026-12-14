@@ -241,4 +241,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: browser-check
-          path: check/results
+          path: |
+            check/results
+            check/base/server.log
+            check/dev.log
