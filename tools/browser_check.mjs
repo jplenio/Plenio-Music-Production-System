@@ -1,6 +1,7 @@
 // Browser checks of the shipped templates in the real ComfyUI frontend (Phase 8, V2).
 //
-// For every template in example_workflows/:
+// For every template in example_workflows/ (one whose nodes this ComfyUI lacks - ACE Flash before 0.49 - is skipped
+// and listed in skipped.json):
 //   1. load    - loads like the template browser does; Plenio errors in the console fail the check
 //   2. reload  - serialize -> load -> serialize: widget values and the API prompt stay identical
 //   3. options - each optional block on/off, the Cover Art card's nodes off, the Master block's stems on
@@ -175,8 +176,26 @@ const names = fs
   .filter((n) => !args.only || n === args.only)
   .sort()
 
+// The node types this ComfyUI has: a template whose music model's nodes it lacks (the ACE Flash templates on a
+// ComfyUI before 0.49) is skipped and says so - Plenio itself does not offer it there (Song API v2: not_supported)
+const known = new Set(await page.evaluate(async () => Object.keys(await (await fetch('/object_info')).json())))
+const FRONTEND_TYPES = new Set(['MarkdownNote', 'Note', 'Reroute', 'PrimitiveNode'])
+function missingTypes(template) {
+  const subgraphs = template.definitions?.subgraphs ?? []
+  const ids = new Set(subgraphs.map((s) => s.id))
+  const types = [...(template.nodes ?? []), ...subgraphs.flatMap((s) => s.nodes ?? [])].map((n) => n.type)
+  return [...new Set(types.filter((t) => !ids.has(t) && !FRONTEND_TYPES.has(t) && !known.has(t)))].sort()
+}
+const skipped = []
+
 for (const name of names) {
   const template = JSON.parse(fs.readFileSync(path.join(PROJECT, 'example_workflows', `${name}.json`), 'utf8'))
+  const missing = missingTypes(template)
+  if (missing.length) {
+    skipped.push({ template: name, missing })
+    console.log(`SKIP  ${name}  this ComfyUI has no ${missing.join(', ')}`)
+    continue
+  }
   // 1. load
   await load(template, name)
   const first = await snapshot()
@@ -787,7 +806,8 @@ const pdfOk = (outcome) => !outcome.timeout && outcome.head === '%PDF-' && outco
 }
 
 fs.writeFileSync(path.join(OUT, 'results.json'), JSON.stringify(results, null, 1) + '\n')
+if (skipped.length) fs.writeFileSync(path.join(OUT, 'skipped.json'), JSON.stringify(skipped, null, 1) + '\n')
 const failed = results.filter((r) => !r.ok)
-console.log(`\n${results.length - failed.length}/${results.length} checks passed; screenshots and results in ${OUT}`)
+console.log(`\n${results.length - failed.length}/${results.length} checks passed${skipped.length ? `, ${skipped.length} template(s) skipped (nodes missing in this ComfyUI)` : ''}; screenshots and results in ${OUT}`)
 await browser.close()
 process.exit(failed.length ? 1 : 0)

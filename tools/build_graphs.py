@@ -2454,6 +2454,10 @@ def preset_field(g: Graph) -> Node:
 
 
 BEST_TAKE_SIZE = (320, 150 + SUMMARY_ROOM)
+YUE2_PLAN_SIZE = (340, 330)
+YUE2_RENDER_SIZE = (320, 380)
+"""The YuE2 plan and render blocks as tall as the frontend draws them (2.5: the ABC composer, the ABC loop and the
+YuE2 steps added inputs - eleven each): a block shipped shorter grows on load and covers the node under it."""
 
 
 def best_take(
@@ -3264,19 +3268,19 @@ def yue2_song(bp: dict[str, Blueprint]) -> tuple[Graph, App]:
     writer = writer_model(g, (0, WRITER_Y))
     text_sheet = song_sheet(g, (900, 0), "Song Sheet · Text")
     # the plan block's inputs take a row more since the creativity (owner's request 2026-10-19)
-    plan = g.add_subgraph(bp["yue2_plan"], (1400, 0), size=(340, 250))
-    plan_seed_node = plan_seed(g, plan, (1400, 310), keep=False)
+    plan = g.add_subgraph(bp["yue2_plan"], (1400, 0), size=YUE2_PLAN_SIZE)
+    plan_seed_node = plan_seed(g, plan, (1400, 390), keep=False)
     tools = g.add(
         "PlenioScoreTools",
-        (1400, 560),
+        (1400, 640),
         size=(340, 120 + SUMMARY_ROOM),
         widgets={"operation": "prepare from brief"},
     )
-    arrange_node = g.add_subgraph(bp["arrange"], (1400, 830), size=(WRITER_WIDTH, 260), title="Arrange")
-    arrangement = arrangement_seed(g, arrange_node, (1400, 1140), keep=False)
+    arrange_node = g.add_subgraph(bp["arrange"], (1400, 910), size=(WRITER_WIDTH, 260), title="Arrange")
+    arrangement = arrangement_seed(g, arrange_node, (1400, 1220), keep=False)
     score_sheet = song_sheet(g, (1820, 0), "Song Sheet · Score", "score")
     seed = take_seed(g, (2320, 0))
-    render = g.add_subgraph(bp["yue2_render"], (2320, 230), size=(320, 310))
+    render = g.add_subgraph(bp["yue2_render"], (2320, 230), size=YUE2_RENDER_SIZE)
     g.link(brief, "brief", write, "brief")
     g.link(brief, "song_seed", write, "song_seed")
     g.link(model_node, "engine", write, "engine")
@@ -3317,7 +3321,7 @@ def yue2_song(bp: dict[str, Blueprint]) -> tuple[Graph, App]:
     g.link(seed, "seed", render, "seed")
     g.link(brief, "creativity", render, "creativity")
     best = best_take(
-        g, (2320, 600), take=(render, "AUDIO"), render=render, lyrics=(text_sheet, "lyrics"), brief=brief
+        g, (2320, 680), take=(render, "AUDIO"), render=render, lyrics=(text_sheet, "lyrics"), brief=brief
     )
     # Only the sheets' reports (and the master's): they hold the final documents, and wiring draft reports
     # here would force the writer and the planner to run even when the user replaced their documents manually.
@@ -4282,7 +4286,7 @@ def yue2_daw(bp: dict[str, Blueprint]) -> tuple[Graph, App]:
     )
     score_sheet.color, score_sheet.bgcolor = SHEET_LOOKS["daw"]
     seed = take_seed(g, (2320, 0))
-    render = g.add_subgraph(bp["yue2_render"], (2320, 230), size=(320, 310))
+    render = g.add_subgraph(bp["yue2_render"], (2320, 230), size=YUE2_RENDER_SIZE)
     g.link(brief, "brief", write, "brief")
     g.link(brief, "song_seed", write, "song_seed")
     g.link(model_node, "engine", write, "engine")
@@ -4308,7 +4312,7 @@ def yue2_daw(bp: dict[str, Blueprint]) -> tuple[Graph, App]:
     g.link(seed, "seed", render, "seed")
     g.link(brief, "creativity", render, "creativity")
     best = best_take(
-        g, (2320, 600), take=(render, "AUDIO"), render=render, lyrics=(text_sheet, "lyrics"), brief=brief
+        g, (2320, 680), take=(render, "AUDIO"), render=render, lyrics=(text_sheet, "lyrics"), brief=brief
     )
     master_block, preview, export = finish(
         g,
