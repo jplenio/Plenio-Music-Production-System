@@ -1,17 +1,17 @@
 # Graph Report - plenio  (2026-12-14)
 
 ## Corpus Check
-- 242 files · ~411,227 words
+- 242 files · ~411,232 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 6 file(s) not represented in the graph (top: (none) 3, .css 2, .webmanifest 1)
 
 ## Summary
-- 8897 nodes · 22929 edges · 270 communities (201 shown, 69 thin omitted)
-- Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 1332 edges (avg confidence: 0.89)
+- 8897 nodes · 22929 edges · 264 communities (203 shown, 61 thin omitted)
+- Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 1330 edges (avg confidence: 0.89)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `f8b7e2d8`
+- Built from commit: `19cfc2b6`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -20,14 +20,14 @@
 - typing
 - make-D-zNiick.js
 - g
-- collections_abc
+- json
 - export.py
 - A5
 - Score
 - song_api_v2.py
 - host.py
-- n
-- edit.py
+- Om
+- ScoreModel
 - library.py
 - core/brief.py
 - native.py
@@ -43,8 +43,8 @@
 - StudioLauncher
 - bars.py
 - lines.py
-- yue2.py
-- a
+- re
+- n
 - midi.py
 - evaluate.py
 - require
@@ -52,13 +52,13 @@
 - yf
 - canonical.py
 - Accounts
-- has
+- llm/runtime.py
 - package.py
 - system.py
-- DownloadManager
+- hub.py
 - setup.py
 - lyrics_fit.py
-- ds
+- Hn
 - plan.py
 - yue2_abc_tools.py
 - bs_roformer.py
@@ -66,22 +66,22 @@
 - continuation.py
 - Z2
 - se
-- apply.py
+- nodes/stems.py
 - Gf
 - alignment.py
 - xc
 - routes.py
 - audio/hq.py
-- _t
+- rs
 - song_page.py
 - rs
 - pM
 - musicxml_import.py
-- sS
+- Any
 - unet.py
 - Em
 - Converter
-- minimax.py
+- audio_models.py
 - PlayerRemote
 - GuestHub
 - core/song_form.py
@@ -104,7 +104,7 @@
 - align.py
 - vocals.py
 - catalog.py
-- ._learn
+- merge
 - .__init__
 - audio/stems.py
 - ls
@@ -114,19 +114,19 @@
 - Any
 - Qwen3ASRProcessor
 - rules_for
-- load
+- require
 - processing_qwen3_asr.py
 - model
 - other.py
 - pitch.py
 - core/access.py
-- ace_plan.py
+- rest_to_note
 - modeling_qwen3_asr.py
 - apply
 - client.py
 - search.py
 - s
-- check
+- state.py
 - studio_launcher.py
 - song_api_doc_v2.py
 - .execute
@@ -137,34 +137,34 @@
 - refine
 - UniverSR
 - nodes/brief_list.py
-- cache.py
+- models.py
 - CreativeMode
 - serve_guests
-- ._fetch
+- edit.py
 - server.py
 - spectral_ops.py
 - thin.py
 - Template
 - VideoJobs
 - Job
-- launch.py
+- msst/_compat.py
 - qwen3_asr/__init__.py
 - guarded
-- models.py
+- Path
 - EventHub
-- ace_music_flash.py
-- operations.py
-- config.py
+- UniverSREngine
+- ModelFile
+- positions.py
 - PartySongs
-- PlenioUserError
-- choose
-- writing_rules
+- TemplateLibrary
+- current_prompt_id
+- .execute
 - player_api.py
 - openapi
 - prepare
 - TokenStore
 - review.py
-- report_files
+- problem_report.py
 - syllables.py
 - variables.py
 - model_facts
@@ -172,69 +172,65 @@
 - bb
 - Cm
 - Im
-- time_sung
+- SungLyrics
 - romanize.py
 - lyrics_asr.py
 - SongBrief
 - Any
 - attend.py
-- features.py
+- _unchecked
 - .forward
 - _detect_and_fix_repetitions
-- Ul
+- admit
 - workflow_blocks
 - get_max_seqlen
 - path.py
 - _Handler
 - Measured
-- forwarded_head
-- qt
-- gemma.py
+- build
+- Series
+- Any
 - wrap_at
 - Cs
-- hashlib
+- SheetEvaluation
 - lo
 - oo
 - zo
 - page_for
 - .analyse
 - songs.py
-- request_for
+- verify
 - Pm
-- ace_unavailable
+- b3
 - Bx
-- .on_load
+- J5
 - nodes/loras.py
 - maker.py
+- check_sung_lyrics
 - Nm
 - Rm
 - lM
 - yb
 - MakerError
-- .__init__
-- llm/__init__.py
+- Rule
+- parse_components
 - ._form_from_studio
 - qb
 - _fix_timestamps
 - sM
-- StudioLaunchError
+- has_evidence
 - shutil
 - j6
 - BS-RoFormer (vendored inference code)
 - UniverSR (vendored inference code)
 - KC
 - Yx
-- musicxml.py
+- lyric_layout.py
 - README.md
 - WC
 - SinusoidalTimeEmbedding
-- Trouble
+- fit_warp
 - extension.py
-- native_writer
-- for_the_network
-- Tokenizer
-- .root
-- torch_device
 - po
 - eb
 - pb
@@ -242,10 +238,8 @@
 - cr
 - FS
 - s6
-- _editor
 - core/presets.py
 - Input
-- filename_for
 - move_song
 
 ## God Nodes (most connected - your core abstractions)
@@ -261,47 +255,47 @@
 10. `a()` - 73 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `_without_places()` --calls--> `clean_text()`  [INFERRED]
-  comfy/song_api_v1.py → core/problem_report.py
-- `_progress()` --indirect_call--> `nodes()`  [INFERRED]
-  comfy/song_api_v1.py → core/problem_report.py
-- `_progress()` --indirect_call--> `value()`  [INFERRED]
-  comfy/song_api_v1.py → core/variables.py
-- `job_bars()` --indirect_call--> `record_bars()`  [INFERRED]
-  comfy/song_api_v1.py → core/bars.py
-- `_subtitles()` --indirect_call--> `seconds()`  [INFERRED]
-  comfy/nodes/export.py → core/composer.py
+- `PlenioEQ` --uses--> `PlenioUserError`  [INFERRED]
+  comfy/nodes/eq.py → core/errors.py
+- `PlenioFitLyrics` --uses--> `Report`  [INFERRED]
+  comfy/nodes/fit_lyrics.py → core/reports.py
+- `PlenioFitLyrics` --uses--> `Status`  [INFERRED]
+  comfy/nodes/fit_lyrics.py → core/reports.py
+- `PlenioLocalLLM` --uses--> `PlenioUserError`  [INFERRED]
+  comfy/nodes/local_llm.py → core/errors.py
+- `PlenioLoudness` --uses--> `Compressor`  [INFERRED]
+  comfy/nodes/loudness.py → core/audio/dynamics.py
 
 ## Import Cycles
 - 2-file cycle: `comfy/setup.py -> comfy/song_api_v1.py -> comfy/setup.py`
-- 2-file cycle: `core/score/canonical.py -> core/score/native.py -> core/score/canonical.py`
-- 2-file cycle: `core/arrangement/__init__.py -> core/arrangement/apply.py -> core/arrangement/__init__.py`
 - 2-file cycle: `core/arrangement/__init__.py -> core/arrangement/reask.py -> core/arrangement/__init__.py`
+- 2-file cycle: `core/arrangement/__init__.py -> core/arrangement/apply.py -> core/arrangement/__init__.py`
+- 2-file cycle: `core/score/canonical.py -> core/score/native.py -> core/score/canonical.py`
 - 2-file cycle: `core/score/__init__.py -> core/score/edit.py -> core/score/__init__.py`
 - 2-file cycle: `comfy/audio_models.py -> comfy/msst.py -> comfy/audio_models.py`
 - 2-file cycle: `comfy/audio_models.py -> comfy/universr.py -> comfy/audio_models.py`
 - 3-file cycle: `comfy/routes.py -> comfy/song_api_v1.py -> comfy/setup.py -> comfy/routes.py`
 - 3-file cycle: `comfy/llm.py -> comfy/setup.py -> comfy/shared.py -> comfy/llm.py`
-- 3-file cycle: `core/arrangement/__init__.py -> core/arrangement/apply.py -> core/arrangement/plan.py -> core/arrangement/__init__.py`
 - 3-file cycle: `core/arrangement/__init__.py -> core/arrangement/reask.py -> core/arrangement/apply.py -> core/arrangement/__init__.py`
 - 3-file cycle: `core/arrangement/__init__.py -> core/arrangement/reask.py -> core/arrangement/plan.py -> core/arrangement/__init__.py`
+- 3-file cycle: `core/arrangement/__init__.py -> core/arrangement/apply.py -> core/arrangement/plan.py -> core/arrangement/__init__.py`
 - 3-file cycle: `core/score/__init__.py -> core/score/edit.py -> core/score/native.py -> core/score/__init__.py`
 - 4-file cycle: `comfy/llm.py -> comfy/setup.py -> comfy/routes.py -> comfy/shared.py -> comfy/llm.py`
 - 4-file cycle: `comfy/llm.py -> comfy/setup.py -> comfy/song_api_v1.py -> comfy/shared.py -> comfy/llm.py`
-- 4-file cycle: `core/arrangement/__init__.py -> core/arrangement/apply.py -> core/score/operations.py -> core/score/note_repair.py -> core/arrangement/__init__.py`
 - 4-file cycle: `core/arrangement/__init__.py -> core/arrangement/reask.py -> core/arrangement/apply.py -> core/arrangement/plan.py -> core/arrangement/__init__.py`
+- 4-file cycle: `core/arrangement/__init__.py -> core/arrangement/apply.py -> core/score/operations.py -> core/score/note_repair.py -> core/arrangement/__init__.py`
 - 5-file cycle: `comfy/llm.py -> comfy/setup.py -> comfy/routes.py -> comfy/song_api_v1.py -> comfy/shared.py -> comfy/llm.py`
 - 5-file cycle: `core/arrangement/__init__.py -> core/arrangement/reask.py -> core/arrangement/apply.py -> core/score/operations.py -> core/score/note_repair.py -> core/arrangement/__init__.py`
 
-## Communities (270 total, 69 thin omitted)
+## Communities (264 total, 61 thin omitted)
 
 ### Community 0 - "$$"
 Cohesion: 0.00
 Nodes (747): $$, _1, $2, _3, $6, $7, $9, A3 (+739 more)
 
 ### Community 1 - "typing"
-Cohesion: 0.02
-Nodes (52): make_audio(), PlenioAceRender, PlenioAceScore, PlenioApplyArrangement, PlenioComposeArrangement, PlenioAbcComposer, PlenioComposerChoice, PlenioEngine (+44 more)
+Cohesion: 0.03
+Nodes (40): PlenioApplyArrangement, PlenioComposeArrangement, PlenioBestTake, PlenioBriefList, PlenioCreativity, PlenioEngine, _match_inputs(), PlenioEQ (+32 more)
 
 ### Community 2 - "make-D-zNiick.js"
 Cohesion: 0.01
@@ -309,87 +303,91 @@ Nodes (160): _a, aa, ac, af, al, Ar, au, ba (+152 more)
 
 ### Community 3 - "g"
 Cohesion: 0.07
-Nodes (129): ar(), Hi(), ka(), _l(), Ot(), Po(), wa(), a3() (+121 more)
+Nodes (126): ar(), Hi(), ka(), _l(), Ot(), Po(), wa(), a3() (+118 more)
 
-### Community 4 - "collections_abc"
-Cohesion: 0.02
-Nodes (52): explorer(), show_folder(), start(), Adapter, adapters(), AudioModel, _ensure_registered(), load() (+44 more)
+### Community 4 - "json"
+Cohesion: 0.04
+Nodes (24): explorer(), show_folder(), _replace(), _default_mode(), naming_values(), Folder, forget(), list_dirs() (+16 more)
 
 ### Community 5 - "export.py"
 Cohesion: 0.02
-Nodes (81): metadata_disabled(), brief_variables(), expand_tags(), loaded_file(), made_facts(), _md5(), _metadata(), _output_place() (+73 more)
+Nodes (74): brief_variables(), chosen_models(), expand_tags(), loaded_file(), made_facts(), _md5(), _metadata(), _output_place() (+66 more)
 
 ### Community 6 - "A5"
-Cohesion: 0.03
-Nodes (107): $4(), a2(), a4(), A5(), Ah(), an, ao(), b2() (+99 more)
+Cohesion: 0.02
+Nodes (163): $3, $4(), a2(), a4(), A5(), Ah(), an, ao() (+155 more)
 
 ### Community 7 - "Score"
 Cohesion: 0.06
-Nodes (79): _span(), PlenioValidationError, ChordSymbol, KeyChange, new_score(), Score, Section, _chord_name() (+71 more)
+Nodes (82): PlenioValidationError, ChordSymbol, _key_plan(), KeyChange, new_score(), Score, Section, _label() (+74 more)
 
 ### Community 8 - "song_api_v2.py"
 Cohesion: 0.05
-Nodes (53): output_directory(), is_here(), template_workflows(), _approve(), create_job(), _create_job(), events(), index() (+45 more)
+Nodes (59): output_directory(), server_port(), is_here(), _body(), from_record(), _lookup(), _approve(), create_job() (+51 more)
 
 ### Community 9 - "host.py"
-Cohesion: 0.03
-Nodes (44): ace_compose(), _ace_music_flash_model(), _AceMusicFlashTokenizer, audio_batch(), _beats(), broadcast(), _cpu_name(), detect_engine() (+36 more)
+Cohesion: 0.02
+Nodes (83): ace_compose(), _ace_music_flash_model(), ace_unavailable(), _AceMusicFlashTokenizer, add_sibling_folders(), asset_root(), _asset_states(), audio_batch() (+75 more)
 
-### Community 10 - "n"
-Cohesion: 0.03
-Nodes (88): $3, A1(), ae(), as(), aw(), B3(), b4(), bh() (+80 more)
+### Community 10 - "Om"
+Cohesion: 0.25
+Nodes (3): H3(), Om(), U3
 
-### Community 11 - "edit.py"
-Cohesion: 0.05
-Nodes (60): bar_events(), _compress(), EditResult, Event, _group_start_line(), _heads(), _label(), _lines() (+52 more)
+### Community 11 - "ScoreModel"
+Cohesion: 0.12
+Nodes (14): _heads(), _nearby_pitch(), _note(), _annotation(), Display, display(), Element, element_at() (+6 more)
 
 ### Community 12 - "library.py"
-Cohesion: 0.06
-Nodes (37): base_title(), numbered_title_in(), brief_facts(), choice(), field_value(), number(), _brief_node(), _component_titles() (+29 more)
+Cohesion: 0.08
+Nodes (18): from_reports(), numbered_title_in(), _component_titles(), distinguish_titles(), _estimated_lines(), _line_from_cues(), model_files(), other_detail() (+10 more)
 
 ### Community 13 - "core/brief.py"
 Cohesion: 0.05
-Nodes (26): arrangement_line(), check_arrangement(), creativity_line(), fidelity_line(), field_outputs(), field_values(), mode_line(), PlenioSongBrief (+18 more)
+Nodes (34): arrangement_line(), check_arrangement(), creativity_line(), fidelity_line(), field_outputs(), field_values(), mode_line(), PlenioSongBrief (+26 more)
 
 ### Community 14 - "native.py"
 Cohesion: 0.04
-Nodes (52): _check(), _crosses(), _cut_at(), _melody(), prepare_for_brief(), _same(), split_long_rests(), split_long_sections() (+44 more)
+Nodes (58): _check(), _crosses(), _cut_at(), _melody(), prepare_for_brief(), _same(), split_long_rests(), split_long_sections() (+50 more)
 
 ### Community 15 - "PlenioConfig"
-Cohesion: 0.05
-Nodes (34): add_sibling_folders(), asset_root(), _asset_states(), _free_bytes(), input_file(), llm_folders(), load_config(), locate_model() (+26 more)
+Cohesion: 0.06
+Nodes (26): active_vram_gib(), comfy_loads_gemma4_12b(), free_memory(), load_config(), user_directory(), answer_cache(), auto_writer(), _capital() (+18 more)
 
 ### Community 16 - "song_api_v1.py"
-Cohesion: 0.04
-Nodes (59): comfyui_version(), prompt_server(), register(), admit(), _body(), cancel_prompt(), _create(), create_job() (+51 more)
+Cohesion: 0.05
+Nodes (44): prompt_server(), template_workflows(), cancel_prompt(), _create(), create_job(), _extra(), _finished_record(), _hidden() (+36 more)
 
 ### Community 17 - "song_api.py"
 Cohesion: 0.10
 Nodes (28): api_templates(), brief_node(), _choices(), _field_type(), _group_nodes(), group_number(), group_of(), _inside() (+20 more)
 
 ### Community 18 - "modelplan.py"
-Cohesion: 0.10
-Nodes (18): _best(), _card(), fingerprint(), is_installed(), _order(), Pick, pick(), Plan (+10 more)
+Cohesion: 0.06
+Nodes (31): _components(), _fetches_itself(), _files(), PlenioModelChoice, _value(), choose(), Chosen, file_listing() (+23 more)
 
 ### Community 19 - "Note"
-Cohesion: 0.06
-Nodes (45): _fit_line(), clean(), fits(), _trouble(), BarChoice, chord_name(), clashes(), clashing() (+37 more)
+Cohesion: 0.04
+Nodes (70): _adapt_melody(), adapts_melody(), _apply_chords(), _apply_line(), _apply_shifts(), arrange(), _bars(), _complement() (+62 more)
 
 ### Community 20 - "Library"
-Cohesion: 0.07
-Nodes (4): _appeared(), Library, read(), song_id()
+Cohesion: 0.08
+Nodes (3): _appeared(), Library, read()
 
 ### Community 21 - "writing.py"
 Cohesion: 0.06
-Nodes (34): writer_lines(), EngineInfo, tags_only(), artwork_rule(), _blocks(), compose(), _compose_cover(), _compose_given() (+26 more)
+Nodes (35): writer_lines(), writer_lines(), EngineInfo, rules_for(), tags_only(), artwork_rule(), _blocks(), _clean_lyrics() (+27 more)
 
 ### Community 22 - "make_handler"
-Cohesion: 0.13
-Nodes (49): session_cookie(), ratings_of(), error(), check_queue(), make_handler(), _api_error(), _api_events(), _api_songs() (+41 more)
+Cohesion: 0.10
+Nodes (53): session_cookie(), ratings_of(), error(), from_this_computer(), make_handler(), _api_error(), _api_events(), _api_songs() (+45 more)
 
 ### Community 23 - "Note"
-Cohesion: 0.03
-Nodes (83): _modulations(), _pivots(), _prepare_lifts(), _spelled(), _triad(), Key, bars_of(), _bar_notes() (+75 more)
+Cohesion: 0.05
+Nodes (47): _pivots(), _triad(), Key, rests_of(), from_abc(), Note, to_abc(), _add_notes() (+39 more)
+
+### Community 24 - "StudioLauncher"
+Cohesion: 0.06
+Nodes (11): remember_start(), enabled(), has(), load(), summary(), find_runtimes(), installed_root(), is_comfyui() (+3 more)
 
 ### Community 25 - "bars.py"
 Cohesion: 0.09
@@ -397,27 +395,27 @@ Nodes (21): _beat_chroma(), believable(), _Emission, find_bars(), _finite(), _fi
 
 ### Community 26 - "lines.py"
 Cohesion: 0.07
-Nodes (29): _raw_line(), arpeggio(), Bar, below_voice(), chord_classes(), _chord_classes_or_key(), chord_root(), _classes() (+21 more)
+Nodes (30): _raw_line(), _key_name(), arpeggio(), Bar, below_voice(), chord_classes(), _chord_classes_or_key(), chord_root() (+22 more)
 
-### Community 27 - "yue2.py"
-Cohesion: 0.08
-Nodes (31): error(), Finding, info(), summarize(), warning(), check_lyrics(), check_style(), budget() (+23 more)
+### Community 27 - "re"
+Cohesion: 0.02
+Nodes (114): PlenioAceRender, PlenioAceScore, _arrangement_findings(), abc_in(), abc_out(), check_plan(), Conflict, conflicts() (+106 more)
 
-### Community 28 - "a"
-Cohesion: 0.04
-Nodes (61): $5(), a(), aT(), b7(), c1(), Dh(), e4(), ef() (+53 more)
+### Community 28 - "n"
+Cohesion: 0.02
+Nodes (117): $5(), a(), A1(), ab(), ae(), Am(), aT(), aw() (+109 more)
 
 ### Community 29 - "midi.py"
 Cohesion: 0.05
-Nodes (37): _power_of_two(), problems(), validate(), canonical_guide(), _chunk(), _Event, export_midi(), notes_track() (+29 more)
+Nodes (39): _best(), _key_at(), _name(), Recognition, recognize_chords(), _speller(), canonical_guide(), _chunk() (+31 more)
 
 ### Community 30 - "evaluate.py"
-Cohesion: 0.04
-Nodes (28): _arrangement_findings(), _cover_findings(), _follow_series(), _form_findings(), _markdown(), PlenioSongSheet, SheetState, has_errors() (+20 more)
+Cohesion: 0.12
+Nodes (10): effective_review(), evaluate_sheet(), _manual_lyrics_note(), _repair_drafts(), approval_matches(), DocStatus, normalize_document(), Resolution (+2 more)
 
 ### Community 31 - "require"
-Cohesion: 0.07
-Nodes (30): compress(), Compressor, limit(), master(), soft_knee_reduction_db(), apply(), _block_powers(), integrated_from_blocks() (+22 more)
+Cohesion: 0.06
+Nodes (31): compress(), Compressor, limit(), master(), soft_knee_reduction_db(), apply(), _block_powers(), integrated_from_blocks() (+23 more)
 
 ### Community 32 - "workflow_prompt.py"
 Cohesion: 0.10
@@ -429,43 +427,47 @@ Nodes (9): g6(), gf, ly, oz, pf(), ry(), tk(), y1() (+1 more)
 
 ### Community 34 - "canonical.py"
 Cohesion: 0.05
-Nodes (25): canonical_text(), _comment_label(), decompose(), _duration_text(), _entering_key(), _field_lines(), _fingerprint(), _header_key() (+17 more)
+Nodes (27): fallback(), canonical_text(), _comment_label(), decompose(), _duration_text(), _entering_key(), _field_lines(), _fingerprint() (+19 more)
 
 ### Community 35 - "Accounts"
 Cohesion: 0.08
 Nodes (8): AccountError, Accounts, avatar_suffix(), group_of(), _hash(), session_key(), token_of(), token()
 
-### Community 36 - "has"
-Cohesion: 0.12
-Nodes (6): _free_port(), is_shim(), _Kept, LocalServer, serve_file(), _tail()
+### Community 36 - "llm/runtime.py"
+Cohesion: 0.07
+Nodes (17): PlenioWorkerError, _free_port(), is_shim(), _Kept, LocalServer, Runtime, serve_file(), _tail() (+9 more)
 
 ### Community 37 - "package.py"
 Cohesion: 0.06
-Nodes (23): build(), step(), Cancelled, encode_mp3(), encode_sound(), file_name(), listing(), package_file() (+15 more)
+Nodes (24): build(), step(), Cancelled, encode_mp3(), encode_sound(), file_name(), listing(), package_file() (+16 more)
 
 ### Community 38 - "system.py"
+Cohesion: 0.08
+Nodes (18): native_pick(), size_text(), _addon_line(), _asset_rows(), _cell(), check_system(), _file_findings(), Finding (+10 more)
+
+### Community 39 - "hub.py"
 Cohesion: 0.06
-Nodes (28): by_file(), Inventory, ModelFile, Readiness, readiness(), size_text(), template_names(), _addon_line() (+20 more)
+Nodes (16): Download, DownloadManager, _sha256(), _whole(), classify(), classify_error(), _header(), HubRedirects (+8 more)
 
 ### Community 40 - "setup.py"
 Cohesion: 0.04
-Nodes (55): access_check(), probe(), _acted(), components(), _components(), consumed(), download_cancel(), download_pause() (+47 more)
+Nodes (58): comfyui_version(), drive_of(), is_interrupted(), log_lines(), access_check(), probe(), _acted(), components() (+50 more)
 
 ### Community 41 - "lyrics_fit.py"
-Cohesion: 0.08
-Nodes (30): _align(), _answer_lines(), check(), _clean(), conform(), Fit, _fix(), _key() (+22 more)
+Cohesion: 0.13
+Nodes (19): _align(), check(), _fix(), _key(), _key_of(), _kind(), _label(), LineFit (+11 more)
 
-### Community 42 - "ds"
-Cohesion: 0.05
-Nodes (47): a8(), Bj(), ds(), eS(), r(), Ey(), Gr(), i8() (+39 more)
+### Community 42 - "Hn"
+Cohesion: 0.06
+Nodes (43): _6(), i(), l(), o(), a8(), c1(), D1(), El() (+35 more)
 
 ### Community 43 - "plan.py"
 Cohesion: 0.07
-Nodes (25): skipped(), _balanced(), closeness_text(), _fit_text(), for_score(), _int(), _json_object(), melody_of() (+17 more)
+Nodes (24): _bar_notes(), closeness_text(), _fit_text(), _int(), melody_of(), melody_voice(), _motif(), _name() (+16 more)
 
 ### Community 44 - "yue2_abc_tools.py"
-Cohesion: 0.07
-Nodes (27): _best(), _key_at(), _name(), Recognition, recognize_chords(), _speller(), _clock(), from_brief() (+19 more)
+Cohesion: 0.08
+Nodes (22): _clock(), from_brief(), parse_key(), parse_meter(), parse_tempo(), _pitch_class(), Skeleton, serve() (+14 more)
 
 ### Community 45 - "bs_roformer.py"
 Cohesion: 0.09
@@ -481,39 +483,39 @@ Nodes (28): _activated(), _assign(), candidates(), free(), continuation(), docum
 
 ### Community 48 - "Z2"
 Cohesion: 0.05
-Nodes (25): Aa(), ad(), ah, fl, Fw(), J8(), Ja(), jg() (+17 more)
+Nodes (26): Aa(), ad(), ah, fl, Fw(), Hb(), J8(), Ja() (+18 more)
 
 ### Community 49 - "se"
 Cohesion: 0.07
 Nodes (39): Bn(), bo(), ct(), De(), Di(), Fn(), go(), Hn() (+31 more)
 
-### Community 50 - "apply.py"
+### Community 50 - "nodes/stems.py"
 Cohesion: 0.08
-Nodes (24): _adapt_melody(), adapts_melody(), _apply_chords(), _apply_line(), _apply_shifts(), arrange(), _bars(), _complement() (+16 more)
+Nodes (15): peak_profile(), PlenioStemMixer, _saved_names(), _saved_signals(), _take_indices(), write_saved_stems(), SavedStems, _attacks() (+7 more)
 
 ### Community 51 - "Gf"
-Cohesion: 0.06
-Nodes (30): $b(), cl(), DC(), gb(), GC(), Gf(), O(), R() (+22 more)
+Cohesion: 0.04
+Nodes (54): $b(), Bd(), cl(), db(), DC(), Dl(), Dx(), fb() (+46 more)
 
 ### Community 52 - "alignment.py"
-Cohesion: 0.04
-Nodes (33): language_code(), asr_language(), _new_lyrics_hint(), _bar_prints(), bar_sources(), align(), Alignment, _alignment_pairs() (+25 more)
+Cohesion: 0.09
+Nodes (18): align(), Alignment, AsrWord, _draft(), drop_inventions(), drop_known_inventions(), _is_head(), join_tokens() (+10 more)
 
 ### Community 53 - "xc"
 Cohesion: 0.11
 Nodes (44): $a(), be(), bt(), Ca(), ce(), cu(), D(), Ei() (+36 more)
 
 ### Community 54 - "routes.py"
-Cohesion: 0.08
-Nodes (33): asr_note(), brief_choices(), brief_fields(), _engine_rules(), eq_response(), export_sheet_music(), export_sheet_music_pending(), _lyrics() (+25 more)
+Cohesion: 0.07
+Nodes (38): asr_note(), brief_choices(), brief_fields(), _engine_rules(), eq_response(), export_sheet_music(), export_sheet_music_pending(), _lyrics() (+30 more)
 
 ### Community 55 - "audio/hq.py"
-Cohesion: 0.09
-Nodes (28): _band_db(), _band_side_db(), _base_report(), _change(), chosen_profile(), condition_for(), ConditionedEngine, DeReverb (+20 more)
+Cohesion: 0.10
+Nodes (27): _band_db(), _band_side_db(), _base_report(), _change(), chosen_profile(), condition_for(), DeReverb, dereverb() (+19 more)
 
-### Community 56 - "_t"
-Cohesion: 0.06
-Nodes (31): a6(), ab(), Am(), b9(), bf(), bs(), cf(), d4() (+23 more)
+### Community 56 - "rs"
+Cohesion: 0.07
+Nodes (30): a6(), ai(), B1(), bf(), dt, F1(), G8(), h8() (+22 more)
 
 ### Community 57 - "song_page.py"
 Cohesion: 0.16
@@ -521,19 +523,19 @@ Nodes (10): _card(), _copyable(), date_time(), _dl(), _e(), made_facts(), rating
 
 ### Community 58 - "rs"
 Cohesion: 0.06
-Nodes (35): $8(), ai(), B1(), bw(), F1(), G8(), gy(), h8() (+27 more)
+Nodes (35): $8(), bw(), c7(), d7(), Ed(), Fa(), g7(), gy() (+27 more)
 
 ### Community 59 - "pM"
 Cohesion: 0.10
 Nodes (26): fM(), hM(), pM(), a(), c(), d(), E(), f() (+18 more)
 
 ### Community 60 - "musicxml_import.py"
-Cohesion: 0.12
-Nodes (27): Element, _chord_name(), _field(), import_musicxml(), _int(), _key_name(), _Keyed, _labels() (+19 more)
+Cohesion: 0.10
+Nodes (28): words_of(), _chord_name(), _field(), import_musicxml(), _int(), _key_name(), _Keyed, _labels() (+20 more)
 
-### Community 61 - "sS"
-Cohesion: 0.09
-Nodes (29): Bd(), db(), Dl(), Dx(), fb(), s(), FC(), Gx() (+21 more)
+### Community 61 - "Any"
+Cohesion: 0.08
+Nodes (21): base_title(), brief_facts(), choice(), field_value(), number(), _brief_node(), _creativity(), _engine() (+13 more)
 
 ### Community 62 - "unet.py"
 Cohesion: 0.11
@@ -547,28 +549,28 @@ Nodes (23): Em(), a(), f(), n(), r(), s(), u(), v() (+15 more)
 Cohesion: 0.15
 Nodes (5): Converter, decode_widgets(), _Scope, _wanted(), WorkflowError
 
-### Community 65 - "minimax.py"
-Cohesion: 0.08
-Nodes (17): Budget, budget(), capabilities(), caption_sections(), describe_budget(), enforce_style(), estimate_tokens(), instrumental_sections() (+9 more)
+### Community 65 - "audio_models.py"
+Cohesion: 0.09
+Nodes (8): adapters(), AudioModel, _ensure_registered(), load(), PlenioAudioModelLoader, vocal_stem(), PlenioSungPitch, _separation_choices()
 
 ### Community 66 - "PlayerRemote"
 Cohesion: 0.07
-Nodes (11): check_live(), check_transport(), Event, Page, PlayerRemote, RemoteError, TooManyStreamsError, _view() (+3 more)
+Nodes (12): check_live(), check_queue(), check_transport(), Event, Page, PlayerRemote, RemoteError, TooManyStreamsError (+4 more)
 
 ### Community 68 - "core/song_form.py"
 Cohesion: 0.10
 Nodes (18): _assemble(), better(), _blocks(), _fill(), Form, _form(), kind(), lyric_sections() (+10 more)
 
 ### Community 69 - "CoverBrief"
-Cohesion: 0.10
-Nodes (3): _needs(), PlenioComposePrompt, CoverBrief
+Cohesion: 0.07
+Nodes (9): _needs(), PlenioComposePrompt, _needs_reference(), _phrasing(), PlenioFitLyrics, _skip_reason(), _unfitted(), CoverBrief (+1 more)
 
 ### Community 70 - "math"
-Cohesion: 0.12
-Nodes (17): _match_params(), _spectrum_grid(), _ui(), apply(), band_sos(), design_sos(), display_grid(), fit() (+9 more)
+Cohesion: 0.15
+Nodes (15): _match_params(), _spectrum_grid(), _ui(), apply(), band_sos(), design_sos(), display_grid(), fit() (+7 more)
 
 ### Community 71 - "fetch.py"
-Cohesion: 0.11
+Cohesion: 0.12
 Nodes (15): Asset, AssetFile, load_catalogue(), parse_catalogue(), _safe_relative(), asset_folder(), ensure_asset(), ensure_asset_in() (+7 more)
 
 ### Community 72 - "blocks.py"
@@ -581,19 +583,19 @@ Nodes (12): _choice(), delay(), delay_bus(), effects_for(), impulse_response(), 
 
 ### Community 74 - "workers/asr.py"
 Cohesion: 0.09
-Nodes (19): PlenioDependencyError, match_words(), Job, _add_cuda_dll_folders(), handle(), heard_pieces(), _kept_text(), _load() (+11 more)
+Nodes (18): match_words(), Job, _add_cuda_dll_folders(), handle(), heard_pieces(), _kept_text(), _load(), _model_class() (+10 more)
 
 ### Community 75 - "universr/_compat.py"
-Cohesion: 0.08
-Nodes (20): BeartypeDecorator(), ensure_dependencies(), _havable(), _install_beartype(), _install_rotary(), rotary_embedding_class(), __init__(), no_autocast() (+12 more)
+Cohesion: 0.14
+Nodes (10): drop_path(), ensure_dependencies(), _havable(), _install_timm(), forward(), __init__(), _install_torchdiffeq(), _module() (+2 more)
 
 ### Community 76 - "subtitles.py"
-Cohesion: 0.09
-Nodes (24): AsrWord, drop_known_inventions(), _cuts(), _fill(), _finish(), _first_start(), fit_warp(), _heard_starts() (+16 more)
+Cohesion: 0.08
+Nodes (29): _cuts(), _fill(), _finish(), _first_start(), _heard_starts(), HeardTiming, _increasing(), join_words() (+21 more)
 
 ### Community 77 - ".execute"
-Cohesion: 0.12
-Nodes (10): _output(), caption(), choice(), engines_used(), fallback_note(), for_yue2(), from_reports(), provenance() (+2 more)
+Cohesion: 0.09
+Nodes (12): _output(), PlenioAbcComposer, PlenioComposerChoice, choice(), engines_used(), fallback_note(), provenance(), seconds() (+4 more)
 
 ### Community 79 - "qi"
 Cohesion: 0.11
@@ -616,20 +618,24 @@ Cohesion: 0.10
 Nodes (5): Qwen3ASRCausalLMOutputWithPast, Qwen3ASREncoder, Qwen3ASRForConditionalGeneration, Qwen3ASRModel, Qwen3ASRPreTrainedModel
 
 ### Community 84 - "analysis.py"
-Cohesion: 0.12
-Nodes (18): analyse(), band_envelopes(), beat_grid(), _bpm(), _cached(), _compute(), decode(), downbeats_of() (+10 more)
+Cohesion: 0.10
+Nodes (19): analyse(), band_envelopes(), beat_grid(), _bpm(), _cached(), _compute(), decode(), downbeats_of() (+11 more)
 
 ### Community 85 - "align.py"
 Cohesion: 0.17
 Nodes (10): _audio_chroma(), cached_estimate(), cached_follow(), estimate(), follow(), _match(), _path(), _score_chroma() (+2 more)
 
 ### Community 86 - "vocals.py"
-Cohesion: 0.09
-Nodes (11): audio_facts(), is_sheetsage_encoder(), _reading(), _single(), merge_intervals(), CheckResult, ending(), Ending (+3 more)
+Cohesion: 0.11
+Nodes (9): _reading(), _single(), merge_intervals(), CheckResult, ending(), Ending, judge(), TakeVerdict (+1 more)
 
 ### Community 87 - "catalog.py"
-Cohesion: 0.09
-Nodes (21): as_json(), discover(), Discovery, _file_in(), gguf_architecture(), gguf_metadata(), number(), skip() (+13 more)
+Cohesion: 0.04
+Nodes (45): model_identity(), request_key(), app_stores(), as_json(), describe(), discover(), Discovery, _file_in() (+37 more)
+
+### Community 88 - "merge"
+Cohesion: 0.11
+Nodes (12): _answer_lines(), _capital(), _clean(), conform(), Fit, merge(), _number(), shorten() (+4 more)
 
 ### Community 89 - ".__init__"
 Cohesion: 0.07
@@ -647,25 +653,29 @@ Nodes (23): j4(), K4(), ls(), a(), b(), h(), i(), l() (+15 more)
 Cohesion: 0.12
 Nodes (12): jC(), a(), b(), E(), l(), n(), p(), r() (+4 more)
 
+### Community 93 - "Any"
+Cohesion: 0.09
+Nodes (3): brief_fields(), length_seconds(), record_kind()
+
 ### Community 94 - "numpy"
 Cohesion: 0.12
 Nodes (17): _beat(), _chroma(), _clock(), _length_asked(), measure_audio(), measure_record(), _mono(), _number() (+9 more)
 
 ### Community 95 - "Any"
 Cohesion: 0.10
-Nodes (4): as_v1_view(), Studio, StudioError, StudioUnavailableError
+Nodes (5): as_v1_view(), _own_release(), Studio, StudioUnavailableError, template_of()
 
 ### Community 96 - "Qwen3ASRProcessor"
 Cohesion: 0.10
 Nodes (5): make_audio_chat_template_content(), make_list_of_audio_chat_template(), _multimodal_call(), Qwen3ASRProcessor, Qwen3ASRProcessorKwargs
 
 ### Community 97 - "rules_for"
-Cohesion: 0.13
-Nodes (10): budget_check(), check(), _closeness(), _engine_name(), _estimated_lyrics(), _failed(), harmony_text(), _markdown() (+2 more)
+Cohesion: 0.12
+Nodes (12): budget_check(), check(), _closeness(), _engine_name(), _estimated_lyrics(), _failed(), harmony_text(), _markdown() (+4 more)
 
-### Community 98 - "load"
+### Community 98 - "require"
 Cohesion: 0.06
-Nodes (11): soft_empty_cache(), BSRoformerSeparator, _fade(), load(), _match_state_dict(), model_kwargs(), _read_checkpoint(), _reconcile_rotary() (+3 more)
+Nodes (26): Adapter, read_weights(), register(), soft_empty_cache(), torch_device(), BSRoformerSeparator, _fade(), instruments_of() (+18 more)
 
 ### Community 99 - "processing_qwen3_asr.py"
 Cohesion: 0.09
@@ -680,16 +690,16 @@ Cohesion: 0.12
 Nodes (14): parse_srt(), embedded_cover(), is_plenio_file(), lyrics_of(), open_media(), owned(), parse_lrc(), plenio_owned() (+6 more)
 
 ### Community 102 - "pitch.py"
-Cohesion: 0.08
-Nodes (17): PlenioSungPitch, _separation_choices(), _summary(), _clean(), curve(), _despike(), _frames(), missing() (+9 more)
+Cohesion: 0.16
+Nodes (11): _summary(), _clean(), curve(), _despike(), _frames(), missing(), mono_16k(), _runs() (+3 more)
 
 ### Community 103 - "core/access.py"
 Cohesion: 0.18
 Nodes (6): _address(), _addressed_here(), from_this_computer(), host_name(), Route, _same_origin()
 
-### Community 104 - "ace_plan.py"
-Cohesion: 0.10
-Nodes (19): abc_in(), abc_out(), check_plan(), Conflict, conflicts(), effective_plan(), _field_span(), _key_of_score() (+11 more)
+### Community 104 - "rest_to_note"
+Cohesion: 0.14
+Nodes (14): bar_events(), Event, _merge_rests(), note_to_rest(), rest_to_note(), _rest_units(), _rewrite(), _select() (+6 more)
 
 ### Community 105 - "modeling_qwen3_asr.py"
 Cohesion: 0.10
@@ -700,8 +710,8 @@ Cohesion: 0.14
 Nodes (8): Applied, apply(), _first_line(), is_original(), join_original(), _scale_from_config(), _shape_of(), _weights_of()
 
 ### Community 107 - "client.py"
-Cohesion: 0.19
-Nodes (16): Answer, chat(), _checked(), cut_off_error(), _error_text(), _http(), HttpError, list_models() (+8 more)
+Cohesion: 0.12
+Nodes (19): _answer_from_dict(), _answer_to_dict(), AnswerCache, Answer, chat(), _checked(), cut_off_error(), _error_text() (+11 more)
 
 ### Community 108 - "search.py"
 Cohesion: 0.18
@@ -711,133 +721,129 @@ Nodes (18): _compare(), Context, creativity_level(), _creativity_test(), fold(),
 Cohesion: 0.10
 Nodes (22): Al(), an(), cl(), Co(), Fo(), Fs(), gi(), ir() (+14 more)
 
-### Community 110 - "check"
-Cohesion: 0.12
-Nodes (8): check(), model_page(), _NoRedirect, _probe(), classify(), classify_error(), _header(), _seconds()
+### Community 110 - "state.py"
+Cohesion: 0.15
+Nodes (6): needs_upstream(), _check_kind(), DocEntry, DocState, parse_sheet_state(), SheetState
 
 ### Community 111 - "studio_launcher.py"
-Cohesion: 0.13
-Nodes (10): arguments(), command(), last_root(), python_of(), remember_start(), remembered_start(), repeatable(), start() (+2 more)
+Cohesion: 0.08
+Nodes (18): arguments(), command(), last_root(), python_of(), remember_start(), remembered_start(), repeatable(), start() (+10 more)
 
 ### Community 112 - "song_api_doc_v2.py"
 Cohesion: 0.37
 Nodes (10): _answer(), _editor(), _object(), openapi_v2(), _param(), _post(), ref(), _refused() (+2 more)
 
 ### Community 113 - ".execute"
-Cohesion: 0.15
-Nodes (9): _heard_lines(), _language(), _note_for(), done(), _song(), _why_not(), draft_words(), _joined() (+1 more)
+Cohesion: 0.18
+Nodes (8): _heard_lines(), _language(), done(), _song(), _why_not(), draft_words(), _joined(), _spans()
 
 ### Community 114 - ".execute"
-Cohesion: 0.24
-Nodes (8): audio_items(), _choice(), _db(), _finish(), detail(), detail(), detail(), resolve()
+Cohesion: 0.08
+Nodes (12): require(), audio_items(), _choice(), _db(), _finish(), detail(), PlenioHQMastering, detail() (+4 more)
 
 ### Community 115 - "Qwen3ASRConfig"
 Cohesion: 0.10
 Nodes (6): Qwen3ASRConfig, Qwen3ASREncoderConfig, Qwen3ASRAudioAttention, Qwen3ASRAudioEncoderLayer, Qwen3ASRMultiModalProjector, SinusoidsPositionEmbedding
 
 ### Community 116 - "NetworkAccess"
-Cohesion: 0.08
-Nodes (10): main(), read_songs(), make_library(), say(), measured_for(), Gateway, NetworkAccess, new_token() (+2 more)
+Cohesion: 0.11
+Nodes (5): lan_addresses(), Gateway, NetworkAccess, new_token(), own_addresses()
 
 ### Community 117 - "reask.py"
-Cohesion: 0.17
-Nodes (12): fallback(), Arrangement, _bar_count(), better(), _example(), Flag, flags(), merged_answer() (+4 more)
+Cohesion: 0.11
+Nodes (15): Arrangement, _balanced(), for_score(), _json_object(), schema(), _bar_count(), better(), _example() (+7 more)
 
 ### Community 118 - "refine"
-Cohesion: 0.14
-Nodes (8): crossover(), _fade(), filter_zero_delay(), lowpass_kernel(), measure_bandwidth(), refine(), RefineSettings, run_chunked()
+Cohesion: 0.12
+Nodes (9): ConditionedEngine, crossover(), Engine, _fade(), filter_zero_delay(), lowpass_kernel(), _lufs(), refine() (+1 more)
 
 ### Community 119 - "UniverSR"
 Cohesion: 0.10
 Nodes (4): OriginalCFMPath, UniverSR, ConvNeXtUNetCond, AmplitudeCompressedComplexSTFT
 
 ### Community 120 - "nodes/brief_list.py"
-Cohesion: 0.13
-Nodes (9): input_directory(), _entries(), PlenioBriefList, PlenioLoadAudioByName, entries(), input_file(), pick(), Picked (+1 more)
+Cohesion: 0.10
+Nodes (18): input_directory(), _entries(), PlenioLoadAudioByName, entries(), input_file(), pick(), Picked, read_list() (+10 more)
 
-### Community 121 - "cache.py"
-Cohesion: 0.23
-Nodes (3): _answer_from_dict(), _answer_to_dict(), AnswerCache
+### Community 121 - "models.py"
+Cohesion: 0.22
+Nodes (16): _ace_music_flash_checkpoint(), _flux2_klein(), _flux2_vae(), _gemma4(), _layer_indices(), _layers(), _minimax_dit(), _minimax_text_encoder() (+8 more)
 
 ### Community 122 - "CreativeMode"
-Cohesion: 0.17
-Nodes (3): canonical_name(), CreativeMode, ModeLibrary
+Cohesion: 0.15
+Nodes (5): canonical_name(), CreativeMode, ModeLibrary, parse_mode(), _range()
 
 ### Community 123 - "serve_guests"
 Cohesion: 0.22
 Nodes (20): serve_guests(), do_DELETE(), do_GET(), do_HEAD(), do_POST(), do_PUT(), _guest(), _json() (+12 more)
 
-### Community 124 - "._fetch"
-Cohesion: 0.19
-Nodes (5): _sha256(), _whole(), no_room(), occupied(), Refusal
+### Community 124 - "edit.py"
+Cohesion: 0.23
+Nodes (14): _compress(), EditResult, _group_start_line(), _lines(), merge_section(), move_section_boundary(), rename_section(), replace_bars() (+6 more)
 
 ### Community 125 - "server.py"
-Cohesion: 0.05
-Nodes (18): lan_addresses(), comfyui_at(), find_comfyui(), from_this_computer(), _guarded(), run(), gzipped_file(), here() (+10 more)
+Cohesion: 0.07
+Nodes (15): main(), read_songs(), say(), measured_for(), comfyui_at(), find_comfyui(), _guarded(), run() (+7 more)
 
 ### Community 126 - "spectral_ops.py"
 Cohesion: 0.12
 Nodes (3): ComplexSTFT, CompressAmplitudesAndScale, InvertibleFeatureExtractor
 
 ### Community 127 - "thin.py"
-Cohesion: 0.16
-Nodes (11): _beats(), _importance(), kept_share(), _metric(), _phrases(), _sections(), thin(), _thin_chords() (+3 more)
+Cohesion: 0.10
+Nodes (14): _bar_prints(), bar_prints(), _voice_print(), _beats(), _importance(), kept_share(), _metric(), _phrases() (+6 more)
 
 ### Community 128 - "Template"
 Cohesion: 0.12
 Nodes (9): brief_values(), _documents(), model_of(), models_answer(), _prompt_node(), request_from_record(), Template, template_for_record() (+1 more)
 
 ### Community 129 - "VideoJobs"
-Cohesion: 0.12
+Cohesion: 0.13
 Nodes (4): file_name(), mux(), VideoJobs, videos_dir()
 
 ### Community 130 - "Job"
 Cohesion: 0.16
 Nodes (3): Job, JobStore, new_id()
 
-### Community 131 - "launch.py"
-Cohesion: 0.20
-Nodes (8): _ensure(), ensure_player(), find_player(), _listening(), player_at(), _port_free(), _same_state(), start_player()
+### Community 131 - "msst/_compat.py"
+Cohesion: 0.16
+Nodes (10): BeartypeDecorator(), ensure_dependencies(), _havable(), _install_beartype(), _install_rotary(), rotary_embedding_class(), __init__(), no_autocast() (+2 more)
 
 ### Community 132 - "qwen3_asr/__init__.py"
 Cohesion: 0.12
 Nodes (4): Qwen3ASRFeatureExtractor, models(), processor(), register()
 
 ### Community 133 - "guarded"
-Cohesion: 0.14
-Nodes (6): error_response(), guarded(), wrapper(), register(), _without_paths(), public_error()
+Cohesion: 0.11
+Nodes (5): error_response(), guarded(), wrapper(), register(), public_error()
 
-### Community 134 - "models.py"
-Cohesion: 0.07
-Nodes (29): _ace_music_flash_checkpoint(), file_problem(), flat(), _flux2_klein(), _flux2_vae(), _gemma4(), _key(), _layer_indices() (+21 more)
+### Community 134 - "Path"
+Cohesion: 0.10
+Nodes (9): file_problem(), _key(), misplaced_file(), model_roots(), read_header(), sibling_folders(), yue2_checkpoint_problem(), yue2_depth_problem() (+1 more)
 
 ### Community 135 - "EventHub"
-Cohesion: 0.16
+Cohesion: 0.15
 Nodes (5): Event, EventHub, _offer(), Subscriber, TooManyStreamsError
 
-### Community 136 - "ace_music_flash.py"
-Cohesion: 0.07
-Nodes (25): Budget, budget(), capabilities(), check_budget(), check_lyrics(), check_score(), check_style(), _cut_section() (+17 more)
+### Community 137 - "ModelFile"
+Cohesion: 0.17
+Nodes (7): by_file(), Inventory, ModelFile, Readiness, readiness(), template_names(), _model_rows()
 
-### Community 137 - "operations.py"
-Cohesion: 0.13
-Nodes (14): _abc_text(), unsung_words(), w_token(), apply(), editor_view(), _fit_notes(), _from_change(), _ids() (+6 more)
+### Community 138 - "positions.py"
+Cohesion: 0.24
+Nodes (8): bar_slots(), Group, Line, locate(), Slot, split_lines(), structure(), Structure
 
-### Community 138 - "config.py"
-Cohesion: 0.23
-Nodes (13): _note_start(), _watch_nodes(), load_models_gpu(), start_progress(), _apply_env(), _apply_file(), _choice(), _device() (+5 more)
+### Community 140 - "TemplateLibrary"
+Cohesion: 0.21
+Nodes (5): parse_template(), render_template(), Template, TemplateLibrary, template_fields()
 
-### Community 140 - "PlenioUserError"
-Cohesion: 0.05
-Nodes (31): require(), PlenioCreativity, parse_mode(), _range(), looks_like_token(), save_token(), build_cover_brief(), build_song_brief() (+23 more)
+### Community 141 - "current_prompt_id"
+Cohesion: 0.40
+Nodes (3): current_prompt_id(), note_taken(), taken_in_this_run()
 
-### Community 141 - "choose"
-Cohesion: 0.11
-Nodes (11): active_vram_gib(), current_prompt_id(), chosen_models(), _components(), _files(), PlenioModelChoice, _value(), choose() (+3 more)
-
-### Community 142 - "writing_rules"
-Cohesion: 0.11
-Nodes (9): Budget, capabilities(), describe_budget(), lyric_lines(), section_plan(), sparse_sections(), writing_rules(), sparse_form() (+1 more)
+### Community 142 - ".execute"
+Cohesion: 0.21
+Nodes (4): _cover_findings(), _follow_series(), _form_findings(), _markdown()
 
 ### Community 143 - "player_api.py"
 Cohesion: 0.25
@@ -859,24 +865,24 @@ Nodes (3): _digest(), Token, TokenStore
 Cohesion: 0.23
 Nodes (6): edited(), set_stops(), stage_of(), stages(), unknown_stages(), waiting()
 
-### Community 148 - "report_files"
-Cohesion: 0.27
-Nodes (5): _cleaned(), _emptied(), empty_workflow(), nodes(), report_files()
+### Community 148 - "problem_report.py"
+Cohesion: 0.08
+Nodes (14): PlenioSystemCheck, _public(), clean_text(), _cleaned(), _emptied(), empty_workflow(), nodes(), for_the_network() (+6 more)
 
 ### Community 149 - "syllables.py"
-Cohesion: 0.16
-Nodes (14): _capital(), shorten(), _shorter(), count(), count_word(), _cuts(), _english_groups(), _german_onset() (+6 more)
+Cohesion: 0.23
+Nodes (10): count_word(), _cuts(), _english_groups(), _german_onset(), _groups(), _language(), _listed(), _sibilant() (+2 more)
 
 ### Community 150 - "variables.py"
-Cohesion: 0.23
-Nodes (12): expand(), render(), value(), _Group, _has_var(), names_in(), walk(), _parse() (+4 more)
+Cohesion: 0.24
+Nodes (11): expand(), render(), value(), _Group, _has_var(), names_in(), walk(), _parse() (+3 more)
 
 ### Community 151 - "model_facts"
 Cohesion: 0.14
 Nodes (6): _block(), mastering_facts(), model_facts(), _model_file(), _plain_value(), _prompt_nodes()
 
 ### Community 152 - "Library"
-Cohesion: 0.25
+Cohesion: 0.23
 Nodes (4): Target, Library, load(), _named()
 
 ### Community 153 - "bb"
@@ -891,17 +897,17 @@ Nodes (10): bM(), Cb(), ci(), Cm(), O(), dM(), uM(), wb() (+2 more)
 Cohesion: 0.27
 Nodes (18): Im(), a(), c(), d(), E(), f(), h(), k() (+10 more)
 
-### Community 156 - "time_sung"
-Cohesion: 0.15
-Nodes (8): join_words(), normalize(), plain_lyrics(), sung_lines(), SungLyrics, time_sung(), split(), text_of()
-
 ### Community 157 - "romanize.py"
-Cohesion: 0.13
-Nodes (6): _devanagari(), fold(), in_lyrics_script(), romanize(), script(), pair_words()
+Cohesion: 0.15
+Nodes (5): _devanagari(), fold(), in_lyrics_script(), romanize(), script()
 
 ### Community 158 - "lyrics_asr.py"
-Cohesion: 0.05
-Nodes (34): audio_sha256(), Progress, raise_if_interrupted(), asr_cache(), asr_notes(), model_folder(), revision(), _run() (+26 more)
+Cohesion: 0.04
+Nodes (35): Progress, raise_if_interrupted(), asr_cache(), asr_notes(), language_code(), model_folder(), revision(), _run() (+27 more)
+
+### Community 159 - "SongBrief"
+Cohesion: 0.15
+Nodes (3): SongBrief, instrumental_plan_form(), plan_lyrics()
 
 ### Community 160 - "Any"
 Cohesion: 0.29
@@ -911,17 +917,17 @@ Nodes (10): clock(), composer_facts(), _composer_name(), describe_creativity(), 
 Cohesion: 0.22
 Nodes (3): default(), exists(), once()
 
-### Community 162 - "features.py"
-Cohesion: 0.17
-Nodes (6): remember_start(), enabled(), has(), load(), summary(), find_runtimes()
+### Community 162 - "_unchecked"
+Cohesion: 0.21
+Nodes (3): _first(), PlenioMatchSongForm, _unchecked()
 
 ### Community 164 - "_detect_and_fix_repetitions"
 Cohesion: 0.18
 Nodes (3): _detect_and_fix_repetitions(), fix_pattern_repeats(), _parse_single_output()
 
-### Community 165 - "Ul"
-Cohesion: 0.14
-Nodes (15): c7(), d7(), Ed(), Fa(), g7(), h7(), ha(), Hl() (+7 more)
+### Community 165 - "admit"
+Cohesion: 0.15
+Nodes (7): register(), admit(), _error(), guarded(), wrapper(), register(), bearer()
 
 ### Community 166 - "workflow_blocks"
 Cohesion: 0.24
@@ -935,29 +941,21 @@ Nodes (3): get_max_seqlen(), eager_attention_forward(), repeat_kv()
 Cohesion: 0.16
 Nodes (4): decode(), Measured, work(), work()
 
-### Community 171 - "forwarded_head"
+### Community 171 - "build"
 Cohesion: 0.17
-Nodes (7): cookie_value(), door(), forwarded_head(), GatewayHandler, Head, read_head(), without_cookie()
+Nodes (7): remove_chord(), BarInfo, build(), ChordMark, view(), element_dict(), _written()
 
-### Community 172 - "qt"
-Cohesion: 0.20
-Nodes (15): _6(), i(), l(), o(), D1(), El(), fd(), ld() (+7 more)
-
-### Community 173 - "gemma.py"
-Cohesion: 0.09
-Nodes (11): is_chat_model_file(), Choice, choose(), file_of(), how_to_run_files(), is_gemma_12b(), is_gemma_12b_of_app(), native_fallback() (+3 more)
+### Community 173 - "Any"
+Cohesion: 0.24
+Nodes (5): cover_choice_hints(), field_sources(), resolve_text_fields(), template_choice_hints(), typed_value()
 
 ### Community 174 - "wrap_at"
 Cohesion: 0.25
 Nodes (4): srt(), srt_time(), wrap_at(), wrapped()
 
 ### Community 175 - "Cs"
-Cohesion: 0.18
-Nodes (12): Cs(), c(), i(), l(), o(), If(), iS(), c() (+4 more)
-
-### Community 176 - "hashlib"
-Cohesion: 0.18
-Nodes (3): new_token(), peaks(), thumbnail()
+Cohesion: 0.13
+Nodes (17): Cs(), c(), i(), l(), o(), di(), If(), iS() (+9 more)
 
 ### Community 177 - "lo"
 Cohesion: 0.20
@@ -979,33 +977,33 @@ Nodes (6): cw(), H2, Iu(), Vb, Wa(), ZS
 Cohesion: 0.22
 Nodes (5): listing(), matches(), relative_of(), song_id(), song_row()
 
-### Community 183 - "request_for"
-Cohesion: 0.20
-Nodes (3): HubRedirects, request_for(), token_for()
+### Community 183 - "verify"
+Cohesion: 0.33
+Nodes (4): _overlaps(), _parse(), verify(), _windows()
 
 ### Community 184 - "Pm"
 Cohesion: 0.22
 Nodes (4): Pm, Uu(), wh(), Yd()
 
-### Community 185 - "ace_unavailable"
-Cohesion: 0.17
-Nodes (6): ace_unavailable(), missing_engines(), model_file(), _yue2_checkpoints(), yue2_reads_depth(), depth_problem()
-
 ### Community 186 - "Bx"
 Cohesion: 0.18
 Nodes (11): Bx(), Ex(), Ix(), Lx(), No(), Nx(), ob(), Ox() (+3 more)
 
-### Community 187 - ".on_load"
-Cohesion: 0.18
-Nodes (7): prompt_server_routes(), register_model_folders(), _reset_peak_memory(), watch_runs(), get(), _find(), probe()
+### Community 187 - "J5"
+Cohesion: 0.22
+Nodes (9): hs(), Ht, J5(), na(), Q5(), ta(), u3(), xl() (+1 more)
 
 ### Community 188 - "nodes/loras.py"
 Cohesion: 0.27
 Nodes (3): _lora_files(), PlenioLoras, _slot_inputs()
 
 ### Community 189 - "maker.py"
-Cohesion: 0.12
-Nodes (8): entry(), _line(), _own_release(), party_date(), party_maker(), _release_folder_ok(), template_of(), _today()
+Cohesion: 0.15
+Nodes (6): entry(), party_date(), party_maker(), _release_folder_ok(), StudioError, _today()
+
+### Community 190 - "check_sung_lyrics"
+Cohesion: 0.29
+Nodes (4): _alignment_pairs(), check_sung_lyrics(), LyricsCheck, normalize_words()
 
 ### Community 191 - "Nm"
 Cohesion: 0.25
@@ -1023,9 +1021,17 @@ Nodes (9): lM(), c(), d(), f(), i(), l(), p(), s() (+1 more)
 Cohesion: 0.33
 Nodes (11): yb(), a(), c(), e(), i(), l(), n(), o() (+3 more)
 
-### Community 197 - "llm/__init__.py"
-Cohesion: 0.11
-Nodes (15): model_identity(), request_key(), app_stores(), describe(), Model, resolve(), split_ref(), Store (+7 more)
+### Community 195 - "MakerError"
+Cohesion: 0.15
+Nodes (3): _line(), MakerError, number()
+
+### Community 196 - "Rule"
+Cohesion: 0.39
+Nodes (5): Device, largest_gpu(), matching_rule(), _recommendations(), Rule
+
+### Community 197 - "parse_components"
+Cohesion: 0.38
+Nodes (4): flat(), parse_catalogue(), parse_components(), _variant()
 
 ### Community 198 - "._form_from_studio"
 Cohesion: 0.60
@@ -1039,9 +1045,13 @@ Nodes (8): qb(), c(), f(), i(), l(), o(), r(), u()
 Cohesion: 0.33
 Nodes (9): sM(), a(), c(), f(), i(), l(), o(), r() (+1 more)
 
+### Community 202 - "has_evidence"
+Cohesion: 0.47
+Nodes (3): has_evidence(), match_bars(), _score()
+
 ### Community 203 - "shutil"
 Cohesion: 0.22
-Nodes (4): exe(), find_programs(), drive_of(), _folders()
+Nodes (3): exe(), find_programs(), start()
 
 ### Community 204 - "j6"
 Cohesion: 0.28
@@ -1059,25 +1069,13 @@ Nodes (3): Deliberate changes to the upstream files, Files, UniverSR (vendored i
 Cohesion: 0.42
 Nodes (9): KC(), a(), e(), i(), n(), o(), r(), s() (+1 more)
 
-### Community 210 - "musicxml.py"
-Cohesion: 0.13
-Nodes (16): Syllable, _clef_xml(), export_musicxml(), _harmony_xml(), _key_xml(), _lyric_xml(), _Marks, _marks() (+8 more)
+### Community 210 - "lyric_layout.py"
+Cohesion: 0.04
+Nodes (50): _abc_text(), _break_cost(), _by_onsets(), _ends(), _entries(), _fit(), cost(), _flow() (+42 more)
 
 ### Community 248 - "WC"
 Cohesion: 0.46
 Nodes (8): WC(), a(), e(), i(), n(), o(), r(), s()
-
-### Community 253 - "native_writer"
-Cohesion: 0.33
-Nodes (3): comfy_loads_gemma4_12b(), native_installed(), native_writer()
-
-### Community 254 - "for_the_network"
-Cohesion: 0.29
-Nodes (3): for_the_network(), _home(), user_names()
-
-### Community 257 - "torch_device"
-Cohesion: 0.33
-Nodes (3): free_memory(), torch_device(), make_room()
 
 ### Community 259 - "eb"
 Cohesion: 0.40
@@ -1096,26 +1094,30 @@ Cohesion: 0.40
 Nodes (5): cr(), Ea(), Pe(), sa(), Fx()
 
 ### Community 266 - "core/presets.py"
-Cohesion: 0.13
-Nodes (10): _ids(), PlenioPreset, _presets(), presets_get(), presets(), load_presets(), offered(), Preset (+2 more)
+Cohesion: 0.15
+Nodes (7): _ids(), PlenioPreset, load_presets(), offered(), Preset, template_changes(), with_preset()
+
+### Community 267 - "Input"
+Cohesion: 0.20
+Nodes (3): FinishSwitch, Input, Input
 
 ## Knowledge Gaps
-- **69 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **61 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `$$` connect `$$` to `g`, `eb`, `pb`, `A5`, `FS`, `cr`, `s6`, `n`, `vb`, `bb`, `Cm`, `Im`, `a`, `yf`, `Ul`, `ds`, `qt`, `Cs`, `Z2`, `Gf`, `zo`, `.analyse`, `xc`, `_t`, `Pm`, `Bx`, `rs`, `pM`, `sS`, `Em`, `Nm`, `Rm`, `lM`, `yb`, `qb`, `sM`, `j6`, `dw`, `KC`, `XC`, `fr`, `Yx`, `ls`, `jC`, `s`, `WC`?**
-  _High betweenness centrality (0.073) - this node is a cross-community bridge._
+- **Why does `$$` connect `$$` to `g`, `eb`, `pb`, `A5`, `FS`, `cr`, `s6`, `Om`, `vb`, `bb`, `Cm`, `Im`, `n`, `yf`, `Hn`, `Cs`, `Z2`, `Gf`, `zo`, `.analyse`, `xc`, `rs`, `b3`, `Bx`, `rs`, `pM`, `J5`, `Pm`, `Em`, `Nm`, `Rm`, `lM`, `yb`, `qb`, `sM`, `j6`, `dw`, `KC`, `XC`, `fr`, `Yx`, `ls`, `jC`, `s`, `WC`?**
+  _High betweenness centrality (0.061) - this node is a cross-community bridge._
 - **Are the 6 inferred relationships involving `$$` (e.g. with `bk()` and `Of()`) actually correct?**
   _`$$` has 6 INFERRED edges - model-reasoned connections that need verification._
 - **Should `$$` be split into smaller, more focused modules?**
   _Cohesion score 0.002586767190952814 - nodes in this community are weakly interconnected._
-- **Why does `PlenioUserError` connect `PlenioUserError` to `typing`, `collections_abc`, `export.py`, `models.py`, `Score`, `song_api_v2.py`, `host.py`, `config.py`, `core/presets.py`, `library.py`, `choose`, `PlenioConfig`, `song_api_v1.py`, `song_api.py`, `TokenStore`, `modelplan.py`, `Library`, `lyrics_asr.py`, `require`, `evaluate.py`, `workflow_blocks`, `setup.py`, `continuation.py`, `alignment.py`, `routes.py`, `songs.py`, `audio/hq.py`, `maker.py`, `llm/__init__.py`, `math`, `fetch.py`, `effects.py`, `catalog.py`, `audio/stems.py`, `rules_for`, `client.py`, `.execute`, `refine`, `nodes/brief_list.py`, `CreativeMode`?**
-  _High betweenness centrality (0.040) - this node is a cross-community bridge._
+- **Why does `PlenioUserError` connect `nodes/brief_list.py` to `typing`, `json`, `export.py`, `Score`, `song_api_v2.py`, `host.py`, `core/presets.py`, `TemplateLibrary`, `core/brief.py`, `library.py`, `PlenioConfig`, `song_api_v1.py`, `song_api.py`, `modelplan.py`, `TokenStore`, `Library`, `re`, `lyrics_asr.py`, `require`, `workflow_blocks`, `setup.py`, `continuation.py`, `nodes/stems.py`, `routes.py`, `songs.py`, `audio/hq.py`, `maker.py`, `audio_models.py`, `parse_components`, `math`, `fetch.py`, `effects.py`, `catalog.py`, `audio/stems.py`, `rules_for`, `client.py`, `state.py`, `.execute`, `refine`, `models.py`, `CreativeMode`?**
+  _High betweenness centrality (0.045) - this node is a cross-community bridge._
 - **Are the 20 inferred relationships involving `PlenioUserError` (e.g. with `PlenioEQ` and `asr_language()`) actually correct?**
   _`PlenioUserError` has 20 INFERRED edges - model-reasoned connections that need verification._
 - **Should `typing` be split into smaller, more focused modules?**
-  _Cohesion score 0.019281725164078105 - nodes in this community are weakly interconnected._
-- **Why does `PartySongs` connect `PartySongs` to `PlayerRemote`, `MakerError`, `._form_from_studio`, `PlenioUserError`, `move_song`, `Library`, `NetworkAccess`, `make_handler`, `maker.py`, `._learn`, `Any`, `Any`?**
-  _High betweenness centrality (0.018) - this node is a cross-community bridge._
+  _Cohesion score 0.02795698924731183 - nodes in this community are weakly interconnected._
+- **Why does `make_handler()` connect `make_handler` to `VideoJobs`, `PlayerRemote`, `GuestHub`, `Accounts`, `package.py`, `PartySongs`, `library.py`, `search.py`, `Library`, `analysis.py`, `NetworkAccess`, `StudioLauncher`, `song_page.py`, `serve_guests`, `server.py`?**
+  _High betweenness centrality (0.026) - this node is a cross-community bridge._
