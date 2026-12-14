@@ -118,7 +118,8 @@ export const finishSwitchWidget: WidgetConstructor = (node: ComfyNode, inputName
     button.hidden = on === null
     button.classList.toggle('on', !!on)
     button.setAttribute('aria-pressed', String(!!on))
-    button.title = `${card.name}: ${on ? 'on' : 'off'} - click to switch it ${on ? 'off' : 'on'}`
+    // the whole description too: a narrow panel shows two lines of it
+    button.title = `${card.name}: ${on ? 'on' : 'off'} - ${on ? card.on : card.off} - click to switch it ${on ? 'off' : 'on'}`
     ;(button.querySelector('.name') as HTMLElement).textContent = card.name
     ;(button.querySelector('.what') as HTMLElement).textContent = on ? card.on : card.off
     ;(button.querySelector('.pill') as HTMLElement).textContent = on ? 'ON' : 'OFF'

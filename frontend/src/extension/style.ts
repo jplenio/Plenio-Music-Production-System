@@ -124,7 +124,9 @@ const CSS = `
 .plenio-switch .icon svg { width: 22px; height: 22px; fill: currentColor; }
 .plenio-switch .text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .plenio-switch .name { font-size: 14px; font-weight: 700; color: var(--input-text, #eee); }
-.plenio-switch .what { color: var(--descrip-text, #aaa); white-space: normal; }
+.plenio-switch .what { color: var(--descrip-text, #aaa); white-space: normal;
+  /* two lines at most: two cards fit the widget's fixed height (FINISH_SWITCH_HEIGHT) also in App mode's narrow panel */
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
 .plenio-switch .pill { flex: none; min-width: 44px; padding: 3px 0; border-radius: 999px; text-align: center; font-weight: 800; font-size: 11px;
   letter-spacing: .06em; background: #444; color: #bbb; }
 .plenio-switch.on { border-color: #d9a43a; background: linear-gradient(135deg, rgba(217,164,58,.22), rgba(217,164,58,.06)); box-shadow: 0 0 0 1px rgba(217,164,58,.25) inset; }

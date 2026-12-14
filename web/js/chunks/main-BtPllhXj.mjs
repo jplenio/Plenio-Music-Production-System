@@ -417,17 +417,17 @@ function Tr(e, t) {
       r = !1;
     }
   }, l = () => Object.fromEntries(Object.entries(s).filter(([k]) => !i.has(k)));
-  let d = !1, f = null, m;
-  const g = document.createElement("div");
-  g.className = "plenio-brief-template";
-  const v = document.createElement("div");
-  v.className = "line";
+  let d = !1, f = null, g;
+  const h = document.createElement("div");
+  h.className = "plenio-brief-template";
+  const y = document.createElement("div");
+  y.className = "line";
   const x = document.createElement("div");
   x.className = "hint";
   const N = document.createElement("div");
   N.className = "mode";
   const X = document.createElement("div");
-  X.className = "actions", g.append(v, x, N, X);
+  X.className = "actions", h.append(y, x, N, X);
   const u = (k, A, R) => {
     const C = document.createElement("button");
     return C.textContent = k, C.title = A, C.addEventListener("click", (H) => {
@@ -438,7 +438,7 @@ function Tr(e, t) {
     const k = xt(n);
     c(k);
     for (const A of k) i.delete(A.field);
-    b();
+    v();
   }), L = u("Refill from template", "Put the template’s value back into every text field you changed", () => {
     if (!n) return;
     const k = co(e, n);
@@ -447,14 +447,14 @@ function Tr(e, t) {
     if (window.confirm(`Replace your values in ${A} with the template's?`)) {
       c(k);
       for (const R of k) i.delete(R.field);
-      b();
+      v();
     }
-  }), y = u("↻", "Ask again what the template fills", () => {
+  }), b = u("↻", "Ask again what the template fills", () => {
     G();
-  }), b = () => {
-    v.textContent = f ?? kr(e, n, d) ?? "No template: the fields hold your values only.", v.dataset.state = f ? "error" : d && n ? "ok" : "empty";
+  }), v = () => {
+    y.textContent = f ?? kr(e, n, d) ?? "No template: the fields hold your values only.", y.dataset.state = f ? "error" : d && n ? "ok" : "empty";
     const k = Sr(n), A = _r(n);
-    x.textContent = [k, A].filter(Boolean).join(" · "), x.style.display = x.textContent ? "" : "none", N.textContent = Mr(n) ?? "", N.style.display = N.textContent ? "" : "none", X.style.display = d && n && n.template !== "none" ? "" : "none", S.disabled = !n || !xt(n).length, L.disabled = !n || !co(e, n).length, y.disabled = !1, e.setDirtyCanvas?.(!0, !0);
+    x.textContent = [k, A].filter(Boolean).join(" · "), x.style.display = x.textContent ? "" : "none", N.textContent = Mr(n) ?? "", N.style.display = N.textContent ? "" : "none", X.style.display = d && n && n.template !== "none" ? "" : "none", S.disabled = !n || !xt(n).length, L.disabled = !n || !co(e, n).length, b.disabled = !1, e.setDirtyCanvas?.(!0, !0);
   }, _ = (k) => {
     const A = String(e.widgets?.find((C) => C.name === "template")?.value ?? "none");
     if (k.template !== (A || "none")) return;
@@ -488,15 +488,15 @@ function Tr(e, t) {
     } catch (A) {
       n = null, f = `The template fields could not be read: ${A instanceof Error ? A.message : String(A)}`;
     }
-    d = !0, b();
+    d = !0, v();
   };
   function G() {
-    clearTimeout(m), m = setTimeout(() => {
+    clearTimeout(g), g = setTimeout(() => {
       E();
     }, $r);
   }
   P();
-  const q = e.addDOMWidget(lo, lo, g, {
+  const q = e.addDOMWidget(lo, lo, h, {
     serialize: !1,
     getValue: () => "",
     setValue: () => {
@@ -510,11 +510,11 @@ function Tr(e, t) {
   } finally {
     r = !1;
   }
-  return b(), G(), {
+  return v(), G(), {
     widget: q,
     refresh: G,
     answer: () => n,
-    dispose: () => clearTimeout(m)
+    dispose: () => clearTimeout(g)
   };
 }
 const Lr = {
@@ -883,7 +883,7 @@ function Qr(e, t = window) {
   return t.addEventListener("drop", n, !0), () => t.removeEventListener("drop", n, !0);
 }
 async function go(e) {
-  const t = () => Gn(import.meta.url, Vn), { openContinueDialog: n } = await Ce(() => import("./openContinue-DE-MffdT.mjs"), t);
+  const t = () => Gn(import.meta.url, Vn), { openContinueDialog: n } = await Ce(() => import("./openContinue-BOTFjZUw.mjs"), t);
   n(e.fetcher, (o) => Ot(e, o));
 }
 const Jr = "COMFY_DYNAMICCOMBO_V3";
@@ -1080,9 +1080,9 @@ function Mo(e, t, n, { heightFraction: o = 0.7 } = {}) {
   const s = n.filter((f) => Number.isFinite(f));
   if (!s.length) return "";
   const i = Math.max(...s), r = Math.min(...s), a = Math.max(i - r, 1e-6), c = e.height - 4, l = c - Math.max(12, e.height * ee(o, 0.1, 0.95));
-  return `M${t.map((f, m) => {
-    const g = n[m], v = Number.isFinite(g) ? (g - r) / a : 0;
-    return `${Me(e, f).toFixed(1)},${(c - v * (c - l)).toFixed(1)}`;
+  return `M${t.map((f, g) => {
+    const h = n[g], y = Number.isFinite(h) ? (h - r) / a : 0;
+    return `${Me(e, f).toFixed(1)},${(c - y * (c - l)).toFixed(1)}`;
   }).join(" L")} L${e.width.toFixed(1)},${c.toFixed(1)} L0,${c.toFixed(1)} Z`;
 }
 class fa {
@@ -1147,15 +1147,15 @@ function ma(e, t) {
   for (const p of bo) i.append(new Option(`±${p} dB`, String(p)));
   const r = _e("", "↶", "Undo the last band change"), a = _e("", "↷", "Redo the last band change"), c = _e("", "reset", "Remove every band"), l = _e("", "compare", "Show the curve without the EQ (bypass)"), d = _e("", "bands as text", "Show or hide the plenio.eq/1 JSON widget"), f = Q("span", "plenio-eq-info");
   f.setAttribute("aria-live", "polite"), f.title = "What the panel is showing right now (the selected band, a note, or a hint)", o.append(s, i, r, a, c, l, d, f);
-  const m = Q("div", "plenio-eq-mode"), g = de("svg", {
+  const g = Q("div", "plenio-eq-mode"), h = de("svg", {
     viewBox: `0 0 ${ae.width} ${ae.height}`,
     class: "plenio-eq-plot",
     role: "img",
     preserveAspectRatio: "none"
   });
-  g.setAttribute("aria-label", "EQ response curve"), g.setAttribute("tabindex", "0"), g.setAttribute("title", "Drag a handle to move a band (Shift = fine), wheel = Q, double-click = new band, Delete = remove");
-  const v = Q("div", "plenio-eq-strip"), x = Q("div", "plenio-eq-editor"), N = Q("div", "plenio-eq-fields");
-  x.append(N), n.append(o, m, g, v, x);
+  h.setAttribute("aria-label", "EQ response curve"), h.setAttribute("tabindex", "0"), h.setAttribute("title", "Drag a handle to move a band (Shift = fine), wheel = Q, double-click = new band, Delete = remove");
+  const y = Q("div", "plenio-eq-strip"), x = Q("div", "plenio-eq-editor"), N = Q("div", "plenio-eq-fields");
+  x.append(N), n.append(o, g, h, y, x);
   const X = e.addDOMWidget(Eo, Eo, n, {
     serialize: !1,
     getValue: () => "",
@@ -1165,15 +1165,15 @@ function ma(e, t) {
     getMaxHeight: () => 620
   });
   X.serialize = !1;
-  let u = { sampleRate: 48e3, frequencies: [], response: [], settings: Pe(), readonly: !0, note: "" }, S = null, L = null, y = !1, b = 12, _ = null, M = [], P = 0, E, G, q = null, k = !1;
+  let u = { sampleRate: 48e3, frequencies: [], response: [], settings: Pe(), readonly: !0, note: "" }, S = null, L = null, b = !1, v = 12, _ = null, M = [], P = 0, E, G, q = null, k = !1;
   const A = /* @__PURE__ */ new Map();
   let R = null;
-  const C = new fa(Pe()), H = () => fe(e, lt), F = () => b, D = () => ca({ ...ae, maxHz: Math.min(2e4, u.sampleRate / 2) }, F());
+  const C = new fa(Pe()), H = () => fe(e, lt), F = () => v, D = () => ca({ ...ae, maxHz: Math.min(2e4, u.sampleRate / 2) }, F());
   function z(p, { record: w = !0 } = {}) {
-    const h = H();
-    if (!h) return;
+    const m = H();
+    if (!m) return;
     const $ = Ne(p);
-    h.value = $, h.callback?.($), w && C.push(p), u = { ...u, settings: p }, Z(), Y(0);
+    m.value = $, m.callback?.($), w && C.push(p), u = { ...u, settings: p }, Z(), Y(0);
   }
   async function Y(p = 120) {
     clearTimeout(E), E = setTimeout(async () => {
@@ -1194,15 +1194,15 @@ function ma(e, t) {
         } : u = { ...u, readonly: !0 }, Z();
         return;
       }
-      const h = ra(H()?.value);
-      if (!h) {
+      const m = ra(H()?.value);
+      if (!m) {
         u = { ...u, readonly: !0, note: "the bands are not valid JSON" }, Z();
         return;
       }
-      Ne(h) !== Ne(C.current) && C.reset(h);
+      Ne(m) !== Ne(C.current) && C.reset(m);
       const $ = ++P;
       try {
-        const I = await no(t, h, u.sampleRate);
+        const I = await no(t, m, u.sampleRate);
         if ($ !== P) return;
         u = {
           ...u,
@@ -1228,47 +1228,47 @@ function ma(e, t) {
     return p && ha(nt(p), u.settings) ? _ : "";
   }
   function Z() {
-    g.replaceChildren(), A.clear(), R = null;
+    h.replaceChildren(), A.clear(), R = null;
     const p = D();
-    for (const h of [-p.db, -p.db / 2, 0, p.db / 2, p.db])
-      g.append(
-        de("line", { x1: 0, x2: p.width, y1: be(p, h), y2: be(p, h), class: h ? "grid" : "grid zero" })
+    for (const m of [-p.db, -p.db / 2, 0, p.db / 2, p.db])
+      h.append(
+        de("line", { x1: 0, x2: p.width, y1: be(p, m), y2: be(p, m), class: m ? "grid" : "grid zero" })
       );
-    for (const h of [100, 1e3, 1e4])
-      g.append(de("line", { x1: Me(p, h), x2: Me(p, h), y1: 0, y2: p.height, class: "grid" }));
-    u.beforeDb?.length === u.frequencies.length && g.append(de("path", { d: Mo(p, u.frequencies, u.beforeDb), class: "spectrum before" })), u.afterDb?.length === u.frequencies.length && g.append(de("path", { d: Mo(p, u.frequencies, u.afterDb), class: "spectrum after" })), y ? g.append(de("line", { x1: 0, x2: p.width, y1: be(p, 0), y2: be(p, 0), class: "curve flat" })) : u.frequencies.length && (R = de("path", { d: So(p, u.frequencies, u.response), class: "curve" }), g.append(R)), !u.readonly && !y && u.settings.bands.forEach((h, $) => {
-      const I = ut[$ % ut.length], W = Oe.includes(h.type) ? h.gain_db : 0, T = de("circle", {
-        cx: Me(p, h.frequency_hz),
+    for (const m of [100, 1e3, 1e4])
+      h.append(de("line", { x1: Me(p, m), x2: Me(p, m), y1: 0, y2: p.height, class: "grid" }));
+    u.beforeDb?.length === u.frequencies.length && h.append(de("path", { d: Mo(p, u.frequencies, u.beforeDb), class: "spectrum before" })), u.afterDb?.length === u.frequencies.length && h.append(de("path", { d: Mo(p, u.frequencies, u.afterDb), class: "spectrum after" })), b ? h.append(de("line", { x1: 0, x2: p.width, y1: be(p, 0), y2: be(p, 0), class: "curve flat" })) : u.frequencies.length && (R = de("path", { d: So(p, u.frequencies, u.response), class: "curve" }), h.append(R)), !u.readonly && !b && u.settings.bands.forEach((m, $) => {
+      const I = ut[$ % ut.length], W = Oe.includes(m.type) ? m.gain_db : 0, T = de("circle", {
+        cx: Me(p, m.frequency_hz),
         cy: be(p, W),
-        r: h.id === L ? 9 : 7,
-        class: h.id === L ? "handle selected" : "handle",
+        r: m.id === L ? 9 : 7,
+        class: m.id === L ? "handle selected" : "handle",
         style: `stroke: ${I}`,
         tabindex: 0,
-        "data-band": h.id
+        "data-band": m.id
       });
-      T.setAttribute("aria-label", `Band ${$ + 1}: ${je(h)}`), h.enabled || T.classList.add("disabled"), T.append(de("title", {})), T.lastChild.textContent = `Band ${$ + 1}: ${je(h)}`, T.addEventListener("pointerdown", (U) => Ci(U, h.id)), T.addEventListener("dblclick", (U) => {
-        U.stopPropagation(), z(_o(u.settings, h.id));
-      }), T.addEventListener("focus", () => Xt(h.id)), T.addEventListener("keydown", (U) => Jn(U, h.id)), T.addEventListener("wheel", (U) => {
+      T.setAttribute("aria-label", `Band ${$ + 1}: ${je(m)}`), m.enabled || T.classList.add("disabled"), T.append(de("title", {})), T.lastChild.textContent = `Band ${$ + 1}: ${je(m)}`, T.addEventListener("pointerdown", (U) => Ci(U, m.id)), T.addEventListener("dblclick", (U) => {
+        U.stopPropagation(), z(_o(u.settings, m.id));
+      }), T.addEventListener("focus", () => Xt(m.id)), T.addEventListener("keydown", (U) => Jn(U, m.id)), T.addEventListener("wheel", (U) => {
         U.preventDefault();
         const Se = U.deltaY < 0 ? 1.15 : 1 / 1.15;
-        z(cn(u.settings, h.id, Se));
+        z(cn(u.settings, m.id, Se));
       }), T.addEventListener("contextmenu", (U) => {
-        U.preventDefault(), z(ln(u.settings, h.id));
-      }), g.append(T), A.set(h.id, T);
+        U.preventDefault(), z(ln(u.settings, m.id));
+      }), h.append(T), A.set(m.id, T);
     }), ot(), Te(), Yt();
-    const w = u.settings.bands.find((h) => h.id === L);
-    f.textContent = u.note || (y ? "compare: the curve is off (the node still applies it)" : w ? je(w) : u.readonly ? `${u.settings.bands.length} band(s)` : `drag a handle, Shift = fine, wheel = Q, double-click = add · ${u.settings.bands.length}/${kt}`), s.disabled = u.readonly, r.disabled = !C.canUndo, a.disabled = !C.canRedo, c.disabled = u.readonly || !u.settings.bands.length, k && (k = !1, L && A.get(L)?.focus({ preventScroll: !0 })), i.value = String(b), s.value = He(), l.classList.toggle("active", y), d.classList.toggle("active", Kt()), e.setDirtyCanvas?.(!0, !0);
+    const w = u.settings.bands.find((m) => m.id === L);
+    f.textContent = u.note || (b ? "compare: the curve is off (the node still applies it)" : w ? je(w) : u.readonly ? `${u.settings.bands.length} band(s)` : `drag a handle, Shift = fine, wheel = Q, double-click = add · ${u.settings.bands.length}/${kt}`), s.disabled = u.readonly, r.disabled = !C.canUndo, a.disabled = !C.canRedo, c.disabled = u.readonly || !u.settings.bands.length, k && (k = !1, L && A.get(L)?.focus({ preventScroll: !0 })), i.value = String(v), s.value = He(), l.classList.toggle("active", b), d.classList.toggle("active", Kt()), e.setDirtyCanvas?.(!0, !0);
   }
   function ot() {
-    if (v.replaceChildren(), u.readonly && !u.settings.bands.length) {
-      v.append(Q("span", "plenio-eq-hint", u.note || "no bands"));
+    if (y.replaceChildren(), u.readonly && !u.settings.bands.length) {
+      y.append(Q("span", "plenio-eq-hint", u.note || "no bands"));
       return;
     }
     u.settings.bands.forEach((p, w) => {
-      const h = Q("button", "plenio-eq-chip", da(p, w));
-      h.style.borderLeftColor = ut[w % ut.length], h.classList.toggle("selected", p.id === L), h.classList.toggle("disabled", !p.enabled), h.setAttribute("aria-label", `Edit band ${w + 1}`), h.title = `Band ${w + 1}: ${je(p)} - click to open its fields`, h.addEventListener("click", ($) => {
+      const m = Q("button", "plenio-eq-chip", da(p, w));
+      m.style.borderLeftColor = ut[w % ut.length], m.classList.toggle("selected", p.id === L), m.classList.toggle("disabled", !p.enabled), m.setAttribute("aria-label", `Edit band ${w + 1}`), m.title = `Band ${w + 1}: ${je(p)} - click to open its fields`, m.addEventListener("click", ($) => {
         $.stopPropagation(), L = L === p.id ? null : p.id, Z();
-      }), v.append(h);
+      }), y.append(m);
     });
   }
   function Te() {
@@ -1281,10 +1281,10 @@ function ma(e, t) {
     x.style.display = "";
     const w = Q("span", "name", `Band ${u.settings.bands.indexOf(p) + 1}`);
     w.title = "The selected band";
-    const h = Q("select");
-    h.setAttribute("aria-label", "Band type"), h.title = "Band type: bell and shelves change the gain, the cuts and the notch do not";
-    for (const [T, U] of Object.entries(Ns)) h.append(new Option(U, T));
-    h.value = p.type, h.addEventListener("change", () => z(St(u.settings, p.id, { type: h.value })));
+    const m = Q("select");
+    m.setAttribute("aria-label", "Band type"), m.title = "Band type: bell and shelves change the gain, the cuts and the notch do not";
+    for (const [T, U] of Object.entries(Ns)) m.append(new Option(U, T));
+    m.value = p.type, m.addEventListener("change", () => z(St(u.settings, p.id, { type: m.value })));
     const $ = Q("input");
     $.type = "checkbox", $.checked = p.enabled, $.setAttribute("aria-label", "Band enabled"), $.title = "Band enabled: off keeps the band in the list but out of the response", $.addEventListener("change", () => z(St(u.settings, p.id, { enabled: $.checked })));
     const I = [
@@ -1297,7 +1297,7 @@ function ma(e, t) {
       ["dB", `${p.gain_db}`, 60, (T) => Jt(p.id, "gain_db", un(T))],
       ["Q", `${p.q}`, 60, (T) => Jt(p.id, "q", un(T))]
     ];
-    N.append(w, h, $);
+    N.append(w, m, $);
     for (const [T, U, Se, st] of I) {
       const te = Q("input", "number");
       te.value = U, te.style.width = `${Se}px`, te.setAttribute("aria-label", `Band ${T}`), te.title = T === "Hz" ? "Frequency of the band in Hz (the centre of a bell, the corner of a shelf)" : T === "dB" ? "Gain in dB (bell and shelves; the cuts and the notch have none)" : "Q: how narrow the band is - higher Q, smaller range";
@@ -1314,13 +1314,13 @@ function ma(e, t) {
     }), N.append(W);
   }
   function Yt() {
-    m.replaceChildren();
+    g.replaceChildren();
     const p = String(fe(e, "mode")?.value ?? "flat");
     if (p === "manual" || p === "flat") {
-      m.style.display = "none";
+      g.style.display = "none";
       return;
     }
-    m.style.display = "", m.append(
+    g.style.display = "", g.append(
       Q(
         "span",
         "plenio-eq-hint",
@@ -1328,8 +1328,8 @@ function ma(e, t) {
       )
     );
     const w = _e("", "Edit these bands", "Copy the proposal into manual bands and edit it");
-    w.disabled = !u.settings.bands.length, w.addEventListener("click", (h) => {
-      h.stopPropagation();
+    w.disabled = !u.settings.bands.length, w.addEventListener("click", (m) => {
+      m.stopPropagation();
       const $ = fe(e, "mode");
       if (!$) return;
       $.value = "manual", $.callback?.("manual");
@@ -1339,7 +1339,7 @@ function ma(e, t) {
         I.value = W, I.callback?.(W);
       }
       C.reset(u.settings), Zt(), Y(0);
-    }), m.append(w);
+    }), g.append(w);
   }
   function Xt(p) {
     L = p, k = !0, Z();
@@ -1349,22 +1349,22 @@ function ma(e, t) {
   }
   function Fe() {
     const p = D();
-    u.settings.bands.forEach((h) => {
-      const $ = A.get(h.id);
+    u.settings.bands.forEach((m) => {
+      const $ = A.get(m.id);
       if (!$) return;
-      const I = Oe.includes(h.type) ? h.gain_db : 0;
-      $.setAttribute("cx", String(Me(p, h.frequency_hz))), $.setAttribute("cy", String(be(p, I))), $.classList.toggle("selected", h.id === L), $.setAttribute("r", h.id === L ? "9" : "7");
+      const I = Oe.includes(m.type) ? m.gain_db : 0;
+      $.setAttribute("cx", String(Me(p, m.frequency_hz))), $.setAttribute("cy", String(be(p, I))), $.classList.toggle("selected", m.id === L), $.setAttribute("r", m.id === L ? "9" : "7");
     }), R && u.frequencies.length && R.setAttribute("d", So(p, u.frequencies, u.response));
-    const w = u.settings.bands.find((h) => h.id === L);
+    const w = u.settings.bands.find((m) => m.id === L);
     w && (f.textContent = je(w));
   }
   function Pi() {
     clearTimeout(G), G = setTimeout(async () => {
       const p = u.settings, w = ++P;
       try {
-        const h = await no(t, p, u.sampleRate);
+        const m = await no(t, p, u.sampleRate);
         if (w !== P) return;
-        u = { ...u, frequencies: h.frequency_hz, response: h.response_db }, Fe();
+        u = { ...u, frequencies: m.frequency_hz, response: m.response_db }, Fe();
       } catch {
       }
     }, 60);
@@ -1376,23 +1376,23 @@ function ma(e, t) {
     const w = fe(e, lt);
     w && (w.plenioHidden = !p, p ? delete w.computeSize : w.computeSize = () => [0, -4], e.setDirtyCanvas?.(!0, !0));
   }
-  function Jt(p, w, h) {
-    if (h === null) return !1;
+  function Jt(p, w, m) {
+    if (m === null) return !1;
     const $ = u.settings.bands.find((I) => I.id === p);
-    return $ && $[w] === h || z(St(u.settings, p, { [w]: h })), !0;
+    return $ && $[w] === m || z(St(u.settings, p, { [w]: m })), !0;
   }
   function Ci(p, w) {
     p.preventDefault(), p.stopPropagation(), L !== w && me(w);
-    const h = u.settings.bands.find((se) => se.id === w);
-    if (!h) return;
-    q = { hz: h.frequency_hz, db: h.gain_db };
+    const m = u.settings.bands.find((se) => se.id === w);
+    if (!m) return;
+    q = { hz: m.frequency_hz, db: m.gain_db };
     let $ = !1, I = !1;
     const W = p.currentTarget;
     try {
       W?.setPointerCapture?.(p.pointerId);
     } catch {
     }
-    const T = g.getBoundingClientRect(), U = T.width ? T.left : 0, Se = T.height ? T.top : 0, st = T.width || ae.width, te = T.height || ae.height, it = (se, rt) => se >= U - 1 && se <= U + st + 1 && rt >= Se - 1 && rt <= Se + te + 1;
+    const T = h.getBoundingClientRect(), U = T.width ? T.left : 0, Se = T.height ? T.top : 0, st = T.width || ae.width, te = T.height || ae.height, it = (se, rt) => se >= U - 1 && se <= U + st + 1 && rt >= Se - 1 && rt <= Se + te + 1;
     function ue() {
       if (!I) {
         I = !0;
@@ -1416,17 +1416,17 @@ function ma(e, t) {
     window.addEventListener("pointermove", to, ge), window.addEventListener("pointerup", ue, ge), window.addEventListener("pointercancel", ue, ge), window.addEventListener("blur", ue, ge);
   }
   function Jn(p, w) {
-    const h = u.settings.bands.find((T) => T.id === w);
-    if (!h) return;
+    const m = u.settings.bands.find((T) => T.id === w);
+    if (!m) return;
     const $ = p.shiftKey ? 0.1 : 0.5, I = p.shiftKey ? 1.01 : 1.06;
     let W = null;
-    p.key === "ArrowUp" ? W = We(u.settings, w, h.frequency_hz, h.gain_db + $, u.sampleRate) : p.key === "ArrowDown" ? W = We(u.settings, w, h.frequency_hz, h.gain_db - $, u.sampleRate) : p.key === "ArrowRight" ? W = We(u.settings, w, h.frequency_hz * I, h.gain_db, u.sampleRate) : p.key === "ArrowLeft" ? W = We(u.settings, w, h.frequency_hz / I, h.gain_db, u.sampleRate) : p.key === "+" ? W = cn(u.settings, w, 1.15) : p.key === "-" ? W = cn(u.settings, w, 1 / 1.15) : p.key === "0" ? W = _o(u.settings, w) : (p.key === "Delete" || p.key === "Backspace") && (W = ln(u.settings, w)), W && (p.preventDefault(), z(W));
+    p.key === "ArrowUp" ? W = We(u.settings, w, m.frequency_hz, m.gain_db + $, u.sampleRate) : p.key === "ArrowDown" ? W = We(u.settings, w, m.frequency_hz, m.gain_db - $, u.sampleRate) : p.key === "ArrowRight" ? W = We(u.settings, w, m.frequency_hz * I, m.gain_db, u.sampleRate) : p.key === "ArrowLeft" ? W = We(u.settings, w, m.frequency_hz / I, m.gain_db, u.sampleRate) : p.key === "+" ? W = cn(u.settings, w, 1.15) : p.key === "-" ? W = cn(u.settings, w, 1 / 1.15) : p.key === "0" ? W = _o(u.settings, w) : (p.key === "Delete" || p.key === "Backspace") && (W = ln(u.settings, w)), W && (p.preventDefault(), z(W));
   }
-  g.addEventListener("keydown", (p) => {
-    L && p.target === g && Jn(p, L);
-  }), g.addEventListener("dblclick", (p) => {
-    if (u.readonly || y) return;
-    const w = g.getBoundingClientRect(), h = ae.width / (w.width || ae.width), $ = ae.height / (w.height || ae.height), I = (p.clientX - w.left) * h, W = (p.clientY - w.top) * $, T = ua(u.settings, vo(D(), I), xo(D(), W), u.sampleRate);
+  h.addEventListener("keydown", (p) => {
+    L && p.target === h && Jn(p, L);
+  }), h.addEventListener("dblclick", (p) => {
+    if (u.readonly || b) return;
+    const w = h.getBoundingClientRect(), m = ae.width / (w.width || ae.width), $ = ae.height / (w.height || ae.height), I = (p.clientX - w.left) * m, W = (p.clientY - w.top) * $, T = ua(u.settings, vo(D(), I), xo(D(), W), u.sampleRate);
     T ? (L = T.bands[T.bands.length - 1].id, z(T)) : (u = { ...u, note: `the EQ has at most ${kt} bands` }, Z());
   }), s.append(new Option("preset…", "")), dn ??= ji(t).then((p) => p.manual).catch(() => []), dn.then((p) => {
     M = p;
@@ -1437,7 +1437,7 @@ function ma(e, t) {
     p && (_ = p.name, z(nt(p)));
   }), i.addEventListener("change", () => {
     const p = Number(i.value);
-    b = bo.find((w) => w === p) ?? 12, Z();
+    v = bo.find((w) => w === p) ?? 12, Z();
   }), r.addEventListener("click", () => {
     const p = C.undo();
     p && z(p, { record: !1 });
@@ -1447,7 +1447,7 @@ function ma(e, t) {
   }), c.addEventListener("click", () => {
     L = null, z(Pe());
   }), l.addEventListener("click", () => {
-    y = !y, Z();
+    b = !b, Z();
   }), d.addEventListener("click", () => {
     Qt(!Kt()), Z();
   });
@@ -1456,9 +1456,9 @@ function ma(e, t) {
       const w = fe(e, p);
       if (!w || w.plenioWatched) continue;
       w.plenioWatched = !0;
-      const h = w.callback;
+      const m = w.callback;
       w.callback = ($) => {
-        h?.($), setTimeout(() => {
+        m?.($), setTimeout(() => {
           Kt() || Qt(!1), Y();
         });
       };
@@ -1476,18 +1476,18 @@ function ma(e, t) {
   }, 700);
   return {
     showExecuted(p) {
-      const w = p?.plenio_eq, h = w?.[w.length - 1];
-      if (!h) return;
+      const w = p?.plenio_eq, m = w?.[w.length - 1];
+      if (!m) return;
       const $ = String(fe(e, "mode")?.value ?? "flat"), I = $ === "manual";
       S = I || $ === "flat" ? null : $, u = {
-        sampleRate: h.sample_rate,
-        frequencies: h.frequency_hz,
-        response: h.response_db,
-        settings: h.settings,
+        sampleRate: m.sample_rate,
+        frequencies: m.frequency_hz,
+        response: m.response_db,
+        settings: m.settings,
         readonly: !I,
-        note: I ? "" : `applied: ${h.settings.bands.length} band(s)`,
-        beforeDb: h.spectrum_before_db,
-        afterDb: h.spectrum_after_db
+        note: I ? "" : `applied: ${m.settings.bands.length} band(s)`,
+        beforeDb: m.spectrum_before_db,
+        afterDb: m.spectrum_after_db
       }, I ? Y(0) : Z();
     }
   };
@@ -1957,11 +1957,11 @@ function _d(e, t, n) {
     if (!r.source) continue;
     const a = r.realStart + r.realDur, c = Math.max(r.realStart, o), l = Math.min(a, s);
     if (l <= c + ne) continue;
-    let d = r.source[0] + (c - r.realStart) / r.realDur * (r.source[1] - r.source[0]), f = c - o, m = l - c;
-    if (d < 0 && (f -= d, m += d, d = 0, m <= ne))
+    let d = r.source[0] + (c - r.realStart) / r.realDur * (r.source[1] - r.source[0]), f = c - o, g = l - c;
+    if (d < 0 && (f -= d, g += d, d = 0, g <= ne))
       continue;
-    const g = i.at(-1);
-    g && Math.abs(g.at + g.duration - f) < ne && Math.abs(g.offset + g.duration - d) < 0.01 ? g.duration += m : i.push({ at: f, offset: d, duration: m });
+    const h = i.at(-1);
+    h && Math.abs(h.at + h.duration - f) < ne && Math.abs(h.offset + h.duration - d) < 0.01 ? h.duration += g : i.push({ at: f, offset: d, duration: g });
   }
   return i;
 }
@@ -2012,9 +2012,9 @@ function Ed(e, t) {
 }
 function $d(e, t, n, o, s, i) {
   const r = e && t > 0 ? e.duration_s / t : 0, a = e && r > 0 ? Math.max(0, n - e.start_s) : 0, c = r > 0 ? Math.floor(a / r + 1e-6) : 0, l = r > 0 ? (a - c * r) / r * i : 0, d = l > 1e-3 ? 0 : 1, f = Math.max(0, o * t);
-  return Array.from({ length: f }, (m, g) => {
-    const v = d + f - 1 - g, x = ((c - v) % t + t) % t === 0;
-    return { at: Math.max(0, s - l - v * i), duration: Ws, midi: x ? 96 : 89, part: "click" };
+  return Array.from({ length: f }, (g, h) => {
+    const y = d + f - 1 - h, x = ((c - y) % t + t) % t === 0;
+    return { at: Math.max(0, s - l - y * i), duration: Ws, midi: x ? 96 : 89, part: "click" };
   });
 }
 function Ad(e, t) {
@@ -2174,8 +2174,8 @@ const Et = (e, t) => Math.min(t * 2.5, Math.max(t * 0.3, t * 2 ** ((60 - e) / 24
       c.gain.setValueAtTime(l, o), c.gain.setTargetAtTime(n * 0.25, o, Et(i, 0.25)), a.connect(c).connect(r.frequency);
       const d = ce(e, "highpass", 25, 0.7);
       d.connect(t);
-      const f = B(e, "sine", n * 4), m = e.createGain();
-      return m.gain.setValueAtTime(0.18 * s, o), m.gain.setTargetAtTime(0, o, 0.06), f.connect(m).connect(d), r.connect(d), [r, a, f];
+      const f = B(e, "sine", n * 4), g = e.createGain();
+      return g.gain.setValueAtTime(0.18 * s, o), g.gain.setTargetAtTime(0, o, 0.06), f.connect(g).connect(d), r.connect(d), [r, a, f];
     }
   },
   strings: {
@@ -2248,8 +2248,8 @@ const Et = (e, t) => Math.min(t * 2.5, Math.max(t * 0.3, t * 2 ** ((60 - e) / 24
         [1150, 8, 0.55],
         [2900, 12, 0.18]
       ]) {
-        const f = ce(e, "bandpass", c, l), m = we(e, d);
-        i.connect(f).connect(m).connect(t);
+        const f = ce(e, "bandpass", c, l), g = we(e, d);
+        i.connect(f).connect(g).connect(t);
       }
       const r = we(e, 0.15);
       i.connect(r).connect(t);
@@ -2316,28 +2316,28 @@ function Do(e, t) {
 function Pd(e, t, n, o, s, { velocity: i = 0.8, level: r = 1 } = {}) {
   const a = Bo[n] ?? Bo.plain, c = fc(o), l = a.sustain === 0 ? Et(o, a.decay) : a.decay, d = r * mc[n] * (0.55 + 0.45 * Math.max(0, Math.min(1, i))), f = e.createGain();
   f.gain.setValueAtTime(0, s), f.gain.linearRampToValueAtTime(d, s + a.attack), f.gain.setTargetAtTime(d * a.sustain, s + a.attack, l), f.connect(t);
-  const m = a.build(e, f, c, s, i, o);
-  for (const N of m) N.start(s);
-  let g = !1, v = !1;
+  const g = a.build(e, f, c, s, i, o);
+  for (const N of g) N.start(s);
+  let h = !1, y = !1;
   const x = (N) => {
-    for (const X of m)
+    for (const X of g)
       try {
         X.stop(N);
       } catch {
       }
   };
-  return m[0].onended = () => {
-    v = !0, f.disconnect();
+  return g[0].onended = () => {
+    y = !0, f.disconnect();
   }, a.sustain === 0 && x(s + a.attack + l * 7), {
     release(N) {
-      if (g || v) return;
-      g = !0;
+      if (h || y) return;
+      h = !0;
       const X = Math.max(N, s + a.attack);
       f.gain.setTargetAtTime(0, X, a.release), x(X + a.release * 7);
     },
     stop() {
-      if (v) return;
-      v = !0, g = !0;
+      if (y) return;
+      y = !0, h = !0;
       const N = e.currentTime;
       try {
         f.gain.cancelScheduledValues(N), f.gain.setValueAtTime(0, N);
@@ -2397,14 +2397,14 @@ function Ys(e, t, n) {
 function vc(e, t, n, o, s) {
   const i = Vs(e, t), [r, a] = o, c = new Map((i?.lines ?? []).map((f) => [f.line, f])), l = [];
   let d = i ? Math.max(i.start, r) : r;
-  return n.forEach((f, m) => {
-    const g = c.get(m);
-    if (g && Vt(g)) {
-      const v = Math.min(Math.max(g.start, r), a - 1), x = Math.min(Math.max(g.end, v + 1), a);
-      l.push({ id: String(m), text: f, start: v, end: x }), d = x;
+  return n.forEach((f, g) => {
+    const h = c.get(g);
+    if (h && Vt(h)) {
+      const y = Math.min(Math.max(h.start, r), a - 1), x = Math.min(Math.max(h.end, y + 1), a);
+      l.push({ id: String(g), text: f, start: y, end: x }), d = x;
     } else {
-      const v = Math.min(Math.max(d, r), a);
-      l.push({ id: String(m), text: f, start: v, end: v });
+      const y = Math.min(Math.max(d, r), a);
+      l.push({ id: String(g), text: f, start: y, end: y });
     }
   }), l;
 }
@@ -2436,8 +2436,8 @@ function Sc(e, t, n, o = 1) {
   if (!r.length) return c;
   const l = (u) => {
     let S = 0, L = n;
-    for (const y of a)
-      y.block < u ? S = Math.max(S, y.end) : y.block > u && (L = Math.min(L, y.start));
+    for (const b of a)
+      b.block < u ? S = Math.max(S, b.end) : b.block > u && (L = Math.min(L, b.start));
     return [S, Math.max(S, L)];
   };
   if (t.kind !== "move") {
@@ -2446,11 +2446,11 @@ function Sc(e, t, n, o = 1) {
       const P = a.filter((k) => k.start >= u.start).sort((k, A) => k.start - A.start)[0], E = Math.min(L, P ? P.start : n), G = u.end + t.delta, q = Math.max(u.start + 1, Math.min(G, E));
       return { moves: [{ key: u.key, start: u.start, end: q }], free: q === G, stoppedAt: G > E && P && P.start === E ? P : null };
     }
-    const y = a.filter((P) => P.end <= u.end).sort((P, E) => E.end - P.end)[0], b = Math.max(S, y ? y.end : 0), _ = u.start + t.delta, M = Math.min(u.end - 1, Math.max(_, b));
+    const b = a.filter((P) => P.end <= u.end).sort((P, E) => E.end - P.end)[0], v = Math.max(S, b ? b.end : 0), _ = u.start + t.delta, M = Math.min(u.end - 1, Math.max(_, v));
     return {
       moves: [{ key: u.key, start: M, end: u.end }],
       free: M === _,
-      stoppedAt: _ < b && y && y.end === b ? y : null
+      stoppedAt: _ < v && b && b.end === v ? b : null
     };
   }
   let d = -1 / 0, f = 1 / 0;
@@ -2458,15 +2458,15 @@ function Sc(e, t, n, o = 1) {
     const [S, L] = l(u.block);
     d = Math.max(d, S - u.start), f = Math.min(f, L - u.end);
   }
-  const m = a.flatMap((u) => r.map((S) => ({ other: u, from: u.start - S.end, to: u.end - S.start }))), g = (u) => u >= d && u <= f && !m.some((S) => u > S.from && u < S.to), v = t.delta, x = [v, 0, d, f, ...m.flatMap((u) => [u.from, u.to])].filter((u) => Number.isFinite(u) && g(u));
+  const g = a.flatMap((u) => r.map((S) => ({ other: u, from: u.start - S.end, to: u.end - S.start }))), h = (u) => u >= d && u <= f && !g.some((S) => u > S.from && u < S.to), y = t.delta, x = [y, 0, d, f, ...g.flatMap((u) => [u.from, u.to])].filter((u) => Number.isFinite(u) && h(u));
   if (!x.length) return { moves: [], free: !1, stoppedAt: null };
   const N = x.reduce((u, S) => {
-    const L = Math.abs(S - v) - Math.abs(u - v);
+    const L = Math.abs(S - y) - Math.abs(u - y);
     return L < 0 || L === 0 && Math.abs(S) < Math.abs(u) ? S : u;
-  }), X = N === v ? null : m.find((u) => v > u.from && v < u.to)?.other ?? null;
+  }), X = N === y ? null : g.find((u) => y > u.from && y < u.to)?.other ?? null;
   return {
     moves: N ? r.map((u) => ({ key: u.key, start: u.start + N, end: u.end + N })) : [],
-    free: N === v,
+    free: N === y,
     stoppedAt: X
   };
 }
@@ -2482,16 +2482,16 @@ function _c(e, t, n, o, s = 4 * Math.max(1, n)) {
   let d = Math.max(a[0], Math.floor(t / l) * l);
   const f = i.phrases.find(([x, N]) => t >= x && t < N);
   f && !r.some((x) => x.start < f[1] && x.end > f[0]) && (d = Math.max(a[0], f[0]));
-  const m = i.phrases.find(([x, N]) => N > d && x <= d) ?? i.phrases.find(([x]) => x > d), g = Math.min(m ? m[1] : d + Math.max(1, s), a[1], c, o);
-  if (g <= d) return null;
-  const v = i.lines.length ? Math.max(...i.lines.map((x) => x.line)) + 1 : 0;
-  return { block: i.block, line: v, start: d, end: g };
+  const g = i.phrases.find(([x, N]) => N > d && x <= d) ?? i.phrases.find(([x]) => x > d), h = Math.min(g ? g[1] : d + Math.max(1, s), a[1], c, o);
+  if (h <= d) return null;
+  const y = i.lines.length ? Math.max(...i.lines.map((x) => x.line)) + 1 : 0;
+  return { block: i.block, line: y, start: d, end: h };
 }
 function Mc(e, t, n, o = !1) {
   const s = e.filter((l) => l.length >= 4 && !n.has(l[2])), i = new Set(s.map((l) => ze(l[2], l[3]))), r = o || e.some((l) => l.length === 2) ? t.parts.flatMap(
     (l) => l.lines.filter((d) => (o ? Vt(d) : d.pinned) && d.end > d.start && !n.has(d.block) && !i.has(ze(d.block, d.line))).map((d) => [d.start, d.end, d.block, d.line])
   ) : [], a = new Map(e.filter((l) => l.length > 4).map((l) => [`${l[0]}:${l[1]}:${l[2]}`, l.slice(4)])), c = [...n].flatMap(
-    ([l, d]) => d.map((f, m) => [f.start, f.end, l, m, ...a.get(`${f.start}:${f.end}:${l}`) ?? []])
+    ([l, d]) => d.map((f, g) => [f.start, f.end, l, g, ...a.get(`${f.start}:${f.end}:${l}`) ?? []])
   );
   return Gt([...s, ...r, ...c]);
 }
@@ -2501,8 +2501,8 @@ function Ec(e, t) {
     const [s, i] = o;
     for (const [r, a, c] of t) {
       if (s < r || s >= a) continue;
-      const l = c - r, d = o.slice(4), f = d.every((g) => g >= r && g < a) ? d.map((g) => g + l) : [], m = o.length >= 4 ? [s + l, Math.min(i, a) + l, o[2], o[3], ...f] : [s + l, Math.min(i, a) + l];
-      n.push(m);
+      const l = c - r, d = o.slice(4), f = d.every((h) => h >= r && h < a) ? d.map((h) => h + l) : [], g = o.length >= 4 ? [s + l, Math.min(i, a) + l, o[2], o[3], ...f] : [s + l, Math.min(i, a) + l];
+      n.push(g);
     }
   }
   return Gt(n);
@@ -2633,20 +2633,20 @@ function Bd(e, t, n, o, s, i, r = 0, a = 0) {
   if (s.sourceTop !== null && l >= s.sourceTop && l < s.top) return { area: "source", unit: c };
   if (l >= qt && l < s.top) return { area: "lyrics", unit: c };
   if (l < qt) {
-    for (let m = o.length - 1; m >= 0; m--) {
-      const g = o[m], v = Kn(g.onset, s);
-      if (e >= v && e <= v + Ks(g, o[m + 1], s)) return { area: "chord", chord: g };
+    for (let g = o.length - 1; g >= 0; g--) {
+      const h = o[g], y = Kn(h.onset, s);
+      if (e >= y && e <= y + Ks(h, o[g + 1], s)) return { area: "chord", chord: h };
     }
     return { area: "lane", unit: c };
   }
   if (e - a < et) return { area: "keys", pitch: zo(t, s) };
-  const d = n.filter((m) => {
-    const g = Nn(m, s);
-    return e >= g.x && e <= g.x + g.width && t >= g.y - 0.5 && t <= g.y + g.height + 0.5;
-  }), f = d.find((m) => m.track === i) ?? d[0];
+  const d = n.filter((g) => {
+    const h = Nn(g, s);
+    return e >= h.x && e <= h.x + h.width && t >= h.y - 0.5 && t <= h.y + h.height + 0.5;
+  }), f = d.find((g) => g.track === i) ?? d[0];
   if (f) {
-    const m = Nn(f, s), g = e >= m.x + m.width - Math.min(Nc, m.width / 3) ? "end" : "body";
-    return { area: "note", note: f, edge: g };
+    const g = Nn(f, s), h = e >= g.x + g.width - Math.min(Nc, g.width / 3) ? "end" : "body";
+    return { area: "note", note: f, edge: h };
   }
   return { area: "grid", unit: c, pitch: zo(t, s) };
 }
@@ -2654,7 +2654,7 @@ function Qs(e, t, n) {
   return e.y0 < (e.from?.scrollTop ?? n) + t || e.y1 < n + t;
 }
 function Uc(e, t, n = 0, o = 0) {
-  const s = e.from?.scrollTop ?? n, i = e.from?.scrollLeft ?? o, r = (m, g) => Math.max(g + et, Math.min(t.width, m)), a = (m, g) => Math.max(g + t.top, Math.min(t.height, m)), c = [r(e.x0, i), r(e.x1, o)], l = [a(e.y0, s), a(e.y1, n)], d = Math.min(...c), f = Math.min(...l);
+  const s = e.from?.scrollTop ?? n, i = e.from?.scrollLeft ?? o, r = (g, h) => Math.max(h + et, Math.min(t.width, g)), a = (g, h) => Math.max(h + t.top, Math.min(t.height, g)), c = [r(e.x0, i), r(e.x1, o)], l = [a(e.y0, s), a(e.y1, n)], d = Math.min(...c), f = Math.min(...l);
   return { x: d, y: f, width: Math.max(...c) - d, height: Math.max(...l) - f };
 }
 function Dd(e, t = 0, n = qt) {
@@ -2692,7 +2692,7 @@ const Ve = (e, t, n) => Math.max(t, Math.min(n, e));
 function Vd(e, t, n, o, s) {
   switch (e.kind) {
     case "move": {
-      const i = e.anchor.onset + (t - e.fromUnit), r = Math.min(...e.notes.map((m) => m.onset)), a = Math.max(...e.notes.map((m) => m.onset + m.duration)), c = Ve(pt(i, o.snap) - e.anchor.onset, -r, o.total - a), l = Math.min(...e.notes.map((m) => m.pitch)), d = Math.max(...e.notes.map((m) => m.pitch)), f = Ve(n - e.fromPitch, -l, 127 - d);
+      const i = e.anchor.onset + (t - e.fromUnit), r = Math.min(...e.notes.map((g) => g.onset)), a = Math.max(...e.notes.map((g) => g.onset + g.duration)), c = Ve(pt(i, o.snap) - e.anchor.onset, -r, o.total - a), l = Math.min(...e.notes.map((g) => g.pitch)), d = Math.max(...e.notes.map((g) => g.pitch)), f = Ve(n - e.fromPitch, -l, 127 - d);
       return { ...e, delta: c, semitones: f, copy: s.alt };
     }
     case "resize": {
@@ -2771,10 +2771,10 @@ function Kd(e, t, n, o, s, i) {
       if (!n.length) return;
       const a = e === "ArrowRight" ? 1 : -1;
       if (t.alt) {
-        const m = n[0], g = m.duration + a * s.snap;
-        return g < 1 || m.onset + g > s.total ? null : { op: "resize_note", id: m.id, duration: g, mode: i };
+        const g = n[0], h = g.duration + a * s.snap;
+        return h < 1 || g.onset + h > s.total ? null : { op: "resize_note", id: g.id, duration: h, mode: i };
       }
-      const c = t.shift ? s.drawLength : s.snap, l = Math.min(...n.map((m) => m.onset)), d = Math.max(...n.map((m) => m.onset + m.duration)), f = Ve(a * c, -l, s.total - d);
+      const c = t.shift ? s.drawLength : s.snap, l = Math.min(...n.map((g) => g.onset)), d = Math.max(...n.map((g) => g.onset + g.duration)), f = Ve(a * c, -l, s.total - d);
       return f ? { op: "move_notes", ids: r, delta: f } : null;
     }
     case "Delete":
@@ -3449,7 +3449,7 @@ function Pl(e) {
     type: "custom",
     iconBadge: () => e.lacksFiles() ? "•" : null,
     render: (a) => {
-      import("./mount-8y9RGtbO.mjs").then(({ mountSetup: c }) => {
+      import("./mount-DYLK8cos.mjs").then(({ mountSetup: c }) => {
         t = c(a, s, n);
       });
     },
@@ -3623,7 +3623,7 @@ function Kl(e) {
 }
 const Ql = (e, t, n) => {
   let o = typeof n?.[1]?.default == "string" ? n[1].default : "";
-  Yl(() => import("./open-VLRoVyDs.mjs"));
+  Yl(() => import("./open-B3muS-j1.mjs"));
   const s = document.createElement("div");
   s.className = "plenio-sheet-state";
   const i = document.createElement("div");
@@ -3643,15 +3643,15 @@ const Ql = (e, t, n) => {
     d();
     const u = Le(String(e.id)), S = Cn(e);
     i.textContent = Rr($e(o)) + (u && S !== "approved" ? ` · ${u.status}` : ""), a.textContent = Qa(S), a.dataset.state = S ?? "";
-    const L = c ? null : e.widgets?.find((y) => y.name === "review");
+    const L = c ? null : e.widgets?.find((b) => b.name === "review");
     if (L) {
       c = !0;
-      const y = L.callback;
-      L.callback = (b) => {
-        y?.(b), f();
+      const b = L.callback;
+      L.callback = (v) => {
+        b?.(v), f();
       };
     }
-  }, m = e.addDOMWidget(t, vi, s, {
+  }, g = e.addDOMWidget(t, vi, s, {
     getValue: () => o,
     setValue: (u) => {
       o = typeof u == "string" ? u : "", f();
@@ -3662,14 +3662,14 @@ const Ql = (e, t, n) => {
     getMaxHeight: () => Ko
   });
   r.addEventListener("click", (u) => {
-    u.stopPropagation(), g().catch((S) => {
+    u.stopPropagation(), h().catch((S) => {
       console.error("Plenio: the Song Sheet editor could not open", S), i.textContent = `The editor could not open: ${S instanceof Error ? S.message : String(S)}`;
     });
   });
-  async function g() {
+  async function h() {
     const u = $e(o);
     u === null && (i.textContent = "The stored state is unreadable; it will be replaced when you apply.");
-    const S = Le(String(e.id)), y = (e.inputs ?? []).filter((Y) => Y.link != null).map((Y) => Y.name), b = u ?? { schema: "plenio.sheet_state/1", docs: {} }, _ = S?.owned ?? $s(y, b), M = String(e.widgets?.find((Y) => Y.name === "review")?.value ?? "continue"), P = M === "as the brief says" ? S?.review ?? "continue" : M, E = () => Gn(import.meta.url, Vn), { openSheetDialog: G } = await Ce(() => import("./open-VLRoVyDs.mjs"), E), { parseGuide: q, serializeGuide: k } = await Ce(() => import("./tracks-ClAVjvds.mjs"), E), { parseShift: A, parseSpans: R } = await Ce(() => Promise.resolve().then(() => Tc), E), { parseBarSources: C } = await Ce(() => import("./barSources-Cq3VGvmq.mjs"), E);
+    const S = Le(String(e.id)), b = (e.inputs ?? []).filter((Y) => Y.link != null).map((Y) => Y.name), v = u ?? { schema: "plenio.sheet_state/1", docs: {} }, _ = S?.owned ?? $s(b, v), M = String(e.widgets?.find((Y) => Y.name === "review")?.value ?? "continue"), P = M === "as the brief says" ? S?.review ?? "continue" : M, E = () => Gn(import.meta.url, Vn), { openSheetDialog: G } = await Ce(() => import("./open-B3muS-j1.mjs"), E), { parseGuide: q, serializeGuide: k } = await Ce(() => import("./tracks-ClAVjvds.mjs"), E), { parseShift: A, parseSpans: R } = await Ce(() => Promise.resolve().then(() => Tc), E), { parseBarSources: C } = await Ce(() => import("./barSources-Cq3VGvmq.mjs"), E);
     if (!Tt) throw new Error("Plenio: API not initialised");
     let H = null;
     try {
@@ -3686,7 +3686,7 @@ const Ql = (e, t, n) => {
     const D = Tt, z = F?.owner ?? e;
     G({
       title: e.title || "Song Sheet",
-      state: b,
+      state: v,
       payload: S,
       asrNote: qa(S?.docs.lyrics?.upstream_sha256),
       owned: _.length ? _ : [...Ze],
@@ -3704,17 +3704,17 @@ const Ql = (e, t, n) => {
       lyricsTarget: H?.target ?? null,
       scoreTarget: F?.target ?? null,
       onApply: (Y, nt, He, Z, ot, Te) => {
-        const Yt = String(m.value ?? ""), Xt = Pn(e);
-        if (m.value = Xe(Y), e.properties = {
+        const Yt = String(g.value ?? ""), Xt = Pn(e);
+        if (g.value = Xe(Y), e.properties = {
           ...e.properties ?? {},
           plenio_guide: k(nt),
           plenio_lyric_spans: (Te?.lyricSpans ?? []).map((me) => [...me]),
           plenio_source_shift: Te?.sourceShift ?? 0
-        }, Te?.barSources && !F?.target.blocked && (z.properties = { ...z.properties ?? {}, plenio_bar_sources: Te.barSources }), ot ? Ie(e, "approved") : String(m.value) !== Yt && v(e), He !== null && H && !H.target.blocked && (Fl(H.owner, He, Le(String(H.owner.id))), v(H.owner)), Z && F && !F.target.blocked) {
+        }, Te?.barSources && !F?.target.blocked && (z.properties = { ...z.properties ?? {}, plenio_bar_sources: Te.barSources }), ot ? Ie(e, "approved") : String(g.value) !== Yt && y(e), He !== null && H && !H.target.blocked && (Fl(H.owner, He, Le(String(H.owner.id))), y(H.owner)), Z && F && !F.target.blocked) {
           const me = F.owner;
           Gl(me, Z.text, Le(String(me.id)), Z.approved ? { fetcher: D } : null).then(
             (Fe) => {
-              Fe?.review?.approved_fingerprint ? Ie(me, "approved") : v(me);
+              Fe?.review?.approved_fingerprint ? Ie(me, "approved") : y(me);
             }
           );
         }
@@ -3722,7 +3722,7 @@ const Ql = (e, t, n) => {
       }
     });
   }
-  function v(u) {
+  function y(u) {
     Pn(u) === "approved" && Ie(u, null);
   }
   const x = [
@@ -3740,7 +3740,7 @@ const Ql = (e, t, n) => {
   return e.onRemoved = function() {
     for (const u of x) u();
     X?.call(this);
-  }, f(), { widget: m };
+  }, f(), { widget: g };
 }, ki = "PLENIO_FINISH_SWITCH", Jl = "plenio_switch", Qo = 148, On = 0, Zl = 4, vn = [
   {
     id: "hq",
@@ -3785,23 +3785,23 @@ const tu = (e, t, n) => {
   const s = e, i = document.createElement("div");
   i.className = "plenio-switches";
   const r = /* @__PURE__ */ new Map();
-  for (const g of vn) {
-    const v = document.createElement("button");
-    v.type = "button", v.className = "plenio-switch", v.dataset.switch = g.id, v.innerHTML = `<span class="icon">${g.icon}</span><span class="text"><span class="name"></span><span class="what"></span></span><span class="pill"></span>`, v.addEventListener("click", (x) => {
-      x.stopPropagation(), g.id === "hq" ? (o = !o, l.value = o, l.callback?.(o)) : _i(s.graph, !mt(s.graph)), c();
-    }), r.set(g.id, v), i.append(v);
+  for (const h of vn) {
+    const y = document.createElement("button");
+    y.type = "button", y.className = "plenio-switch", y.dataset.switch = h.id, y.innerHTML = `<span class="icon">${h.icon}</span><span class="text"><span class="name"></span><span class="what"></span></span><span class="pill"></span>`, y.addEventListener("click", (x) => {
+      x.stopPropagation(), h.id === "hq" ? (o = !o, l.value = o, l.callback?.(o)) : _i(s.graph, !mt(s.graph)), c();
+    }), r.set(h.id, y), i.append(y);
   }
-  function a(g, v) {
-    const x = r.get(g.id);
-    x && (x.hidden = v === null, x.classList.toggle("on", !!v), x.setAttribute("aria-pressed", String(!!v)), x.title = `${g.name}: ${v ? "on" : "off"} - click to switch it ${v ? "off" : "on"}`, x.querySelector(".name").textContent = g.name, x.querySelector(".what").textContent = v ? g.on : g.off, x.querySelector(".pill").textContent = v ? "ON" : "OFF");
+  function a(h, y) {
+    const x = r.get(h.id);
+    x && (x.hidden = y === null, x.classList.toggle("on", !!y), x.setAttribute("aria-pressed", String(!!y)), x.title = `${h.name}: ${y ? "on" : "off"} - ${y ? h.on : h.off} - click to switch it ${y ? "off" : "on"}`, x.querySelector(".name").textContent = h.name, x.querySelector(".what").textContent = y ? h.on : h.off, x.querySelector(".pill").textContent = y ? "ON" : "OFF");
   }
   function c() {
     a(vn[0], o), a(vn[1], mt(s.graph));
   }
   const l = e.addDOMWidget(t, ki, i, {
     getValue: () => o,
-    setValue: (g) => {
-      o = Jo(g), c();
+    setValue: (h) => {
+      o = Jo(h), c();
     },
     getMinHeight: () => Qo,
     getMaxHeight: () => Qo
@@ -3809,14 +3809,14 @@ const tu = (e, t, n) => {
   In.add(c);
   let d = mt(s.graph);
   const f = e.onDrawForeground;
-  e.onDrawForeground = function(g) {
-    f?.call(this, g);
-    const v = mt(s.graph);
-    v !== d && (d = v, c());
+  e.onDrawForeground = function(h) {
+    f?.call(this, h);
+    const y = mt(s.graph);
+    y !== d && (d = y, c());
   };
-  const m = e.onRemoved;
+  const g = e.onRemoved;
   return e.onRemoved = function() {
-    In.delete(c), m?.call(this);
+    In.delete(c), g?.call(this);
   }, c(), { widget: l };
 }, nu = [{ id: "draft", name: "Draft", text: "The fastest way to hear an idea", icon: "bolt", fields: {}, studio: { fields: { abc_loop: 1, yue2_steps: 16, lyrics_fidelity: "standard", "finish.hq_mastering": !1 } } }, { id: "standard", name: "Standard", text: "What the templates do - a good song in a few minutes", icon: "music", fields: {}, studio: { fields: { abc_loop: 3, yue2_steps: 32, lyrics_fidelity: "standard", "finish.hq_mastering": !1 } } }, { id: "high", name: "High Quality", text: "A cleaner take, and the better of two for the words - takes about twice as long", icon: "star", fields: {}, studio: { fields: { abc_loop: 3, yue2_steps: 48, lyrics_fidelity: "high - best of 2 takes", "finish.hq_mastering": !1 } } }, { id: "ultra", name: "Ultra (experimental)", text: "Everything at its most careful, with HQ mastering - takes longest", icon: "layers", fields: {}, studio: { fields: { abc_loop: 4, yue2_steps: 64, lyrics_fidelity: "highest - best of 3 takes", "finish.hq_mastering": !0 } } }], ou = [{ id: "best", name: "Best quality", text: "HQ mastering, cover art, the best of three takes for the words, FLAC and MP3 - takes longest", icon: "star", fields: {}, studio: { fields: { "finish.hq_mastering": !0, "finish.cover_art": !0, lyrics_fidelity: "highest - best of 3 takes" }, release: { flac: !0, mp3: !0 } } }, { id: "party", name: "Party - fast", text: "About 1:30 with cover art, ready in a few minutes", icon: "live", fields: { length: "short (about 1:30)" }, studio: { fields: { "finish.hq_mastering": !1, "finish.cover_art": !0, lyrics_fidelity: "standard" } } }, { id: "sketch", name: "Quick sketch", text: "About 1:00, no cover art - the fastest way to hear an idea", icon: "bolt", fields: { length: "very short (about 1:00)" }, studio: { fields: { "finish.hq_mastering": !1, "finish.cover_art": !1, lyrics_fidelity: "standard" } } }, { id: "full", name: "Full song", text: "About 3:00, HQ mastering, cover art, the better of two takes", icon: "music", fields: { length: "standard (about 3:00)" }, studio: { fields: { "finish.hq_mastering": !0, "finish.cover_art": !0, lyrics_fidelity: "high - best of 2 takes" } } }, { id: "takes", name: "Three takes", text: "One song, sung and played three times - keep the take you like best", icon: "layers", fields: {}, studio: { fields: { "finish.cover_art": !0 } }, takes: 3 }, { id: "instrumental", name: "Instrumental", text: "No singing - for the background, a video, a game", icon: "wave", fields: { vocals: "instrumental" }, studio: { fields: { "finish.cover_art": !0 } } }], Zo = {
   presets: nu,
@@ -3974,58 +3974,58 @@ function Au(e) {
     peaks: {},
     seconds: 0
   }, a = !1;
-  const c = () => e.widgets?.find((y) => y.name === os);
-  function l(y, { draw: b = !0 } = {}) {
+  const c = () => e.widgets?.find((b) => b.name === os);
+  function l(b, { draw: v = !0 } = {}) {
     const _ = c();
     if (!_) return;
-    const M = wu(y);
-    _.value = M, _.callback?.(M), r = { ...r, mix: y }, b && g();
+    const M = wu(b);
+    _.value = M, _.callback?.(M), r = { ...r, mix: b }, v && h();
   }
-  function d(y, b, _ = {}) {
-    l(Ht(r.mix, y, { ...le(r.mix, y), ...b }), _);
+  function d(b, v, _ = {}) {
+    l(Ht(r.mix, b, { ...le(r.mix, b), ...v }), _);
   }
-  function f(y, b, _, M = {}) {
-    const P = le(r.mix, y);
-    let E = Ht(r.mix, y, { ...P, [b]: _ });
-    _ > 0 && !(E[b] && Object.keys(E[b]).length) && (E = b === "reverb" ? { ...E, reverb: { preset: "room" } } : { ...E, delay: { time_ms: 375, feedback: 0.35, lowpass_hz: 4e3 } }), l(E, M);
+  function f(b, v, _, M = {}) {
+    const P = le(r.mix, b);
+    let E = Ht(r.mix, b, { ...P, [v]: _ });
+    _ > 0 && !(E[v] && Object.keys(E[v]).length) && (E = v === "reverb" ? { ...E, reverb: { preset: "room" } } : { ...E, delay: { time_ms: 375, feedback: 0.35, lowpass_hz: 4e3 } }), l(E, M);
   }
-  function m(y, b, _) {
-    const M = { ...r.mix[y] ?? {} };
-    l({ ...r.mix, [y]: { ...M, [b]: _ } });
+  function g(b, v, _) {
+    const M = { ...r.mix[b] ?? {} };
+    l({ ...r.mix, [b]: { ...M, [v]: _ } });
   }
-  function g() {
+  function h() {
     n.replaceChildren();
-    const y = r.names;
-    for (const b of r.names) {
-      const _ = le(r.mix, b), M = j("div", "plenio-mix-strip");
-      M.dataset.strip = b;
-      const P = j("span", "name", b === qe ? `${b} (missed)` : b);
-      P.title = b === qe ? "What the separator missed: keeps a neutral mix exact" : "";
-      const E = gt(Ai, fu, 0.5, _.gain_db, `${b} gain`), G = j("span", "gain", `${es(_.gain_db)} dB`);
+    const b = r.names;
+    for (const v of r.names) {
+      const _ = le(r.mix, v), M = j("div", "plenio-mix-strip");
+      M.dataset.strip = v;
+      const P = j("span", "name", v === qe ? `${v} (missed)` : v);
+      P.title = v === qe ? "What the separator missed: keeps a neutral mix exact" : "";
+      const E = gt(Ai, fu, 0.5, _.gain_db, `${v} gain`), G = j("span", "gain", `${es(_.gain_db)} dB`);
       E.addEventListener("input", () => {
-        G.textContent = `${es(Number(E.value))} dB`, d(b, { gain_db: Number(E.value) }, { draw: !1 });
-      }), E.addEventListener("change", () => d(b, { gain_db: Number(E.value) }));
+        G.textContent = `${es(Number(E.value))} dB`, d(v, { gain_db: Number(E.value) }, { draw: !1 });
+      }), E.addEventListener("change", () => d(v, { gain_db: Number(E.value) }));
       const q = j("button", _.mute ? "toggle active" : "toggle", "M");
-      q.setAttribute("aria-label", `${b} mute`), q.addEventListener("click", (D) => {
-        D.stopPropagation(), d(b, { mute: !_.mute });
+      q.setAttribute("aria-label", `${v} mute`), q.addEventListener("click", (D) => {
+        D.stopPropagation(), d(v, { mute: !_.mute });
       });
       const k = j("button", _.solo ? "toggle active" : "toggle", "S");
-      k.setAttribute("aria-label", `${b} solo`), k.addEventListener("click", (D) => {
-        D.stopPropagation(), d(b, { solo: !_.solo });
+      k.setAttribute("aria-label", `${v} solo`), k.addEventListener("click", (D) => {
+        D.stopPropagation(), d(v, { solo: !_.solo });
       });
-      const A = gt(0, 1, 0.05, _.compression, `${b} compression`);
-      A.title = "Compression amount: one knob for the master compressor (threshold and ratio)", A.addEventListener("input", () => d(b, { compression: Number(A.value) }, { draw: !1 })), A.addEventListener("change", () => d(b, { compression: Number(A.value) }));
+      const A = gt(0, 1, 0.05, _.compression, `${v} compression`);
+      A.title = "Compression amount: one knob for the master compressor (threshold and ratio)", A.addEventListener("input", () => d(v, { compression: Number(A.value) }, { draw: !1 })), A.addEventListener("change", () => d(v, { compression: Number(A.value) }));
       const R = du.map((D) => {
-        const z = gt(0, 1, 0.05, _[D], `${b} ${D} send`);
-        return z.title = `${D} send: how much of this stem goes to the shared ${D} bus`, z.addEventListener("input", () => f(b, D, Number(z.value), { draw: !1 })), z.addEventListener("change", () => f(b, D, Number(z.value))), z;
+        const z = gt(0, 1, 0.05, _[D], `${v} ${D} send`);
+        return z.title = `${D} send: how much of this stem goes to the shared ${D} bus`, z.addEventListener("input", () => f(v, D, Number(z.value), { draw: !1 })), z.addEventListener("change", () => f(v, D, Number(z.value))), z;
       }), C = j("button", _.save ? "toggle active" : "toggle", "save");
-      C.setAttribute("aria-label", `${b} save as its own file`), C.setAttribute("aria-pressed", String(_.save)), C.title = 'Save this stem as its own 24-bit FLAC file on the next run - next to the song, in the folder "<name>-stems" (without an Export Release: output/plenio/stems); its gain, compression and muted ranges are applied, mute/solo and the buses are not', C.addEventListener("click", (D) => {
-        D.stopPropagation(), d(b, { save: !_.save });
+      C.setAttribute("aria-label", `${v} save as its own file`), C.setAttribute("aria-pressed", String(_.save)), C.title = 'Save this stem as its own 24-bit FLAC file on the next run - next to the song, in the folder "<name>-stems" (without an Export Release: output/plenio/stems); its gain, compression and muted ranges are applied, mute/solo and the buses are not', C.addEventListener("click", (D) => {
+        D.stopPropagation(), d(v, { save: !_.save });
       });
-      const H = yu(r.mix, b, y);
+      const H = yu(r.mix, v, b);
       M.classList.toggle("silent", !H);
       const F = j("canvas", "plenio-mix-wave");
-      F.width = ye, F.height = 26, F.setAttribute("aria-label", `${b} waveform (drag to mute a time range)`), v(F, _, Eu(r.peaks, b, ye)), F.addEventListener("pointerdown", (D) => x(D, F, b)), M.append(
+      F.width = ye, F.height = 26, F.setAttribute("aria-label", `${v} waveform (drag to mute a time range)`), y(F, _, Eu(r.peaks, v, ye)), F.addEventListener("pointerdown", (D) => x(D, F, v)), M.append(
         P,
         E,
         G,
@@ -4043,25 +4043,25 @@ function Au(e) {
     }
     N(), s.textContent = r.seconds ? `last run: ${r.seconds.toFixed(1)} s - drag on a strip to mute a time range, click a range to remove it` : "no run yet: the strips show the documented stems (vocals, drums, bass, other and the residual rest); Separate Stems fills them", e.setDirtyCanvas?.(!0, !0);
   }
-  function v(y, b, _) {
-    const M = y.getContext("2d");
+  function y(b, v, _) {
+    const M = b.getContext("2d");
     if (!M) return;
-    M.clearRect(0, 0, ye, y.height);
-    const P = y.height / 2;
+    M.clearRect(0, 0, ye, b.height);
+    const P = b.height / 2;
     M.strokeStyle = "rgba(180, 190, 205, 0.8)", M.beginPath();
     for (let E = 0; E < _.length; E++) {
       const G = Math.max(1, _[E] * (P - 1));
       M.moveTo(E + 0.5, P - G), M.lineTo(E + 0.5, P + G);
     }
     M.stroke(), M.fillStyle = "rgba(224, 104, 94, 0.35)", M.strokeStyle = "rgba(224, 104, 94, 0.9)";
-    for (const [E, G] of b.muted) {
+    for (const [E, G] of v.muted) {
       const q = Math.max(0, Math.min(ye, E / Math.max(r.seconds, 1e-6) * ye)), k = Math.max(0, Math.min(ye, G / Math.max(r.seconds, 1e-6) * ye));
-      M.fillRect(q, 0, Math.max(1, k - q), y.height), M.strokeRect(q + 0.5, 0.5, Math.max(1, k - q) - 1, y.height - 1);
+      M.fillRect(q, 0, Math.max(1, k - q), b.height), M.strokeRect(q + 0.5, 0.5, Math.max(1, k - q) - 1, b.height - 1);
     }
   }
-  function x(y, b, _) {
-    if (y.preventDefault(), y.stopPropagation(), !r.seconds) return;
-    const M = b.getBoundingClientRect(), P = (R) => Math.max(0, Math.min(1, (R - M.left) / (M.width || ye))) * r.seconds, E = P(y.clientX);
+  function x(b, v, _) {
+    if (b.preventDefault(), b.stopPropagation(), !r.seconds) return;
+    const M = v.getBoundingClientRect(), P = (R) => Math.max(0, Math.min(1, (R - M.left) / (M.width || ye))) * r.seconds, E = P(b.clientX);
     if (le(r.mix, _).muted.some(([R, C]) => R <= E && E <= C)) {
       l(_u(r.mix, _, E));
       return;
@@ -4076,14 +4076,14 @@ function Au(e) {
   }
   function N() {
     o.replaceChildren();
-    const y = { preset: "room", ...r.mix.reverb ?? {} }, b = { time_ms: 375, feedback: 0.35, ...r.mix.delay ?? {} }, _ = j("select");
+    const b = { preset: "room", ...r.mix.reverb ?? {} }, v = { time_ms: 375, feedback: 0.35, ...r.mix.delay ?? {} }, _ = j("select");
     _.setAttribute("aria-label", "Reverb preset"), _.title = "The room the reverb bus adds; the amount per stem is its verb send";
     for (const E of $u) _.append(new Option(E, E));
-    _.value = String(y.preset ?? "room"), _.addEventListener("change", () => m("reverb", "preset", _.value));
+    _.value = String(b.preset ?? "room"), _.addEventListener("change", () => g("reverb", "preset", _.value));
     const M = j("input");
-    M.type = "number", M.value = String(b.time_ms ?? 375), M.setAttribute("aria-label", "Delay time in ms"), M.title = "Delay time in ms: where the first echo of the delay bus sits", M.addEventListener("change", () => m("delay", "time_ms", Number(M.value)));
-    const P = gt(0, 0.8, 0.05, Number(b.feedback ?? 0.35), "Delay feedback");
-    P.title = "Delay feedback: how much of each echo returns into the delay line", P.addEventListener("input", () => m("delay", "feedback", Number(P.value))), o.append(
+    M.type = "number", M.value = String(v.time_ms ?? 375), M.setAttribute("aria-label", "Delay time in ms"), M.title = "Delay time in ms: where the first echo of the delay bus sits", M.addEventListener("change", () => g("delay", "time_ms", Number(M.value)));
+    const P = gt(0, 0.8, 0.05, Number(v.feedback ?? 0.35), "Delay feedback");
+    P.title = "Delay feedback: how much of each echo returns into the delay line", P.addEventListener("input", () => g("delay", "feedback", Number(P.value))), o.append(
       j("span", "label", "reverb bus"),
       _,
       j("span", "label", "delay bus"),
@@ -4101,18 +4101,18 @@ function Au(e) {
     getMaxHeight: () => 620
   });
   X.serialize = !1;
-  const u = e.widgets?.find((y) => y.name === os), S = j("button", "toggle", "JSON");
-  S.title = "Show or hide the raw mixer value", S.addEventListener("click", (y) => {
-    y.stopPropagation(), a = !a, S.classList.toggle("active", a), u && (u.plenioHidden = !a, a ? delete u.computeSize : u.computeSize = () => [0, -4]), e.setDirtyCanvas?.(!0, !0);
+  const u = e.widgets?.find((b) => b.name === os), S = j("button", "toggle", "JSON");
+  S.title = "Show or hide the raw mixer value", S.addEventListener("click", (b) => {
+    b.stopPropagation(), a = !a, S.classList.toggle("active", a), u && (u.plenioHidden = !a, a ? delete u.computeSize : u.computeSize = () => [0, -4]), e.setDirtyCanvas?.(!0, !0);
   }), i.append(j("span", "label", "Advanced"), S), u && (u.plenioHidden = !0, u.computeSize = () => [0, -4]);
   function L() {
-    const y = gu(c()?.value);
-    r = { ...r, mix: y ?? { schema: Je, strips: {} } }, y || (s.textContent = "the mixer value is not readable; it will be replaced on the next edit"), g();
+    const b = gu(c()?.value);
+    r = { ...r, mix: b ?? { schema: Je, strips: {} } }, b || (s.textContent = "the mixer value is not readable; it will be replaced on the next edit"), h();
   }
   return L(), {
-    showExecuted(y) {
-      const b = y?.plenio_stems?.at(-1), _ = Mu(y), M = ts(r.mix, b ?? null);
-      r = { ...r, names: M, peaks: _, seconds: Number(b?.seconds ?? r.seconds) || 0 }, L();
+    showExecuted(b) {
+      const v = b?.plenio_stems?.at(-1), _ = Mu(b), M = ts(r.mix, v ?? null);
+      r = { ...r, names: M, peaks: _, seconds: Number(v?.seconds ?? r.seconds) || 0 }, L();
     }
   };
 }
@@ -4146,8 +4146,8 @@ function Nu(e) {
     if (a.style.display === "none" || !a.textContent?.trim() || !c || !Lu(c.node_over)) return n();
     const l = Cu(c), d = a.getBoundingClientRect(), f = l && Tu(l, o, d, { width: window.innerWidth, height: window.innerHeight });
     if (!f) return n();
-    const m = a.offsetParent?.getBoundingClientRect() ?? { left: 0, top: 0 };
-    t.style.setProperty("--plenio-tip-x", `${Math.round(f.x - m.left)}px`), t.style.setProperty("--plenio-tip-y", `${Math.round(f.y - m.top)}px`), t.classList.add(Rn);
+    const g = a.offsetParent?.getBoundingClientRect() ?? { left: 0, top: 0 };
+    t.style.setProperty("--plenio-tip-x", `${Math.round(f.x - g.left)}px`), t.style.setProperty("--plenio-tip-y", `${Math.round(f.y - g.top)}px`), t.classList.add(Rn);
   }, r = () => {
     const a = document.querySelector(".node-tooltip");
     a && (s = a, new MutationObserver(() => i(a)).observe(a, {
@@ -4288,7 +4288,9 @@ body.${Rn} .node-tooltip { left: var(--plenio-tip-x) !important; top: var(--plen
 .plenio-switch .icon svg { width: 22px; height: 22px; fill: currentColor; }
 .plenio-switch .text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .plenio-switch .name { font-size: 14px; font-weight: 700; color: var(--input-text, #eee); }
-.plenio-switch .what { color: var(--descrip-text, #aaa); white-space: normal; }
+.plenio-switch .what { color: var(--descrip-text, #aaa); white-space: normal;
+  /* two lines at most: two cards fit the widget's fixed height (FINISH_SWITCH_HEIGHT) also in App mode's narrow panel */
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
 .plenio-switch .pill { flex: none; min-width: 44px; padding: 3px 0; border-radius: 999px; text-align: center; font-weight: 800; font-size: 11px;
   letter-spacing: .06em; background: #444; color: #bbb; }
 .plenio-switch.on { border-color: #d9a43a; background: linear-gradient(135deg, rgba(217,164,58,.22), rgba(217,164,58,.06)); box-shadow: 0 0 0 1px rgba(217,164,58,.25) inset; }
@@ -4322,7 +4324,7 @@ function Bu(e) {
     n && (t.push("</ul>"), n = !1);
   }, r = () => {
     if (s) {
-      const [a, ...c] = s, l = (d, f) => `<tr>${d.map((m) => `<${f}>${yt(m)}</${f}>`).join("")}</tr>`;
+      const [a, ...c] = s, l = (d, f) => `<tr>${d.map((g) => `<${f}>${yt(g)}</${f}>`).join("")}</tr>`;
       t.push(`<table><thead>${l(a, "th")}</thead><tbody>${c.map((d) => l(d, "td")).join("")}</tbody></table>`), s = null;
     }
   };
