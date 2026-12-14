@@ -213,9 +213,11 @@ def mux(
                 out_frame.pts = written
                 out_frame.time_base = Fraction(1, AUDIO_RATE)
                 written += samples.shape[1]
-                for packet in aout.encode(out_frame):
-                    out.mux(packet)
+                for sound in aout.encode(
+                    out_frame
+                ):  # not ``packet``: PyAV types video and audio packets apart
+                    out.mux(sound)
             if written >= total:
                 break
-        for packet in aout.encode(None):
-            out.mux(packet)
+        for sound in aout.encode(None):
+            out.mux(sound)
