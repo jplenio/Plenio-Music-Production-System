@@ -9,7 +9,7 @@
  * [Intro] 0-32, the verse 32-160 ("beautiful morning" 32-96, "sing it again" 96-160), the chorus 160-224
  * ("hold on"); L:1/32.
  */
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { type App, createApp, h, nextTick } from 'vue'
 
 import type { Fetcher, ScoreOperation } from '../src/api/client'
@@ -469,7 +469,8 @@ describe('ScoreTab: lines placed by hand', () => {
     await idle()
     // every sung line is pinned where it was: the chorus's line keeps its notes (GitHub issue #28)
     expect(spans.at(-1)).toEqual([[32, 80, 1, 0], [96, 160, 1, 1], [160, 224, 2, 0]])
-    expect(asked.at(-1)?.spans).toEqual([[32, 80, 1, 0], [96, 160, 1, 1], [160, 224, 2, 0]])
+    // the check asks again once the one in flight is answered (refreshLyrics retries on a timer): wait for it
+    await vi.waitFor(() => expect(asked.at(-1)?.spans).toEqual([[32, 80, 1, 0], [96, 160, 1, 1], [160, 224, 2, 0]]))
     expect(reported.at(-1)).toBe(LYRICS) // the words and their order stay
     key('z', { ctrlKey: true })
     await idle()

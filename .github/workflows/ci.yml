@@ -48,7 +48,7 @@ jobs:
           cache: pip
           cache-dependency-path: .github/workflows/ci.yml
       # numpy, scipy, av and Pillow come with ComfyUI; the unit tests of the audio chain and covers need them
-      - run: python -m pip install "pytest==8.4.*" "pytest-xdist==3.8.*" "hypothesis==6.*" "ruff==0.13.*" "mypy==1.18.*" "jsonschema==4.*" tomli numpy scipy av pillow "aiohttp==3.*"
+      - run: python -m pip install "pytest==8.4.*" "pytest-xdist==3.8.*" "hypothesis==6.*" "ruff==0.13.*" "mypy==1.18.*" "jsonschema==4.*" tomli numpy scipy av pillow pyyaml "aiohttp==3.*"
       - run: python -m ruff check .
       - run: python -m ruff format --check .
       # numpy's stubs use Python 3.12 syntax (CURRENT_STATUS known issues): check with the CI interpreter's version
@@ -79,7 +79,7 @@ jobs:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: .github/workflows/ci.yml
-      - run: python -m pip install "pytest==8.4.*" "pytest-xdist==3.8.*" "hypothesis==6.*" "jsonschema==4.*" tomli numpy scipy av pillow "aiohttp==3.*"
+      - run: python -m pip install "pytest==8.4.*" "pytest-xdist==3.8.*" "hypothesis==6.*" "jsonschema==4.*" tomli numpy scipy av pillow pyyaml "aiohttp==3.*"
       # local servers, files and real processes; each binds port 0, so they run in parallel
       - run: python -m pytest tests/unit tests/workflows tests/contract/test_data_schemas.py -n auto -m "io or process"
 
