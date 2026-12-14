@@ -5,6 +5,7 @@ from __future__ import annotations
 import os
 import sys
 import tempfile
+import time
 from pathlib import Path
 from typing import Any
 
@@ -38,6 +39,22 @@ def _default_mode() -> int:
 
 
 _FILE_MODE = _default_mode()
+REPLACE_TRIES = 20
+REPLACE_WAIT_S = 0.05
+"""Windows refuses to replace a file another program has open (a page or the Player reading a release record as
+it is written: ``WinError 5``); such a reader lets go within milliseconds, so the replace is tried again - for up to
+a second - before the error stands."""
+
+
+def _replace(source: str, target: Path) -> None:
+    for attempt in range(REPLACE_TRIES):
+        try:
+            os.replace(source, target)
+            return
+        except PermissionError:
+            if sys.platform != "win32" or attempt == REPLACE_TRIES - 1:
+                raise
+            time.sleep(REPLACE_WAIT_S)
 
 
 def atomic_write_bytes(path: Path, data: bytes) -> None:
@@ -50,7 +67,7 @@ def atomic_write_bytes(path: Path, data: bytes) -> None:
             temp.flush()
             os.fsync(temp.fileno())
         os.chmod(temp_name, _FILE_MODE)  # mkstemp creates 0600; records and covers are shared files (AUD-12)
-        os.replace(temp_name, path)
+        _replace(temp_name, path)
     except BaseException:
         Path(temp_name).unlink(missing_ok=True)
         raise

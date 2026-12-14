@@ -32,6 +32,7 @@ All notable changes of the current version and the one before. Versions follow s
 ### Fixed
 
 - **App mode: the HQ Mastering and Cover Art cards no longer cover the next field.** In the narrow panel their descriptions wrapped to three lines and hid the writer model's label; a description now shows two lines at most, the whole of it in the card's tooltip.
+- **Windows: the sheet music PDF is listed in the release record again when a page reads the record at that moment.** Windows refuses to replace a file another program has open, and the PDF was saved but missing from the record; the record is now written again once the reader lets go.
 
 ## 2.0.4 - 2026-12-03
 

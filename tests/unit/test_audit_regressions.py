@@ -112,6 +112,36 @@ def test_atomic_writes_get_the_usual_file_mode(tmp_path: Path) -> None:
     atomic_write_text(tmp_path / "again.json", "{}")  # the module still works after the reloads
 
 
+def test_an_atomic_write_waits_for_a_reader_on_windows(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Windows refused to replace a release record a page was reading (WinError 5): the PDF of an export was saved
+    but never listed. The replace is tried again while the reader holds the file; elsewhere the error stands."""
+    import plenio.core.files as files
+
+    real = os.replace
+    refusals = {"left": 2}
+
+    def busy(source: str, target: Path) -> None:
+        if refusals["left"]:
+            refusals["left"] -= 1
+            raise PermissionError(5, "Access is denied")
+        real(source, target)
+
+    monkeypatch.setattr(files.os, "replace", busy)
+    monkeypatch.setattr(files, "REPLACE_WAIT_S", 0)
+    monkeypatch.setattr(files.sys, "platform", "win32")
+    files.atomic_write_text(tmp_path / "record.json", '{"saved": true}')
+    assert (tmp_path / "record.json").read_text(encoding="utf-8") == '{"saved": true}'
+    assert refusals["left"] == 0
+
+    refusals["left"] = 1
+    monkeypatch.setattr(files.sys, "platform", "linux")
+    with pytest.raises(PermissionError):
+        files.atomic_write_text(tmp_path / "other.json", "{}")
+    assert not list(tmp_path.glob(".other.json.*"))  # no temporary file is left behind
+
+
 def test_beat_extension_stops_on_a_zero_period() -> None:
     """AUD-13: repeated beat times gave a zero period and an endless loop."""
     from plenio.comfy.host import _beats
