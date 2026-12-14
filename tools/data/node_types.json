@@ -1158,6 +1158,93 @@
    "category": "model/conditioning/minimax music",
    "display_name": "MiniMax Music3 Text Encode"
   },
+  "PlenioAbcComposer": {
+   "input": {
+    "required": {
+     "composer": [
+      "COMBO",
+      {
+       "display_name": "ABC composer",
+       "tooltip": "Choose who writes the notes. YuE2 always renders the audio. ACE Music v1 Flash needs its checkpoint (Plenio Setup) and a ComfyUI newer than 0.48.2.",
+       "default": "YuE2",
+       "multiselect": false,
+       "options": [
+        "YuE2",
+        "ACE Music v1 Flash"
+       ]
+      }
+     ],
+     "style": [
+      "STRING",
+      {
+       "tooltip": "The final style (Song Sheet · Text): YuE2's style, and ACE's caption.",
+       "forceInput": true,
+       "multiline": false
+      }
+     ],
+     "lyrics": [
+      "STRING",
+      {
+       "tooltip": "What the planner reads (the lyrics, or a section form for an instrumental) - unchanged.",
+       "forceInput": true,
+       "multiline": false
+      }
+     ],
+     "seed": [
+      "INT",
+      {
+       "tooltip": "The plan seed (with the song seed added).",
+       "forceInput": true
+      }
+     ]
+    },
+    "optional": {
+     "yue2_score": [
+      "STRING",
+      {
+       "tooltip": "YuE2's plan: asked for only when YuE2 composes.",
+       "lazy": true,
+       "forceInput": true,
+       "multiline": false
+      }
+     ],
+     "seconds": [
+      "FLOAT",
+      {
+       "tooltip": "The song's target length (the brief's target_seconds): what ACE plans for. Unconnected: 180 s.",
+       "forceInput": true
+      }
+     ]
+    }
+   },
+   "input_order": {
+    "required": [
+     "composer",
+     "style",
+     "lyrics",
+     "seed"
+    ],
+    "optional": [
+     "yue2_score",
+     "seconds"
+    ]
+   },
+   "output": [
+    "STRING",
+    "PLENIO_REPORT"
+   ],
+   "output_name": [
+    "score",
+    "report"
+   ],
+   "output_is_list": [
+    false,
+    false
+   ],
+   "output_node": false,
+   "category": "Plenio/Score",
+   "display_name": "ABC Composer"
+  },
   "PlenioAceRender": {
    "input": {
     "required": {
@@ -2029,6 +2116,42 @@
    "output_node": false,
    "category": "Plenio/Lyrics",
    "display_name": "Compose Sung Check (retired)"
+  },
+  "PlenioComposerChoice": {
+   "input": {
+    "required": {
+     "composer": [
+      "COMBO",
+      {
+       "display_name": "ABC composer",
+       "tooltip": "Choose who writes the notes. YuE2 always renders the audio. ACE Music v1 Flash needs its checkpoint (Plenio Setup) and a ComfyUI newer than 0.48.2.",
+       "default": "YuE2",
+       "multiselect": false,
+       "options": [
+        "YuE2",
+        "ACE Music v1 Flash"
+       ]
+      }
+     ]
+    }
+   },
+   "input_order": {
+    "required": [
+     "composer"
+    ]
+   },
+   "output": [
+    "*"
+   ],
+   "output_name": [
+    "composer"
+   ],
+   "output_is_list": [
+    false
+   ],
+   "output_node": false,
+   "category": "Plenio/Score",
+   "display_name": "Composer Choice"
   },
   "PlenioCoverBrief": {
    "input": {
@@ -4392,6 +4515,19 @@
        "forceInput": true,
        "multiline": false
       }
+     ],
+     "composer": [
+      "PLENIO_REPORT",
+      {
+       "tooltip": "Who wrote the first plan (ABC Composer): kept in the release record."
+      }
+     ],
+     "alternative_composer": [
+      "PLENIO_REPORT",
+      {
+       "tooltip": "Who wrote the second plan: asked for with it.",
+       "lazy": true
+      }
      ]
     }
    },
@@ -4401,7 +4537,9 @@
      "lyrics"
     ],
     "optional": [
-     "alternative"
+     "alternative",
+     "composer",
+     "alternative_composer"
     ]
    },
    "output": [

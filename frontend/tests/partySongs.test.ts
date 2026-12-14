@@ -221,6 +221,7 @@ const STUDIO: StudioSpec = {
     field('vocals', 'choice', { default: 'sung', choices: ['sung', 'instrumental'] }),
     field('vocals.voice', 'string', { default: 'warm', when: { vocals: ['sung', 'sparse vocals'] } }),
     field('writer.model', 'choice', { default: 'qwen.gguf', choices: ['qwen.gguf', 'other.gguf'] }),
+    field('score.composer', 'choice', { default: 'YuE2', choices: ['YuE2', 'ACE Music v1 Flash'] }),
     field('finish.hq_mastering', 'boolean', { default: false }),
     field('finish.cover_art', 'boolean', { default: true }),
     field('creativity', 'integer', { default: 60, minimum: 0, maximum: 100 }),
@@ -289,6 +290,7 @@ describe('the whole studio', () => {
       'finish.hq_mastering': true,
       'finish.cover_art': true,
       'writer.model': 'other.gguf',
+      'score.composer': 'YuE2',
       creativity: 60,
       'excerpt.enabled': false,
       'excerpt.start_index': 0,
@@ -299,6 +301,8 @@ describe('the whole studio', () => {
     expect(started.fields).not.toHaveProperty('genre')
     expect(started.release).not.toHaveProperty('naming')
     expect(studioGroups(STUDIO).map((g) => g.title)).toEqual(['The studio', 'The Song Brief', 'An excerpt of the original', 'Export Release - folder, formats, tags'])
+    // the ABC composer stands in the studio next to the writer model (a YuE2 template's choice, 2.5)
+    expect(studioGroups(STUDIO)[0].fields.map((f) => f.id)).toEqual(['writer.model', 'score.composer', 'finish.hq_mastering', 'finish.cover_art'])
   })
 
   it('sends a new take’s documents as changed, the song it comes from and the studio’s values that apply', () => {
@@ -321,6 +325,7 @@ describe('the whole studio', () => {
         'finish.hq_mastering': true,
         'finish.cover_art': true,
         'writer.model': 'other.gguf',
+        'score.composer': 'YuE2',
         creativity: 60,
         'excerpt.enabled': false,
       },

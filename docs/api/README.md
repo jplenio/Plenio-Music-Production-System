@@ -152,13 +152,14 @@ A **template** is a ComfyUI workflow that Plenio ships. The API runs all five:
 
 | `template` | `kind` | What it makes |
 |---|---|---|
-| `yue2-song` | song | a new song: lyrics by a local writer model, score and take by YuE2 |
+| `yue2-song` | song | a new song: lyrics by a local writer model, take by YuE2, score by YuE2 or ACE Music v1 Flash (`score.composer`) |
 | `yue2-cover` | cover | a new version of a recording (its melody, form and tempo kept) |
 | `yue2-daw` | daw | a song for a DAW: the take with its stems and sheet music; its Song Sheets stop for review |
 | `minimax-song` | song | a new song sung by MiniMax Music 3 |
 | `enhance-master` | master | an existing recording mastered: Audio HQ, de-reverb, EQ, loudness |
 
-Its **fields** are the inputs of its song part - the brief's genre, mood, length, vocals …, the writer model, HQ
+Its **fields** are the inputs of its song part - the brief's genre, mood, length, vocals …, the writer model, the
+ABC composer (`score.composer`: `"YuE2"`, the default, or `"ACE Music v1 Flash"`; [ABC composer](../user/concepts/abc-composer.md)), HQ
 mastering, cover art. The API reads them from the template and the node definitions of the running ComfyUI on every
 request, so a field a later Plenio adds is in the API at once.
 

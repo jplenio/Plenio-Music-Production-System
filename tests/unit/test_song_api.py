@@ -57,7 +57,7 @@ version), a field gone or renamed needs an entry in FIELD_ALIASES and a line in 
 
 def template(template_id: str) -> song_api.Template:
     name, workflow = TEMPLATES[template_id]
-    return load_template(name, workflow, NODES.get)
+    return load_template(name, workflow, NODES.get, hidden=song_api.V1_HIDDEN_NODES)
 
 
 def fixture(name: str) -> dict[str, Any]:

@@ -140,7 +140,7 @@
     "tooltip": "From the music model block."
    },
    "style": {
-    "tooltip": "The final style (Song Sheet · Text): what YuE2 plans for."
+    "tooltip": "The final style (Song Sheet · Text): what YuE2 plans for (ACE's caption)."
    },
    "lyrics": {
     "tooltip": "What the planner reads (Song Sheet · Text's plan_lyrics): the lyrics, or a section form for an instrumental."
@@ -159,6 +159,12 @@
    },
    "creativity": {
     "tooltip": "From the brief: 0 steady, 50 the reference (the native defaults), 100 experimental (the default), 200 adventurous - the sampling of this block follows it. Here: the plan's temperature, top-p and top-k (how freely YuE2 picks notes, chords and rhythms)."
+   },
+   "composer": {
+    "tooltip": "Choose who writes the notes. YuE2 always renders the audio. ACE Music v1 Flash needs its checkpoint (Plenio Setup) and a ComfyUI newer than 0.48.2. Using your existing score: change the composer for the next new score."
+   },
+   "seconds": {
+    "tooltip": "From the brief (target_seconds): the length ACE Music v1 Flash plans for. YuE2 does not read it."
    }
   },
   "outputs": {

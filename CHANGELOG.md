@@ -4,10 +4,16 @@ All notable changes of the current version and the one before. Versions follow s
 
 ## 2.5.0 - unreleased
 
-**ACE Music v1 Flash as a second music model: a song, a cover and a DAW song from an editable score and plan, in ComfyUI, the Song API, Plenio Player and Plenio VST3.**
+**Let ACE write the score, let YuE2 perform it: an ABC composer in every YuE2 song. And ACE Music v1 Flash as a second music model: a song, a cover and a DAW song from an editable score and plan, in ComfyUI, the Song API, Plenio Player and Plenio VST3.**
 
 ### Added
 
+- **The ABC composer: who writes a YuE2 song's score.** *1 · YuE2 · Song* and the recipes built on it have a new choice in group 1 (and in App mode): **YuE2** (the default, as before) or **ACE Music v1 Flash**. With ACE, YuE2's planner does not run: ACE writes the score from the song's style (as its caption) and the unchanged lyrics, for the brief's length and with the plan seed, and YuE2 sings and plays it. Everything else - the Song Sheet and score editor, *Match Song Form*'s second plan (from the same composer, the next seed), the takes, mastering, release - is the same. Only the score crosses over: no ACE sampler, text conditioning or VAE on this path.
+- **The YuE2 path loads nothing of ACE**, and the hybrid path loads only ACE's text side, which leaves the graphics card before YuE2 renders - also when the score fails or the run is cancelled.
+- **An approved or edited score is kept:** neither composer runs again for it, a new take keeps it, and with planning off nothing of ACE is loaded. A cover keeps its transcribed melody (it has no composer). Without ACE the run stops with what to do (Plenio Setup, update ComfyUI, shorten the named part) - it never switches composer by itself.
+- **The record says who wrote the score** (`song_form.composer`: composer, seed, planned length, ACE's plan and checkpoint), and a song with an ACE score carries ACE Music's licence.
+- **Clients:** Song API v2's `yue2-song` has the field `score.composer`; the Plenio Player's whole studio and Plenio VST3 show it next to the writer model. Left out, a song is made as before; API v1 is unchanged.
+- **New guide page:** *ABC composer* (`docs/user/concepts/abc-composer.md`) - the three paths, a walkthrough, and why a cover keeps its original melody.
 - **Three ACE Flash templates** (6 · Song, 7 · Cover, 8 · DAW). ACE Music v1 Flash writes a plan (tempo, key, metre, caption, length) and a two-voice score, then sings and plays them. Plenio stops at the score: the Song Sheet shows plan and score for editing, and the render takes exactly the approved text - an edited note reaches the model, untouched text keeps its bytes. A cover takes the score transcribed from the recording; the DAW template takes the score of the DAW sheet. Without the checkpoint or on a ComfyUI without ACE Music's nodes (0.48.2 and older), every other template works as before.
 - **The plan follows the brief's length.** The Song Brief has a new output, *target_seconds*; the ACE plan is written for it, and the render lasts at most the plan's duration (ACE can end earlier). A score much longer than its plan is reported before the render.
 - **Plenio Player and Plenio VST3 choose the music model.** The whole studio (the admin, the player in the network) and the plug-in offer ACE Music v1 Flash where ComfyUI serves its templates; a server without them keeps YuE2 as before. The party's guests keep YuE2.

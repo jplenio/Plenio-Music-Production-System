@@ -1,0 +1,94 @@
+"""The ABC composer of the YuE2 workflows (2.5): who writes the score that YuE2 then performs.
+
+YuE2 plans the score itself, as before; or ACE Music v1 Flash writes it - only its score crosses into the YuE2
+path, which renders every take. ACE's plan stays in the provenance; its music tokens, conditioning, sampler and
+decoder are never used here.
+"""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Mapping, Sequence
+from typing import Any
+
+from . import ace_plan
+from .engines import ace_music_flash as ace
+
+YUE2 = "YuE2"
+ACE = "ACE Music v1 Flash"
+CHOICES: tuple[str, ...] = (YUE2, ACE)
+DEFAULT = YUE2
+ENGINE_OF = {YUE2: "yue2", ACE: ace.ENGINE_ID}
+"""The engine id of each composer (the record's provenance; the licence of ACE comes with its id)."""
+
+LABEL = "ABC composer"
+HELPER = "Choose who writes the notes. YuE2 always renders the audio."
+LOCKED = "Using your existing score. Change the composer for the next new score."
+DEFAULT_SECONDS = 180.0
+"""The length ACE plans for when the workflow gives none (an older brief): a standard song."""
+
+
+def choice(value: Any) -> str:
+    """The composer a saved value names: absent, empty or unknown values mean YuE2 (old workflows)."""
+    return value if value in CHOICES else DEFAULT
+
+
+def summary(composer: str) -> str:
+    """The active summary: who wrote the score, who performs it."""
+    return f"Score by {choice(composer)} · Audio by YuE2"
+
+
+def caption(style: str) -> str:
+    """ACE's caption from the YuE2 style: the same words, on one line (the style document itself is unchanged)."""
+    return re.sub(r"\s+", " ", style).strip()
+
+
+def seconds(value: Any) -> float:
+    """The length ACE plans for: the brief's target, or a standard song."""
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return DEFAULT_SECONDS
+    return number if number > 0 else DEFAULT_SECONDS
+
+
+def provenance(
+    composer: str,
+    *,
+    seed: int,
+    duration: float | None = None,
+    plan: str = "",
+    model: Mapping[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Where the score came from, for the release record: the composer, its engine id, the seed and, for ACE,
+    the plan it wrote and the model's identity."""
+    data: dict[str, Any] = {
+        "composer": choice(composer),
+        "engine": ENGINE_OF[choice(composer)],
+        "seed": int(seed),
+    }
+    if duration is not None:
+        data["duration"] = duration
+    if plan:
+        data["plan"] = plan
+    if model:
+        data["model"] = dict(model)
+    return data
+
+
+def engines_used(reports: Sequence[Mapping[str, Any]]) -> set[str]:
+    """Engine ids of the composers that wrote a score in these reports (the Song Sheet's song-form data)."""
+    found: set[str] = set()
+    for report in reports:
+        data = report.get("data") if isinstance(report, Mapping) else None
+        form = data.get("song_form") if isinstance(data, Mapping) else None
+        composer = form.get("composer") if isinstance(form, Mapping) else None
+        engine = composer.get("engine") if isinstance(composer, Mapping) else None
+        if isinstance(engine, str):
+            found.add(engine)
+    return found
+
+
+def for_yue2(abc: str) -> str:
+    """ACE's score as the YuE2 path keeps it (the dialect is the same; ACE ends with a blank line)."""
+    return ace_plan.abc_in(abc)

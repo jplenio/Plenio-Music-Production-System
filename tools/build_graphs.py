@@ -1560,21 +1560,37 @@ def yue2_plan() -> Blueprint:
     )
     form = g.add("PlenioMatchSongForm", (720, 0), size=(340, 160 + SUMMARY_ROOM))
     creativity = creativity_node(g, (720, 330), "plan", "Plan creativity")
+    # the ABC composer (2.5; added last, the block's other node ids stay): YuE2's planner runs only when YuE2
+    # composes (lazy); ACE Music v1 Flash writes the score instead - only its score goes on, YuE2 renders every take
+    composer = g.add("PlenioAbcComposer", (400, 180), size=(300, 150 + SUMMARY_ROOM), title="ABC Composer")
+    second_composer = g.add(
+        "PlenioAbcComposer",
+        (400, 1000),
+        size=(300, 150 + SUMMARY_ROOM),
+        title="ABC Composer (second plan)",
+    )
     link_sampling(g, creativity, plan)
     link_sampling(g, creativity, alternative)
     g.link(empty, "STRING", switch, "on_false")
-    g.link(plan, "abc", switch, "on_true")
+    g.link(plan, "abc", composer, "yue2_score")
+    g.link(composer, "score", switch, "on_true")
     g.link(plan_seed, "INT", seed, "values.a")
     g.link(seed, "INT", plan, "seed")
+    g.link(seed, "INT", composer, "seed")
     g.link(seed, "INT", next_seed, "values.a")
     g.link(next_seed, "INT", alternative, "seed")
+    g.link(next_seed, "INT", second_composer, "seed")
+    g.link(alternative, "abc", second_composer, "yue2_score")
     g.link(switch, "output", form, "score")
-    g.link(alternative, "abc", form, "alternative")
+    g.link(second_composer, "score", form, "alternative")
+    g.link(composer, "report", form, "composer")
+    g.link(second_composer, "report", form, "alternative_composer")
     return Blueprint(
         "Plenio · YuE2 Plan",
         "Plenio/YuE2",
-        "Plans the song's score (ABC) from style and lyrics with YuE2. With planning off, no score is made and "
-        "YuE2 renders without a plan. The brief's song seed is added to the plan seed: every song of a 'new "
+        "Plans the song's score (ABC) from style and lyrics - written by YuE2, or by ACE Music v1 Flash (the ABC "
+        "composer); YuE2 always renders the audio. With planning off, no score is made and YuE2 renders without a "
+        "plan. The brief's song seed is added to the plan seed: every song of a 'new "
         "song every run' series gets its own plan. Match Song Form makes the plan fit the lyrics' song form "
         "(sections in the lyrics' order or named after them); when the plan cannot be made to fit, YuE2 plans "
         "once more with the next seed and the better plan wins.",
@@ -1584,13 +1600,19 @@ def yue2_plan() -> Blueprint:
             BlueprintInput(
                 "style",
                 "STRING",
-                [(plan, "style"), (alternative, "style")],
-                tooltip="The final style (Song Sheet · Text): what YuE2 plans for.",
+                [(plan, "style"), (alternative, "style"), (composer, "style"), (second_composer, "style")],
+                tooltip="The final style (Song Sheet · Text): what YuE2 plans for (ACE's caption).",
             ),
             BlueprintInput(
                 "lyrics",
                 "STRING",
-                [(plan, "lyrics"), (alternative, "lyrics"), (form, "lyrics")],
+                [
+                    (plan, "lyrics"),
+                    (alternative, "lyrics"),
+                    (composer, "lyrics"),
+                    (second_composer, "lyrics"),
+                    (form, "lyrics"),
+                ],
                 tooltip="What the planner reads (Song Sheet · Text's plan_lyrics): the lyrics, or a section form "
                 "for an instrumental.",
             ),
@@ -1639,6 +1661,26 @@ def yue2_plan() -> Blueprint:
                 tooltip=CREATIVITY
                 + " Here: the plan's temperature, top-p and top-k (how freely YuE2 picks notes, "
                 "chords and rhythms).",
+            ),
+            # 2.5, at the end: a block saved before keeps its inputs' order (Bring the blocks up to date)
+            BlueprintInput(
+                "composer",
+                "COMBO",
+                [(composer, "composer"), (second_composer, "composer")],
+                widget=True,
+                default="YuE2",
+                label="ABC composer",
+                tooltip="Choose who writes the notes. YuE2 always renders the audio. ACE Music v1 Flash needs its "
+                "checkpoint (Plenio Setup) and a ComfyUI newer than 0.48.2. Using your existing score: change the "
+                "composer for the next new score.",
+            ),
+            BlueprintInput(
+                "seconds",
+                "FLOAT",
+                [(composer, "seconds"), (second_composer, "seconds")],
+                label="target seconds",
+                tooltip="From the brief (target_seconds): the length ACE Music v1 Flash plans for. YuE2 does not "
+                "read it.",
             ),
         ],
         [
@@ -2349,6 +2391,26 @@ def hq_switch(g: Graph, target: Node, name: str = "hq_mastering", *, on: bool = 
 PRESET_SIZE = (HQ_SWITCH_SIZE[0], 76)
 PRESET_Y = WRITER_Y + 120 + SUMMARY_ROOM + 10
 """Under the writer model, above the brief: group 1's settings for the whole song stand together."""
+
+
+COMPOSER_SIZE = (HQ_SWITCH_SIZE[0], 60 + SUMMARY_ROOM)
+COMPOSER_Y = PRESET_Y + PRESET_SIZE[1] + 10
+COMPOSER_ROOM = COMPOSER_SIZE[1] + 10
+"""The ABC composer (2.5) under the preset in group 1 of the YuE2 song: group 1's nodes below it move down by this."""
+
+
+def composer_choice(g: Graph, plan: Node) -> Node:
+    """Who writes the score of a YuE2 song (2.5) - in group 1 with the song's other settings, App mode and the
+    Song API's ``score.composer``; it sets the YuE2 Plan block's ABC composer."""
+    choice = g.add(
+        "PlenioComposerChoice",
+        (0, COMPOSER_Y),
+        size=COMPOSER_SIZE,
+        title="ABC composer",
+        widgets={"composer": "YuE2"},
+    )
+    g.link(choice, "composer", plan, "composer")
+    return choice
 
 
 def preset_field(g: Graph) -> Node:
@@ -3140,7 +3202,7 @@ def yue2_song(bp: dict[str, Blueprint]) -> tuple[Graph, App]:
     about_note(g, ABOUT_YUE2, height=1300)
     brief = g.add(
         "PlenioSongBrief",
-        (0, COLUMN_ONE_Y),
+        (0, COLUMN_ONE_Y + COMPOSER_ROOM),
         size=(
             BRIEF_WIDTH,
             690 + CREATIVITY_ROW + LYRICS_ROOM + SONG_FIELD_ROWS * SLOT_HEIGHT + SUMMARY_ROOM,
@@ -3153,7 +3215,9 @@ def yue2_song(bp: dict[str, Blueprint]) -> tuple[Graph, App]:
             **template_widgets("pop/singer-songwriter-acoustic-vocal"),
         },
     )
-    model_node = g.add_subgraph(bp["yue2_model"], (0, COLUMN_ONE_Y + 940), size=MODEL_BLOCK_SIZE)
+    model_node = g.add_subgraph(
+        bp["yue2_model"], (0, COLUMN_ONE_Y + COMPOSER_ROOM + 940), size=MODEL_BLOCK_SIZE
+    )
     write = g.add_subgraph(bp["write"], (460, 0), size=(WRITER_WIDTH, 220))
     draft = draft_seed(g, write, (460, 280), keep=False)
     writer = writer_model(g, (0, WRITER_Y))
@@ -3184,6 +3248,7 @@ def yue2_song(bp: dict[str, Blueprint]) -> tuple[Graph, App]:
     g.link(brief, "creativity", plan, "creativity")
     g.link(text_sheet, "style", plan, "style")
     g.link(text_sheet, "plan_lyrics", plan, "lyrics")
+    g.link(brief, "target_seconds", plan, "seconds")
     g.link(plan, "score", tools, "score")
     g.link(brief, "brief", tools, "brief")
     g.link(writer, "model", write, "model")
@@ -3239,6 +3304,9 @@ def yue2_song(bp: dict[str, Blueprint]) -> tuple[Graph, App]:
     g.align()
     cover_over(g, "5 · RENDER")
     yue2_loras(g, model_node)
+    # 2.5: made last, so the template's earlier node and link ids stay; it stands inside group 1 (above the brief)
+    composer = composer_choice(g, plan)
+    g.join("1 · SONG", composer)
     return g, song_app(
         brief,
         seed,
@@ -3250,6 +3318,7 @@ def yue2_song(bp: dict[str, Blueprint]) -> tuple[Graph, App]:
         writer=writer,
         arrangement=arrangement,
         hq_mastering=switch,
+        composer=composer,
     )
 
 
@@ -3265,6 +3334,7 @@ def song_app(
     writer: Node,
     arrangement: Node | None = None,
     hq_mastering: Node | None = None,
+    composer: Node | None = None,
 ) -> App:
     # The sung options only: App Mode (frontend 1.52) drops controls of the option that is not selected,
     # so the instrumental options are set in the graph. The sheets' editor buttons work in App mode too:
@@ -3295,7 +3365,12 @@ def song_app(
     inputs = [(brief, name) for name in controls]
     # right after the template: the first choices of a run, as in group 1 of the graph (owner's request
     # 2026-10-24: the writer model at the start, after the switches)
-    inputs[2:2] = [*([(hq_mastering, "hq_mastering")] if hq_mastering is not None else []), (writer, "model")]
+    inputs[2:2] = [
+        *([(hq_mastering, "hq_mastering")] if hq_mastering is not None else []),
+        (writer, "model"),
+        # 2.5: who writes the score (the YuE2 plan block), next to the writer
+        *([(composer, "composer")] if composer is not None else []),
+    ]
     inputs += [(node, name) for node in (seed, draft) for name in SEED_CONTROLS]
     if arrangement is not None:
         inputs += [(arrangement, name) for name in SEED_CONTROLS]

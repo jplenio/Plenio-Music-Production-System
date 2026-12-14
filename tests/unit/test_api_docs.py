@@ -55,7 +55,11 @@ def test_v2_documents_every_route_it_serves() -> None:
     names = [op["operationId"] for operations in document["paths"].values() for op in operations.values()]
     assert len(names) == len(set(names))
     assert {"JobRequest_yue2_daw", "JobRequest_enhance_master"} <= set(document["components"]["schemas"])
-    assert "v1" not in json.dumps(document["components"]["schemas"]["JobRequest_yue2_song"])
+    # the model's own name (the ABC composer's choice) is not the API version
+    request = json.dumps(document["components"]["schemas"]["JobRequest_yue2_song"]).replace(
+        "ACE Music v1 Flash", ""
+    )
+    assert "v1" not in request
 
 
 def test_the_v1_reference_is_frozen() -> None:

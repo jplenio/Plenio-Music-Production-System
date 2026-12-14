@@ -119,7 +119,7 @@ export function surprise(styles: Brief[], kind: Kind): Brief | null {
 
 /** The fields the simple form asks itself, and those the plug-in sets: not again under More. */
 const OWN = new Set<string>(['mode', 'template', 'description', 'genre', 'mood', 'tempo', 'length', 'vocals', 'language', 'voice', 'theme', 'lyrics_from', 'lyrics', 'key', 'meter', 'source.audio', 'title'])
-const STUDIO_FIRST = ['finish.cover_art', 'finish.hq_mastering', 'writer.model']
+const STUDIO_FIRST = ['finish.cover_art', 'finish.hq_mastering', 'writer.model', 'score.composer']
 
 export interface MoreGroup {
   title: string

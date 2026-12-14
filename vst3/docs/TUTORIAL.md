@@ -87,7 +87,8 @@ the fields on the right: the description of the sound, genre, mood, tempo, lengt
 
 Further down, **Lyrics**: *Plenio writes them* from your idea (one sentence is enough), or *My own lyrics*, sung as you
 write them. Under **More settings** you find the studio's switches: **Cover Art** paints a cover for every take (it
-takes about a minute more), and the writer's model.
+takes about a minute more), the writer's model, and - for a YuE2 song, where the server offers it - the **ABC
+composer**: YuE2 or ACE Music v1 Flash writes the score, YuE2 always renders the audio.
 
 ![More settings: Cover Art switched on](media/screens/more-settings.png)
 

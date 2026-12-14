@@ -27,7 +27,7 @@ A cover image made with the optional Cover Art block (FLUX.2 Klein 4B) is under 
 
 ## ACE Music v1 Flash
 
-Songs made with the ACE templates carry the attribution to [ACE Music](https://acemusic.ai) in their release record, and Plenio shows it with a link where they are made and played. Read the licence on the model's page before you publish: it sets conditions above an annual revenue threshold (USD 500,000 in the text Plenio was built against) and separately for offering music generation to others, whatever the revenue. For that reason Plenio Player lets only the whole studio (you, and the player in your network) make songs with ACE; the guests of a party keep YuE2. A cover made with ACE also carries the terms of SheetSage2 (CC BY-NC 4.0), which transcribes its score, and the rights of the original recording.
+Songs made with the ACE templates, and YuE2 songs whose score ACE wrote ([ABC composer](concepts/abc-composer.md)), carry the attribution to [ACE Music](https://acemusic.ai) in their release record, and Plenio shows it with a link where they are made and played. Read the licence on the model's page before you publish: it sets conditions above an annual revenue threshold (USD 500,000 in the text Plenio was built against) and separately for offering music generation to others, whatever the revenue. For that reason Plenio Player lets only the whole studio (you, and the player in your network) make songs with ACE; the guests of a party keep YuE2, as music model and as ABC composer. A cover made with ACE also carries the terms of SheetSage2 (CC BY-NC 4.0), which transcribes its score, and the rights of the original recording.
 
 ## Optional Python packages
 

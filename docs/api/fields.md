@@ -37,6 +37,7 @@ Kind: **song** · seeds: `draft`, `plan`, `arrangement`, `take`, `cover` · docu
 | `finish.hq_mastering` | boolean | false |  |  | Highest mastering quality: UniverSR (HQ 2) regenerates the highs - clearly fewer AI shimmer and artifacts, but the song takes about twice as long. Off (default; on in Enhance & Master): UniverSR is not needed. |
 | `finish.cover_art` | boolean | true |  |  | Paints the cover from the artwork prompt the writer wrote (embedded in the files); off: no cover and no image model. |
 | `writer.model` | choice | "Gemma 4 12B (auto)" | `Gemma 4 12B (auto)` |  | Gemma 4 12B (auto): the one on this machine, else downloaded for its card. A bare file name: a text model for ComfyUI's Generate Text. '… · …': a GGUF file ('models/LLM', 'HF cache' ...) or a running app's model. |
+| `score.composer` | choice | "YuE2" | `YuE2`, `ACE Music v1 Flash` |  | Choose who writes the notes. YuE2 always renders the audio. ACE Music v1 Flash needs its checkpoint (Plenio Setup) and a ComfyUI newer than 0.48.2. |
 
 ### `release`
 

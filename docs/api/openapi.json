@@ -3931,6 +3931,16 @@
         "title": "model",
         "description": "Gemma 4 12B (auto): the one on this machine, else downloaded for its card. A bare file name: a text model for ComfyUI's Generate Text. '… · …': a GGUF file ('models/LLM', 'HF cache' ...) or a running app's model.",
         "default": "Gemma 4 12B (auto)"
+       },
+       "score.composer": {
+        "type": "string",
+        "enum": [
+         "YuE2",
+         "ACE Music v1 Flash"
+        ],
+        "title": "ABC composer",
+        "description": "Choose who writes the notes. YuE2 always renders the audio. ACE Music v1 Flash needs its checkpoint (Plenio Setup) and a ComfyUI newer than 0.48.2.",
+        "default": "YuE2"
        }
       },
       "required": []

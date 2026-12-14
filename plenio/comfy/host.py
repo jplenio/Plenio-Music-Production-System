@@ -536,6 +536,89 @@ def _ace_music_flash_model(clip: Any, tokenizer: Any) -> dict[str, Any]:
     }
 
 
+ACE_CHECKPOINT = "ace_music_v1_flash_int8_convrot.safetensors"
+"""The ACE Music v1 Flash checkpoint the ABC composer reads its text encoder from (models.toml)."""
+
+
+def release_model(patcher: Any) -> None:
+    """Take one model off the graphics card through ComfyUI's model management (other models stay loaded)."""
+    import comfy.model_management as mm
+
+    for index in reversed(range(len(mm.current_loaded_models))):
+        loaded = mm.current_loaded_models[index]
+        if loaded.model is patcher and loaded.model_unload():
+            mm.current_loaded_models.pop(index)
+    mm.soft_empty_cache()
+
+
+def ace_compose(caption: str, lyrics: str, duration: float, seed: int) -> tuple[str, str, dict[str, Any]]:
+    """ACE Music v1 Flash writes a score and its plan (the native Generate ABC, plan generated): only the
+    checkpoint's text encoder is loaded - no diffusion model, no VAE - and it leaves the graphics card before
+    this returns, also after an error or a cancel. Returns the native ABC, the plan and the model's identity."""
+    import gc
+
+    try:
+        import comfy.sd
+        import folder_paths
+        from comfy_extras.nodes_ace import AceMusicFlashGenerateABC
+    except (ImportError, AttributeError) as missing:
+        raise PlenioModelError(
+            "This ComfyUI has no ACE Music v1 Flash, so ACE cannot write the score.",
+            hint="ACE Music comes with a ComfyUI newer than 0.48.2: update ComfyUI, or set the ABC composer to YuE2.",
+        ) from missing
+    path = model_file("checkpoints", ACE_CHECKPOINT)
+    if path is None:
+        raise PlenioModelError(
+            f"The ACE Music v1 Flash checkpoint ({ACE_CHECKPOINT}) is not in ComfyUI's checkpoints folder.",
+            hint="Open Plenio Setup and download ACE Music v1 Flash, or set the ABC composer to YuE2.",
+        )
+    _model, clip, _vae, _vision = comfy.sd.load_checkpoint_guess_config(
+        str(path),
+        output_vae=False,
+        output_clip=True,
+        output_model=False,
+        embedding_directory=folder_paths.get_folder_paths("embeddings"),
+    )[:4]
+    if clip is None or type(getattr(clip, "tokenizer", None)).__name__ != "AceMusicFlashTokenizer":
+        raise PlenioModelError(
+            f"{path.name} holds no ACE Music v1 Flash text encoder.",
+            hint="Download the checkpoint again with Plenio Setup, or set the ABC composer to YuE2.",
+        )
+    try:
+        tokenizer = getattr(clip, "tokenizer", None)
+        findings, _budget = ace_music_flash.check_budget(caption, lyrics, _AceMusicFlashTokenizer(tokenizer))
+        errors = [f for f in findings if f.severity == "error"]
+        if errors:
+            raise PlenioUserError(
+                " ".join(f.message for f in errors),
+                hint="Shorten the style or the lyrics in the Song Sheet, or set the ABC composer to YuE2.",
+            )
+        model = {**_ace_music_flash_model(clip, tokenizer), "checkpoint": path.name}
+        try:
+            out = AceMusicFlashGenerateABC.execute(
+                clip=clip,
+                caption=caption,
+                lyrics=lyrics,
+                duration=duration,
+                seed=seed,
+                plan_mode={"plan_mode": "generate"},
+            )
+        except Exception as error:
+            if is_out_of_memory(error):
+                raise PlenioModelError(
+                    "The graphics card ran out of memory while ACE Music v1 Flash wrote the score.",
+                    hint="Close other programs that use the graphics card and run again, or set the ABC composer "
+                    "to YuE2. Your Song Sheet edits are kept.",
+                ) from error
+            raise
+        result = getattr(out, "result", out)
+        return str(result[0]), str(result[1]), model
+    finally:
+        release_model(clip.patcher)
+        del clip
+        gc.collect()
+
+
 def detect_engine(clip: Any) -> EngineInfo:
     """Identify the music model behind a CLIP object and return its engine descriptor."""
     import hashlib

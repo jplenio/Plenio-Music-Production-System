@@ -307,7 +307,7 @@ def _v1_templates() -> dict[str, tuple[str, Any]]:
 
 def _templates(info: InfoLookup) -> dict[str, song_api.Template]:
     return {
-        template_id: song_api.load_template(name, workflow, info)
+        template_id: song_api.load_template(name, workflow, info, hidden=song_api.V1_HIDDEN_NODES)
         for template_id, (name, workflow) in _v1_templates().items()
     }
 
@@ -319,7 +319,7 @@ def _template(template_id: str, info: InfoLookup) -> song_api.Template:
         raise SongApiError(
             "unknown_template", f"No template {template_id!r}.", hint=f"The templates: {known}.", status=404
         )
-    return song_api.load_template(found[0], found[1], info)
+    return song_api.load_template(found[0], found[1], info, hidden=song_api.V1_HIDDEN_NODES)
 
 
 async def _body(request: web.Request) -> dict[str, Any]:

@@ -16,7 +16,7 @@ import numpy as np
 from comfy_api.latest import io
 
 from ... import __version__
-from ...core import romanize, syllables, variables
+from ...core import composer, romanize, syllables, variables
 from ...core import score as score_rules
 from ...core import subtitles as subtitle_rules
 from ...core.asr import AsrSettings, weak_segments
@@ -722,6 +722,8 @@ class PlenioExportRelease(io.ComfyNode):
                 if r.get("data", {}).get("engine") in ENGINES
             }
             | workflow_licences(cls.hidden.prompt)
+            # a score written by ACE Music v1 Flash for YuE2 (2.5): ACE's licence too
+            | {ENGINES[e].LICENCE for e in composer.engines_used(report_dicts) if e in ENGINES}
         )
         # the song's FLAC files carry the record (GitHub issue #9); their entries give the file without it
         carriers = list(masters) if project_in_flac else []

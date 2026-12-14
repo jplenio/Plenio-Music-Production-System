@@ -79,6 +79,7 @@ SEED_TYPE = "PlenioSeed"
 SHEET_TYPE = "PlenioSongSheet"
 NODE_NAMES = {
     "PlenioWriterChoice": "writer",
+    "PlenioComposerChoice": "score",
     "PlenioHQMastering": "finish",
     "LoadAudio": "source",
     "TrimAudioDuration": "excerpt",
@@ -594,8 +595,11 @@ def _seed_name(title: str, taken: set[str]) -> str:
     return name
 
 
-def load_template(name: str, workflow: Mapping[str, Any], info: InfoLookup) -> Template:
-    """The API's view of a template (``extra.plenio_api`` must be there), with the node definitions of ``info``."""
+def load_template(
+    name: str, workflow: Mapping[str, Any], info: InfoLookup, *, hidden: frozenset[str] = frozenset()
+) -> Template:
+    """The API's view of a template (``extra.plenio_api`` must be there), with the node definitions of ``info``;
+    the nodes of a type in ``hidden`` give no field (API v1: ``V1_HIDDEN_NODES``)."""
     marker = (workflow.get("extra") or {}).get(MARKER)
     if not isinstance(marker, Mapping) or not marker.get("id"):
         raise SongApiError("unknown_template", f"The workflow {name!r} is not a Song API template.")
@@ -607,6 +611,8 @@ def load_template(name: str, workflow: Mapping[str, Any], info: InfoLookup) -> T
     taken: set[str] = set()
     switch_done: set[str] = set()
     for node in song_nodes(workflow):
+        if node.get("type") in hidden:
+            continue
         node_type = str(node.get("type"))
         node_info = info(node_type)
         group = group_of(workflow, node)
@@ -727,6 +733,9 @@ def switch_nodes(workflow: Mapping[str, Any], switch: str) -> list[Mapping[str, 
 
 
 V1_TEMPLATES = ("yue2-song", "yue2-cover")
+V1_HIDDEN_NODES = frozenset({"PlenioComposerChoice"})
+"""Nodes of a later version that give API v1 no field: v1 answers as 1.6.0 did (the ABC composer, 2.5, is v2's
+``score.composer``; a v1 song keeps the template's default, YuE2)."""
 """The templates API v1 runs - as in 1.6.0 (phase 5.1); API v2 runs every template that carries the marker."""
 
 

@@ -124,7 +124,8 @@ new take - they follow the original's melody -, its title and style can change.
 ### The whole studio from your network
 
 Who comes through *In your network* (the player opened from a phone or another computer with the link) has **the whole
-studio**: the simple form, and below it **Every setting of the studio** - the writer model, HQ mastering, Cover Art,
+studio**: the simple form, and below it **Every setting of the studio** - the writer model, the [ABC composer](../concepts/abc-composer.md) of a YuE2 song
+(YuE2 or ACE Music v1 Flash writes the score, YuE2 renders), HQ mastering, Cover Art,
 and the rest of the Song Brief (arrangement, genre closeness, creativity, lyrics fidelity, a cover's excerpt) -, and
 **Export Release**: the folder (a folder below ComfyUI's output folder, made when it is not there), the name and the
 collision rule, FLAC, MP3 and WAV, the tags (artist, album, date, track, genre, comment, composer, lyrics), the sheet

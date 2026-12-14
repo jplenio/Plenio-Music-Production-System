@@ -6,6 +6,8 @@
 
 <p align="center"><b>Type an idea. Get a finished song. On your own PC.</b></p>
 
+<p align="center"><b>New: let ACE write the score. Let YuE2 perform it.</b> <a href="#-new-in-25">What's new in 2.5</a></p>
+
 <p align="center">A song production suite for ComfyUI: from one sentence to a mastered song with YuE2 and MiniMax Music 3,<br />every word, note and chord yours to change - and a player that turns any party into a live music studio.<br /><b>Free, open source and completely local.</b></p>
 
 <p align="center">
@@ -19,6 +21,7 @@
 
 <p align="center">
   <b><a href="#-quick-start">Quick start</a></b> ·
+  <a href="#-new-in-25">New in 2.5</a> ·
   <a href="#-new-in-20">New in 2.0</a> ·
   <a href="#-listen-first">Listen</a> ·
   <a href="#-from-one-sentence-to-a-release">How it works</a> ·
@@ -62,6 +65,18 @@ comfy node install comfyui-plenio-music     # or: git clone https://github.com/j
 </p>
 
 Needs **ComfyUI <!--fact:comfyui.minimum-->0.41.0<!--/fact--> or newer** (tested with <!--fact:comfyui.tested-->0.41.0, 0.44.2<!--/fact-->) and a graphics card ([what each size of card runs](#-built-for-different-computers)). More: [Getting started](docs/user/getting-started.md) · [two ways to install](docs/user/getting-started.md#two-ways-to-install) · [Models and downloads](docs/user/models.md) · [Troubleshooting](docs/user/troubleshooting.md).
+
+## 🆕 New in 2.5
+
+**Let ACE write the score. Let YuE2 perform it.** Every YuE2 song now has an **ABC composer**: keep **YuE2** (the default), or let **ACE Music v1 Flash** write the notes and chords - from the same style and the same lyrics - while YuE2 still sings and plays them. One choice in group 1, in App mode, in the Plenio Player, in Plenio VST3 and in the Song API (`score.composer`).
+
+| Path | Score by | Audio by | Template |
+|---|---|---|---|
+| YuE2 | YuE2 | YuE2 | *1 · YuE2 · Song* (ABC composer: YuE2) |
+| Hybrid | ACE Music v1 Flash | YuE2 | *1 · YuE2 · Song* (ABC composer: ACE Music v1 Flash) |
+| ACE | ACE Music v1 Flash | ACE Music v1 Flash | *6 · ACE Flash · Song*, *7 · Cover*, *8 · DAW* |
+
+The ACE score lands in the Song Sheet like any other: change a note, approve, render. Only ACE's text side is loaded for it, and it leaves the graphics card before YuE2 renders; the YuE2 path loads nothing of ACE. An approved score, a new take and a cover keep their notes. ACE Music v1 Flash is also a music model of its own (templates 6-8). More: [ABC composer](docs/user/concepts/abc-composer.md) · [CHANGELOG](CHANGELOG.md).
 
 ## 🆕 New in 2.0
 
@@ -153,7 +168,7 @@ Six ready-made templates in ComfyUI's template browser, each one clear path from
 - **A release, not just a file.** FLAC 24-bit, MP3 V0 or WAV with tags filled from the brief (`Genre: {genre}`, `{lyrics}` …) and cover art; the unmastered take; the sheet music as PDF; the song's page as HTML; and a **release record** of the documents, seeds, settings, loudness, timings, model licences and how the song was made - inside the FLAC too. **File › Continue a Plenio song…** (or dropping the FLAC) opens the song in the workflow it was made with ([Continue a song](docs/user/concepts/continue-a-song.md)).
 - **Your own language models.** The **Local LLM** node runs any GGUF in a llama.cpp server that is gone after the draft - the GPU is free again for the music - or asks a running LM Studio, Ollama, llama.cpp, vLLM or Jan ([Local LLMs](docs/user/concepts/local-llm.md)).
 - **Creative modes** *(experimental)*: thirteen modes from *sterile* to *fantasy* let the writer plan every section's chords and instrument line; Plenio writes and checks every note ([guide](docs/user/concepts/creative-modes.md)).
-- **Native ComfyUI all the way.** Generation, loaders and samplers are ComfyUI's own; Plenio adds <!--fact:nodes-->41<!--/fact--> nodes where ComfyUI has nothing equivalent, each explained in a tooltip.
+- **Native ComfyUI all the way.** Generation, loaders and samplers are ComfyUI's own; Plenio adds <!--fact:nodes-->43<!--/fact--> nodes where ComfyUI has nothing equivalent, each explained in a tooltip.
 
 </details>
 
@@ -229,7 +244,7 @@ curl "http://127.0.0.1:8188/plenio/api/v2/jobs/<id>?wait=30"      # answers the 
 - **Two packages, one boundary.** The Comfy Registry package starts nothing but ComfyUI's own Python with Plenio's own modules; what starts another program - the player starting ComfyUI, a `llama-server`, the file manager - lives in the Studio add-on of the GitHub download, and a gate in the CI fails the build if that line is crossed ([SECURITY.md](SECURITY.md#programs-plenio-starts)).
 - **LoRAs, joined exactly.** ComfyUI's YuE2 fuses q/k/v and gate/up into one projection each; a LoRA trained on the separate ones is joined block-diagonally - `down = [A_q; A_k; A_v]`, `up = diag(B_q, B_k, B_v)` - so that `up · down` is exactly the stacked deltas ([plenio/comfy/loras.py](plenio/comfy/loras.py)).
 - **The player is plain.** A Python standard-library HTTP server and a Vue page: it reads the records, serves only the files a record lists, renders the song's page, muxes the browser's video with PyAV and runs a separate, rate-limited server for the party's phones behind a random 96-bit path. What it starts, writes and opens is listed in [SECURITY.md](SECURITY.md).
-- **Checked.** <!--fact:tests.all-->2 657<!--/fact--> test functions - unit, contract tests against ComfyUI in-process, host tests with real ComfyUI servers, frontend tests - run in CI on Linux and Windows, with mypy strict and ruff. [Architecture](docs/dev/architecture.md) · [Extending Plenio](docs/dev/extending.md) · [Testing](docs/dev/testing.md)
+- **Checked.** <!--fact:tests.all-->2 665<!--/fact--> test functions - unit, contract tests against ComfyUI in-process, host tests with real ComfyUI servers, frontend tests - run in CI on Linux and Windows, with mypy strict and ruff. [Architecture](docs/dev/architecture.md) · [Extending Plenio](docs/dev/extending.md) · [Testing](docs/dev/testing.md)
 
 </details>
 

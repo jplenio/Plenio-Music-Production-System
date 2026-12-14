@@ -60,7 +60,7 @@ async function change(key: string, value: unknown): Promise<void> {
     <label class="check"><input type="checkbox" :checked="!!settings.approve" :disabled="saving" @change="change('approve', ($event.target as HTMLInputElement).checked)" /> an admin approves it - you or a helper, under <i>Waiting for your approval</i> in <a @click="go('/make')">Make a song</a></label>
     <small class="note">Off: a song joins the songs - and Live Play - as soon as it is ready. Songs of the admins (you and the helpers) are released at once. A song waits in <code>_waiting</code> beside its folder, which the library does not read; one not released is kept in <code>_waiting/not released</code>.</small>
     <label class="check remote"><input type="checkbox" :checked="settings.remote !== false" :disabled="saving" @change="change('remote', ($event.target as HTMLInputElement).checked)" /> From the network (<i>In your network</i>): the whole studio, at any time</label>
-    <small class="note">Who comes through “Open the player from your network” chooses the writer model, HQ mastering, cover art, the folder, the formats and the tags - and may make songs while song making is off.</small>
+    <small class="note">Who comes through “Open the player from your network” chooses the writer model, the ABC composer, HQ mastering, cover art, the folder, the formats and the tags - and may make songs while song making is off.</small>
     <label class="field credit">Who made it, while the song plays
       <select :value="settings.credit ?? 'off'" :disabled="saving" @change="change('credit', ($event.target as HTMLSelectElement).value)">
         <option v-for="c in CREDITS" :key="c.value" :value="c.value">{{ c.label }}</option>

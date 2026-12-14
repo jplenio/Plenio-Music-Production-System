@@ -7,6 +7,7 @@ from .best_take import PlenioBestTake
 from .brief import PlenioSongBrief
 from .brief_list import PlenioBriefList, PlenioLoadAudioByName
 from .compose import PlenioComposePrompt
+from .composer import PlenioAbcComposer, PlenioComposerChoice
 from .cover_brief import PlenioCoverBrief
 from .creativity import PlenioCreativity
 from .engine import PlenioEngine
@@ -53,6 +54,8 @@ NODES = (
     PlenioScoreTools,
     PlenioComposeArrangement,
     PlenioApplyArrangement,
+    PlenioAbcComposer,
+    PlenioComposerChoice,
     PlenioMatchSongForm,
     PlenioTranscribeScore,
     PlenioTranscribeLyrics,

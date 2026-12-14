@@ -284,6 +284,7 @@ def test_app_configurations() -> None:
         # the HQ Mastering switch, among the first choices (2026-10-22)
         assert {kind for kind, _ in shown} <= {
             "PlenioSongBrief",
+            "PlenioComposerChoice",
             "PlenioCoverBrief",
             "PlenioWriterChoice",
             "PlenioSeed",
@@ -482,12 +483,13 @@ def test_audio_hq_runs_in_the_master_block_before_the_eq() -> None:
         switch_link = next(link for link in template["links"] if link[0] == switch_slot["link"])
         switch = next(n for n in template["nodes"] if n["id"] == switch_link[1])
         # off, the first node of group 1, and made last (only the Models note, since 1.4 the YuE2 LoRAs and since
-        # 2.0 the Preset field after it): the template's other node ids stay as they were
+        # 2.0 the Preset field, since 2.5 the ABC composer after it): the template's other node ids stay as they were
         assert switch["type"] == "PlenioHQMastering" and switch["widgets_values"] == [False], name
         real = [
             n["id"]
             for n in template["nodes"]
-            if n["type"] not in ("MarkdownNote", "Note", "PlenioLoras", "PlenioPreset")
+            if n["type"]
+            not in ("MarkdownNote", "Note", "PlenioLoras", "PlenioPreset", "PlenioComposerChoice")
         ]
         assert switch["pos"] == [0, 0] and switch["id"] == max(real), name
         assert [link[3] for link in template["links"] if link[1] == switch["id"]] == [wrapper["id"]], name
@@ -947,3 +949,45 @@ def test_the_writer_default_is_gemma_4_12b_for_this_machine(name: str) -> None:
         if node["type"] == "PlenioWriterChoice"
     ]
     assert inner and all(node["widgets_values"] == [AUTO] for node in inner)
+
+
+def _nodes(workflow: dict[str, Any]) -> list[dict[str, Any]]:
+    """Every node of a workflow, its subgraphs' included."""
+    found = list(workflow.get("nodes", []))
+    for sub in workflow.get("definitions", {}).get("subgraphs", []):
+        found += sub.get("nodes", [])
+    return found
+
+
+YUE2_SCORE_WORKFLOWS = [
+    "example_workflows/1 · YuE2 · Song.json",
+    "example_workflows/recipes/A series from a list of briefs.json",
+    "example_workflows/recipes/A song with stems for a DAW.json",
+    "example_workflows/recipes/The same lyrics in three genres.json",
+    "example_workflows/recipes/Two music models from one brief.json",
+]
+
+
+@pytest.mark.parametrize("name", YUE2_SCORE_WORKFLOWS)
+def test_every_yue2_planner_passes_an_abc_composer(name: str) -> None:
+    """2.5: each YuE2 planner feeds only an ABC Composer (lazy: it plans only when YuE2 composes); the workflow
+    holds none of ACE Music's own nodes, so it stays valid on a ComfyUI without them; YuE2 composes by default."""
+    root = Path(__file__).resolve().parents[2]
+    workflow = json.loads((root / name).read_text(encoding="utf-8"))
+    nodes = _nodes(workflow)
+    assert not [n for n in nodes if str(n.get("type", "")).startswith("AceMusicFlash")]
+    planners = [n for n in nodes if n.get("type") == "YuE2GenerateABC"]
+    composers = {n["id"] for n in nodes if n.get("type") == "PlenioAbcComposer"}
+    assert planners and len(composers) == len(planners)
+    links = [link for sub in workflow["definitions"]["subgraphs"] for link in sub.get("links", [])]
+    for planner in planners:
+        targets = {link["target_id"] for link in links if link["origin_id"] == planner["id"]}
+        assert targets and targets <= composers
+    assert all(n["widgets_values"][0] == "YuE2" for n in nodes if n.get("type") == "PlenioAbcComposer")
+
+
+def test_the_standalone_ace_templates_have_no_abc_composer() -> None:
+    root = Path(__file__).resolve().parents[2]
+    for path in sorted((root / "example_workflows").glob("[678] · ACE Flash · *.json")):
+        nodes = _nodes(json.loads(path.read_text(encoding="utf-8")))
+        assert not [n for n in nodes if n.get("type") == "PlenioAbcComposer"], path.name

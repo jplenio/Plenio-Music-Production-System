@@ -69,6 +69,17 @@ class PlenioMatchSongForm(io.ComfyNode):
                     force_input=True,
                     tooltip="A second plan with the next seed; requested only when the first does not fit.",
                 ),
+                ReportType.Input(
+                    "composer",
+                    optional=True,
+                    tooltip="Who wrote the first plan (ABC Composer): kept in the release record.",
+                ),
+                ReportType.Input(
+                    "alternative_composer",
+                    optional=True,
+                    lazy=True,
+                    tooltip="Who wrote the second plan: asked for with it.",
+                ),
             ],
             outputs=[
                 io.String.Output(display_name="score", tooltip="The score in the lyrics' song form."),
@@ -81,23 +92,38 @@ class PlenioMatchSongForm(io.ComfyNode):
         cls, score: str | None = None, lyrics: str | None = None, **kwargs: Any
     ) -> list[str]:
         if kwargs.get("alternative") is not None:
-            return []
+            return (
+                []
+                if "alternative_composer" not in kwargs or kwargs["alternative_composer"] is not None
+                else ["alternative_composer"]
+            )
         try:
             first = _first(score, lyrics)
         except Exception:  # noqa: BLE001 - execute passes the plan through and says why
             return []
-        return (
-            ["alternative"]
-            if first.category != song_form.SKIP and first.quality < song_form.REPLAN_BELOW
-            else []
-        )
+        wanted = ["alternative", *(["alternative_composer"] if "alternative_composer" in kwargs else [])]
+        return wanted if first.category != song_form.SKIP and first.quality < song_form.REPLAN_BELOW else []
 
     @classmethod
-    def execute(cls, score: str, lyrics: str, alternative: str | None = None) -> io.NodeOutput:
+    def execute(
+        cls,
+        score: str,
+        lyrics: str,
+        alternative: str | None = None,
+        composer: Report | None = None,
+        alternative_composer: Report | None = None,
+    ) -> io.NodeOutput:
         try:
-            return cls._match(score, lyrics, alternative)
+            out = cls._match(score, lyrics, alternative)
         except Exception as error:  # noqa: BLE001 - the plan as it is beats a stopped run
-            return _unchecked(score, error)
+            out = _unchecked(score, error)
+        report = out.result[1]
+        used = alternative_composer if report.data.get("second_plan_used") else composer
+        if not isinstance(used, Report):
+            return out
+        data = {**dict(report.data), "composer": dict(used.data)}
+        tagged = Report(report.kind, report.status, report.summary, report.messages, data)
+        return io.NodeOutput(out.result[0], tagged, ui=out.ui)
 
     @classmethod
     def _match(cls, score: str, lyrics: str, alternative: str | None) -> io.NodeOutput:

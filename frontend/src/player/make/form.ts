@@ -408,7 +408,8 @@ export function retryRequest(job: MakeJob): MakeRequest {
 
 /** The fields the simple form asks itself (and the work mode, fixed): not again in the studio's. */
 const OWN = new Set<string>(['mode', 'template', 'description', 'genre', 'mood', 'tempo', 'length', 'vocals', 'language', 'voice', 'theme', 'lyrics_from', 'lyrics', 'key', 'meter', 'source.audio'])
-const STUDIO_FIRST = ['writer.model', 'finish.hq_mastering', 'finish.cover_art']
+// the ABC composer (2.5, YuE2 templates only): who writes the score - YuE2 always renders the audio
+const STUDIO_FIRST = ['writer.model', 'score.composer', 'finish.hq_mastering', 'finish.cover_art']
 
 export interface StudioGroup {
   title: string
@@ -416,7 +417,7 @@ export interface StudioGroup {
   fields: ApiField[]
 }
 
-/** The studio's fields by what they are about: the studio (the writer model, HQ mastering, Cover Art), the rest of
+/** The studio's fields by what they are about: the studio (the writer model, the ABC composer, HQ mastering, Cover Art), the rest of
  * the brief, a cover's excerpt, the release (folder, formats, tags). */
 export function studioGroups(spec: StudioSpec): StudioGroup[] {
   const own = spec.fields.filter((f) => !OWN.has(f.id) && !f.fixed && f.type !== 'upload')

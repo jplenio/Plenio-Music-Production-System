@@ -84,7 +84,9 @@ def test_a_song_saved_with_1_0_1_gets_the_current_blocks_and_the_briefs_creativi
         assert creativity_origin(workflow, name) == ("PlenioSongBrief", "creativity")
         assert creativity_origin(TEMPLATES["1 · YuE2 · Song"], name) == ("PlenioSongBrief", "creativity")
         # unlinked it would take the default (100 since 1.5.0); linked, the brief's value counts
-        assert instance(workflow, name)["widgets_values"][-1] == 100
+        values = instance(workflow, name)["widgets_values"]
+        # the plan block's last widget since 2.5: the ABC composer, YuE2 for a song saved before it
+        assert (values[-2:] == [100, "YuE2"]) if name == PLAN else values[-1] == 100
     brief = next(node for node in workflow["nodes"] if node["type"] == "PlenioSongBrief")
     out = next(slot for slot in brief["outputs"] if slot["name"] == "creativity")
     assert len(out["links"]) == 2 and workflow["last_link_id"] == max(links_by_id(workflow))

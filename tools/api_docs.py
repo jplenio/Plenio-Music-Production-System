@@ -20,7 +20,14 @@ PROJECT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT))
 
 from plenio import __version__  # noqa: E402
-from plenio.core.song_api import V1_TEMPLATES, Field, Template, api_templates, load_template  # noqa: E402
+from plenio.core.song_api import (  # noqa: E402
+    V1_HIDDEN_NODES,
+    V1_TEMPLATES,
+    Field,
+    Template,
+    api_templates,
+    load_template,
+)
 from plenio.core.song_api_doc import openapi  # noqa: E402
 from plenio.core.song_api_doc_v2 import openapi_v2  # noqa: E402
 from plenio.player.player_api import openapi as player_openapi  # noqa: E402
@@ -48,9 +55,10 @@ def templates(version: str = "v2") -> list[Template]:
         path.stem: json.loads(path.read_text(encoding="utf-8"))
         for path in sorted((PROJECT / "example_workflows").glob("*.json"))
     }
-    ids = V1_TEMPLATES if version == "v1" else None
+    ids, hidden = (V1_TEMPLATES, V1_HIDDEN_NODES) if version == "v1" else (None, frozenset[str]())
     return [
-        load_template(name, workflow, nodes.get) for name, workflow in api_templates(workflows, ids).values()
+        load_template(name, workflow, nodes.get, hidden=hidden)
+        for name, workflow in api_templates(workflows, ids).values()
     ]
 
 

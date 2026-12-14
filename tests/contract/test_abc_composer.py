@@ -1,0 +1,124 @@
+"""The ABC composer of the YuE2 workflows (2.5): which composer runs, how often, and what reaches YuE2."""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from tests.unit.test_ace_plan import ACE_SCORE
+
+ACE = "ACE Music v1 Flash"
+
+
+@pytest.fixture
+def ace_calls(comfy_path: Path, monkeypatch: pytest.MonkeyPatch) -> list[tuple[Any, ...]]:
+    """A counter in place of ACE Music: what it was asked for; it answers with a native score and a plan."""
+    from plenio.comfy import host
+
+    calls: list[tuple[Any, ...]] = []
+
+    def compose(caption: str, lyrics: str, duration: float, seed: int) -> tuple[str, str, dict[str, Any]]:
+        calls.append((caption, lyrics, duration, seed))
+        return ACE_SCORE, "bpm: 128\nduration: 60\n", {"checkpoint": host.ACE_CHECKPOINT}
+
+    monkeypatch.setattr(host, "ace_compose", compose)
+    return calls
+
+
+def composer() -> Any:
+    from plenio.comfy.nodes.composer import PlenioAbcComposer
+
+    return PlenioAbcComposer
+
+
+def test_yue2_by_default_asks_for_yue2s_plan_and_never_for_ace(ace_calls: list[tuple[Any, ...]]) -> None:
+    node = composer()
+    # a saved value that is absent or unknown (an older workflow) means YuE2
+    assert node.check_lazy_status(yue2_score=None) == ["yue2_score"]
+    assert node.check_lazy_status(composer="", yue2_score=None) == ["yue2_score"]
+    out = node.execute(composer="YuE2", style="pop", lyrics="[verse]\nla", seed=7, yue2_score="X:1\n")
+    assert out.result[0] == "X:1\n" and ace_calls == []
+    assert out.result[1].data == {"composer": "YuE2", "engine": "yue2", "seed": 7}
+    assert "Score by YuE2 · Audio by YuE2" in out.ui["plenio_summary"][0]["markdown"]
+
+
+def test_ace_writes_the_score_once_and_yue2s_planner_is_never_asked(ace_calls: list[tuple[Any, ...]]) -> None:
+    node = composer()
+    assert node.check_lazy_status(composer=ACE, yue2_score=None) == []
+    lyrics = "[verse]\nUnchanged  words\n"
+    out = node.execute(composer=ACE, style="  warm\nindie pop  ", lyrics=lyrics, seed=42, seconds=95.0)
+    assert ace_calls == [("warm indie pop", lyrics, 95.0, 42)]  # caption on one line, lyrics untouched
+    assert out.result[0] == ACE_SCORE.rstrip("\n") + "\n"  # the YuE2 path keeps one final line break
+    data = out.result[1].data
+    assert data["composer"] == ACE and data["engine"] == "ace_music_flash" and data["seed"] == 42
+    assert data["plan"].startswith("bpm: 128") and data["model"]["checkpoint"].startswith(
+        "ace_music_v1_flash"
+    )
+    assert "Score by ACE Music v1 Flash · Audio by YuE2" in out.ui["plenio_summary"][0]["markdown"]
+    # without the brief's length (an older link): a standard song
+    composer().execute(composer=ACE, style="pop", lyrics=lyrics, seed=1)
+    assert ace_calls[-1][2] == 180.0
+
+
+def test_an_ace_score_yue2_cannot_read_stops_with_the_bar(
+    comfy_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from plenio.comfy import host
+    from plenio.core.errors import PlenioValidationError
+
+    monkeypatch.setattr(host, "ace_compose", lambda *a: ("X:1\nK:C\nnot abc\n\n", "", {}))
+    with pytest.raises(PlenioValidationError) as error:
+        composer().execute(composer=ACE, style="pop", lyrics="la", seed=1)
+    assert error.value.hint
+
+
+def test_without_ace_the_error_says_what_to_do(comfy_path: Path) -> None:
+    """A ComfyUI without ACE Music, or without its checkpoint: an actionable error, never another composer."""
+    from plenio.comfy import host
+    from plenio.core.errors import PlenioModelError
+
+    with pytest.raises(PlenioModelError) as error:
+        host.ace_compose("pop", "la", 30.0, 1)
+    assert "ABC composer to YuE2" in (error.value.hint or "")
+
+
+def test_the_second_plan_comes_from_the_same_composer_and_is_recorded(
+    ace_calls: list[tuple[Any, ...]], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from types import SimpleNamespace
+
+    from plenio.comfy.nodes import song_form as node
+    from plenio.comfy.nodes.song_form import PlenioMatchSongForm
+    from plenio.core.reports import Report, Status
+
+    # a first plan that does not fit: the second plan is asked for together with who wrote it
+    monkeypatch.setattr(
+        node, "_first", lambda score, lyrics: SimpleNamespace(category="differs", quality=0.0)
+    )
+    wanted = PlenioMatchSongForm.check_lazy_status(
+        score="x", lyrics="y", alternative=None, alternative_composer=None
+    )
+    assert wanted == ["alternative", "alternative_composer"]
+    # a workflow saved before 2.5 (no composer inputs): only the plan, as before
+    assert PlenioMatchSongForm.check_lazy_status(score="x", lyrics="y", alternative=None) == ["alternative"]
+    # the second composer gets the next seed and the same choice: ACE once more, YuE2's planner still never
+    second = composer().execute(composer=ACE, style="pop", lyrics="la", seed=6)
+    assert [call[3] for call in ace_calls] == [6] and second.result[1].data["seed"] == 6
+    monkeypatch.undo()
+    first = Report("composer", Status.OK, "", (), {"composer": ACE, "engine": "ace_music_flash", "seed": 5})
+    out = PlenioMatchSongForm.execute(score="", lyrics="", composer=first)
+    assert out.result[1].data["composer"]["seed"] == 5
+    # without composer reports (a workflow saved before 2.5) nothing changes
+    assert "composer" not in PlenioMatchSongForm.execute(score="", lyrics="").result[1].data
+
+
+def test_an_ace_score_brings_aces_licence_into_the_record() -> None:
+    from plenio.core import composer as rules
+    from plenio.core.engines import ENGINES
+
+    sheet = {"kind": "song_sheet", "data": {"song_form": {"composer": {"engine": "ace_music_flash"}}}}
+    assert rules.engines_used([sheet, {"kind": "x"}]) == {"ace_music_flash"}
+    assert "acemusic.ai" in ENGINES["ace_music_flash"].LICENCE
+    assert rules.engines_used([{"data": {"song_form": {}}}]) == set()

@@ -1,0 +1,7 @@
+# ABC Composer
+
+Who writes the score of a YuE2 song: **YuE2** (the default) or **ACE Music v1 Flash**. YuE2 always renders the audio.
+
+Inside the *YuE2 Plan* block, after each YuE2 planner (the first plan and the second one *Match Song Form* may ask for). With YuE2 it asks for YuE2's plan and passes it on unchanged - nothing of ACE is loaded. With ACE Music v1 Flash, YuE2's planner never runs: ACE writes the score from the same style and lyrics, with the same seed, for the brief's target length; only its score goes on to the Song Sheet and to YuE2. ACE's plan is kept in the release record, with the seed and the model.
+
+Only the checkpoint's text encoder is loaded, and it leaves the graphics card before YuE2 renders. An approved or edited score in the Song Sheet asks for no plan, so neither composer runs: change the composer for the next new score. Without ACE Music (a ComfyUI of 0.48.2 or older, or no checkpoint) the run stops with what to do - it never switches to YuE2 by itself.
