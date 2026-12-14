@@ -15,7 +15,7 @@ open source like the rest of Plenio (Apache 2.0); the music models have licences
 | **Format** | JSON in and out (`Content-Type: application/json`); times are seconds since 1970 (UTC) |
 | **Version** | 2.0 - the path carries the major version; a minor version only adds ([policy](#versions-and-compatibility)) |
 | **Machine-readable** | `GET /plenio/api/v2/openapi.json` (OpenAPI 3.1) - a copy: [openapi.json](openapi.json), [browse it](https://jplenio.github.io/Plenio-Music-Production-System/api/) |
-| **Every field** | [fields.md](fields.md) - generated from the five templates |
+| **Every field** | [fields.md](fields.md) - generated from the templates |
 | **Examples** | [examples/](examples/) - Python, JavaScript and shell, ready to run |
 | **API v1** | frozen, still served at `/plenio/api/v1`: [v1/README.md](v1/README.md) - see [Coming from v1](#coming-from-v1) |
 | **Player API** | the Plenio Player's remote control (what plays, play/pause, queue, Live Play, events): [player.md](player.md) |
@@ -148,7 +148,7 @@ answer is `status` 0, `code` `unreachable`. [examples/make_song.py](examples/mak
 
 ## How a song is made
 
-A **template** is a ComfyUI workflow that Plenio ships. The API runs all five:
+A **template** is a ComfyUI workflow that Plenio ships. The API runs every one but the System Check - the ACE Flash templates only where ComfyUI has ACE Music's nodes (`GET /templates` lists what this ComfyUI can run):
 
 | `template` | `kind` | What it makes |
 |---|---|---|
@@ -157,9 +157,12 @@ A **template** is a ComfyUI workflow that Plenio ships. The API runs all five:
 | `yue2-daw` | daw | a song for a DAW: the take with its stems and sheet music; its Song Sheets stop for review |
 | `minimax-song` | song | a new song sung by MiniMax Music 3 |
 | `enhance-master` | master | an existing recording mastered: Audio HQ, de-reverb, EQ, loudness |
+| `ace-flash-song` | song | a new song performed by ACE Music v1 Flash from its own plan and score |
+| `ace-flash-cover` | cover | a cover performed by ACE Music v1 Flash from the transcribed score |
+| `ace-flash-daw` | daw | your own score performed by ACE Music v1 Flash; its Song Sheets stop for review |
 
 Its **fields** are the inputs of its song part - the brief's genre, mood, length, vocals …, the writer model, the
-ABC composer (`score.composer`: `"YuE2"`, the default, or `"ACE Music v1 Flash"`; [ABC composer](../user/concepts/abc-composer.md)), HQ
+ABC composer (`score.composer`: `"ACE Music v1 Flash"`, the default, or `"YuE2"`; [ABC composer](../user/concepts/abc-composer.md)), HQ
 mastering, cover art. The API reads them from the template and the node definitions of the running ComfyUI on every
 request, so a field a later Plenio adds is in the API at once.
 
@@ -197,7 +200,7 @@ All paths are below the base address `/plenio/api/v2`.
 | Method and path | What it does |
 |---|---|
 | `GET /` | The API: its name and version, Plenio's and ComfyUI's versions, the templates, the paths |
-| `GET /openapi.json` | The API described for programs (OpenAPI 3.1), the five templates' fields included |
+| `GET /openapi.json` | The API described for programs (OpenAPI 3.1), the templates' fields included |
 | `GET /templates` | The templates the API runs, with what they need |
 | `GET /templates/{id}` | A template's fields - type, default, choices or range, description, the choice it depends on -, its release fields, seeds and documents |
 | `GET /briefs` | The style templates of the brief and, per field, every value they have (`?kind=song` or `cover`) |
@@ -249,7 +252,7 @@ All paths are below the base address `/plenio/api/v2`.
 
 | Part | What it is |
 |---|---|
-| `template` | **Required.** One of the five (`GET /templates` lists them). |
+| `template` | **Required.** One of the templates (`GET /templates` lists them). |
 | `fields` | The song part of the template. The brief's fields by their name (`genre`, `mood`, `length`, `vocals`, `language`, `voice`, `theme`, `creativity` …), the other nodes' as `<node>.<input>`: `writer.model`, `finish.hq_mastering`, `finish.cover_art`, a cover's `source.audio`. A field you leave out keeps the template's value. Every field: [fields.md](fields.md). |
 | `preset` | One of the performance presets (`draft`, `standard`, `high`, `ultra`; `GET /presets`): the quality it sets - the ABC loop, the YuE2 steps, the lyrics fidelity and HQ mastering - is used where the request names none. The six presets of 2.0 (`best`, `party`, `sketch`, `full`, `takes`, `instrumental`) are still taken as before. |
 | `release` | Export Release's fields: `folder` (below ComfyUI's output folder), `naming`, `flac`, `mp3`, `wav`, `artist`, `album`, `sheet_music`, `lyrics_srt` … |
@@ -508,6 +511,7 @@ and no answer to another computer names a folder of this one.
 
 | API | Plenio | What changed |
 |---|---|---|
+| 2.0 | 2.5.0 | the ACE Flash templates (`ace-flash-song`, `ace-flash-cover`, `ace-flash-daw`) where ComfyUI has ACE Music, else `not_supported` (409); `yue2-song`'s `score.composer`; `abc_loop` and `yue2_steps`; the performance presets |
 | 2.0 | 2.0.0 | all five templates; review stops and `POST /jobs/{id}/approve`; jobs with ids of their own, kept on disk across restarts; `/songs` and making a song again; `/events`; `/models/plan`, `/writers`, `/loras`; the editor's `/scores` and `/lyrics`; `/presets` and a job's `preset`; tokens for other computers; the codes `models_missing`, `needs_review`, `interrupted`, `unauthorized`, `remote_off`, `busy` |
 
 ## Coming from v1

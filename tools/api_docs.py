@@ -49,7 +49,7 @@ def _comfyui(snapshot: dict[str, Any]) -> str:
 
 
 def templates(version: str = "v2") -> list[Template]:
-    """The templates of the API ``version``: v1's two, v2's five."""
+    """The templates of the API ``version``: v1's two, v2's every one but the System Check."""
     nodes: dict[str, Any] = _snapshot()["nodes"]
     workflows = {
         path.stem: json.loads(path.read_text(encoding="utf-8"))

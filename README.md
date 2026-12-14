@@ -143,7 +143,7 @@ Also new: six **recipes**, *Approve* goes on with the run, the same six **preset
   <img src="assets/branding/readme/bento-comfyui.jpg" alt="In ComfyUI - a whole studio in your graph: the template in numbered sections from left to right, the Song Brief, Song Sheet · Text with the lyrics the model will sing, the score editor with piano roll and notation, the model blocks on auto, and Plenio Setup's Home" width="100%" />
 </p>
 
-Six ready-made templates in ComfyUI's template browser, each one clear path from left to right in numbered sections:
+<!--fact:templates-->9<!--/fact--> ready-made templates in ComfyUI's template browser, each one clear path from left to right in numbered sections:
 
 | Template | For |
 |---|---|
@@ -153,8 +153,11 @@ Six ready-made templates in ComfyUI's template browser, each one clear path from
 | **3 · MiniMax · Song** | new songs with MiniMax Music 3 and its structured caption ([guide](docs/user/paths/minimax-song.md)) |
 | **4 · Enhance & Master** | Audio HQ, EQ, loudness and a release export for a file you already have - no music model, runs on the CPU ([guide](docs/user/paths/enhance-master.md)) |
 | **5 · YuE2 · DAW** | compose the score yourself: piano roll, chord symbols, a MIDI keyboard - YuE2 sings exactly what you approved ([guide](docs/user/paths/yue2-daw.md)) |
+| **6 · ACE Flash · Song** | new songs with ACE Music v1 Flash as the music model: an editable plan and score, rendered as approved ([guide](docs/user/paths/ace-flash.md)) |
+| **7 · ACE Flash · Cover** | a cover performed by ACE Music v1 Flash from the score transcribed from the recording ([guide](docs/user/paths/ace-flash.md#7--ace-flash--cover)) |
+| **8 · ACE Flash · DAW** | your own score, performed by ACE Music v1 Flash ([guide](docs/user/paths/ace-flash.md#8--ace-flash--daw)) |
 
-**Two ways to work, chosen first in the brief.** *New song every run* turns one brief into a whole series - set the number of runs, press Run once, and every run writes and renders a different song. *One song, stop to review* is for the song you want to get right: the run stops at the Song Sheets, you check or edit the text and the score, press *Approve*, and the run goes on; every later run is a new take of exactly that song. A *Preset* sets length, vocals, lyrics fidelity, HQ mastering and cover art at once, six [recipes](docs/user/recipes.md) show series, comparisons and batches, and all six templates also run as a simple form in ComfyUI's **App mode**.
+**Two ways to work, chosen first in the brief.** *New song every run* turns one brief into a whole series - set the number of runs, press Run once, and every run writes and renders a different song. *One song, stop to review* is for the song you want to get right: the run stops at the Song Sheets, you check or edit the text and the score, press *Approve*, and the run goes on; every later run is a new take of exactly that song. A *Performance Preset* - Draft, Standard, High Quality, Ultra - sets the quality at once (the ABC loop, YuE2's steps, the lyrics fidelity, HQ mastering), <!--fact:recipes-->6<!--/fact--> [recipes](docs/user/recipes.md) show series, comparisons and batches, and every template also runs as a simple form in ComfyUI's **App mode**.
 
 <table>
 <tr>
@@ -228,13 +231,13 @@ One request makes a song; a stream of events follows it; the files come back ([A
 
 ```bash
 curl -X POST http://127.0.0.1:8188/plenio/api/v2/jobs -H "Content-Type: application/json" \
-  -d '{"template": "yue2-song", "preset": "party",
+  -d '{"template": "yue2-song", "preset": "standard",
        "fields": {"genre": "synthwave", "description": "a night drive through a rainy city", "vocals": "sung"},
        "client": {"name": "my-script"}}'
 curl "http://127.0.0.1:8188/plenio/api/v2/jobs/<id>?wait=30"      # answers the moment something changes
 ```
 
-- **Song API v2** - all five song templates, jobs that survive a restart, review stops (`"review": ["text", "score"]`) with the documents to approve or edit, presets, stems and the measured bars of a take. A program on another computer sends a token from *Plenio Setup › API access*. API v1 answers as in 1.6.0.
+- **Song API v2** - every template but the System Check (the ACE Flash ones where ComfyUI has ACE Music), jobs that survive a restart, review stops (`"review": ["text", "score"]`) with the documents to approve or edit, presets, stems and the measured bars of a take. A program on another computer sends a token from *Plenio Setup › API access*. API v1 answers as in 1.6.0.
 - **Player API v1** - what plays, play, pause, queue, Live Play and events: for remote controls, stream decks and home automation ([guide](docs/api/player.md)).
 - **Plenio for AI assistants** - `plenio_mcp.py`, a Model Context Protocol server: an assistant such as Claude Desktop or Claude Code makes a song from a description, follows it and plays it in the Plenio Player ([setup](docs/api/mcp.md)).
 

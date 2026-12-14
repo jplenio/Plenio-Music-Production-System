@@ -686,8 +686,8 @@ def openapi_v2(templates: Iterable[Template], *, plenio: str = "", comfyui: str 
             "version": API_VERSION,
             "summary": "Make songs with Plenio on a running ComfyUI: every template, review stops, songs, events.",
             "description": (
-                "Make songs with the Plenio Music Production System on a running ComfyUI: choose one of the five "
-                "templates, give its fields, queue the job - stop it where the Song Sheet stops to read or edit "
+                "Make songs with the Plenio Music Production System on a running ComfyUI: choose a template "
+                "(GET /templates lists what this ComfyUI can run), give its fields, queue the job - stop it where the Song Sheet stops to read or edit "
                 "the lyrics and the score -, follow it (?wait or the event stream), download its files; make a "
                 f"released song again. Plenio {plenio}, ComfyUI {comfyui}. Jobs are kept on disk and survive a "
                 "restart of ComfyUI. This computer needs no token; another computer sends one (Plenio Setup > "

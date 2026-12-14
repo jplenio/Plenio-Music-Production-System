@@ -56,6 +56,11 @@ Each music model has its own template, so every workflow shows only the controls
 | 3 · MiniMax · Song | new songs with MiniMax Music 3 | [guide](paths/minimax-song.md) |
 | 4 · Enhance & Master | finishing an existing audio file | [guide](paths/enhance-master.md) |
 | 5 · YuE2 · DAW | composing the score yourself and rendering it with YuE2 | [guide](paths/yue2-daw.md) |
+| 6 · ACE Flash · Song | new songs with ACE Music v1 Flash as the music model | [guide](paths/ace-flash.md) |
+| 7 · ACE Flash · Cover | covers performed by ACE Music v1 Flash | [guide](paths/ace-flash.md) |
+| 8 · ACE Flash · DAW | your own score, performed by ACE Music v1 Flash | [guide](paths/ace-flash.md) |
+
+A YuE2 song's score is written by ACE Music v1 Flash by default, and YuE2 sings it - the [ABC composer](concepts/abc-composer.md); templates 6-8 need a ComfyUI newer than 0.48.2.
 
 When you open a template, ComfyUI offers to download the model files it is missing ([Models and downloads](models.md)). The writer, Gemma 4 12B, is a GGUF file run by llama.cpp: install llama.cpp first (`winget install llama.cpp`, `brew install llama.cpp`); the first song then downloads the file for your graphics card, unless you have one ([The writer](models.md#the-writer-gemma-4-12b)).
 

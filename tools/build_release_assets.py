@@ -8,7 +8,7 @@ Needs comfy-cli (`python -m pip install comfy-cli`) and git. Writes into ``dist/
   (`comfy node pack`, so the same files as in the ComfyUI Manager) and the Studio add-on with the two start
   scripts, which ``.comfyignore`` leaves out of the Registry package, under one top folder, ready to unpack into
   ``ComfyUI/custom_nodes``;
-- ``Plenio <template> v<version>.json`` - the six templates;
+- ``Plenio <template> v<version>.json`` - every template;
 - ``SHA256SUMS.txt``.
 """
 
