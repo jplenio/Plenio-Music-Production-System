@@ -59,6 +59,9 @@ Only loopback addresses are taken: the server refuses to start with another one.
   assistant gets the song's address to open.
 - Errors come back as the tool's result in words (ComfyUI not running, a missing model file and where Setup gets
   it, an unknown song) - the assistant can say them to you.
+- Music generation powered by [ACE Music](https://acemusic.ai) and YuE2: ACE's ABC composer writes a YuE2 song's
+  score where ComfyUI has it, YuE2 sings and plays it. The server asks the assistant to credit both when it presents
+  a song.
 
 ## Tested
 

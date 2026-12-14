@@ -883,7 +883,7 @@ function Qr(e, t = window) {
   return t.addEventListener("drop", n, !0), () => t.removeEventListener("drop", n, !0);
 }
 async function go(e) {
-  const t = () => Gn(import.meta.url, Vn), { openContinueDialog: n } = await Ce(() => import("./openContinue-B0xmH7Pk.mjs"), t);
+  const t = () => Gn(import.meta.url, Vn), { openContinueDialog: n } = await Ce(() => import("./openContinue-DE-MffdT.mjs"), t);
   n(e.fetcher, (o) => Ot(e, o));
 }
 const Jr = "COMFY_DYNAMICCOMBO_V3";
@@ -3449,7 +3449,7 @@ function Pl(e) {
     type: "custom",
     iconBadge: () => e.lacksFiles() ? "•" : null,
     render: (a) => {
-      import("./mount-B762_VvS.mjs").then(({ mountSetup: c }) => {
+      import("./mount-8y9RGtbO.mjs").then(({ mountSetup: c }) => {
         t = c(a, s, n);
       });
     },
@@ -3623,7 +3623,7 @@ function Kl(e) {
 }
 const Ql = (e, t, n) => {
   let o = typeof n?.[1]?.default == "string" ? n[1].default : "";
-  Yl(() => import("./open-BoN1ECah.mjs"));
+  Yl(() => import("./open-VLRoVyDs.mjs"));
   const s = document.createElement("div");
   s.className = "plenio-sheet-state";
   const i = document.createElement("div");
@@ -3669,7 +3669,7 @@ const Ql = (e, t, n) => {
   async function g() {
     const u = $e(o);
     u === null && (i.textContent = "The stored state is unreadable; it will be replaced when you apply.");
-    const S = Le(String(e.id)), y = (e.inputs ?? []).filter((Y) => Y.link != null).map((Y) => Y.name), b = u ?? { schema: "plenio.sheet_state/1", docs: {} }, _ = S?.owned ?? $s(y, b), M = String(e.widgets?.find((Y) => Y.name === "review")?.value ?? "continue"), P = M === "as the brief says" ? S?.review ?? "continue" : M, E = () => Gn(import.meta.url, Vn), { openSheetDialog: G } = await Ce(() => import("./open-BoN1ECah.mjs"), E), { parseGuide: q, serializeGuide: k } = await Ce(() => import("./tracks-ClAVjvds.mjs"), E), { parseShift: A, parseSpans: R } = await Ce(() => Promise.resolve().then(() => Tc), E), { parseBarSources: C } = await Ce(() => import("./barSources-Cq3VGvmq.mjs"), E);
+    const S = Le(String(e.id)), y = (e.inputs ?? []).filter((Y) => Y.link != null).map((Y) => Y.name), b = u ?? { schema: "plenio.sheet_state/1", docs: {} }, _ = S?.owned ?? $s(y, b), M = String(e.widgets?.find((Y) => Y.name === "review")?.value ?? "continue"), P = M === "as the brief says" ? S?.review ?? "continue" : M, E = () => Gn(import.meta.url, Vn), { openSheetDialog: G } = await Ce(() => import("./open-VLRoVyDs.mjs"), E), { parseGuide: q, serializeGuide: k } = await Ce(() => import("./tracks-ClAVjvds.mjs"), E), { parseShift: A, parseSpans: R } = await Ce(() => Promise.resolve().then(() => Tc), E), { parseBarSources: C } = await Ce(() => import("./barSources-Cq3VGvmq.mjs"), E);
     if (!Tt) throw new Error("Plenio: API not initialised");
     let H = null;
     try {
@@ -4309,7 +4309,7 @@ function qn(e) {
   return e.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
 function yt(e) {
-  return qn(e).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+  return qn(e).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/\[([^\]]+)\]\((https:\/\/[^\s()]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
 }
 function qu(e) {
   const t = e.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((n) => n.trim());
@@ -4529,6 +4529,9 @@ const Hn = /* @__PURE__ */ new Map(), ps = new gl(ed, (e) => {
 });
 hs.registerExtension({
   name: Vu,
+  // ComfyUI's About page (Settings › About): the credit ACE Music v1 Flash's licence asks for - its ABC composer writes
+  // a YuE2 song's score by default, its templates make songs (2.5)
+  aboutPageBadges: [{ label: "Plenio · music generation powered by ACE Music", url: "https://acemusic.ai", icon: "pi pi-external-link" }],
   getCustomWidgets: () => ({ [vi]: Ql, [ki]: tu }),
   // a song's release record opens its workflow again, its documents kept (continueSong.ts)
   commands: [

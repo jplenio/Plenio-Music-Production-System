@@ -255,6 +255,9 @@ const sheetJobs = new SheetMusicJobs(sheetHost, (outcome) => {
 
 ;(app as ComfyApp).registerExtension({
   name: EXTENSION_NAME,
+  // ComfyUI's About page (Settings › About): the credit ACE Music v1 Flash's licence asks for - its ABC composer writes
+  // a YuE2 song's score by default, its templates make songs (2.5)
+  aboutPageBadges: [{ label: 'Plenio · music generation powered by ACE Music', url: 'https://acemusic.ai', icon: 'pi pi-external-link' }],
   getCustomWidgets: () => ({ [SHEET_STATE_TYPE]: sheetStateWidget, [FINISH_SWITCH_TYPE]: finishSwitchWidget }),
   // a song's release record opens its workflow again, its documents kept (continueSong.ts)
   commands: [

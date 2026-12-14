@@ -133,6 +133,8 @@ music and the subtitles. Fields that do not apply are not shown: a voice only fo
 only while tags are written. One line above the settings says how the song will be made (*HQ mastering off · cover
 art on · gemma4_e4b · output/plenio/Cleo · FLAC*).
 
+**ACE Music v1 Flash as the music model** (*Music model* above *Generate*) is the host's only: you at the player's computer and your own devices by *My devices* - not a co-host or anyone logged in with an account of their own, and not the party's guests ([why](../licensing.md)). Everybody's YuE2 songs get their score from ACE's ABC composer where ComfyUI has ACE; the line under the form says who composes and who performs, with a link to [ACE Music](https://acemusic.ai).
+
 The same holds for the admin, and for the songs in the line: a waiting song keeps its settings, and *Edit* brings them
 back. A new take starts from the song's own settings and release - its folder, album and artist, with a new number
 for its files, never over the song it comes from -, a new song like it from the song's settings and the party's

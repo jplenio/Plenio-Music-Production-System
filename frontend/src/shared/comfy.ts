@@ -81,6 +81,8 @@ export type WidgetConstructor = (
 
 export interface ComfyExtension {
   name: string
+  /** Badges on ComfyUI's About page (Settings › About): a label, its link, a PrimeIcons class. */
+  aboutPageBadges?: { label: string; url: string; icon: string }[]
   getCustomWidgets?: (app: ComfyApp) => Record<string, WidgetConstructor>
   beforeRegisterNodeDef?: (nodeType: ComfyNodeType, nodeData: ComfyNodeDef, app: ComfyApp) => void | Promise<void>
   nodeCreated?: (node: ComfyNode, app: ComfyApp) => void

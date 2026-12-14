@@ -3226,7 +3226,9 @@ ABOUT_YUE2 = f"""# 1 · YuE2 · Song
 
 {APP_TEXT}
 
-**Models:** every file, its folder and the files for a smaller or larger graphics card are in the note *Models · what goes where* on the left; ComfyUI offers the downloads when you open the template. YuE2 weights are **CC BY-NC 4.0 (non-commercial)**. In the model block below, *checkpoint* chooses the YuE2 file - the original or a finetune in ComfyUI's format (models/checkpoints; the model guide says which files load).
+**Composition by [ACE Music](https://acemusic.ai) · Audio generation by YuE2** - the *ABC composer* in group 1: ACE Music v1 Flash writes the score (YuE2 where ACE is not set up), YuE2 sings and plays it.
+
+**Models:** every file, its folder and the files for a smaller or larger graphics card are in the note *Models · what goes where* on the left; ComfyUI offers the downloads when you open the template. YuE2 weights are **CC BY-NC 4.0 (non-commercial)**; ACE Music v1 Flash: **ACE Music v1 Flash Community License**. In the model block below, *checkpoint* chooses the YuE2 file - the original or a finetune in ComfyUI's format (models/checkpoints; the model guide says which files load).
 """
 
 

@@ -49,7 +49,7 @@ import SongMenu from './SongMenu.vue'
 import Stars from './Stars.vue'
 import TagEditor from './TagEditor.vue'
 import { isPortable, portable } from '../portable'
-import { engineCredit } from '../engineCredit'
+import { songCredit } from '../engineCredit'
 
 const props = defineProps<{ id: string }>()
 
@@ -261,7 +261,7 @@ function timingSourceText(source: string, note?: string): string {
       <div class="text">
         <button class="back" @click="back"><Icon name="back" :size="16" /> Back</button>
         <small v-if="song.other"><span class="other-mark">Other music</span> {{ [song.artist, song.album, song.year].filter(Boolean).join(' · ') }}</small>
-        <small v-else>{{ song.kind === 'cover' ? 'Cover song' : song.model ? 'Song' : 'Recording' }} · {{ song.created.slice(0, 10) }}<template v-if="engineCredit(song.model)"> · {{ song.model }} - <a :href="engineCredit(song.model)!.url" target="_blank" rel="noopener">{{ engineCredit(song.model)!.name }}</a></template></small>
+        <small v-else>{{ song.kind === 'cover' ? 'Cover song' : song.model ? 'Song' : 'Recording' }} · {{ song.created.slice(0, 10) }}<template v-if="songCredit(song)"> · {{ songCredit(song)!.lead }}<a :href="songCredit(song)!.credit.url" target="_blank" rel="noopener">{{ songCredit(song)!.credit.name }}</a>{{ songCredit(song)!.tail }}</template></small>
         <h1>{{ song.title }}</h1>
         <p class="style" :class="{ open: styleOpen }" @click="styleOpen = !styleOpen">{{ song.style }}</p>
         <p v-if="partyCheers" class="cheers" title="The guests' reactions while it played at a party - apart from your favourite heart">{{ partyCheers }} <span class="from">from the guests</span></p>

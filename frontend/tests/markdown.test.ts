@@ -20,6 +20,15 @@ describe('renderMarkdown', () => {
     expect(renderMarkdown('| a |\n|---|\n| <b>x</b> |')).toContain('<td>&lt;b&gt;x&lt;/b&gt;</td>')
   })
 
+  it('links https only - the credit a licence asks for', () => {
+    expect(renderMarkdown('Score by ACE · [ACE Music](https://acemusic.ai)')).toBe(
+      '<p>Score by ACE · <a href="https://acemusic.ai" target="_blank" rel="noopener noreferrer">ACE Music</a></p>'
+    )
+    expect(renderMarkdown('[x](javascript:alert(1))')).not.toContain('<a')
+    expect(renderMarkdown('[x](http://example.com)')).not.toContain('<a')
+    expect(renderMarkdown('[x](https://a.b/"onmouseover=1)')).not.toContain('"onmouseover')
+  })
+
   it('closes a list before a table', () => {
     expect(renderMarkdown('- one\n| a |\n|---|\n| b |')).toBe('<ul><li>one</li></ul><table><thead><tr><th>a</th></tr></thead><tbody><tr><td>b</td></tr></tbody></table>')
   })

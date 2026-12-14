@@ -441,6 +441,8 @@ def make_handler(
                 kind = "admin" if may_admin(account) else "user"
                 return {
                     "kind": kind,
+                    # the host (not a co-host): ACE Music as the music model is theirs only (maker.HOST_ONLY)
+                    "host": bool(account.get("admin")),
                     "id": str(account.get("id")),
                     "name": str(account.get("name") or ""),
                     "group": str(account.get("group") or account_rules.DEFAULT_GROUP),

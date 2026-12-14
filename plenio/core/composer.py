@@ -37,9 +37,14 @@ def choice(value: Any) -> str:
     return value if value in CHOICES else DEFAULT
 
 
+CREDIT = "[ACE Music](https://acemusic.ai)"
+"""The visible link ACE Music v1 Flash's licence asks for wherever its model works (Markdown)."""
+
+
 def summary(composer: str) -> str:
-    """The active summary: who wrote the score, who performs it."""
-    return f"Score by {choice(composer)} · Audio by YuE2"
+    """The active summary: who wrote the score, who performs it - with ACE Music's link when ACE wrote it."""
+    chosen = choice(composer)
+    return f"Score by {chosen} · Audio by YuE2" + (f" · {CREDIT}" if chosen == ACE else "")
 
 
 def fallback_note(reason: str) -> str:

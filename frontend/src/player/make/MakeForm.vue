@@ -19,6 +19,7 @@ import Icon from '../components/Icon.vue'
 import ComboField from './ComboField.vue'
 import StudioPanel from './StudioPanel.vue'
 import type { MakeClient } from './client'
+import { makeCredit } from '../engineCredit'
 import { applyPreset, BUILT_IN_PRESETS, formatOf, matchingPreset, presetLine, presetMatters, presetModified, presetOf, type MakePreset } from './presets'
 import { AGAIN_TEXT, LABELS, LIST_FIELDS, LYRICS_IDEA, OWN_LYRICS, VOCALS_TEXT, againStudio, applies, clock, fieldsOf, fromTemplate, grouped, missing, optionsFor, ownAllowed, requestOf, studioStart, summary, surprise, timeOfDay, untilText } from './form'
 import type { Again, Draft, FormData, Kind, MakeJob, MakeStatus, Remake, SongDocuments, StudioSpec, StudioValues, StyleTemplate } from './form'
@@ -76,6 +77,8 @@ const engine = ref('yue2')
 const engines = computed(() => props.form.engines ?? [])
 const chosenEngine = computed(() => engines.value.find((e) => e.id === engine.value) ?? null)
 /** Chosen before, no longer offered (ComfyUI changed): said, never replaced. */
+/** ACE Music's credit for the song about to be made (its licence asks for a visible link where songs are made). */
+const credit = computed(() => makeCredit(isTake.value ? 'yue2' : engine.value, draft.kind === 'cover' ? 'cover' : 'song', draft.studio?.fields['score.composer'], !!props.form.ace_composer))
 const engineGone = computed(() => engine.value !== 'yue2' && engines.value.length > 0 && !chosenEngine.value)
 const lacking = computed(() => missing(draft))
 const editingNow = computed(() => !!props.editing)
@@ -572,7 +575,7 @@ onBeforeUnmount(() => {
           <button v-for="e in engines" :key="e.id" type="button" :class="{ on: engine === e.id }" @click="engine = e.id">{{ e.name }}</button>
         </div>
       </div>
-      <p v-if="full && !isTake && chosenEngine?.credit" class="note credit">Made with {{ chosenEngine.name }} - <a :href="chosenEngine.credit.url" target="_blank" rel="noopener">{{ chosenEngine.credit.name }}</a> ({{ chosenEngine.credit.url.replace('https://', '') }})</p>
+      <p class="note credit">{{ credit.lead }}<a :href="credit.credit.url" target="_blank" rel="noopener">{{ credit.credit.name }}</a>{{ credit.tail }}</p>
       <p v-if="engineGone" class="hint">This ComfyUI no longer offers the music model chosen before (it needs a ComfyUI newer than 0.48.2 and its model). Choose another one above.</p>
       <div v-if="full && !editingNow" class="many" role="group" aria-label="How many">
         <span class="label">How many</span>

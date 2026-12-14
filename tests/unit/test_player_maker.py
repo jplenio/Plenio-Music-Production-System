@@ -22,7 +22,7 @@ from plenio.player.library import Library
 from plenio.player.maker import MakerError, PartySongs, Studio, StudioError, StudioUnavailableError
 from plenio.player.server import State, serve
 
-ADMIN = {"kind": "admin", "id": "admin", "name": "Admin"}
+ADMIN = {"kind": "admin", "id": "admin", "name": "Admin", "host": True}
 ANNA = {"kind": "user", "id": "aaaaaaaaaaaa", "name": "Anna"}
 BEN = {"kind": "user", "id": "bbbbbbbbbbbb", "name": "Ben"}
 GUEST = {"kind": "guest", "id": "g123", "name": "Guest"}
@@ -813,9 +813,6 @@ def test_the_studio_client_says_why_and_asks_only_this_computer() -> None:
         Studio(lambda: None).queue()
 
 
-# --- the routes ---------------------------------------------------------------------------------------------
-
-
 def call(
     port: int, method: str, path: str, body: Any = None, raw: bytes | None = None, **headers: str
 ) -> tuple[int, dict[str, str], Any]:
@@ -1322,6 +1319,8 @@ def test_the_whole_studio_may_choose_ace_where_comfyui_offers_it(tmp_path: Path,
     offered = [e["id"] for e in songs.form(ADMIN)["engines"]]
     assert offered == (["yue2", "ace_music_flash"] if with_ace else ["yue2"])
     assert "engines" not in songs.form(GUEST)
+    # ACE's ABC composer is everybody's: the guest's form knows it, to credit ACE Music under it
+    assert songs.form(GUEST)["ace_composer"] is with_ace
     with pytest.raises(MakerError) as refused:
         songs.create(GUEST, {"fields": SONG, "engine": "ace_music_flash"})
     assert refused.value.status == 403
@@ -1339,3 +1338,31 @@ def test_the_whole_studio_may_choose_ace_where_comfyui_offers_it(tmp_path: Path,
     songs.tick()
     assert studio.sent[0]["template"] == "ace-flash-song"
     assert songs.create(ADMIN, {"fields": SONG})["engine"]["id"] == "yue2"
+
+
+def test_ace_makes_songs_for_the_host_and_their_own_devices_only(tmp_path: Path) -> None:
+    """ACE Music v1 Flash as the music model (2.5): the host at this computer and their devices by *My devices* -
+    not a co-host, a maker through the network or a party guest (its licence asks for a written licence first).
+    They keep the whole studio otherwise, and YuE2's songs (whose score ACE writes)."""
+    studio = AceStudio(True)
+    songs = PartySongs(Library([tmp_path]), tmp_path / "state", studio)  # type: ignore[arg-type]
+    songs.configure({"on": True})
+    own_device = {"kind": "guest", "id": "g9", "name": "Guest", "remote": True}
+    co_host = {"kind": "admin", "id": "dddddddddddd", "name": "Dana"}
+    others = (co_host, REMOTE, {**co_host, "remote": True}, GUEST)
+    for who in (ADMIN, own_device):
+        assert [e["id"] for e in songs.form(who)["engines"]] == ["yue2", "ace_music_flash"]
+        assert (
+            songs.create(who, {"fields": SONG, "engine": "ace_music_flash"})["engine"]["id"]
+            == "ace_music_flash"
+        )
+    for who in others:
+        assert [e["id"] for e in songs.form(who).get("engines", [{"id": "yue2"}])] == ["yue2"]
+        with pytest.raises(MakerError) as refused:
+            songs.create(who, {"fields": SONG, "engine": "ace_music_flash"})
+        assert refused.value.status == 403
+        assert songs.create(who, {"fields": SONG})["engine"]["id"] == "yue2"
+    assert "host only" in str(refused.value) or "whole studio" in str(refused.value)
+    # the network's whole studio switched off: the own devices are guests of the party like any other
+    songs.configure({"remote": False})
+    assert not songs.may_use(own_device, "ace_music_flash")

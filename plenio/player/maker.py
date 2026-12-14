@@ -89,8 +89,12 @@ ENGINES = {
     "ace_music_flash": ("ACE Music v1 Flash", {"song": "ace-flash-song", "cover": "ace-flash-cover"}),
 }
 """The music models a song can be made with: name and the Song API's templates. YuE2 for everybody; another one only
-for the whole studio (the admin, the player in your network) and only where ComfyUI serves its templates - the party's
-guests keep YuE2 (ACE Music's licence asks for a review before others generate with it)."""
+where ComfyUI serves its templates, and only for those ``HOST_ONLY`` allows."""
+HOST_ONLY = frozenset({"ace_music_flash"})
+"""Music models only the host makes songs with - at this computer and on their own devices (*My devices*): ACE Music
+v1 Flash's licence asks for a written licence before a service lets others generate music with it. The co-hosts,
+the makers, the listeners and the party's guests make their songs with YuE2 - whose score ACE Music still writes (the
+ABC composer is the template's, for everybody)."""
 TEMPLATES = ENGINES["yue2"][1]
 ATTRIBUTION = {"ace_music_flash": {"name": "ACE Music", "url": "https://acemusic.ai"}}
 """Credited wherever a song is made or played with the model (its licence asks for it)."""
@@ -588,6 +592,19 @@ class PartySongs:
         through *In your network* while the admin lets them."""
         return who.get("kind") == "admin" or bool(who.get("remote") and self.settings["remote"])
 
+    def own(self, who: Mapping[str, Any]) -> bool:
+        """The host themself: the admin at this computer (``host``), or a device of theirs by *My devices* - the
+        network's link without an account of someone else (a co-host, a maker, a listener logged in is not)."""
+        if not self.full(who):
+            return False
+        return bool(who.get("host")) or (bool(who.get("remote")) and who.get("kind") == "guest")
+
+    def may_use(self, who: Mapping[str, Any], engine: str) -> bool:
+        """Whether ``who`` may make a song with the music model ``engine`` (the model, not the score's composer)."""
+        if engine == "yue2":
+            return True
+        return self.full(who) and (engine not in HOST_ONLY or self.own(who))
+
     def may(self, who: Mapping[str, Any]) -> tuple[bool, str]:
         # a user of the group *listener* listens only (owner's request 2026-10-29) - also through the network
         if who.get("kind") == "user" and who.get("group") == "listener":
@@ -697,8 +714,10 @@ class PartySongs:
         }
         form["covers"] = self._covers(who)
         engines = form.pop("engines", ["yue2"])
+        # ACE Music's ABC composer writes a YuE2 song's score for everybody where ComfyUI has it: the form credits it
+        form["ace_composer"] = "ace_music_flash" in engines
         if self.full(who):
-            form["engines"] = [self._engine_view(e) for e in engines]
+            form["engines"] = [self._engine_view(e) for e in engines if self.may_use(who, e)]
         studio = form.pop("studio_templates", None)
         if self.full(who):
             form["studio"] = (
@@ -928,6 +947,13 @@ class PartySongs:
         name = ENGINES[engine][0]
         if not self.full(who):
             raise MakerError(f"{name} is for the whole studio (the admin, the player in your network).", 403)
+        if not self.may_use(who, engine):
+            raise MakerError(
+                f"{name} makes songs here for the host only, at this computer and on their own devices (its licence "
+                "asks for a written licence before others generate music with it). Choose YuE2 - ACE Music still "
+                "writes its score.",
+                403,
+            )
         offered = (self._form[1] if self._form else None) or self._form_from_studio() or {}
         if engine not in offered.get("engines", ["yue2"]):
             raise MakerError(

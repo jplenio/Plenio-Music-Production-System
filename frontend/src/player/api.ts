@@ -84,6 +84,8 @@ export interface SongSummary {
   year: string
   seconds: number
   model: string
+  /** Who wrote the score, when another model than the music model did (2.5: ``ACE Music v1 Flash``). */
+  score_by?: string
   kind: string
   brief: Brief
   genre: string

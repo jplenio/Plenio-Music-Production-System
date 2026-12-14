@@ -28,6 +28,8 @@ export interface FormData {
   studio?: StudioForm
   /** The music models the whole studio may choose (2.5): YuE2, and ACE Music v1 Flash where ComfyUI has it. */
   engines?: Engine[]
+  /** Whether this ComfyUI has ACE Music, whose ABC composer writes a YuE2 song's score (2.5; for everybody). */
+  ace_composer?: boolean
 }
 
 /** A music model a song is made with; ``credit``: the attribution its licence asks for. */

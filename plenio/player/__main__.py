@@ -45,7 +45,11 @@ def make_library(started: list[Path], directory: Path) -> Library:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="plenio-player", description=__doc__)
+    parser = argparse.ArgumentParser(
+        prog="plenio-player",
+        description=__doc__,
+        epilog="Music generation powered by ACE Music (https://acemusic.ai) and YuE2.",
+    )
     parser.add_argument(
         "--folder", action="append", type=Path, help="a folder with Plenio songs (repeatable)"
     )

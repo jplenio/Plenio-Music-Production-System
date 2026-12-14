@@ -205,6 +205,8 @@ def test_a_songs_page_names_who_wrote_the_score_and_every_model(tmp_path: Path) 
     (folder / "Old.plenio.json").write_text(json.dumps(record("Old")), encoding="utf-8")
     library = Library([folder])
     found = {s["title"]: s for s in library.songs()}
+    # the list says who wrote the score, for ACE Music's credit where the song plays (2.5)
+    assert found["Hybrid"]["score_by"] == "ACE Music v1 Flash" and "score_by" not in found["Old"]
     hybrid = song_detail(library.song(found["Hybrid"]["id"]))  # type: ignore[arg-type]
     assert hybrid["composer"] == composer
     assert hybrid["models"] == [

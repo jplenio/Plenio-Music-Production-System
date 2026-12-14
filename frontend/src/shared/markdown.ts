@@ -1,6 +1,6 @@
 /**
  * Minimal, safe Markdown rendering for node summaries (headings, lists, bold,
- * inline code, fenced code, pipe tables). Everything is escaped first; no HTML passes through.
+ * inline code, fenced code, pipe tables, https links). Everything is escaped first; no HTML passes through.
  */
 
 export function escapeHtml(text: string): string {
@@ -16,6 +16,8 @@ function inline(text: string): string {
   return escapeHtml(text)
     .replace(/`([^`]+)`/g, '<code>$1</code>')
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    // [text](https://…) - https only (a credit a licence asks for: ACE Music), opened in a new tab
+    .replace(/\[([^\]]+)\]\((https:\/\/[^\s()]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>')
 }
 
 // a pipe table row's cells ("| a | b |"); the separator row ("|---|:--|") is null

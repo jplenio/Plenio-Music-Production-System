@@ -8,6 +8,8 @@
 
 <p align="center"><b>New: let ACE write the score. Let YuE2 perform it.</b> <a href="#-new-in-25">What's new in 2.5</a></p>
 
+<p align="center"><sub>Composition by <a href="https://acemusic.ai">ACE Music</a> · Audio generation by YuE2</sub></p>
+
 <p align="center">A song production suite for ComfyUI: from one sentence to a mastered song with YuE2 and MiniMax Music 3,<br />every word, note and chord yours to change - and a player that turns any party into a live music studio.<br /><b>Free, open source and completely local.</b></p>
 
 <p align="center">
@@ -68,12 +70,12 @@ Needs **ComfyUI <!--fact:comfyui.minimum-->0.41.0<!--/fact--> or newer** (tested
 
 ## 🆕 New in 2.5
 
-**Let ACE write the score. Let YuE2 perform it.** Every YuE2 song now has an **ABC composer**: keep **YuE2** (the default), or let **ACE Music v1 Flash** write the notes and chords - from the same style and the same lyrics - while YuE2 still sings and plays them. One choice in group 1, in App mode, in the Plenio Player, in Plenio VST3 and in the Song API (`score.composer`).
+**Let ACE write the score. Let YuE2 perform it.** Every YuE2 song now has an **ABC composer**: **ACE Music v1 Flash** (the default) writes the notes and chords - from the same style and the same lyrics - while YuE2 still sings and plays them; or keep **YuE2** as before 2.5, which also writes the score wherever ACE is not set up. One choice in group 1, in App mode, in the Plenio Player, in Plenio VST3 and in the Song API (`score.composer`). Four **performance presets** - *Draft*, *Standard*, *High Quality*, *Ultra (experimental)* - set the ABC loop, YuE2's steps, the lyrics fidelity and HQ mastering in one choice. Composition by [ACE Music](https://acemusic.ai).
 
 | Path | Score by | Audio by | Template |
 |---|---|---|---|
+| Hybrid (the default) | ACE Music v1 Flash | YuE2 | *1 · YuE2 · Song* (ABC composer: ACE Music v1 Flash) |
 | YuE2 | YuE2 | YuE2 | *1 · YuE2 · Song* (ABC composer: YuE2) |
-| Hybrid | ACE Music v1 Flash | YuE2 | *1 · YuE2 · Song* (ABC composer: ACE Music v1 Flash) |
 | ACE | ACE Music v1 Flash | ACE Music v1 Flash | *6 · ACE Flash · Song*, *7 · Cover*, *8 · DAW* |
 
 <table>
@@ -251,7 +253,7 @@ curl "http://127.0.0.1:8188/plenio/api/v2/jobs/<id>?wait=30"      # answers the 
 - **Two packages, one boundary.** The Comfy Registry package starts nothing but ComfyUI's own Python with Plenio's own modules; what starts another program - the player starting ComfyUI, a `llama-server`, the file manager - lives in the Studio add-on of the GitHub download, and a gate in the CI fails the build if that line is crossed ([SECURITY.md](SECURITY.md#programs-plenio-starts)).
 - **LoRAs, joined exactly.** ComfyUI's YuE2 fuses q/k/v and gate/up into one projection each; a LoRA trained on the separate ones is joined block-diagonally - `down = [A_q; A_k; A_v]`, `up = diag(B_q, B_k, B_v)` - so that `up · down` is exactly the stacked deltas ([plenio/comfy/loras.py](plenio/comfy/loras.py)).
 - **The player is plain.** A Python standard-library HTTP server and a Vue page: it reads the records, serves only the files a record lists, renders the song's page, muxes the browser's video with PyAV and runs a separate, rate-limited server for the party's phones behind a random 96-bit path. What it starts, writes and opens is listed in [SECURITY.md](SECURITY.md).
-- **Checked.** <!--fact:tests.all-->2 677<!--/fact--> test functions - unit, contract tests against ComfyUI in-process, host tests with real ComfyUI servers, frontend tests - run in CI on Linux and Windows, with mypy strict and ruff. [Architecture](docs/dev/architecture.md) · [Extending Plenio](docs/dev/extending.md) · [Testing](docs/dev/testing.md)
+- **Checked.** <!--fact:tests.all-->2 681<!--/fact--> test functions - unit, contract tests against ComfyUI in-process, host tests with real ComfyUI servers, frontend tests - run in CI on Linux and Windows, with mypy strict and ruff. [Architecture](docs/dev/architecture.md) · [Extending Plenio](docs/dev/extending.md) · [Testing](docs/dev/testing.md)
 
 </details>
 
@@ -342,7 +344,7 @@ Plenio installs no Python packages. One package is optional: `python -m pip inst
 ## Licences
 
 - Plenio's code: **Apache-2.0** ([LICENSE](LICENSE), [NOTICE.md](NOTICE.md)); bundled frontend libraries: [THIRD_PARTY.md](THIRD_PARTY.md).
-- **Model weights have their own licences and are not included.** YuE2, YuE2-VAE, SheetSage2 and the instrumental adapter are **CC BY-NC 4.0 (non-commercial)**. MiniMax Music 3 uses the MiniMax-Music3 Community License with commercial conditions. FLUX.2 Klein 4B, the Gemma 4 writer and faster-whisper are Apache-2.0 or MIT. A LoRA has its own licence. The release record names the licences of the models a song was made with; see [Licensing](docs/user/licensing.md).
+- **Model weights have their own licences and are not included.** YuE2, YuE2-VAE, SheetSage2 and the instrumental adapter are **CC BY-NC 4.0 (non-commercial)**. MiniMax Music 3 uses the MiniMax-Music3 Community License with commercial conditions. ACE Music v1 Flash uses the ACE Music v1 Flash Community License: music generation powered by [ACE Music](https://acemusic.ai). FLUX.2 Klein 4B, the Gemma 4 writer and faster-whisper are Apache-2.0 or MIT. A LoRA has its own licence. The release record names the licences of the models a song was made with; see [Licensing](docs/user/licensing.md).
 
 **Coming from the Music Production Toolkit?** Plenio is the successor of the [Music Production Toolkit](https://github.com/jplenio/ComfyUI-MiniMax-Music-Production-Toolkit) (formerly *MiniMax Music Production Toolkit*). Both can be installed side by side; old workflows keep working with the old toolkit, and there is no automatic migration of saved workflows.
 

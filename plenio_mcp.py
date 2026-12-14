@@ -9,6 +9,9 @@ this computer (127.0.0.1): ComfyUI at ``PLENIO_API`` (default ``http://127.0.0.1
     python plenio_mcp.py            # started by the assistant, not by hand - see docs/api/mcp.md
 
 Tools: ``make_song``, ``job_status``, ``list_songs``, ``song_details``, ``play_in_player``.
+
+Music generation powered by ACE Music (https://acemusic.ai) - its ABC composer writes a YuE2 song's score - and
+YuE2, which sings and plays it.
 """
 
 from __future__ import annotations
@@ -33,7 +36,8 @@ LOOPBACK = ("127.0.0.1", "localhost", "[::1]", "::1")
 INSTRUCTIONS = (
     "Plenio makes songs with local music models in ComfyUI. make_song starts a song and answers at once with a job "
     "id; a song takes minutes. Follow it with job_status (wait_seconds up to 60), then offer play_in_player. "
-    "list_songs and song_details read the songs already made."
+    "list_songs and song_details read the songs already made. Credit when you present a song: composition by ACE "
+    "Music (https://acemusic.ai) where it wrote the score, audio generation by YuE2."
 )
 
 TOOLS: list[dict[str, Any]] = [

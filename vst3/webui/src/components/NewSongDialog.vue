@@ -33,6 +33,13 @@ const ENGINES = [
 const engine = ref<(typeof ENGINES)[number]['id']>('yue2')
 const offered = ref<string[]>(['yue2'])
 const chosen = computed(() => ENGINES.find((e) => e.id === engine.value) ?? ENGINES[0])
+/** ACE Music's credit, always shown (2.5): its licence asks for a visible link where songs are made - by the music
+ * model, or by the ABC composer that writes a YuE2 song's score where the server has ACE. */
+const creditLine = computed(() => {
+  if (chosen.value.id === 'ace') return { lead: 'Music generation powered by ', tail: '' }
+  if (kind.value === 'song' && offered.value.includes('ace') && more['score.composer'] !== 'YuE2') return { lead: 'Composition by ', tail: ' · Audio generation by YuE2' }
+  return { lead: 'Audio generation by YuE2 · music generation in Plenio powered by ', tail: '' }
+})
 
 const groups = computed(() => grouped(styles.value, query.value))
 const lacking = computed(() => missing(kind.value, simple, source.value))
@@ -121,7 +128,7 @@ function key(e: KeyboardEvent): void {
         <div v-if="offered.length > 1" class="segmented" title="The music model that makes it">
           <button v-for="e in ENGINES" :key="e.id" :class="{ on: engine === e.id }" @click="engine = e.id">{{ e.name }}</button>
         </div>
-        <a v-if="chosen.id === 'ace'" class="credit" href="#" @click.prevent="credit('https://acemusic.ai')">ACE Music · acemusic.ai</a>
+        <span class="credit muted">{{ creditLine.lead }}<a href="#" @click.prevent="credit('https://acemusic.ai')">ACE Music</a>{{ creditLine.tail }}</span>
         <button class="btn ghost icon" title="Close" @click="emit('close')"><Icon name="close" :size="16" /></button>
       </header>
 

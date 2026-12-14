@@ -99,6 +99,10 @@ const config: UserConfig<DefaultTheme.Config> = {
     sidebar: sidebar(),
     search: { provider: "local" },
     socialLinks: [{ icon: "github", link: REPOSITORY }],
+    // the credit ACE Music v1 Flash's licence asks for, on every page of the site (the project's download page)
+    footer: {
+      message: 'Music generation powered by <a href="https://acemusic.ai">ACE Music</a> and YuE2 · Apache-2.0',
+    },
     editLink: { pattern: `${REPOSITORY}/edit/main/docs/user/:path` },
   },
   markdown: {

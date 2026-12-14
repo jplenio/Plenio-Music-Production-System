@@ -232,6 +232,8 @@ const index = computed(() =>
       <template v-else><b>Plenio Player {{ info?.version ?? '…' }}</b> is running<template v-if="remote"> - on the computer you came from by the network</template></template>
       <span v-if="!isPortable && info && info.version !== pageVersion" class="stale">· this page is {{ pageVersion }} - reload it (Ctrl+F5)</span>
     </p>
+    <!-- the credits ACE Music v1 Flash's licence asks for (2.5): about the program, always shown -->
+    <p class="version credits">Music generation powered by <a href="https://acemusic.ai" target="_blank" rel="noopener">ACE Music</a> (the ABC composer, the ACE Flash templates) and YuE2 · lyrics and pictures by local models</p>
 
     <div class="finder">
       <div class="modes" role="tablist" aria-label="How much to show">
@@ -473,6 +475,14 @@ const index = computed(() =>
 }
 .version b {
   color: #fff;
+}
+.version.credits {
+  margin-top: -12px;
+  font-size: 13px;
+}
+.version.credits a {
+  color: inherit;
+  text-decoration: underline;
 }
 .version .stale {
   color: #ffb86b;

@@ -33,7 +33,7 @@ from ..core.llm.gemma import AUTO as AUTO_WRITER
 from ..core.release import RECORD_SUFFIX, base_title, numbered_title_in
 from . import other as other_music
 
-CACHE_VERSION = 15
+CACHE_VERSION = 16
 REFRESH_S = 15.0
 """A reader's songs are read again (in the background) when they are older than this."""
 RETIRED_DIR = "_retired"
@@ -513,6 +513,8 @@ def summarize(record: Mapping[str, Any], path: Path, root: Path) -> Song:
         else ""
     )
     model = _engine(record)
+    # who wrote the score when another model did (2.5, the ABC composer): its credit shows where the song plays
+    composer = _text(composer_rules.from_reports(record.get("reports") or []).get("composer"))
     summary: dict[str, Any] = {
         "title": title,
         "created": created,
@@ -521,6 +523,7 @@ def summarize(record: Mapping[str, Any], path: Path, root: Path) -> Song:
         "year": created[:4],
         "seconds": float(audio.get("seconds") or 0.0),
         "model": model,
+        **({"score_by": composer} if composer and composer != model else {}),
         "kind": brief.get("kind") or ("master" if not model else "song"),
         "brief": brief,
         "genre": brief.get("genre") or _text(tags.get("genre")),

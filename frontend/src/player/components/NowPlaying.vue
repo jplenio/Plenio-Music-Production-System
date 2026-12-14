@@ -29,7 +29,7 @@ import Notation from './Notation.vue'
 import VisualCanvas from './VisualCanvas.vue'
 import VisualsPanel from './VisualsPanel.vue'
 import Waveform from './Waveform.vue'
-import { engineCredit } from '../engineCredit'
+import { songCredit } from '../engineCredit'
 
 type View = 'stage' | 'lyrics' | 'notation' | 'visual'
 // the view it opens in is kept with the other settings (on the player's server)
@@ -196,7 +196,7 @@ defineExpose({ nextVisual: () => visual.value?.next(), setView: (v: View) => (vi
         </div>
         <h1 @click="go(`/song/${current.id}`); nowPlayingOpen = false">{{ current.title }}</h1>
         <p class="facts">
-          <span v-if="current.genre">{{ current.genre }}</span><span v-if="current.mood">{{ current.mood }}</span><span v-if="current.bpm">{{ current.bpm }} BPM</span><span v-if="current.score_key">{{ current.score_key }}</span><span>{{ current.other ? current.artist || 'other music' : current.model || 'recording' }}</span><a v-if="!current.other && engineCredit(current.model)" :href="engineCredit(current.model)!.url" target="_blank" rel="noopener">{{ engineCredit(current.model)!.name }}</a>
+          <span v-if="current.genre">{{ current.genre }}</span><span v-if="current.mood">{{ current.mood }}</span><span v-if="current.bpm">{{ current.bpm }} BPM</span><span v-if="current.score_key">{{ current.score_key }}</span><span>{{ current.other ? current.artist || 'other music' : current.model || 'recording' }}</span><span v-if="!current.other && songCredit(current)" class="credit">{{ songCredit(current)!.lead }}<a :href="songCredit(current)!.credit.url" target="_blank" rel="noopener">{{ songCredit(current)!.credit.name }}</a></span>
         </p>
       </section>
       <section v-if="view === 'stage' || view === 'lyrics'" class="lyrics-col">
@@ -477,6 +477,10 @@ h1 {
   gap: 8px;
   margin: 0;
 }
+.facts .credit a {
+  color: inherit;
+  text-decoration: underline;
+}
 .facts span {
   font: 12px var(--font);
   padding: 4px 10px;
@@ -754,7 +758,8 @@ h1 {
 .phone .facts {
   justify-content: center;
 }
-.phone .facts span:nth-child(n + 4) {
+/* the credit a model's licence asks for stays visible (2.5) */
+.phone .facts span:nth-child(n + 4):not(.credit) {
   display: none;
 }
 .phone.view-stage .lyrics-col {
