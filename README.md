@@ -335,6 +335,7 @@ Plenio installs no Python packages. One package is optional: `python -m pip inst
 ## A few honest limits
 
 - YuE2 sometimes renders a take to the length ceiling and stops mid-phrase; render another take. *Instrumental* is a strong request, not a guarantee: the optional *Check Vocals* measures the take and keeps the cleanest one.
+- ACE Music v1 Flash's own audio (templates 6-8) carries a noticeable AI hiss in listening; YuE2 remains the reference for a sung song - which is why a YuE2 song lets ACE write the score and YuE2 sing it.
 - The ASR can mishear words. Covers and Enhance & Master show them on a Song Sheet so you can correct them before the release.
 - Mastering is whole-song loudness with a gentle tone match after Audio HQ. There are no fades and no multiband processing.
 - The player's videos need a browser that can encode video (current Chrome or Edge), and Plenio Drop needs WebGL2; the other visuals draw everywhere.

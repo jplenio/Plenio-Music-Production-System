@@ -7,11 +7,14 @@ Switch with **Graph / App** at the top left of the canvas (ComfyUI shows a short
 | Template | The app shows | Results |
 |---|---|---|
 | 0 · System Check | detail | the System Check report |
-| 1 · YuE2 · Song | **mode**, template, description, genre, mood, tempo, key, meter, length, vocals, language, voice, theme, **lyrics** (idea or your own) with its text, **arrangement**, **genre closeness**, **creativity**, **writer model**, **ABC composer**, take seed, draft seed, **arrangement seed** (each with its 🎲/🔒 switch), the buttons **Song Sheet · Text** and **Song Sheet · Score** | the mastered song (preview) and the export summary |
-| 2 · YuE2 · Cover | the source file, **mode**, template, description, genre, mood, vocals, language, voice, harmony, **arrangement**, **song flow closeness**, **lyrics closeness**, **creativity**, **original notes**, **writer model**, take seed, draft seed, **arrangement seed** (each with its 🎲/🔒 switch), the buttons **Song Sheet · Score** and **Song Sheet · Text** | all takes, the mastered song and the export summary |
+| 1 · YuE2 · Song | **mode**, template, **HQ mastering**, **writer model**, **ABC composer**, **ABC loop (ACE)**, **YuE2 steps**, description, genre, mood, tempo, key, meter, length, vocals, language, voice, theme, **lyrics** (idea or your own) with its text, **arrangement**, **genre closeness**, **creativity**, **lyrics fidelity**, take seed, draft seed, **arrangement seed** (each with its 🎲/🔒 switch), the buttons **Song Sheet · Text** and **Song Sheet · Score** | the mastered song (preview) and the export summary |
+| 2 · YuE2 · Cover | the source file, **HQ mastering**, **writer model**, **mode**, template, description, genre, mood, vocals, language, voice, harmony, **arrangement**, **song flow closeness**, **lyrics closeness**, **creativity**, **lyrics fidelity**, **original notes**, **YuE2 steps**, take seed, draft seed, **arrangement seed** (each with its 🎲/🔒 switch), the buttons **Song Sheet · Score** and **Song Sheet · Text** | all takes, the mastered song and the export summary |
 | 3 · MiniMax · Song | as 1 · YuE2 · Song without the arrangement seed (MiniMax has no planned score), with one button **Song Sheet** | the same |
 | 4 · Enhance & Master | the audio file, **HQ mastering**, the presets of **HQ 1** and **HQ 2** ([Audio HQ](audio-hq.md)), EQ, loudness target, compression | the mastered song and the export summary |
-| 5 · YuE2 · DAW | as 1 · YuE2 · Song without the arrangement seed (the score is yours), with the buttons **Song Sheet · Text** and **Song Sheet · DAW** | the mastered song (preview) and the export summary |
+| 5 · YuE2 · DAW | as 1 · YuE2 · Song without the ABC composer, the ABC loop and the arrangement seed (the score is yours), with the buttons **Song Sheet · Text** and **Song Sheet · DAW** | the mastered song (preview) and the export summary |
+| 6 · ACE Flash · Song | as 1 · YuE2 · Song without the ABC composer, the ABC loop, the YuE2 steps and the arrangement seed ([ACE Flash](../paths/ace-flash.md)) | the mastered song (preview) and the export summary |
+| 7 · ACE Flash · Cover | as 2 · YuE2 · Cover without the YuE2 steps | all takes, the mastered song and the export summary |
+| 8 · ACE Flash · DAW | as 6 · ACE Flash · Song, with the buttons **Song Sheet · Text** and **Song Sheet · DAW** | the mastered song (preview) and the export summary |
 
 ## The mode in the app
 

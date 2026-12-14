@@ -39,23 +39,20 @@ song*):
    instrumental has no voice or lyrics, a cover no tempo or length.
 5. **Generate Song**.
 
-**Presets** - above the style: a click sets the form's fields and, with the whole studio, its settings and how
-many takes:
+**Performance presets** - above the style, with the whole studio: a click sets the quality and nothing of the
+song - the ABC loop (how long ACE thinks over each note of the score), YuE2's steps, the lyrics fidelity and HQ
+mastering. The line under the presets says what the chosen one sets; change one of those settings and it reads
+*Standard (modified)*.
 
 | Preset | Sets |
 |---|---|
-| **Best quality** | HQ mastering, cover art, the best of three takes for the words, FLAC and MP3 - takes longest |
-| **Party - fast** | about 1:30, cover art, no HQ mastering - ready in a few minutes |
-| **Quick sketch** | about 1:00, no cover art - the fastest way to hear an idea |
-| **Full song** | about 3:00, HQ mastering, cover art, the better of two takes for the words |
-| **Three takes** | one song, sung and played three times, with cover art |
-| **Instrumental** | no singing |
+| **Draft** | ABC loop 1, 16 steps - the fastest way to hear an idea |
+| **Standard** | ABC loop 3, 32 steps - what the templates do |
+| **High Quality** | 48 steps, the better of two takes for the words - takes about twice as long |
+| **Ultra (experimental)** | ABC loop 4, 64 steps, the best of three takes, HQ mastering - takes longest |
 
-**Save as preset…** keeps the form as it is under a name - the style, genre, mood, tempo, length, vocals,
-language, voice, theme, key and meter (not the description: that is the song), the studio's settings and the
-takes; your presets come after the built-in ones, × forgets one. A preset sets only what applies: the party's
-guests get its length and vocals, a cover keeps its own length. A style chosen after a preset fills the style's
-fields and keeps the preset's length and vocals (*Party - fast* stays about 1:30).
+**Save as preset…** keeps the form's quality settings under a name; your presets come after the built-in ones,
+× forgets one. A preset you kept before 2.5 still sets what it kept (its length, vocals and the rest).
 
 **How many** (the whole studio): 1 to 4 - **takes of one song** (the song is made, then its takes follow at the
 head of the line: the same words and notes, sung and played anew; keep the one you like best) or **different

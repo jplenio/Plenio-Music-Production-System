@@ -33,6 +33,22 @@ Measured on an RTX 5060 Ti 16 GB: about 3 minutes for a 3-minute song, including
 
 **Draft seed:** the writer's seed is its own node in *2 · WRITE* (and in App mode), like the take seed. 🔒 *same seed* (default, blue) keeps the draft - and your approval - from run to run; 🎲 *new seed* (amber) lets the writer draw a new draft every run. Use 🎲 in *new song every run* for even more varied series; keep it 🔒 in *one song, stop to review*, otherwise every run brings a new text to approve. The number shown is always the last run's ([Seeds](../concepts/seeds.md)).
 
+## Who writes the score, and how carefully
+
+Group *1 · SONG* holds two choices made once for the song:
+
+- **ABC composer** - **ACE Music v1 Flash** (the default) writes the score from the song's style and lyrics, and YuE2 sings and plays it; **YuE2** writes it as before 2.5. Without ACE set up, YuE2 writes it and the composer's line says why. See [ABC composer](../concepts/abc-composer.md).
+- **Performance Preset** - *Draft*, *Standard* (the template as shipped), *High Quality* or *Ultra (experimental)* sets the quality in one choice and nothing of the song: the brief's **ABC loop (ACE)** (1-4: how long ACE thinks over each note), **YuE2 steps** (8-100; the presets use 16-64), the **lyrics fidelity** and **HQ mastering**. Change one of them by hand and the node's title says *(modified)*.
+
+| Preset | ABC loop | YuE2 steps | Lyrics fidelity | HQ mastering |
+|---|---|---|---|---|
+| Draft | 1 | 16 | standard | off |
+| Standard | 3 | 32 | standard | off |
+| High Quality | 3 | 48 | the better of 2 takes | off |
+| Ultra (experimental) | 4 | 64 | the best of 3 takes | on |
+
+The loop costs time, not graphics memory (25-50 s for a 90 s score from loop 1 to 4 on a 16 GB card, measured); more steps and takes make the render longer.
+
 ## Inspect and edit what YuE2 receives
 
 Each **Song Sheet** shows the documents that go to YuE2, exactly as they will be used. Press the sheet's edit button - **Edit lyrics & text** on *Song Sheet · Text* (teal), **Edit the score** on *Song Sheet · Score* (violet):
@@ -95,8 +111,8 @@ The audio itself is not guaranteed free of voice-like sounds. To measure it, add
 
 ## App mode
 
-Switch **Graph / App** at the top left for a simple form with the mode, the brief (with *arrangement* and *genre closeness*), the writer model, the take, draft and arrangement seeds and the buttons **Song Sheet · Text** and **Song Sheet · Score** - review and editing work in the app as in the graph; see [App mode](../concepts/app-mode.md).
+Switch **Graph / App** at the top left for a simple form with the mode, HQ mastering, the writer model, the ABC composer, the ABC loop and the YuE2 steps, the brief (with *arrangement*, *genre closeness*, *creativity* and the lyrics fidelity), the take, draft and arrangement seeds and the buttons **Song Sheet · Text** and **Song Sheet · Score** - review and editing work in the app as in the graph; see [App mode](../concepts/app-mode.md).
 
 ## Licence
 
-YuE2 weights are **CC BY-NC 4.0 (non-commercial)**. The release record names the licence of the models used.
+YuE2 weights are **CC BY-NC 4.0 (non-commercial)**. With ACE as the ABC composer the song also carries the **ACE Music v1 Flash Community License** - composition by [ACE Music](https://acemusic.ai), audio generation by YuE2. The release record names the licence of the models used.

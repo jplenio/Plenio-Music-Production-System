@@ -11,6 +11,7 @@
 - [3 · MiniMax · Song](paths/minimax-song.md) - new songs with MiniMax Music 3: structured caption, exact 5 000-token budget
 - [4 · Enhance & Master](paths/enhance-master.md) - EQ, loudness and dynamics, FLAC/MP3/WAV with tags and cover for any recording
 - [5 · YuE2 · DAW](paths/yue2-daw.md) - compose the score yourself: two voices, chord symbols and the Guide track
+- [6-8 · ACE Flash · Song, Cover, DAW](paths/ace-flash.md) - ACE Music v1 Flash as the music model: an editable score and plan, rendered exactly as approved
 
 Concepts:
 
@@ -20,7 +21,7 @@ Concepts:
 - [Audio HQ](concepts/audio-hq.md) - stereo cleanup, regenerated highs and de-reverb before the EQ, in every template's Master block; presets that follow the genre
 - [Refine (48 kHz)](concepts/refine.md) - the super-resolution node of the library: engines, settings, licence, limits
 - [Stems](concepts/stems.md) - split a song into vocals, drums, bass, other; the residual rule, the mixer, the buses
-- [ABC composer](concepts/abc-composer.md) - who writes a YuE2 song's score: YuE2 or ACE Music v1 Flash; YuE2 always renders the audio
+- [ABC composer](concepts/abc-composer.md) - who writes a YuE2 song's score: ACE Music v1 Flash (the default) or YuE2; YuE2 always renders the audio; the performance presets (Draft, Standard, High Quality, Ultra)
 - [Score editor](concepts/score-editor.md) - correcting a score note by note, sections, playback and A/B
 - [Instrumental](concepts/instrumental.md) - what Plenio guarantees for instrumentals and what it checks
 - [Mastering and audio formats](concepts/mastering.md) - metering, EQ, dynamics, resampling, export formats and their limits
