@@ -76,6 +76,13 @@ Needs **ComfyUI <!--fact:comfyui.minimum-->0.41.0<!--/fact--> or newer** (tested
 | Hybrid | ACE Music v1 Flash | YuE2 | *1 · YuE2 · Song* (ABC composer: ACE Music v1 Flash) |
 | ACE | ACE Music v1 Flash | ACE Music v1 Flash | *6 · ACE Flash · Song*, *7 · Cover*, *8 · DAW* |
 
+<table>
+<tr>
+<td width="50%" valign="top"><img src="assets/branding/composer/abc-composer.jpg" alt="The ABC composer in group 1 of the YuE2 song template, switched to ACE Music v1 Flash" width="100%" /></td>
+<td width="50%" valign="top"><img src="assets/branding/composer/score.jpg" alt="The Song Sheet stopped for review with the score ACE Music v1 Flash wrote: notes, chords and the lyrics under them" width="100%" /></td>
+</tr>
+</table>
+
 The ACE score lands in the Song Sheet like any other: change a note, approve, render. Only ACE's text side is loaded for it, and it leaves the graphics card before YuE2 renders; the YuE2 path loads nothing of ACE. An approved score, a new take and a cover keep their notes. ACE Music v1 Flash is also a music model of its own (templates 6-8). More: [ABC composer](docs/user/concepts/abc-composer.md) · [CHANGELOG](CHANGELOG.md).
 
 ## 🆕 New in 2.0
