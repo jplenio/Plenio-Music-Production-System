@@ -61,4 +61,4 @@ A cover does not compose: its score is **transcribed from the recording** (Sheet
 
 ## Memory
 
-On the YuE2 path nothing of ACE is loaded. On the hybrid path only ACE's text side is loaded for the score (no diffusion model, no VAE), and it is released before YuE2 renders - also when the score fails or the run is cancelled.
+On the YuE2 path nothing of ACE is loaded. On the hybrid path only ACE's text side is loaded for the score (no diffusion model, no VAE), and it is released before YuE2 renders - also when the score fails or the run is cancelled. Measured on a 16 GB card: [the 2.5 test report](../../test-reports/2026-12-14-abc-composer.md).

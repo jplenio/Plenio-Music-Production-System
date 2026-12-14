@@ -540,15 +540,29 @@ ACE_CHECKPOINT = "ace_music_v1_flash_int8_convrot.safetensors"
 """The ACE Music v1 Flash checkpoint the ABC composer reads its text encoder from (models.toml)."""
 
 
-def release_model(patcher: Any) -> None:
-    """Take one model off the graphics card through ComfyUI's model management (other models stay loaded)."""
+def release_model(patcher: Any) -> int:
+    """Take one model off the graphics card through ComfyUI's model management (other models stay loaded);
+    returns how many of ComfyUI's loaded models were taken off."""
     import comfy.model_management as mm
 
+    released = 0
     for index in reversed(range(len(mm.current_loaded_models))):
         loaded = mm.current_loaded_models[index]
         if loaded.model is patcher and loaded.model_unload():
             mm.current_loaded_models.pop(index)
+            released += 1
     mm.soft_empty_cache()
+    return released
+
+
+def _free_mib() -> int | None:
+    """The graphics card's free memory as ComfyUI sees it (MiB), for the console; None without one."""
+    try:
+        import comfy.model_management as mm
+
+        return int(mm.get_free_memory(mm.get_torch_device()) // 2**20)
+    except Exception:  # noqa: BLE001 - a number for the console only
+        return None
 
 
 def ace_compose(caption: str, lyrics: str, duration: float, seed: int) -> tuple[str, str, dict[str, Any]]:
@@ -572,6 +586,7 @@ def ace_compose(caption: str, lyrics: str, duration: float, seed: int) -> tuple[
             f"The ACE Music v1 Flash checkpoint ({ACE_CHECKPOINT}) is not in ComfyUI's checkpoints folder.",
             hint="Open Plenio Setup and download ACE Music v1 Flash, or set the ABC composer to YuE2.",
         )
+    log.info("Plenio: ACE Music v1 Flash writes the score (its text encoder only; %s MiB free)", _free_mib())
     _model, clip, _vae, _vision = comfy.sd.load_checkpoint_guess_config(
         str(path),
         output_vae=False,
@@ -614,9 +629,14 @@ def ace_compose(caption: str, lyrics: str, duration: float, seed: int) -> tuple[
         result = getattr(out, "result", out)
         return str(result[0]), str(result[1]), model
     finally:
-        release_model(clip.patcher)
+        released = release_model(clip.patcher)
         del clip
         gc.collect()
+        log.info(
+            "Plenio: ACE Music v1 Flash's text encoder left the graphics card (%d model(s) unloaded, %s MiB free)",
+            released,
+            _free_mib(),
+        )
 
 
 def detect_engine(clip: Any) -> EngineInfo:
