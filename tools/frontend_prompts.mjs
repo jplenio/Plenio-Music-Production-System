@@ -7,7 +7,7 @@
 //
 // Needs a running ComfyUI with Plenio (tools/dev_server.py; no models needed). Usage:
 //
-//   node tools/frontend_prompts.mjs --url http://127.0.0.1:8190 [--channel msedge] [--out tests/fixtures/song_api]
+//   node tools/frontend_prompts.mjs --url http://127.0.0.1:8190 [--chromium <path> | --channel msedge] [--out tests/fixtures/song_api]
 //
 // Playwright: `playwright-core` with a system browser (PLAYWRIGHT_MODULE points at it).
 
@@ -67,7 +67,10 @@ const VARIANTS = {
 }
 
 const { chromium } = loadPlaywright()
-const browser = await chromium.launch({ ...(args.channel ? { channel: args.channel } : {}) })
+const browser = await chromium.launch({
+  ...(args.chromium ? { executablePath: args.chromium } : {}),
+  ...(args.channel ? { channel: args.channel } : {}),
+})
 const page = await browser.newPage({ viewport: { width: 1600, height: 1000 } })
 await page.goto(URL, { waitUntil: 'networkidle' })
 await page.waitForFunction(() => window.app && window.app.graph, null, { timeout: 90000 })
