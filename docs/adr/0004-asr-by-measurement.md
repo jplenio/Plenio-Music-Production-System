@@ -25,3 +25,20 @@ No dependency conflicts in ComfyUI's environment; the worker protocol (`plenio.c
 
 - **Owner's decision: Qwen3-ASR 1.7B with Qwen3-ForcedAligner 0.6B is the default engine**, faster-whisper large-v3 its fallback for the languages the aligner cannot time (and a choice in Transcribe Lyrics). The 4B measurements above stand: Qwen3 hears YuE2 takes better; the aligner was already the reference of the subtitle study.
 - **No isolated environment after all**: instead of transformers >= 5.13 in a package folder, Plenio vendors the model's inference code from transformers 5.17 (`plenio/third_party/qwen3_asr`, `tools/vendor_qwen3_asr.py`: absolute imports, the few helpers older 5.x lack, three documented patches) and runs it on ComfyUI's transformers (5.5.4 here) in the existing ASR worker - the same words and word times as transformers 5.17 on a test song, nothing installed.
+
+## Re-check (2026-12-15)
+
+The models published since were compared again, for sung lyrics only. **Qwen3-ASR 1.7B stays the default** in every place that hears lyrics (Transcribe Lyrics, the lyrics subtitles of Export Release, Best Take); faster-whisper large-v3 stays the fallback. Nothing was downloaded or measured here for this: the numbers are the sources'.
+
+| Model | Word error on songs | Why (not) |
+|---|---|---|
+| **Qwen3-ASR 1.7B** (in use, Apache-2.0, 4.1 GB) | English: 20.7 % on SSLD-200 (100 songs, the lowest), 20.5 % on Jam-ALT, each on separated vocals in pieces of about 30 s ([1]) | 30 languages, German among them; its aligner times the words; Plenio hears a song in pieces too (20 s) |
+| HeartTranscriptor (Whisper medium trained on songs, Apache-2.0, 3.1 GB) | English: 21.8 % and 19.7 % in the same comparison ([1]); clearly better than Whisper in Chinese, Korean, Japanese ([2], its authors) | level in English; its card names five languages, German is not one; no comparison with Qwen3 in the others |
+| Whisper large-v3 (the fallback, MIT) | English: 21.0 % and 22.3 % ([1]) | |
+| Cohere Transcribe 2 (4 December 2026, Apache-2.0, 4.3 GB) | none published for singing | the lowest error on speech, 14 languages with word times in one model; needs transformers 5.27 (ComfyUI here: 5.5) or vendored code. **The candidate to measure next** |
+| MOSS-Music 8B (Apache-2.0, 18 GB), MiMo-V2.5-ASR (MIT, 32 GB), ACE-Step Transcriber (MIT, 22 GB) | MOSS: 29-33 % on MUSDB18 (English); the others give no number for English songs | Chinese and English, or too large for a 16 GB card beside the song |
+
+A new default needs a measurement on the same songs as before (this ADR's decision), which needs the model's files.
+
+[1]: https://www.diva-portal.org/smash/get/diva2:2090114/FULLTEXT01.pdf "E. Edgren, Adapting ASR Models for Automatic Lyric Transcription, 2026, tables 4.4 and 4.6"
+[2]: https://arxiv.org/abs/2601.10547 "HeartMuLa, table 20"
