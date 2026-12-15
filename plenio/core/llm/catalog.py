@@ -21,7 +21,7 @@ import sys
 from collections.abc import Iterable, Iterator, Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from typing import Any
 
 from ..errors import PlenioUserError
@@ -427,18 +427,23 @@ def split_ref(ref: str) -> tuple[str, str]:
     return source.strip(), name.strip()
 
 
-def _inside(folder: Path, path: Path) -> bool:
-    try:
-        path.resolve().relative_to(folder.resolve())
-    except (OSError, ValueError):
-        return False
-    return True
+def _stays_inside(name: str) -> bool:
+    """Whether a reference's file name stays in its folder: relative, without ``..``.
+
+    The name is judged, not where a link leads: a link in the folder was put there by its owner or by the program
+    that keeps it. huggingface_hub stores a file once for all repositories since 1.32 (``hub/blobs/..``), outside
+    the repository whose snapshot links to it, and such a model was listed and then refused (GitHub issue #43).
+    """
+    windows = PureWindowsPath(name)
+    return not (windows.drive or windows.root or ".." in windows.parts)
 
 
 def _file_in(store: Store, name: str) -> Path | None:
+    if not _stays_inside(name):
+        return None
     if not store.hf_cache:
         path = store.folder / name
-        return path if path.is_file() and _inside(store.folder, path) else None
+        return path if path.is_file() else None
     split = _hf_repo_folder(name)
     if split is None:
         return None
@@ -451,7 +456,7 @@ def _file_in(store: Store, name: str) -> Path | None:
         pass
     for folder in candidates:
         path = folder / relative
-        if path.is_file() and _inside(store.folder / repo, path):
+        if path.is_file():
             return path
     return None
 

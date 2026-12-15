@@ -448,6 +448,54 @@ def test_hugging_face_cache_lists_the_main_revision(tmp_path: Path) -> None:
     assert resolved.path == models[0].path
 
 
+def symlink(target: Path, link: Path) -> None:
+    link.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        os.symlink(os.path.relpath(target, link.parent), link)
+    except (OSError, NotImplementedError):
+        pytest.skip("this system does not allow symbolic links")
+
+
+def test_a_hugging_face_cache_with_shared_blobs_loads_what_it_lists(tmp_path: Path) -> None:
+    """GitHub issue #43: huggingface_hub keeps a file once for all repositories since 1.32 (``hub/blobs/..``) and
+    the repository's own blob is a link to it: the list showed every model, and each refused to load."""
+    hub = tmp_path / "hub"
+    repo = hub / "models--unsloth--gemma-4-E2B-it-GGUF"
+    touch(hub / "blobs" / "ab" / "abcdef", 3)
+    symlink(hub / "blobs" / "ab" / "abcdef", repo / "blobs" / "etag")
+    symlink(repo / "blobs" / "etag", repo / "snapshots" / "new" / "gemma-Q4.gguf")
+    store = llm.Store("HF cache", hub, hf_cache=True)
+    (model,) = catalog.scan(store)
+    assert model.size == 3
+    assert llm.resolve(model.ref, [store], []).path == model.path
+
+
+def test_a_linked_model_loads_from_its_folder(tmp_path: Path) -> None:
+    """A GGUF kept on another drive and linked into models/LLM is listed, so it loads too."""
+    touch(tmp_path / "library" / "big.gguf")
+    symlink(tmp_path / "library" / "big.gguf", tmp_path / "LLM" / "big.gguf")
+    store = llm.Store("models/LLM", tmp_path / "LLM")
+    (model,) = catalog.scan(store)
+    assert llm.resolve(model.ref, [store], []).path == model.path
+
+
+@pytest.mark.parametrize(
+    "name", ["../outside.gguf", "sub/../../outside.gguf", "..\\outside.gguf", "/outside.gguf"]
+)
+def test_a_reference_never_leaves_its_folder(tmp_path: Path, name: str) -> None:
+    touch(tmp_path / "outside.gguf")
+    touch(tmp_path / "LLM" / "sub" / "x.gguf")
+    cache = tmp_path / "hub"
+    touch(cache / "models--a--b" / "snapshots" / "r" / "x.gguf")
+    for ref, store in (
+        (f"models/LLM · {name}", llm.Store("models/LLM", tmp_path / "LLM")),
+        (f"models/LLM · {(tmp_path / 'outside.gguf').as_posix()}", llm.Store("models/LLM", tmp_path / "LLM")),
+        (f"HF cache · a/b/../../../{name}", llm.Store("HF cache", cache, hf_cache=True)),
+    ):
+        with pytest.raises(PlenioUserError, match="is not in"):
+            llm.resolve(ref, [store], [])
+
+
 def test_resolve_files_servers_and_mistakes(tmp_path: Path) -> None:
     touch(tmp_path / "a" / "x.gguf")
     touch(tmp_path / "outside.gguf")
