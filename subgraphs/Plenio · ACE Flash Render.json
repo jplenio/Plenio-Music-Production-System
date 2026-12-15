@@ -2809,7 +2809,7 @@
     ],
     "extra": {},
     "category": "Plenio/ACE Music",
-    "description": "Renders the approved score, plan, caption and lyrics with ACE Music v1 Flash exactly as given (native nodes, 15 steps; its own sampling at creativity 100): ACE Render Input stops the run before anything would be planned anew or cut. The take seed drives the encoder and the sampler. A second and a third take (seed + 1, + 2) render only when Best Take asks for them (the brief's lyrics fidelity)."
+    "description": "Renders the approved score, plan, caption and lyrics with ACE Music v1 Flash exactly as given (native nodes, 15 steps; its own sampling at creativity 50): ACE Render Input stops the run before anything would be planned anew or cut. The take seed drives the encoder and the sampler. A second and a third take (seed + 1, + 2) render only when Best Take asks for them (the brief's lyrics fidelity)."
    }
   ]
  },

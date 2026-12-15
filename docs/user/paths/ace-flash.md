@@ -21,7 +21,7 @@ Most songs are better made in [1 · YuE2 · Song](yue2-song.md), where ACE write
 2. Press **Run**. The writer model drafts title, caption, lyrics and an artwork prompt; ACE plans score and plan.
 3. **Inspect and edit:** *Song Sheet · Text* holds caption and lyrics; *Song Sheet · Score* holds the score and, in its *plan* field, the plan. ACE plays the score as approved and reads tempo, metre and key **from the plan**: when you change them in the score, switch on *plan follows score* in the render block (the sheet notes where plan and score differ).
 
-The take lasts at most the plan's **duration** (ACE can end earlier) - raise it when you lengthen the score. Caption and lyrics must fit ACE's limits (4 096 characters for the planner, 2 048 tokens of lyrics); the sheets count them and stop before the render instead of letting the end be dropped. **Creativity** shapes the writer and how freely ACE samples the score, its plan and the take: 100 (the default) is ACE's own sampling, lower is steadier, higher freer ([Creativity](../concepts/creativity.md)).
+The take lasts at most the plan's **duration** (ACE can end earlier) - raise it when you lengthen the score. Caption and lyrics must fit ACE's limits (4 096 characters for the planner, 2 048 tokens of lyrics); the sheets count them and stop before the render instead of letting the end be dropped. **Creativity** shapes the writer and how freely ACE samples the score, its plan and the take: 50 is ACE's own sampling, 100 (the default) clearly freer, lower steadier ([Creativity](../concepts/creativity.md)).
 
 ## 7 · ACE Flash · Cover
 

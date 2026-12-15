@@ -40,7 +40,7 @@ export const CREATIVITY_RANGES: [string, string][] = [
   ['151-200', 'adventurous, 151-200'],
 ]
 
-/** The values every stage had before the slider - the templates' at 50; ACE Music v1 Flash's own, at 100. */
+/** The values every stage had before the slider - the templates' at 50, and ACE Music v1 Flash's own. */
 export const REFERENCE_SAMPLING: Record<SamplingStage, SamplingValues> = {
   writer: { temperature: 0.8 },
   arrangement: { temperature: 0.7 },
@@ -48,11 +48,6 @@ export const REFERENCE_SAMPLING: Record<SamplingStage, SamplingValues> = {
   take: { temperature: 1, top_p: 0.95, top_k: 100 },
   ace_score: { temperature: 0.7, top_p: 0.9, top_k: 30 },
   ace_take: { temperature: 1, top_p: 0.95, top_k: 100 },
-}
-
-/** The creativity that gives a stage's reference (as ``creativity.reference`` in ``plenio/core``). */
-export function referenceOf(stage: SamplingStage): number {
-  return stage === 'ace_score' || stage === 'ace_take' ? CREATIVITY_DEFAULT : CREATIVITY_REFERENCE
 }
 
 /** ``temperature 0.81 · top-p 0.925 · top-k 40``. */

@@ -25,21 +25,24 @@ The sampling moves smoothly with the slider, in straight lines between the value
 | **Creative mode's plan** (temperature) | 0.55 | 0.7 | **0.9** | 1.0 |
 | **YuE2 plan**: temperature / top-p / top-k | 0.55 / 0.85 / 20 | 0.7 / 0.9 / 30 | **0.92 / 0.95 / 50** | 1.0 / 0.96 / 64 |
 | **YuE2 take**: temperature / top-p / top-k | 0.9 / 0.92 / 60 | 1.0 / 0.95 / 100 | **1.1 / 0.97 / 150** | 1.15 / 0.98 / 200 |
-| **ACE score**: temperature / top-p / top-k | 0.55 / 0.85 / 20 | 0.625 / 0.875 / 25 | **0.7 / 0.9 / 30** | 0.9 / 0.95 / 50 |
-| **ACE plan**: temperature / top-p / top-k | 0.8 / 0.85 / 20 | 0.9 / 0.875 / 25 | **1.0 / 0.9 / 30** | 1.1 / 0.93 / 45 |
-| **ACE take**: temperature / top-p / top-k | 0.85 / 0.92 / 60 | 0.925 / 0.935 / 80 | **1.0 / 0.95 / 100** | 1.1 / 0.97 / 150 |
+| **ACE score**: temperature / top-p / top-k | 0.55 / 0.85 / 20 | 0.7 / 0.9 / 30 | **0.85 / 0.94 / 45** | 0.95 / 0.955 / 60 |
+| **ACE plan**: temperature / top-p / top-k | 0.8 / 0.85 / 20 | 1.0 / 0.9 / 30 | **1.05 / 0.92 / 40** | 1.1 / 0.94 / 50 |
+| **ACE take**: temperature / top-p / top-k | 0.85 / 0.92 / 60 | 1.0 / 0.95 / 100 | **1.07 / 0.965 / 130** | 1.12 / 0.975 / 170 |
 
 The plan is the score (notes, chords, rhythms), the take the performance (voice, instruments, sound). The values at
-50 are YuE2's own defaults. Above 100 the slider stays moderate on purpose: there is no official guidance for YuE2's
+50 are the music model's own defaults. Above 100 the slider stays moderate on purpose: there is no official guidance for YuE2's
 sampling, and users report that a plan temperature above 1.0 and a take temperature above 1.15 lose the song's
 thread - so 200 stops at those edges and only widens top-p and top-k a little. The repetition penalties are never
 changed - music lives from repetition - nor is MiniMax Music 3's own sampling.
 
 **ACE Music v1 Flash** - as the [ABC composer](abc-composer.md) of a YuE2 song and in the
-[ACE Flash templates](../paths/ace-flash.md) - **has its own defaults at 100**, the slider's default: its authors call
-them the evaluated settings and say that a lower music temperature gives safer, more repetitive songs, a higher one
-more variety and more mistakes. Below 100 the slider goes down from there, above 100 moderately up. The values at 0
-and 200 are estimates: none is published, and none has been measured or heard yet. The *ACE plan* is ACE's short plan
+[ACE Flash templates](../paths/ace-flash.md) - follows the slider in the same way: 50 is its own sampling, 100 is
+clearly freer. Its authors call their defaults the evaluated settings and say that a lower music temperature gives
+safer, more repetitive songs, a higher one more variety and more mistakes; they publish no other values. Its score and
+take start from the same numbers as YuE2's and go a little less far, at 100 and at 200. In a check of the form only, ACE wrote
+the scores of ten invented songs at 50, 100 and 200: all thirty were valid, at most 5 seconds off the planned length,
+and more varied the higher the slider (49, 54 and 60 % of the sung bars differed from each other). How the songs sound
+at these values has not been judged yet. The *ACE plan* is ACE's short plan
 (tempo, metre, key, caption); in the cover and DAW templates it is written from the score, so only the take's
 sampling follows the slider.
 
@@ -68,7 +71,8 @@ more varied style stays one line of about 40 words and swaps generic words for e
   sampling as in the current template; a message names the blocks. Save the workflow to keep it. A block whose
   sampling you changed inside it stays as it was (the message says so); its numbers stay fixed.
 - **A workflow saved with 2.5.0:** there ACE sampled with its own values whatever the slider said. When it opens,
-  its ACE blocks and its *YuE2 Plan* block become the current ones in the same way; at 100 they work as before.
+  its ACE blocks and its *YuE2 Plan* block become the current ones in the same way. At 50 they sample as they did; at
+  100, the default, ACE is now freer.
 - **In the player** a song whose workflow had its sampling fixed while the brief asked for another creativity
   says so beside the numbers: *fixed in the workflow, not from the creativity*.
 - **Other ways to more variety:** another draft seed, *thinking* on Write Song with a model that reasons, a larger

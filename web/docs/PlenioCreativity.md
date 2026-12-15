@@ -15,14 +15,14 @@ hands the brief's value on to the native nodes' fields.
   - *take* - YuE2's performance (YuE2 Render and Takes): temperature, top-p and top-k (0.9 / 0.92 / 60,
     **1.0 / 0.95 / 100**, 1.1 / 0.97 / 150, 1.15 / 0.98 / 200) - how freely YuE2 sings and plays the score.
   - *ace_score*, *ace_plan* and *ace_take* - ACE Music v1 Flash's score (ABC), its plan (tempo, metre, key,
-    caption) and its performance. **100 gives ACE's own defaults** (0.7 / 0.9 / 30, 1.0 / 0.9 / 30 and
-    1.0 / 0.95 / 100); 0 is steadier (0.55 / 0.85 / 20, 0.8 / 0.85 / 20, 0.85 / 0.92 / 60), 200 freer
-    (0.9 / 0.95 / 50, 1.1 / 0.93 / 45, 1.1 / 0.97 / 150). The values at 0 and 200 are estimates.
+    caption) and its performance: the score 0.55 / 0.85 / 20, **0.7 / 0.9 / 30**, 0.85 / 0.94 / 45, 0.95 / 0.955 / 60;
+    the plan 0.8 / 0.85 / 20, **1.0 / 0.9 / 30**, 1.05 / 0.92 / 40, 1.1 / 0.94 / 50; the performance
+    0.85 / 0.92 / 60, **1.0 / 0.95 / 100**, 1.07 / 0.965 / 130, 1.12 / 0.975 / 170.
 - **creativity** - the value, when no brief is connected.
 - **brief** (optional) - a connected brief's creativity is used instead.
 
-Between these points the values move in a straight line. **At 50 they are YuE2's native defaults**, ACE Music v1
-Flash's are at 100. The ends stay moderate: more creativity
-means more surprises and also more misses - try a few seeds. The repetition penalties are not changed.
+Between these points the values move in a straight line. **At 50 they are the native defaults** of YuE2 and
+ACE Music v1 Flash. The ends stay moderate: more creativity means more surprises and also more misses - try a few
+seeds. The repetition penalties are not changed.
 
 Outputs: **temperature**, **top_p**, **top_k** (the writer and the arrangement use the temperature only).

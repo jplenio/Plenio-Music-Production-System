@@ -8,14 +8,14 @@ All notable changes of the current version and the one before. Versions follow s
 
 ### Added
 
-- **Creativity steers ACE Music v1 Flash.** The brief's slider (0 to 200) changed the writer and YuE2 only; a score by ACE and a song sung by ACE always used ACE's own sampling. It now sets temperature, top-p and top-k of all three of ACE's steps: its plan, its score (the ABC composer of template 1, and template 6) and its audio (templates 6 to 8). **100, the default, is exactly ACE's own**, so a song at 100 is made as before; lower is steadier, higher freer. The score moves furthest, the audio least, and everything stays within what ACE's documentation calls usable. Its loop, its penalties and YuE2's sampling are untouched. The values at 0 and at 200 are estimates from published advice, not yet judged by ear ([Creativity](docs/user/concepts/creativity.md)).
+- **Creativity steers ACE Music v1 Flash.** The brief's slider (0 to 200) changed the writer and YuE2 only; a score by ACE and a song sung by ACE always used ACE's own sampling. It now sets temperature, top-p and top-k of all three of ACE's steps: its plan, its score (the ABC composer of template 1, and template 6) and its audio (templates 6 to 8). As with YuE2, **50 is ACE's own sampling and 100, the default, is clearly freer**; 200 goes on toward experimental, 0 is steadier. The values stay a little below YuE2's. ACE's scores stayed valid and on length in a check with ten invented songs at 50, 100 and 200, and grew more varied with the slider. Its loop, its penalties and YuE2's sampling are untouched. The sound of the songs at these values is not judged yet ([Creativity](docs/user/concepts/creativity.md)).
 - **The record and the song's details name ACE's sampling** next to YuE2's.
 - **Export Release: *unmastered take*.** The song as the model made it, before mastering, is saved as *<name> (original).flac*: *with the FLAC* (the default), *always* (as before) or *off*. Song API v2 has it as the release field `unmastered_take`; v1 saves it as before.
 
 ### Changed
 
 - **With FLAC off, no FLAC is written.** Export Release still saved the unmastered take as a FLAC when only MP3 or WAV was chosen. It now follows the FLAC switch; choose *always* to keep it.
-- **A workflow saved with 2.5.0** gets the creativity inputs of its ACE blocks when it opens, as Plenio asks for every block that was brought up to date; at 100 they change nothing. A block you changed yourself stays yours.
+- **A workflow saved with 2.5.0** gets the creativity inputs of its ACE blocks when it opens, as Plenio asks for every block that was brought up to date; at 50 ACE then samples as in 2.5.0, at 100 (the default) it is freer than it was. A block you changed yourself stays yours.
 
 ### Fixed
 

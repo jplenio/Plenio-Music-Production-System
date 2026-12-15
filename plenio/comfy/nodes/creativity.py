@@ -22,8 +22,7 @@ STAGE_TOOLTIP = (
     "ace_plan, ace_score and ace_take: ACE Music v1 Flash's plan (tempo, key), score and performance."
 )
 CREATIVITY_TOOLTIP = (
-    "0 steady ... 50 the reference (the native defaults; ACE Music v1 Flash's are at 100) ... 100 experimental (the "
-    "default) ... 200 adventurous. "
+    "0 steady ... 50 the reference (the native defaults) ... 100 experimental (the default) ... 200 adventurous. "
     "A connected brief's creativity takes its place."
 )
 
@@ -40,8 +39,8 @@ class PlenioCreativity(io.ComfyNode):
             description=(
                 "Turns the brief's creativity (0 steady, 100 the default, 200 adventurous) into the sampling of one "
                 "stage: the writer's draft, a creative mode's arrangement, YuE2's plan or take, ACE Music v1 Flash's "
-                "plan, score or take. YuE2's native values are at 50, ACE's at 100. Used inside the template blocks - "
-                "the slider is on Song Brief and Cover Brief."
+                "plan, score or take. At 50 it gives the native values. Used inside the template blocks - the slider "
+                "is on Song Brief and Cover Brief."
             ),
             inputs=[
                 io.Combo.Input("stage", options=list(STAGES), default="take", tooltip=STAGE_TOOLTIP),

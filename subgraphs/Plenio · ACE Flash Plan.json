@@ -972,7 +972,7 @@
     ],
     "extra": {},
     "category": "Plenio/ACE Music",
-    "description": "Plans the song with ACE Music v1 Flash's own planner (native node; its own sampling at creativity 100): the score (ABC, the same two voices as YuE2's) and the plan (tempo, metre, key, caption, duration) for the brief's length. The brief's song seed is added to the plan seed: every song of a 'new song every run' series gets its own plan. Both go to Song Sheet · Score for review."
+    "description": "Plans the song with ACE Music v1 Flash's own planner (native node): the score (ABC, the same two voices as YuE2's) and the plan (tempo, metre, key, caption, duration) for the brief's length. The brief's song seed is added to the plan seed: every song of a 'new song every run' series gets its own plan. Both go to Song Sheet · Score for review."
    }
   ]
  },

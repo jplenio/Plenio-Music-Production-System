@@ -92,10 +92,6 @@ CREATIVITY = (
     "From the brief: 0 steady, 50 the reference (the native defaults), 100 experimental (the default), 200 "
     "adventurous - the sampling of this block follows it."
 )
-CREATIVITY_ACE = (
-    "From the brief: 100 (the default) gives ACE Music v1 Flash's own sampling, lower is steadier and repeats more, "
-    "higher freer and with more misses (0 to 200)."
-)
 ENGINE_OUT = "The music model's rules and exact tokenizer, for Write Song and the Song Sheets."
 TAKE_SEED = (
     "The take seed: another seed, another take of the same documents. It drives both the token and the audio "
@@ -1668,7 +1664,7 @@ def yue2_plan() -> Blueprint:
                 default=CREATIVITY_DEFAULT,
                 tooltip=CREATIVITY
                 + " Here: the temperature, top-p and top-k of whoever writes the score (how freely it picks notes, "
-                "chords and rhythms). ACE Music v1 Flash has its own sampling at 100.",
+                "chords and rhythms).",
             ),
             # 2.5, at the end: a block saved before keeps its inputs' order (Bring the blocks up to date)
             BlueprintInput(
@@ -2092,7 +2088,7 @@ def ace_plan() -> Blueprint:
     return Blueprint(
         "Plenio · ACE Flash Plan",
         "Plenio/ACE Music",
-        "Plans the song with ACE Music v1 Flash's own planner (native node; its own sampling at creativity 100): "
+        "Plans the song with ACE Music v1 Flash's own planner (native node): "
         "the score (ABC, the "
         "same two voices as YuE2's) and the plan (tempo, metre, key, caption, duration) for the brief's length. "
         "The brief's song seed is added to the plan seed: every song of a 'new song every run' series gets its "
@@ -2143,8 +2139,7 @@ def ace_plan() -> Blueprint:
                 [(score_creativity, "creativity"), (plan_creativity, "creativity")],
                 widget=True,
                 default=CREATIVITY_DEFAULT,
-                tooltip=CREATIVITY_ACE
-                + " Here: the temperature, top-p and top-k of the score and of the plan.",
+                tooltip=CREATIVITY + " Here: the temperature, top-p and top-k of the score and of the plan.",
             ),
         ],
         [
@@ -2218,7 +2213,7 @@ def ace_render() -> Blueprint:
         "Plenio · ACE Flash Render",
         "Plenio/ACE Music",
         "Renders the approved score, plan, caption and lyrics with ACE Music v1 Flash exactly as given (native "
-        "nodes, 15 steps; its own sampling at creativity 100): ACE Render Input stops the run before anything would be planned anew or "
+        "nodes, 15 steps; its own sampling at creativity 50): ACE Render Input stops the run before anything would be planned anew or "
         "cut. The take seed drives the encoder and the sampler. A second and a third take (seed + 1, + 2) render "
         "only when Best Take asks for them (the brief's lyrics fidelity).",
         g,
@@ -2293,7 +2288,7 @@ def ace_render() -> Blueprint:
                 [(creativity, "creativity")],
                 widget=True,
                 default=CREATIVITY_DEFAULT,
-                tooltip=CREATIVITY_ACE
+                tooltip=CREATIVITY
                 + " Here: the take's temperature, top-p and top-k (how freely ACE performs the "
                 "score).",
             ),
@@ -3172,13 +3167,8 @@ FIDELITY_TEXT = (
 CREATIVITY_TEXT = (
     "**Creativity** (the brief's slider): 0 steady, 50 the reference, 100 experimental (the default), 200 "
     "adventurous. It shapes the writer's rules and the temperature of its draft (and of a creative mode's plan) "
-    "and, with YuE2, how freely the score is written and the takes are sampled - ACE Music v1 Flash, where it "
-    "writes the score, has its own sampling at 100. More surprises also bring more misses: try a few seeds."
-)
-CREATIVITY_ACE_TEXT = (
-    "**Creativity** (the brief's slider): **100 (the default) is ACE Music v1 Flash's own sampling**; lower is "
-    "steadier and repeats more, higher (to 200) freer and with more misses - in the score, its plan and the take. "
-    "It also shapes the writer's rules and the temperature of its draft. Try a few seeds away from 100."
+    "and, with YuE2 and ACE Music v1 Flash, how freely the score is written and the takes are sampled (50: the "
+    "music model's own sampling). More surprises also bring more misses: try a few seeds."
 )
 SEEDS_TEXT = (
     "**Seeds:** each seed node has one switch - **🔒 same seed**: the next run keeps that part (the same draft, "
@@ -3777,7 +3767,7 @@ ABOUT_ACE_COVER = f"""# 7 · ACE Flash · Cover
 
 {STATUS_TEXT}
 
-{CREATIVITY_ACE_TEXT}
+{CREATIVITY_TEXT}
 
 {FIDELITY_TEXT}
 
@@ -4111,7 +4101,7 @@ ABOUT_ACE = f"""# 6 · ACE Flash · Song
 
 {STATUS_TEXT}
 
-{CREATIVITY_ACE_TEXT}
+{CREATIVITY_TEXT}
 
 {FIDELITY_TEXT}
 
@@ -4423,7 +4413,7 @@ How to work:
 
 {STATUS_TEXT}
 
-{CREATIVITY_ACE_TEXT}
+{CREATIVITY_TEXT}
 
 {FIDELITY_TEXT}
 

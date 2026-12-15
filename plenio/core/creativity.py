@@ -18,10 +18,10 @@ The slider acts on four places, each kept within what is known to work:
   risky - ABC temperature above 1.0, music temperature above 1.15 - and widens top-p and top-k a little. The
   repetition penalty stays: music needs its repetitions, and a penalty below 1 invites endless loops.
 - **ACE Music v1 Flash's sampling** (stages ``ace_plan``, ``ace_score`` and ``ace_take``): its plan (tempo, metre,
-  key, caption), its score (ABC) and its take (music tokens). Here **100 gives exactly ACE's own defaults**, which
-  its authors call the evaluated settings: a lower music temperature gives safer, more repetitive songs, a higher
-  one more variety and more mistakes. Below 100 the values go down, above it moderately up; the values at 0 and 200
-  are estimates (none is published, none was measured). The penalties and their windows stay ACE's.
+  key, caption), its score (ABC) and its take (music tokens). 50 gives exactly ACE's own defaults, which its authors
+  call the evaluated settings: a lower music temperature gives safer, more repetitive songs, a higher one more
+  variety and more mistakes. No other value is published, so 100 and 200 go a little less far than YuE2's, whose
+  defaults and dialect are the same. The penalties and their windows stay ACE's.
 
 Design notes: docs/design/creativity.md.
 """
@@ -39,7 +39,8 @@ CREATIVITY_MAX = 200
 CREATIVITY_DEFAULT = 100
 """The default since 1.5.0: 1.4's experimental setting, whose songs sounded best to the owner."""
 REFERENCE = 50
-"""The reference: the writer's prompt without creativity rules and YuE2's native sampling (1.4's default)."""
+"""The reference: the writer's prompt without creativity rules and the music model's native sampling (YuE2 and ACE
+Music v1 Flash; 1.4's default)."""
 
 STEADY, RESTRAINED, BALANCED, VARIED, EXPERIMENTAL, ADVENTUROUS = (
     "steady",
@@ -60,7 +61,7 @@ LEVELS: tuple[tuple[int, str], ...] = (
 """The writer's levels by their highest value (up to 100 those of 1.4)."""
 
 ACE_STAGES = ("ace_plan", "ace_score", "ace_take")
-"""ACE Music v1 Flash's: the plan, the score (ABC) and the take - 100 is their reference."""
+"""ACE Music v1 Flash's: the plan, the score (ABC) and the take."""
 STAGES = ("writer", "arrangement", "plan", "take", *ACE_STAGES)
 
 
@@ -130,39 +131,36 @@ SAMPLING: dict[str, dict[int, Sampling]] = {
         100: Sampling(1.10, 0.97, 150),
         200: Sampling(1.15, 0.98, 200),  # a music temperature above 1.15 is reported as risky
     },
-    # ACE Music v1 Flash: 100 is its own default in every stage (ComfyUI's SAMPLING_DEFAULTS and the model's
-    # repository); 200 goes about as far as YuE2's stages do at 100
+    # ACE Music v1 Flash: 50 is its own default in every stage (ComfyUI's SAMPLING_DEFAULTS and the model's
+    # repository), as YuE2's; the score and the take start where YuE2's do and go a little less far
     # its plan: tempo, metre, key, the caption it plays from
     "ace_plan": {
         0: Sampling(0.80, 0.85, 20),
-        100: Sampling(1.00, 0.90, 30),
-        200: Sampling(1.10, 0.93, 45),
+        50: Sampling(1.00, 0.90, 30),
+        100: Sampling(1.05, 0.92, 40),
+        200: Sampling(1.10, 0.94, 50),
     },
     # its score (Generate ABC): which notes, chords and rhythms the score gets
     "ace_score": {
         0: Sampling(0.55, 0.85, 20),
-        100: Sampling(0.70, 0.90, 30),
-        200: Sampling(0.90, 0.95, 50),
+        50: Sampling(0.70, 0.90, 30),
+        100: Sampling(0.85, 0.94, 45),
+        200: Sampling(0.95, 0.955, 60),
     },
     # its take (Generate Music): how the score is performed
     "ace_take": {
         0: Sampling(0.85, 0.92, 60),
-        100: Sampling(1.00, 0.95, 100),
-        200: Sampling(1.10, 0.97, 150),
+        50: Sampling(1.00, 0.95, 100),
+        100: Sampling(1.07, 0.965, 130),
+        200: Sampling(1.12, 0.975, 170),
     },
 }
-"""Anchors at 0, 50, 100 and 200 (ACE's: 0, 100 and 200); between them the values move in a straight line (up to
-100 as in 1.4)."""
-
-
-def reference(stage: str) -> int:
-    """The creativity that gives a stage's reference: ACE's own defaults are at 100, every other one's at 50."""
-    return CREATIVITY_DEFAULT if stage in ACE_STAGES else REFERENCE
+"""Anchors at 0, 50, 100 and 200; between them the values move in a straight line (up to 100 as in 1.4)."""
 
 
 def sampling(creativity: int, stage: str) -> Sampling:
-    """The sampling for ``stage`` at ``creativity``; 50 gives the templates' values of before the slider (YuE2: the
-    native defaults), 100 the experimental values of 1.4 - and ACE Music v1 Flash's own defaults."""
+    """The sampling for ``stage`` at ``creativity``; 50 gives the templates' values of before the slider (the music
+    models: the native defaults), 100 the experimental ones (1.4's)."""
     if stage not in SAMPLING:
         raise PlenioUserError(f"Unknown stage {stage!r}.", hint=f"Use one of {list(STAGES)}.")
     value = creativity_value(creativity)

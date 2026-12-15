@@ -108,7 +108,7 @@ def test_ace_is_the_default_and_its_loop_comes_from_the_brief(ace_calls: list[tu
 def test_the_briefs_creativity_reaches_aces_plan_and_score_and_the_record(
     ace_calls: list[tuple[Any, ...]],
 ) -> None:
-    """100 - also for a block saved without it - is ACE's own sampling; below it steadier, above it freer."""
+    """50 - also for a block saved without it - is ACE's own sampling; below it steadier, above it freer."""
     from plenio.core.creativity import Sampling
 
     composer().execute(composer=ACE, style="pop", lyrics="la", seed=3)
@@ -119,7 +119,7 @@ def test_the_briefs_creativity_reaches_aces_plan_and_score_and_the_record(
     for stage in ("plan", "abc"):
         assert steady[stage].temperature < own[stage].temperature < free[stage].temperature
         assert steady[stage].top_k < own[stage].top_k < free[stage].top_k
-    assert out.result[1].data["sampling"]["abc"] == {"temperature": 0.9, "top_p": 0.95, "top_k": 50}
+    assert out.result[1].data["sampling"]["abc"] == {"temperature": 0.95, "top_p": 0.955, "top_k": 60}
     assert "creativity 200" in out.ui["plenio_summary"][0]["markdown"]
 
 

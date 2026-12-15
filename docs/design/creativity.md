@@ -112,7 +112,8 @@ Kreativitätswert schon hatte ... 100% ist der neue Default".
 
 2.5.0 gave ACE Music v1 Flash's nodes no sampling at all: as the ABC composer and in the ACE Flash templates it ran
 with its own defaults whatever the slider said. Since then the slider reaches its three stages too. The owner's rule:
-100 is ACE's default, below it the values go down, above it up.
+as with YuE2, 50 is the reference (ACE's own defaults), 100 is clearly freer, and up to 200 it goes toward
+experimental - not too far, the values must stay sensible. (A first version, never published, had ACE's defaults at 100.)
 
 | Fact | Source |
 |---|---|
@@ -120,19 +121,36 @@ with its own defaults whatever the slider said. Since then the slider reaches it
 | "The defaults are the evaluated settings"; a lower music temperature is safer and more repetitive, a higher one brings variety and mistakes. The only other values its authors write are an example of an override: music temperature 0.9, top-k 80. | [PROMPTING.md](https://github.com/ACE-Music/ACE-Music-V1-Flash/blob/main/docs/PROMPTING.md), API.md [UP] |
 | The nodes take temperature 0.05-2, top-p 0.01-1, top-k 1-1000: a range of the fields, not a recommendation. | [ComfyUI's node page](https://docs.comfy.org/built-in-nodes/TextEncodeAceMusicFlash) [UP] |
 | Another symbolic music model: a temperature below 1.0 repeated itself, a repetition penalty above 1.2 hurt the structure. | [MIDI-RWKV](https://arxiv.org/pdf/2506.13001) [UP] |
-| No value above ACE's defaults is published, and none was measured or heard by Plenio. | - |
+| No value above ACE's defaults is published. | - |
 
-| Stage | 0 | 50 | **100 (ACE's own)** | 150 | 200 |
-|---|---|---|---|---|---|
-| ace_score: temperature / top-p / top-k | 0.55 / 0.85 / 20 | 0.625 / 0.875 / 25 | **0.70 / 0.90 / 30** | 0.80 / 0.925 / 40 | 0.90 / 0.95 / 50 |
-| ace_plan | 0.80 / 0.85 / 20 | 0.90 / 0.875 / 25 | **1.00 / 0.90 / 30** | 1.05 / 0.915 / 38 | 1.10 / 0.93 / 45 |
-| ace_take | 0.85 / 0.92 / 60 | 0.925 / 0.935 / 80 | **1.00 / 0.95 / 100** | 1.05 / 0.96 / 125 | 1.10 / 0.97 / 150 |
+| Stage | 0 | **50 (ACE's own)** | 75 | 100 (default) | 150 | 200 |
+|---|---|---|---|---|---|---|
+| ace_score: temperature / top-p / top-k | 0.55 / 0.85 / 20 | **0.70 / 0.90 / 30** | 0.775 / 0.92 / 38 | 0.85 / 0.94 / 45 | 0.90 / 0.948 / 52 | 0.95 / 0.955 / 60 |
+| ace_plan | 0.80 / 0.85 / 20 | **1.00 / 0.90 / 30** | 1.025 / 0.91 / 35 | 1.05 / 0.92 / 40 | 1.075 / 0.93 / 45 | 1.10 / 0.94 / 50 |
+| ace_take | 0.85 / 0.92 / 60 | **1.00 / 0.95 / 100** | 1.035 / 0.958 / 115 | 1.07 / 0.965 / 130 | 1.095 / 0.97 / 150 | 1.12 / 0.975 / 170 |
+| *YuE2 plan, for comparison* | 0.55 / 0.85 / 20 | 0.70 / 0.90 / 30 | 0.81 / 0.925 / 40 | 0.92 / 0.95 / 50 | 0.96 / 0.955 / 57 | 1.00 / 0.96 / 64 |
+| *YuE2 take* | 0.90 / 0.92 / 60 | 1.00 / 0.95 / 100 | 1.05 / 0.96 / 125 | 1.10 / 0.97 / 150 | 1.125 / 0.975 / 175 | 1.15 / 0.98 / 200 |
+
+**The form of the scores, measured (2026-12-15).** ACE's Generate ABC alone (int8 checkpoint, ABC loop 3, RTX 5060 Ti,
+ComfyUI v0.48.0-25-ge9046258e) planned and wrote ten invented songs - nine sung, one instrumental, 90 to 180 s, ten
+styles - once at each of four samplings, with the same seed per song. Text only: no audio was made, nothing was heard.
+
+| Plan and score sampled at | valid for YuE2's parser | largest miss of the planned length | different sung bars | chords per song | note values per song | sung leaps over a fifth |
+|---|---|---|---|---|---|---|
+| 50 (ACE's own) | 10 of 10 | 4.8 s | 49 % | 4.7 | 5.4 | 3.7 % |
+| 100 | 10 of 10 | 2.9 s | 54 % | 5.5 | 6.5 | 2.2 % |
+| 200 | 10 of 10 | 2.4 s | 60 % | 6.0 | 7.4 | 0.8 % |
+| beyond the slider (score 1.05 / 0.97 / 80, plan 1.20 / 0.96 / 64) | 10 of 10 | 2.9 s | 66 % | 6.9 | 7.8 | 2.5 % |
+
+So the form holds over the whole slider with room above it, and the variety rises with it. One score per song and
+setting shows a direction, not exact shares; whether the freer scores are *better* only listening tells. The take's
+sampling was not tested at all.
 
 | Question | Decision |
 |---|---|
-| Why these ends | Estimates, kept moderate. The score and the take start from the same defaults as YuE2's at 50 and write the same ABC dialect, so 200 goes about as far as YuE2's stages do at 100, the default in use since 1.5.0, and 0 stays close to YuE2's 0. The authors' own override (0.9 / top-k 80) lies inside. |
+| Why these values | The score and the take start from the same defaults as YuE2's and write the same ABC dialect, so the slider moves them the same way - a little less far, since no one has reported how ACE behaves above its defaults: at 100 the score takes about two thirds of YuE2's step, the take about as much. The authors' own override (0.9 / top-k 80) lies between 0 and 50. |
 | The penalties and their windows | Stay ACE's, as YuE2's do. |
 | The loop depth | Not the slider's: it is the performance preset's (quality, not character). |
-| Where | The *YuE2 Plan* block's creativity goes to the ABC composer too (its input *creativity*; missing: 100); *ACE Flash Plan* and *ACE Flash Render* have an input *creativity*, linked from the brief, and Creativity nodes for `ace_score`, `ace_plan` and `ace_take`. |
-| A workflow saved with 2.5.0 | Its ACE blocks and its *YuE2 Plan* block become the current ones when it opens (§5's way). At 100 they give the numbers they had. A *YuE2 Plan* block from before the composer is left alone. |
+| Where | The *YuE2 Plan* block's creativity goes to the ABC composer too (its input *creativity*; missing: 50, ACE's own); *ACE Flash Plan* and *ACE Flash Render* have an input *creativity*, linked from the brief, and Creativity nodes for `ace_score`, `ace_plan` and `ace_take`. |
+| A workflow saved with 2.5.0 | Its ACE blocks and its *YuE2 Plan* block become the current ones when it opens (§5's way). At 50 they give the numbers they had; its brief usually says 100, the default, and ACE is then freer than it was. A *YuE2 Plan* block from before the composer is left alone. |
 | The record and the player | The ABC composer's report keeps the sampling of ACE's plan and score; the song's page shows *ACE score sampling* and *ACE take sampling*, marked *the reference* at ACE's own values. |

@@ -6,7 +6,7 @@
  * they show what there is.
  */
 import type { Brief, ModelUsed, SamplingStage, ScoreComposer, SongSummary } from './api'
-import { describeCreativity, describeSampling, isReference, referenceOf } from './creativity'
+import { CREATIVITY_REFERENCE, describeCreativity, describeSampling, isReference } from './creativity'
 import { formatTime } from './timing'
 
 export interface Fact {
@@ -171,9 +171,9 @@ const SAMPLING_LABELS: [SamplingStage, string][] = [
 /** Numbers written in the workflow while the brief asked for another creativity (owner's report 2026-10-20). */
 export const FIXED_NOTE = 'fixed in the workflow, not from the creativity'
 
-/** The sampling the song was made with (owner's request 2026-10-19), marked where it is the reference (50; ACE
- * Music v1 Flash's: 100) - or, away from it, where the workflow had it fixed (a block saved before 1.0.2); a creative mode's plan only
- * when a mode was on. */
+/** The sampling the song was made with (owner's request 2026-10-19), marked where it is the reference (50) - or,
+ * away from it, where the workflow had it fixed (a block saved before 1.0.2, an ACE block of 2.5.0); a creative mode's
+ * plan only when a mode was on. */
 export function samplingFacts(s: SongSummary): Fact[] {
   const out: Fact[] = []
   const creativity = s.brief.creativity ?? null
@@ -182,7 +182,7 @@ export function samplingFacts(s: SongSummary): Fact[] {
     if (!values) continue
     if (stage === 'arrangement' && (!s.brief.arrangement || s.brief.arrangement === 'off')) continue
     const value = stage === 'writer' || stage === 'arrangement' ? String(values.temperature) : describeSampling(values)
-    const away = creativity !== null && creativity !== referenceOf(stage)
+    const away = creativity !== null && creativity !== CREATIVITY_REFERENCE
     const note = away && values.fixed ? FIXED_NOTE : isReference(stage, values) ? 'the reference' : ''
     out.push({ label, value, note })
   }

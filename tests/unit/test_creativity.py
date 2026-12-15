@@ -1,6 +1,6 @@
 """Creativity (owner's requests 2026-10-19 and 2026-10-31): one slider, 0 steady ... 50 the reference ... 100
 experimental (the default since 1.5.0) ... 200 adventurous. Up to 100 everything is as in 1.4; at 50 as before the
-slider; the ends stay moderate. ACE Music v1 Flash's own sampling is at 100."""
+slider; the ends stay moderate. At 50 the music models - YuE2, ACE Music v1 Flash - sample with their own values."""
 
 from __future__ import annotations
 
@@ -36,11 +36,11 @@ AT_100 = {
 }
 
 
-NATIVE_STAGES = tuple(REFERENCE)
-"""The stages whose reference is at 50; ACE Music v1 Flash's is at 100."""
+BEFORE_ACE = tuple(REFERENCE)
+"""The stages of 1.4: the writer's and YuE2's."""
 
 
-@pytest.mark.parametrize("stage", NATIVE_STAGES)
+@pytest.mark.parametrize("stage", BEFORE_ACE)
 def test_50_gives_exactly_the_values_of_before_and_the_default_those_of_1_4s_100(stage: str) -> None:
     assert c.sampling(50, stage) == REFERENCE[stage]
     assert c.sampling(c.CREATIVITY_DEFAULT, stage) == c.sampling(100, stage) == AT_100[stage]
@@ -53,7 +53,7 @@ def test_up_to_100_the_values_are_1_4s() -> None:
     assert c.sampling(25, "writer") == c.Sampling(0.7, 0.95, 64)
 
 
-@pytest.mark.parametrize("stage", NATIVE_STAGES)
+@pytest.mark.parametrize("stage", BEFORE_ACE)
 def test_the_values_rise_with_the_slider_and_stay_within_their_ends(stage: str) -> None:
     values = [c.sampling(v, stage) for v in range(0, 201, 5)]
     for low, high in zip(values, values[1:], strict=False):
@@ -88,28 +88,34 @@ def ace_field(stage: str, name: str) -> dict[str, Any]:
 
 
 @pytest.mark.parametrize("stage", c.ACE_STAGES)
-def test_100_gives_exactly_ace_musics_own_sampling(stage: str) -> None:
-    """The default of the slider is what ACE does natively: its authors' evaluated settings."""
-    chosen = c.sampling(c.CREATIVITY_DEFAULT, stage)
+def test_50_gives_exactly_ace_musics_own_sampling(stage: str) -> None:
+    """The reference of the slider is what ACE does natively: its authors' evaluated settings."""
+    chosen = c.sampling(c.REFERENCE, stage)
     for name in ("temperature", "top_p", "top_k"):
         assert getattr(chosen, name) == ace_field(stage, name)["default"], name
-    assert c.reference(stage) == 100 and c.reference("take") == c.reference("writer") == 50
 
 
 @pytest.mark.parametrize("stage", c.ACE_STAGES)
-def test_aces_values_go_down_below_100_and_up_above_it_within_what_its_nodes_take(stage: str) -> None:
+def test_aces_values_rise_with_the_slider_and_go_less_far_than_yue2s(stage: str) -> None:
     values = [c.sampling(v, stage) for v in range(0, 201, 5)]
     for low, high in zip(values, values[1:], strict=False):
         assert low.temperature <= high.temperature and low.top_p <= high.top_p and low.top_k <= high.top_k
-    own = c.sampling(100, stage)
-    for lower, higher in ((c.sampling(80, stage), own), (own, c.sampling(120, stage))):
+    steps = [c.sampling(v, stage) for v in (0, 50, 100, 200)]
+    for lower, higher in zip(steps, steps[1:], strict=False):
         assert lower.temperature < higher.temperature
         assert lower.top_p < higher.top_p and lower.top_k < higher.top_k
     for name in ("temperature", "top_p", "top_k"):
         options = ace_field(stage, name)
         assert all(options["min"] <= getattr(value, name) <= options["max"] for value in values)
-    # no greedy decoding at 0, and at 200 at most what YuE2's stages take at 100 (the plan is text: 1.1)
-    assert values[0].temperature >= 0.5 and values[-1].temperature <= 1.1 and values[-1].top_p <= 0.97
+    assert values[0].temperature >= 0.5  # no greedy decoding at 0
+    # the score and the take start where YuE2's do (the same defaults) and stay below them at 100 and 200
+    yue2 = {"ace_score": "plan", "ace_take": "take"}.get(stage)
+    for value in (100, 200) if yue2 else ():
+        mine, theirs = c.sampling(value, stage), c.sampling(value, yue2 or "")
+        assert (
+            mine.temperature < theirs.temperature and mine.top_p < theirs.top_p and mine.top_k < theirs.top_k
+        )
+    assert values[-1].temperature <= 1.15
 
 
 def test_the_levels_and_the_slider_values() -> None:

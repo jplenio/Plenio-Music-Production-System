@@ -82,11 +82,10 @@ CREATIVITY_TOOLTIP = (
 CREATIVITY_EFFECTS = {
     STEADY: "simple, steady writing; YuE2 and ACE Music plan and perform more predictably",
     RESTRAINED: "conventional writing; YuE2 and ACE Music a little more predictable",
-    BALANCED: "the writing of the reference; YuE2 close to its native sampling, ACE Music steadier than its own",
-    VARIED: "writing with more contrast and character; YuE2 plans and performs a little more freely, ACE Music a "
-    "little steadier than its own sampling",
-    EXPERIMENTAL: "bold writing; YuE2 plans and performs more freely, ACE Music close to its own sampling (at 100) - "
-    "expect more misses, try a few seeds",
+    BALANCED: "the writing of the reference; YuE2 and ACE Music close to their native sampling",
+    VARIED: "writing with more contrast and character; YuE2 and ACE Music plan and perform a little more freely",
+    EXPERIMENTAL: "bold writing; YuE2 and ACE Music plan and perform more freely - expect more misses, try a few "
+    "seeds",
     ADVENTUROUS: "adventurous writing - blends, an unusual signature sound, surprising turns; YuE2 and ACE Music at "
     "their freest moderate sampling - expect more misses, try a few seeds",
 }

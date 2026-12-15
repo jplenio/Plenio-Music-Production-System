@@ -508,7 +508,7 @@ def test_the_sampling_ace_musics_creativity_gave() -> None:
         },
     }
     assert sampling_facts(prompt, 200) == {
-        "ace_take": {"temperature": 1.1, "top_p": 0.97, "top_k": 150},
+        "ace_take": {"temperature": 1.12, "top_p": 0.975, "top_k": 170},
         "ace_score": {"temperature": 0.7, "top_p": 0.9, "top_k": 30, "fixed": True},  # 2.5.0's block
     }
     composed = {"sampling": {"abc": {"temperature": 0.9, "top_p": 0.95, "top_k": 50}, "plan": {}}}

@@ -206,7 +206,7 @@ def test_a_creativity_already_linked_is_left_and_a_workflow_without_blocks_is_un
 
 
 def test_the_ace_blocks_of_2_5_0_get_the_briefs_creativity():
-    """2.5.0 sampled with ACE's own values whatever the brief said: at 100 the current blocks give the same ones."""
+    """2.5.0 sampled with ACE's own values whatever the brief said: at 50 the current blocks give the same ones."""
     saved = fixture("2.5.0 ACE song template.json.gz")
     assert b.outdated(saved, BLOCKS) == [ACE_PLAN, ACE_RENDER]
     found = b.upgrade(saved, BLOCKS, BRIEFS)

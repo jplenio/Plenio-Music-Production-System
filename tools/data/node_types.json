@@ -1228,8 +1228,8 @@
      "creativity": [
       "INT",
       {
-       "tooltip": "The brief's creativity, for ACE Music v1 Flash's plan and score: 100 is its own sampling (the default), lower is steadier, higher freer. YuE2's plan has its own (Plan creativity).",
-       "default": 100,
+       "tooltip": "The brief's creativity, for ACE Music v1 Flash's plan and score: 50 is its own sampling, lower is steadier, higher freer. YuE2's plan has its own (Plan creativity).",
+       "default": 50,
        "min": 0,
        "max": 200
       }
@@ -2834,7 +2834,7 @@
      "creativity": [
       "INT",
       {
-       "tooltip": "0 steady ... 50 the reference (the native defaults; ACE Music v1 Flash's are at 100) ... 100 experimental (the default) ... 200 adventurous. A connected brief's creativity takes its place.",
+       "tooltip": "0 steady ... 50 the reference (the native defaults) ... 100 experimental (the default) ... 200 adventurous. A connected brief's creativity takes its place.",
        "default": 100,
        "min": 0,
        "max": 200,

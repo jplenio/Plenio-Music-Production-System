@@ -79,16 +79,15 @@ class PlenioAbcComposer(io.ComfyNode):
                     optional=True,
                     tooltip=performance.LOOP_TOOLTIP,
                 ),
-                # appended: a block saved without it takes 100, ACE's own sampling
+                # appended: a block saved without it takes 50, ACE's own sampling - what it did
                 io.Int.Input(
                     "creativity",
-                    default=creativity_rules.CREATIVITY_DEFAULT,
+                    default=creativity_rules.REFERENCE,
                     min=0,
                     max=creativity_rules.CREATIVITY_MAX,
                     optional=True,
-                    tooltip="The brief's creativity, for ACE Music v1 Flash's plan and score: 100 is its own "
-                    "sampling (the default), lower is steadier, higher freer. YuE2's plan has its own (Plan "
-                    "creativity).",
+                    tooltip="The brief's creativity, for ACE Music v1 Flash's plan and score: 50 is its own "
+                    "sampling, lower is steadier, higher freer. YuE2's plan has its own (Plan creativity).",
                 ),
             ],
             outputs=[
@@ -118,7 +117,7 @@ class PlenioAbcComposer(io.ComfyNode):
         yue2_score: str | None = None,
         seconds: float | None = None,
         abc_loop: int = performance.LOOP_DEFAULT,
-        creativity: int = creativity_rules.CREATIVITY_DEFAULT,
+        creativity: int = creativity_rules.REFERENCE,
     ) -> io.NodeOutput:
         chosen = rules.choice(composer)
         reason = host.ace_unavailable() if chosen == rules.ACE else ""
