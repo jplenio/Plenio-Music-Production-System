@@ -4,8 +4,8 @@
 |---|---|
 | Phase | 1A — forensic analysis and upstream research (no architecture, no production code) |
 | Date | 2026-09-24 |
-| Legacy system analysed | `ComfyUI-MiniMax-Music-Production-Toolkit` **v3.1.3** (local copy `D:\Daten2\Deepseek\ComfyUI-MiniMax\ComfyUI-MiniMax`, no `.git`) |
-| Reference host | user's ComfyUI at `D:\Daten2\ComfyUI` — core **0.37.0** (git `c194dd00`), frontend package **1.53.6**, workflow templates 0.11.66, `comfy_aimdo` 0.5.5, `llama_cpp_python` 0.3.48, `faster_whisper` 1.2.1. Installed toolkit copy there is **3.1.2**. |
+| Legacy system analysed | `ComfyUI-MiniMax-Music-Production-Toolkit` **v3.1.3** (local copy `<workspace>\ComfyUI-MiniMax`, no `.git`) |
+| Reference host | user's ComfyUI at `<ComfyUI>` — core **0.37.0** (git `c194dd00`), frontend package **1.53.6**, workflow templates 0.11.66, `comfy_aimdo` 0.5.5, `llama_cpp_python` 0.3.48, `faster_whisper` 1.2.1. Installed toolkit copy there is **3.1.2**. |
 | Upstream snapshot | retrieved 2026-09-24 (YuE repo `main` at `09a1e8a85b`, 2026-09-23; HF model cards; ComfyUI frontend docs `main`) |
 | Legacy repository | treated read-only. Tests were run on a scratch copy only. |
 
@@ -803,7 +803,7 @@ Community / third-party:
 
 Local:
 
-- Legacy repository (read-only), user's ComfyUI `D:\Daten2\ComfyUI` (source and bundled blueprints/templates).
+- Legacy repository (read-only), user's ComfyUI `<ComfyUI>` (source and bundled blueprints/templates).
 
 ## Appendix B — Verification log
 

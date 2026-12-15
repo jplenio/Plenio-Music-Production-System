@@ -2,7 +2,7 @@
 
 Published Registry versions are immutable: every fix is a new version.
 
-## Preparing and publishing (2.0)
+## Preparing and publishing
 
 A version is three numbers - there are no pre-release versions. `tools/release.py` prepares it, a tag publishes it.
 

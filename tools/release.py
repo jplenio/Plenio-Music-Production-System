@@ -30,7 +30,7 @@ PROJECT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT / "tools"))
 
 PREVIOUS = "c307d35"
-"""The last published version's commit (1.6.0; no local tag) - the review request's delta is taken against it."""
+"""The last version before the package boundary (1.6.0; no local tag) - the review request's delta is taken against it."""
 PREVIOUS_NAME = "1.6.0"
 VERSION = re.compile(r"\d+\.\d+\.\d+")
 

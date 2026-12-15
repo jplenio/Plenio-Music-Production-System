@@ -24,7 +24,7 @@ wins >= 70 % of the blind trials on >= 10 takes and shows no metric regression.
 
     <python with numpy, scipy, av and (for the model arm) torch> \\
         tools/studies/sr_study.py --out docs/test-reports/data/sr-study.json \\
-        --models F:/ComfyUI/models --settings docs/test-reports/data/sr-study-settings.json \\
+        --models <models> --settings docs/test-reports/data/sr-study-settings.json \\
         [--edge-hz 14500] [--pack <dir>] reference/*.flac [--targets minimax-takes/]
 
 With ``--pack <dir>`` the tool also writes the **blind A/B material** for the listening half of L1:

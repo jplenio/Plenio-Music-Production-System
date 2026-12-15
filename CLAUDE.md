@@ -1,12 +1,12 @@
 # Plenio Music Production System - notes for a coding agent
 
-A ComfyUI custom-node pack: song writing with local LLMs, YuE2 and MiniMax Music 3, an editable Song Sheet, covers, stems, mastering, release export, a Song API, and the Plenio Player (a program of its own). Published version: 1.6.0. **2.0.0 is prepared** (`release.py prepare`, not tagged), by [docs/design/v2-implementation-plan.md](docs/design/v2-implementation-plan.md).
+A ComfyUI custom-node pack: song writing with local LLMs, YuE2 and MiniMax Music 3, an editable Song Sheet, covers, stems, mastering, release export, a Song API, and the Plenio Player (a program of its own). Music models: YuE2, MiniMax Music 3, ACE Music v1 Flash. Published version: **2.5.0** (2026-12-14, tag `v2.5.0`); the CHANGELOG's *unreleased* section collects the next one.
 
 ## Rules that always hold
 
 1. **Languages.** Answer the owner in German. Code, comments, UI strings, docs and commit messages are English (ADR-0008).
 2. **Git.** Commit locally, one task or a coherent part per commit. **Never push, never tag.** Never commit `.codewhale/`, `.claude/` or `dist/`. Commits, tags and releases are the owner's (`jplenio`): **no `Co-Authored-By` line and no other mention of Claude or an AI** in commit messages, tag messages, release notes or PR texts (owner's decision 2026-11-18). A GitHub release is created with the owner's account (`gh release create … --draft` before the tag's workflow attaches the files), not left to `github-actions[bot]`.
-3. **No pre-release versions.** Everything goes into 2.0.0 on `main`; the owner tests it from the repository before publishing (decision 2026-11-11). `pyproject.toml` stays at 1.6.0 until the release is prepared; the CHANGELOG collects changes under *2.0.0 - unreleased*.
+3. **No pre-release versions.** Everything goes into the next version on `main`; the owner tests it from the repository before publishing (decision 2026-11-11). `pyproject.toml` stays at the published version until the release is prepared; the CHANGELOG collects changes under *<next version> - unreleased*.
 4. **Private material.** The owner's release records and songs (ComfyUI's output folder) are read-only study input: report aggregates only; never copy lyrics, titles or sung lines into code, tests, docs, commits or the CHANGELOG. Invent examples.
 5. **Downloads and installs** (Python or npm packages, model files, browsers) need the owner's explicit permission, each time.
 6. **Graphics cards.** GPU jobs on GPU 1 only (`CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=1`), one at a time; never load GPU 0. Browser tests that draw WebGL use Playwright's own Chromium, never a browser channel.
@@ -60,7 +60,7 @@ Run with ComfyUI's Python; dev tools live in `.devdeps` (`PYTHONPATH=.devdeps`).
 
 The Comfy Registry package starts nothing but `sys.executable` with Plenio's own modules, in three files (`plenio/core/workers/protocol.py`, `plenio/player/launch.py`, `plenio/core/llm/runtime.py`), each with the command written as a list in the same function. `tools/package_gate.py` fails the build on anything else: another launch site, `shell=`, `os.system`/`os.startfile`/`os.exec*`, `eval`/`exec`, `pip`, `pickle`, a script or binary file. A new function that starts a program goes into `plenio/addons/`, behind `features.has`, with its degraded sentence and a test for both forms ([ADR-0012](docs/adr/0012-two-artefacts.md)). Every HTTP route declares an access class (`local`, `compute`, `data`, `api`) in its table (`plenio/core/access.py`).
 
-## State of the 2.0 work (update when it changes)
+## State of the work (update when it changes)
 
 A session that takes over reads `.claude/handover.md` first if it exists (local, untracked: machine paths, uncommitted work, next steps).
 
@@ -91,6 +91,8 @@ A session that takes over reads `.claude/handover.md` first if it exists (local,
 - `pytest-xdist` is in `.devdeps` and CI (0.5 done); 0.4 done (the native 12B measured in ComfyUI 0.41.0).
 - Waiting for the owner: the cover brief's recording (0.2). Decided 2026-11-11: the Q6_K GGUF from 20 GiB only; `coverage` in `.devdeps` (0.6 done).
 - The plan's boxes are the record of what is done; tick a box in the commit that makes its acceptance line hold.
+- Published: 2.0.0 to 2.0.4 and 2.5.0 (*prepared, not tagged* in the lines above is history).
+- After 2.5.0 (2026-12-15, *2.5.1 - unreleased*): Hugging Face's shared blob store (`core/llm/catalog.py`), Export Release without any FLAC (`unmastered_take`), the creativity slider for ACE (`core/creativity.py: ACE_STAGES`, 100 is ACE's own; the ends are estimates, not heard), the lyrics ASR re-checked (ADR-0004: Qwen3-ASR stays; Cohere Transcribe 2 is the candidate to measure, its download needs the owner). Owed: the owner's listening of the creativity's ends.
 
 ## graphify
 

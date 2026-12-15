@@ -541,7 +541,7 @@ Principles: English display names, descriptions and tooltips live in the V3 sche
 
 ## 14. Migration strategy (P)
 
-1. **Sibling project**: `D:\Daten2\Deepseek\ComfyUI-MiniMax\Plenio-Music-Production-System\` (created in Phase 1A, contains only `docs/design/`). Phase 2 initialises a new git repository there, adds the package skeleton and CI. The legacy repository stays read-only and untouched.
+1. **Sibling project**: `<workspace>\Plenio-Music-Production-System\` (created in Phase 1A, contains only `docs/design/`). Phase 2 initialises a new git repository there, adds the package skeleton and CI. The legacy repository stays read-only and untouched.
 2. **No runtime dependency on the legacy code**; no shared node IDs; installable side by side.
 3. **Deliberate content migration** (listed per item in [migration-map.md](migration-map.md)): prompt templates (re-validated, MiniMax-specific text removed), EQ/loudness presets, DSP algorithms (re-implemented or ported with tests and golden comparisons against legacy outputs generated once from a scratch copy), the lossless lyrics-placement algorithm, the safe template-library rules, filename/Unicode rules, atomic writes.
 4. **Reference behaviour**: where legacy outputs are used as golden references (DSP), they are produced from a scratch copy of the legacy repository and stored as fixtures with provenance.

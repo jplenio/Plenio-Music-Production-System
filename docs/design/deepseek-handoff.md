@@ -5,7 +5,7 @@
 | Date | 2026-09-27 |
 | From | Claude (Phases 11A, 11B, M1/D1, M1/D2) |
 | To | DeepSeek 4.1 Flash, implementing the remaining DEEPSEEK-SUITABLE milestones |
-| Start at | Git `main` at the commit that added this file (local repository `D:\Daten2\Deepseek\ComfyUI-MiniMax\Plenio-Music-Production-System`; `main` is ahead of `origin/main` and **nothing is pushed**) |
+| Start at | Git `main` at the commit that added this file (local repository `<workspace>\Plenio-Music-Production-System`; `main` is ahead of `origin/main` and **nothing is pushed**) |
 | Scope | M1/D3, then M2 … M7 of [next-release-plan.md §16.2](next-release-plan.md), in that order |
 
 Read before writing code, in this order:
@@ -64,13 +64,13 @@ If a milestone is blocked (missing model file, licence unclear, spike negative),
 
 ## 4. Checks after every coherent change
 
-Environment (owner's Windows machine; Git Bash syntax; `PY=/d/Daten2/ComfyUI/.venv/Scripts/python.exe`, Python 3.12.9; dev tools in `.devdeps`):
+Environment (owner's Windows machine; Git Bash syntax; `PY=<ComfyUI>/.venv/Scripts/python.exe`, Python 3.12.9; dev tools in `.devdeps`):
 
 ```bash
 PYTHONPATH=.devdeps $PY -m ruff check . && PYTHONPATH=.devdeps $PY -m ruff format --check .
 PYTHONPATH=.devdeps $PY -m mypy --python-version 3.12
-PLENIO_COMFYUI_ROOT=D:/Daten2/ComfyUI PYTHONPATH=.devdeps $PY -m pytest tests/unit tests/workflows tests/contract
-PLENIO_COMFYUI_ROOT=D:/Daten2/ComfyUI PYTHONPATH=.devdeps $PY -m pytest tests/host
+PLENIO_COMFYUI_ROOT=<ComfyUI> PYTHONPATH=.devdeps $PY -m pytest tests/unit tests/workflows tests/contract
+PLENIO_COMFYUI_ROOT=<ComfyUI> PYTHONPATH=.devdeps $PY -m pytest tests/host
 cd frontend && npm run check
 $PY tools/workflow_validation.py
 ```
@@ -78,13 +78,13 @@ $PY tools/workflow_validation.py
 Expected baseline at handoff: unit + workflow + contract 848+ passed (4 skipped); host 101 passed, 8 skipped; Vitest 103 passed; ruff clean; mypy reports only `type-arg` errors for bare `np.ndarray` (local numpy 2.2 stubs; do not add new error kinds).
 
 Also:
-- after node schema changes: `PLENIO_COMFYUI_ROOT=D:/Daten2/ComfyUI PYTHONPATH=.devdeps $PY tools/snapshot_node_types.py` (commit `tools/data/node_types.json`); every node needs `web/docs/<node_id>.md` and tooltips on every input/output (contract tests);
+- after node schema changes: `PLENIO_COMFYUI_ROOT=<ComfyUI> PYTHONPATH=.devdeps $PY tools/snapshot_node_types.py` (commit `tools/data/node_types.json`); every node needs `web/docs/<node_id>.md` and tooltips on every input/output (contract tests);
 - templates/blueprints only through `tools/build_graphs.py` (+ `tools/build_thumbnails.py`), never by hand;
 - after frontend changes: `npm run build` — `web/js/` is committed;
 - if `editor_view` output changes: regenerate `frontend/tests/fixtures/tricky-score.json` (sorted keys, indent 1; `test_frontend_fixture_is_current` checks it);
 - UI changes: check them in the real frontend (below) and write what you checked into `CURRENT_STATUS.md`.
 
-**Real-frontend check:** start an isolated ComfyUI with Plenio and the test nodes: `PLENIO_COMFYUI_ROOT=D:/Daten2/ComfyUI PYTHONPATH=.devdeps $PY tools/dev_server.py --test-nodes --port 8191` (it copies the package at start: rebuild the frontend first and restart after backend changes). A Song Sheet node without connections owns every document; put a manual score into its `sheet_state` widget (`{"schema":"plenio.sheet_state/1","docs":{"score":{"state":"manual","text":"<ABC>"}}}`) and open *Edit Song Sheet…*. Delete the temporary `%TEMP%\plenio-dev-*` folders afterwards.
+**Real-frontend check:** start an isolated ComfyUI with Plenio and the test nodes: `PLENIO_COMFYUI_ROOT=<ComfyUI> PYTHONPATH=.devdeps $PY tools/dev_server.py --test-nodes --port 8191` (it copies the package at start: rebuild the frontend first and restart after backend changes). A Song Sheet node without connections owns every document; put a manual score into its `sheet_state` widget (`{"schema":"plenio.sheet_state/1","docs":{"score":{"state":"manual","text":"<ABC>"}}}`) and open *Edit Song Sheet…*. Delete the temporary `%TEMP%\plenio-dev-*` folders afterwards.
 
 ## 5. Pitfalls already met (save yourself the time)
 

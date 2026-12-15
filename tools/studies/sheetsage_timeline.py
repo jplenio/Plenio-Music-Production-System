@@ -9,7 +9,7 @@ If a Plenio release record (``<stem>.plenio.json``) sits next to an audio file, 
 score in it is compared with the transcription.
 
 Usage:
-  <comfy python> tools/studies/sheetsage_timeline.py --models F:/ComfyUI/models --out <dir> <audio>...
+  <comfy python> tools/studies/sheetsage_timeline.py --models <models> --out <dir> <audio>...
 """
 
 from __future__ import annotations

@@ -137,9 +137,9 @@ The MiniMax addition (Phase 6, commit `5e3fb6c`) shows the engine extension in p
 In the checkout that runs the tests (the host tests copy the package into an isolated ComfyUI base, so any checkout works), after `git pull origin main` (expect this review's commit or newer, and 766 collected tests):
 
 ```powershell
-$py = "D:\Daten2\ComfyUI\.venv\Scripts\python.exe"
-$env:PLENIO_COMFYUI_ROOT = "D:\Daten2\ComfyUI"
-$env:PLENIO_MODELS_DIR = "F:\ComfyUI\models"
+$py = "<ComfyUI>\.venv\Scripts\python.exe"
+$env:PLENIO_COMFYUI_ROOT = "<ComfyUI>"
+$env:PLENIO_MODELS_DIR = "<models>"
 $env:PLENIO_SMOKE = "1"
 & $py -m pytest
 ```

@@ -10,8 +10,8 @@ complete ABC and analysis, longer files only the vocal-note detector data. The o
 fields ``evaluate_takes.py`` reads.
 
 Usage:
-  <comfy python> tools/studies/sheetsage_chunks.py --models F:/ComfyUI/models --out <dir> [--chunk-seconds 120] <audio>...
-  <comfy python> tools/studies/sheetsage_chunks.py --models F:/ComfyUI/models --out <dir> <audio> --memory 60 120 180 240
+  <comfy python> tools/studies/sheetsage_chunks.py --models <models> --out <dir> [--chunk-seconds 120] <audio>...
+  <comfy python> tools/studies/sheetsage_chunks.py --models <models> --out <dir> <audio> --memory 60 120 180 240
 """
 
 from __future__ import annotations

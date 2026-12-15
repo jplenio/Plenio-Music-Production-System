@@ -72,7 +72,7 @@ Two songs and two covers from study A1, each with one writer plan (Qwen 3.5 9B, 
 - On the covers 0.4.5 added chords to a score without chords and clashed most (2.5 accented clashes a minute); the guard adds none (D2) and clashed least.
 - **Not yet better than YuE2's own plan:** in the songs the takes' sung notes sit on the chord tones slightly less often with the writer's (guarded) chords than with YuE2's own (77-80 % against 84 %). The guard keeps the clashes out; whether the writer's colours are an improvement in the ear is the owner's verdict.
 
-**Listening pack:** `D:/Daten2/ComfyUI/output/plenio-study-e7/` - 28 takes in random order (`01.flac` ...), `sheet.md` for the verdicts (harmony 1-5, clashing notes and where), `key.json` (which take is which; open it after listening).
+**Listening pack:** `<ComfyUI>/output/plenio-study-e7/` - 28 takes in random order (`01.flac` ...), `sheet.md` for the verdicts (harmony 1-5, clashing notes and where), `key.json` (which take is which; open it after listening).
 
 ### The owner's verdict (blind, 2026-10-08)
 

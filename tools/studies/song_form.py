@@ -70,4 +70,6 @@ def main(folders: list[str]) -> None:
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:] or ["D:/Daten2/ComfyUI/output/plenio"])
+    if len(sys.argv) < 2:
+        raise SystemExit("usage: song_form.py <folder with *.plenio.json> ...")
+    main(sys.argv[1:])

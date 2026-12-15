@@ -5,7 +5,7 @@ with Plenio's exact budget arithmetic (AS-14), how many seconds of music remain 
 style, lyrics and score — for the full-mode transcription and its chord-free (melody) variant.
 
 Usage:
-  <comfy python> tools/studies/cover_budget.py --models F:/ComfyUI/models <e1 json>...
+  <comfy python> tools/studies/cover_budget.py --models <models> <e1 json>...
 """
 
 from __future__ import annotations

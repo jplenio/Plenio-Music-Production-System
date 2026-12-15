@@ -17,7 +17,7 @@ Steps (each writes into ``--out``; the scores and lyrics come from release recor
 
     python tools/studies/arrangement_renders.py prepare --records <output/plenio> --plans <a1 results.jsonl> --old <0.4.5 checkout> --out <dir>
     python tools/studies/arrangement_renders.py render --server http://127.0.0.1:8232 --out <dir>
-    python tools/studies/arrangement_renders.py evaluate --models F:/ComfyUI/models --takes <server output> --out <dir>
+    python tools/studies/arrangement_renders.py evaluate --models <models> --takes <server output> --out <dir>
     python tools/studies/arrangement_renders.py pack --takes <server output> --out <dir> --pack <folder>
 """
 
@@ -296,7 +296,7 @@ def main() -> int:
     parser.add_argument("--plans", type=Path)
     parser.add_argument("--old", type=Path)
     parser.add_argument("--server", default="http://127.0.0.1:8232")
-    parser.add_argument("--models", type=Path, default=Path("F:/ComfyUI/models"))
+    parser.add_argument("--models", type=Path, help="ComfyUI's models folder (evaluate)")
     parser.add_argument("--takes", type=Path)
     parser.add_argument("--pack", type=Path)
     args = parser.parse_args()

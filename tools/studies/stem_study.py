@@ -12,7 +12,7 @@ With ``--write-audio`` it writes the listening material for the owner's verdict:
 four stems and the residual, plus one example mix, all 24-bit FLAC.
 
     <python with numpy, scipy, av and torch + CUDA> \\
-        tools/studies/stem_study.py --models F:/ComfyUI/models \\
+        tools/studies/stem_study.py --models <models> \\
         --out docs/test-reports/data/stem-study.json --write-audio <dir> song.flac [song2.flac ...]
 
 The listening verdict itself is the owner's (L2); the tool only produces the numbers and the files.
