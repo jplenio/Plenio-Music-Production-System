@@ -154,7 +154,7 @@
     "state": {
      "lastGroupId": 0,
      "lastNodeId": 711,
-     "lastLinkId": 45,
+     "lastLinkId": 47,
      "lastRerouteId": 0
     },
     "revision": 0,
@@ -281,7 +281,9 @@
       "name": "creativity",
       "type": "INT",
       "linkIds": [
-       37
+       37,
+       38,
+       39
       ],
       "pos": [
        0,
@@ -293,8 +295,8 @@
       "name": "composer",
       "type": "COMBO",
       "linkIds": [
-       38,
-       39
+       40,
+       41
       ],
       "pos": [
        0,
@@ -307,8 +309,8 @@
       "name": "seconds",
       "type": "FLOAT",
       "linkIds": [
-       40,
-       41
+       42,
+       43
       ],
       "pos": [
        0,
@@ -321,8 +323,8 @@
       "name": "abc_loop",
       "type": "INT",
       "linkIds": [
-       42,
-       43
+       44,
+       45
       ],
       "pos": [
        0,
@@ -337,7 +339,7 @@
       "name": "score",
       "type": "STRING",
       "linkIds": [
-       44
+       46
       ],
       "pos": [
        0,
@@ -349,7 +351,7 @@
       "name": "form_report",
       "type": "PLENIO_REPORT",
       "linkIds": [
-       45
+       47
       ],
       "pos": [
        0,
@@ -981,7 +983,7 @@
         "name": "score",
         "type": "STRING",
         "links": [
-         44
+         46
         ]
        },
        {
@@ -989,7 +991,7 @@
         "name": "report",
         "type": "PLENIO_REPORT",
         "links": [
-         45
+         47
         ]
        }
       ],
@@ -1122,7 +1124,7 @@
         "name": "seconds",
         "shape": 7,
         "type": "FLOAT",
-        "link": 40
+        "link": 42
        },
        {
         "localized_name": "composer",
@@ -1131,7 +1133,7 @@
         "widget": {
          "name": "composer"
         },
-        "link": 38
+        "link": 40
        },
        {
         "localized_name": "abc_loop",
@@ -1140,7 +1142,16 @@
         "widget": {
          "name": "abc_loop"
         },
-        "link": 42
+        "link": 44
+       },
+       {
+        "localized_name": "creativity",
+        "name": "creativity",
+        "type": "INT",
+        "widget": {
+         "name": "creativity"
+        },
+        "link": 38
        }
       ],
       "outputs": [
@@ -1167,7 +1178,8 @@
       },
       "widgets_values": [
        "ACE Music v1 Flash",
-       3
+       3,
+       100
       ]
      },
      {
@@ -1215,7 +1227,7 @@
         "name": "seconds",
         "shape": 7,
         "type": "FLOAT",
-        "link": 41
+        "link": 43
        },
        {
         "localized_name": "composer",
@@ -1224,7 +1236,7 @@
         "widget": {
          "name": "composer"
         },
-        "link": 39
+        "link": 41
        },
        {
         "localized_name": "abc_loop",
@@ -1233,7 +1245,16 @@
         "widget": {
          "name": "abc_loop"
         },
-        "link": 43
+        "link": 45
+       },
+       {
+        "localized_name": "creativity",
+        "name": "creativity",
+        "type": "INT",
+        "widget": {
+         "name": "creativity"
+        },
+        "link": 39
        }
       ],
       "outputs": [
@@ -1260,7 +1281,8 @@
       },
       "widgets_values": [
        "ACE Music v1 Flash",
-       3
+       3,
+       100
       ]
      }
     ],
@@ -1565,53 +1587,69 @@
      {
       "id": 38,
       "origin_id": -10,
-      "origin_slot": 8,
+      "origin_slot": 7,
       "target_id": 710,
-      "target_slot": 5,
-      "type": "COMBO"
+      "target_slot": 7,
+      "type": "INT"
      },
      {
       "id": 39,
       "origin_id": -10,
+      "origin_slot": 7,
+      "target_id": 711,
+      "target_slot": 7,
+      "type": "INT"
+     },
+     {
+      "id": 40,
+      "origin_id": -10,
+      "origin_slot": 8,
+      "target_id": 710,
+      "target_slot": 5,
+      "type": "COMBO"
+     },
+     {
+      "id": 41,
+      "origin_id": -10,
       "origin_slot": 8,
       "target_id": 711,
       "target_slot": 5,
       "type": "COMBO"
      },
      {
-      "id": 40,
-      "origin_id": -10,
-      "origin_slot": 9,
-      "target_id": 710,
-      "target_slot": 4,
-      "type": "FLOAT"
-     },
-     {
-      "id": 41,
-      "origin_id": -10,
-      "origin_slot": 9,
-      "target_id": 711,
-      "target_slot": 4,
-      "type": "FLOAT"
-     },
-     {
       "id": 42,
       "origin_id": -10,
-      "origin_slot": 10,
+      "origin_slot": 9,
       "target_id": 710,
-      "target_slot": 6,
-      "type": "INT"
+      "target_slot": 4,
+      "type": "FLOAT"
      },
      {
       "id": 43,
       "origin_id": -10,
+      "origin_slot": 9,
+      "target_id": 711,
+      "target_slot": 4,
+      "type": "FLOAT"
+     },
+     {
+      "id": 44,
+      "origin_id": -10,
+      "origin_slot": 10,
+      "target_id": 710,
+      "target_slot": 6,
+      "type": "INT"
+     },
+     {
+      "id": 45,
+      "origin_id": -10,
       "origin_slot": 10,
       "target_id": 711,
       "target_slot": 6,
       "type": "INT"
      },
      {
-      "id": 44,
+      "id": 46,
       "origin_id": 708,
       "origin_slot": 0,
       "target_id": -20,
@@ -1619,7 +1657,7 @@
       "type": "STRING"
      },
      {
-      "id": 45,
+      "id": 47,
       "origin_id": 708,
       "origin_slot": 1,
       "target_id": -20,

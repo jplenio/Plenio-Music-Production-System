@@ -5,20 +5,29 @@
  *
  * ComfyUI keeps each block's inner graph in the workflow. Before the workflow is configured
  * (``beforeConfigureGraph``), a workflow with a Plenio block that samples (the writer's first draft, YuE2's plan
- * or take) but has no Creativity node goes to the backend (``plenio/core/blocks.py``): those blocks become the
- * current ones and the YuE2 blocks' *creativity* is linked from the brief. The graph is changed in place - the
- * frontend configures what it was given - and a toast says what changed and what was kept as it was.
+ * or take, ACE Music's) but has no Creativity node - or whose ABC composer, as in 2.5.0, does not get the
+ * creativity - goes to the backend (``plenio/core/blocks.py``): those blocks become the current ones and their
+ * *creativity* is linked from the brief. The graph is changed in place - the frontend configures what it was given -
+ * and a toast says what changed and what was kept as it was.
  */
 import { type BlocksUpgrade, type Fetcher, upgradeBlocks } from '../api/client'
 
 const BLOCK_PREFIX = 'Plenio · '
 /** The nodes of a block the creativity steers: its sampling or the prompt of a first draft. */
-const STEERED = new Set(['YuE2GenerateABC', 'YuE2GenerateMusic', 'PlenioComposePrompt', 'PlenioComposeArrangement'])
+const STEERED = new Set([
+  'YuE2GenerateABC',
+  'YuE2GenerateMusic',
+  'AceMusicFlashGenerateABC',
+  'TextEncodeAceMusicFlash',
+  'PlenioComposePrompt',
+  'PlenioComposeArrangement'
+])
 const CREATIVITY_NODE = 'PlenioCreativity'
+const COMPOSER_NODE = 'PlenioAbcComposer'
 
 interface Definition {
   name?: unknown
-  nodes?: { type?: unknown }[]
+  nodes?: { type?: unknown; inputs?: { name?: unknown; link?: unknown }[] }[]
 }
 
 function definitions(graph: unknown): Definition[] {
@@ -26,11 +35,15 @@ function definitions(graph: unknown): Definition[] {
   return Array.isArray(subgraphs) ? (subgraphs as Definition[]) : []
 }
 
-/** ``true`` when ``graph`` has a Plenio block that samples without a Creativity node (saved before 1.0.2). */
+/** ``true`` when ``graph`` has a Plenio block that samples without a Creativity node (saved before 1.0.2; ACE Music's
+ * of 2.5.0) or an ABC composer without the creativity (2.5.0). */
 export function mayBeOutdated(graph: unknown): boolean {
   return definitions(graph).some((definition) => {
     if (typeof definition?.name !== 'string' || !definition.name.startsWith(BLOCK_PREFIX)) return false
-    const types = new Set((definition.nodes ?? []).map((node) => node?.type))
+    const nodes = definition.nodes ?? []
+    const types = new Set(nodes.map((node) => node?.type))
+    const composers = nodes.filter((node) => node?.type === COMPOSER_NODE)
+    if (composers.some((node) => !node.inputs?.some((slot) => slot?.name === 'creativity' && slot.link != null))) return true
     return !types.has(CREATIVITY_NODE) && [...types].some((type) => STEERED.has(String(type)))
   })
 }
@@ -119,7 +132,7 @@ export function blocksMessages(answer: BlocksUpgrade | null): BlocksMessage[] {
       summary: 'Plenio blocks brought up to date',
       detail:
         `This workflow was saved before its blocks followed the brief's creativity: ${list(answer.updated)} are the ` +
-        `current blocks now.${linked} At creativity 50 they work exactly as before. Save the workflow to keep it.`
+        `current blocks now.${linked} At creativity 50 (ACE Music: 100) they work exactly as before. Save the workflow to keep it.`
     })
   }
   const missed = [

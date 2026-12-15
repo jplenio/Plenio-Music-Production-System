@@ -16,7 +16,7 @@ Load Audio -> Audio HQ 1-3 -> EQ -> Loudness & Dynamics -> Preview
 3. Press **Run**. The defaults: Audio HQ 1 and 2 with the *standard* preset, a *warm, gentle* tone match, -14 LUFS with a true peak of at most -1 dBTP (streaming), *Balanced - gentle glue* compression, the source's sample rate.
 4. The result plays in the preview; the files are in `output/plenio/enhanced/`:
    - `<title>.flac` and `<title>.mp3` - the master, with the source file's tags and cover,
-   - `<title> (original).flac` - the unmastered source, for comparison,
+   - `<title> (original).flac` - the unmastered source, for comparison (with FLAC on; *unmastered take* on the node: always or off),
    - `<title>.plenio.json` - the release record (settings, measured loudness, reports).
 
 ## The stages

@@ -279,8 +279,8 @@ measure (below).
   genre, mood, tempo, key, meter, length and target length, vocals, language, voice, lyrics theme (or melody
   and lead instrument), for a cover the harmony and the closeness sliders, the arrangement, genre closeness,
   lines under the singing and the **creativity** - and the sampling it gave: the writer's temperature (and a
-  creative mode's), YuE2's plan and take with temperature, top-p and top-k, *(the reference)* where they are
-  the values of 50. A field you left empty shows the brief's default with *(default)*, or - for a
+  creative mode's), YuE2's plan and take and ACE Music v1 Flash's score and take with temperature, top-p and
+  top-k, *(the reference)* where they are the model's own values. A field you left empty shows the brief's default with *(default)*, or - for a
   text field, which has none - *open - the writer chose*; a value the template filled says *(from the
   template)*. **How it came out, measured**: the measured stars and every measure with a bar - how much of the
   lyrics as written is heard in the singing, the harmony (how well the notes that sound fit a major or a minor

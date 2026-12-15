@@ -92,6 +92,10 @@ CREATIVITY = (
     "From the brief: 0 steady, 50 the reference (the native defaults), 100 experimental (the default), 200 "
     "adventurous - the sampling of this block follows it."
 )
+CREATIVITY_ACE = (
+    "From the brief: 100 (the default) gives ACE Music v1 Flash's own sampling, lower is steadier and repeats more, "
+    "higher freer and with more misses (0 to 200)."
+)
 ENGINE_OUT = "The music model's rules and exact tokenizer, for Write Song and the Song Sheets."
 TAKE_SEED = (
     "The take seed: another seed, another take of the same documents. It drives both the token and the audio "
@@ -1655,12 +1659,16 @@ def yue2_plan() -> Blueprint:
             BlueprintInput(
                 "creativity",
                 "INT",
-                [(creativity, "creativity")],
+                [
+                    (creativity, "creativity"),
+                    (composer, "creativity"),
+                    (second_composer, "creativity"),
+                ],
                 widget=True,
                 default=CREATIVITY_DEFAULT,
                 tooltip=CREATIVITY
-                + " Here: the plan's temperature, top-p and top-k (how freely YuE2 picks notes, "
-                "chords and rhythms).",
+                + " Here: the temperature, top-p and top-k of whoever writes the score (how freely it picks notes, "
+                "chords and rhythms). ACE Music v1 Flash has its own sampling at 100.",
             ),
             # 2.5, at the end: a block saved before keeps its inputs' order (Bring the blocks up to date)
             BlueprintInput(
@@ -2072,6 +2080,11 @@ def ace_plan() -> Blueprint:
         widgets={"expression": SEED_SUM},
     )
     score = g.add("PlenioAceScore", (400, 0), size=(340, 120 + SUMMARY_ROOM))
+    # added last: the block's other node ids stay (a saved block is brought up to date by them, core.blocks)
+    score_creativity = creativity_node(g, (400, 330), "ace_score", "Score creativity")
+    plan_creativity = creativity_node(g, (400, 610), "ace_plan", "Plan creativity")
+    link_sampling(g, score_creativity, plan, "abc_")
+    link_sampling(g, plan_creativity, plan, "plan_mode.plan_")
     g.link(plan_seed, "INT", seed, "values.a")
     g.link(seed, "INT", plan, "seed")
     g.link(plan, "abc", score, "abc")
@@ -2079,7 +2092,8 @@ def ace_plan() -> Blueprint:
     return Blueprint(
         "Plenio · ACE Flash Plan",
         "Plenio/ACE Music",
-        "Plans the song with ACE Music v1 Flash's own planner (native node and sampling): the score (ABC, the "
+        "Plans the song with ACE Music v1 Flash's own planner (native node; its own sampling at creativity 100): "
+        "the score (ABC, the "
         "same two voices as YuE2's) and the plan (tempo, metre, key, caption, duration) for the brief's length. "
         "The brief's song seed is added to the plan seed: every song of a 'new song every run' series gets its "
         "own plan. Both go to Song Sheet · Score for review.",
@@ -2122,6 +2136,15 @@ def ace_plan() -> Blueprint:
                 [(seed, "values.b")],
                 label="song seed",
                 tooltip="From the brief: added to the plan seed, so every song of a series gets its own plan.",
+            ),
+            BlueprintInput(
+                "creativity",
+                "INT",
+                [(score_creativity, "creativity"), (plan_creativity, "creativity")],
+                widget=True,
+                default=CREATIVITY_DEFAULT,
+                tooltip=CREATIVITY_ACE
+                + " Here: the temperature, top-p and top-k of the score and of the plan.",
             ),
         ],
         [
@@ -2182,7 +2205,10 @@ def ace_render() -> Blueprint:
         g.link(plus, "INT", chain["encode"], "seed")
         g.link(plus, "INT", chain["sampler"], "seed")
     chains = (first, second, third)
+    # added last: the block's other node ids stay (a saved block is brought up to date by them, core.blocks)
+    creativity = creativity_node(g, (0, 400), "ace_take", "Take creativity")
     for chain in chains:
+        link_sampling(g, creativity, chain["encode"], "music_")
         g.link(prepare, "abc", chain["encode"], "abc")
         g.link(prepare, "plan", chain["encode"], "plan_mode.plan")
         g.link(prepare, "caption", chain["encode"], "caption")
@@ -2192,7 +2218,7 @@ def ace_render() -> Blueprint:
         "Plenio · ACE Flash Render",
         "Plenio/ACE Music",
         "Renders the approved score, plan, caption and lyrics with ACE Music v1 Flash exactly as given (native "
-        "nodes and sampling, 15 steps): ACE Render Input stops the run before anything would be planned anew or "
+        "nodes, 15 steps; its own sampling at creativity 100): ACE Render Input stops the run before anything would be planned anew or "
         "cut. The take seed drives the encoder and the sampler. A second and a third take (seed + 1, + 2) render "
         "only when Best Take asks for them (the brief's lyrics fidelity).",
         g,
@@ -2260,6 +2286,16 @@ def ace_render() -> Blueprint:
                 default="the plan's caption",
                 label="caption from",
                 tooltip="The plan's caption (as ACE does it natively) or the sheet's caption (after you changed it).",
+            ),
+            BlueprintInput(
+                "creativity",
+                "INT",
+                [(creativity, "creativity")],
+                widget=True,
+                default=CREATIVITY_DEFAULT,
+                tooltip=CREATIVITY_ACE
+                + " Here: the take's temperature, top-p and top-k (how freely ACE performs the "
+                "score).",
             ),
         ],
         [
@@ -3030,7 +3066,7 @@ def cover_over(g: Graph, render: str) -> None:
 
 
 EXPORT_WIDER = 60
-EXPORT_TALLER = 10 * 24 + 24 + SLOT_HEIGHT
+EXPORT_TALLER = 10 * 24 + 24 + SLOT_HEIGHT + 24
 """1.0.0: the nine tag fields of *tags* (with *lyrics*), *lyrics subtitles (SRT)* and the *brief* socket."""
 TEMPLATE_COMMENT = "[Genre: {genre} · ][Mood: {mood} · ][Language: {language} · ]Powered by Plenio Music Production System / ComfyUI"
 TEMPLATE_TAGS: dict[str, object] = {
@@ -3088,7 +3124,7 @@ FINISH_TEXT = (
     "**Finish:** *Plenio · Master* mixes the stems when you switch *stems* on, refines the take (*Audio HQ*, "
     "below) and brings it to -14 LUFS / -1 dBTP "
     "with a gentle tone match (open the block to change a stage, the EQ or the loudness target). Export writes the mastered FLAC 24-bit, the unmastered "
-    "take as `(original).flac` and a release record to `output/plenio` - in the YuE2 templates also the "
+    "take as `(original).flac` (*unmastered take*: with the FLAC, always or off) and a release record to `output/plenio` - in the YuE2 templates also the "
     "**sheet music** with the lyrics as `<name>.pdf` (*sheet music* in Export: A4, Letter or off; *sheet music "
     "size*: standard about 3 bars a line, smaller, compact or large; this page draws it right after the export), "
     "and the lyrics as **subtitles** - `<name> (lines).srt` and `<name> (notes).srt`, timed by listening. The "
@@ -3134,10 +3170,15 @@ FIDELITY_TEXT = (
     "Best Take's summary and the release record say what each take sang and which one was kept."
 )
 CREATIVITY_TEXT = (
-    "**Creativity** (the brief's slider): 0 steady, 50 the reference - exactly as before -, 100 experimental. It "
-    "shapes the writer's rules and the temperature of its draft (and of a creative mode's plan) and, with YuE2, "
-    "how freely the plan and the takes are sampled. More surprises also bring more misses: try a few seeds. A "
-    "workflow saved before the slider keeps 50."
+    "**Creativity** (the brief's slider): 0 steady, 50 the reference, 100 experimental (the default), 200 "
+    "adventurous. It shapes the writer's rules and the temperature of its draft (and of a creative mode's plan) "
+    "and, with YuE2, how freely the score is written and the takes are sampled - ACE Music v1 Flash, where it "
+    "writes the score, has its own sampling at 100. More surprises also bring more misses: try a few seeds."
+)
+CREATIVITY_ACE_TEXT = (
+    "**Creativity** (the brief's slider): **100 (the default) is ACE Music v1 Flash's own sampling**; lower is "
+    "steadier and repeats more, higher (to 200) freer and with more misses - in the score, its plan and the take. "
+    "It also shapes the writer's rules and the temperature of its draft. Try a few seeds away from 100."
 )
 SEEDS_TEXT = (
     "**Seeds:** each seed node has one switch - **🔒 same seed**: the next run keeps that part (the same draft, "
@@ -3736,7 +3777,7 @@ ABOUT_ACE_COVER = f"""# 7 · ACE Flash · Cover
 
 {STATUS_TEXT}
 
-**Creativity** (the brief's slider) shapes the writer here; ACE renders with its native sampling.
+{CREATIVITY_ACE_TEXT}
 
 {FIDELITY_TEXT}
 
@@ -3884,6 +3925,7 @@ def ace_cover(bp: dict[str, Blueprint]) -> tuple[Graph, App]:
     g.link(text_sheet, "lyrics", render, "lyrics")
     g.link(score_sheet, "score_seconds", render, "max_seconds")
     g.link(seed, "seed", render, "seed")
+    g.link(brief, "creativity", render, "creativity")
     best = best_take(
         g, (2620 + dx, 870), take=(render, "AUDIO"), render=render, lyrics=(text_sheet, "lyrics"), brief=brief
     )
@@ -4069,7 +4111,7 @@ ABOUT_ACE = f"""# 6 · ACE Flash · Song
 
 {STATUS_TEXT}
 
-**Creativity** (the brief's slider) shapes the writer here; ACE plans and renders with its native sampling.
+{CREATIVITY_ACE_TEXT}
 
 {FIDELITY_TEXT}
 
@@ -4135,6 +4177,7 @@ def ace_song(bp: dict[str, Blueprint]) -> tuple[Graph, App]:
     g.link(model_node, "CLIP", plan, "clip")
     g.link(brief, "song_seed", plan, "song_seed")
     g.link(brief, "target_seconds", plan, "duration")
+    g.link(brief, "creativity", plan, "creativity")
     g.link(text_sheet, "style", plan, "caption")
     g.link(text_sheet, "plan_lyrics", plan, "lyrics")
     g.link(plan, "score", score_sheet, "score")
@@ -4152,6 +4195,7 @@ def ace_song(bp: dict[str, Blueprint]) -> tuple[Graph, App]:
     g.link(text_sheet, "lyrics", render, "lyrics")
     g.link(score_sheet, "score_seconds", render, "max_seconds")
     g.link(seed, "seed", render, "seed")
+    g.link(brief, "creativity", render, "creativity")
     best = best_take(
         g, (2320, 620), take=(render, "AUDIO"), render=render, lyrics=(text_sheet, "lyrics"), brief=brief
     )
@@ -4379,7 +4423,7 @@ How to work:
 
 {STATUS_TEXT}
 
-**Creativity** (the brief's slider) shapes the writer here; ACE renders with its native sampling.
+{CREATIVITY_ACE_TEXT}
 
 {FIDELITY_TEXT}
 
@@ -4478,6 +4522,7 @@ def ace_daw(bp: dict[str, Blueprint]) -> tuple[Graph, App]:
     g.link(text_sheet, "lyrics", render, "lyrics")
     g.link(score_sheet, "score_seconds", render, "max_seconds")
     g.link(seed, "seed", render, "seed")
+    g.link(brief, "creativity", render, "creativity")
     best = best_take(
         g, (2320, 620), take=(render, "AUDIO"), render=render, lyrics=(text_sheet, "lyrics"), brief=brief
     )
@@ -4589,8 +4634,8 @@ def enhance_master(bp: dict[str, Blueprint]) -> tuple[Graph, App]:
         "PlenioExportRelease",
         (2490, 180),
         # 1.0.0: the brief socket and lyrics subtitles (SRT); 2026-10-21: two more report slots (Audio HQ);
-        # 1.2.1: what the lyrics are heard on; 1.3.2: the lyrics' Song Sheet; the song page (HTML)
-        size=(380, 538 + SUMMARY_ROOM + 3 * SLOT_HEIGHT),
+        # 1.2.1: what the lyrics are heard on; 1.3.2: the lyrics' Song Sheet; the song page (HTML); the unmastered take
+        size=(380, 562 + SUMMARY_ROOM + 3 * SLOT_HEIGHT),
         autogrow={"reports": 8},
         widgets={
             "folder": "plenio/enhanced",

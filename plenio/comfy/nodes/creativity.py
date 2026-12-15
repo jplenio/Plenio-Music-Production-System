@@ -1,5 +1,5 @@
 """Creativity: the brief's creativity as sampling values for one stage (the writer, the arrangement, YuE2's
-plan or take), inside the template blocks (owner's request 2026-10-19)."""
+plan or take, ACE Music v1 Flash's plan, score or take), inside the template blocks (owner's request 2026-10-19)."""
 
 from __future__ import annotations
 
@@ -18,11 +18,12 @@ from ...core.creativity import (
 from ..types import Brief
 
 STAGE_TOOLTIP = (
-    "writer: the first draft's temperature; arrangement: a creative mode's plan; plan: YuE2's score (ABC); "
-    "take: YuE2's performance (music tokens)."
+    "writer: the first draft; arrangement: a creative mode's plan; plan and take: YuE2's score (ABC) and performance; "
+    "ace_plan, ace_score and ace_take: ACE Music v1 Flash's plan (tempo, key), score and performance."
 )
 CREATIVITY_TOOLTIP = (
-    "0 steady ... 50 the reference (the native defaults) ... 100 experimental (the default) ... 200 adventurous. "
+    "0 steady ... 50 the reference (the native defaults; ACE Music v1 Flash's are at 100) ... 100 experimental (the "
+    "default) ... 200 adventurous. "
     "A connected brief's creativity takes its place."
 )
 
@@ -37,10 +38,10 @@ class PlenioCreativity(io.ComfyNode):
             display_name="Creativity",
             category="Plenio/Song",
             description=(
-                "Turns the brief's creativity (0 steady, 50 the reference, 100 experimental - the default -, 200 "
-                "adventurous) into the sampling of one stage: the writer's first draft, a creative mode's arrangement, "
-                "YuE2's plan or YuE2's take. At 50 it gives the values the templates had before the slider; the ends "
-                "stay moderate. Used inside the template blocks - the slider is on Song Brief and Cover Brief."
+                "Turns the brief's creativity (0 steady, 100 the default, 200 adventurous) into the sampling of one "
+                "stage: the writer's draft, a creative mode's arrangement, YuE2's plan or take, ACE Music v1 Flash's "
+                "plan, score or take. YuE2's native values are at 50, ACE's at 100. Used inside the template blocks - "
+                "the slider is on Song Brief and Cover Brief."
             ),
             inputs=[
                 io.Combo.Input("stage", options=list(STAGES), default="take", tooltip=STAGE_TOOLTIP),
@@ -57,8 +58,10 @@ class PlenioCreativity(io.ComfyNode):
             ],
             outputs=[
                 io.Float.Output(display_name="temperature", tooltip="For the stage's temperature field."),
-                io.Float.Output(display_name="top_p", tooltip="For YuE2's top_p field (plan and take)."),
-                io.Int.Output(display_name="top_k", tooltip="For YuE2's top_k field (plan and take)."),
+                io.Float.Output(
+                    display_name="top_p", tooltip="For the stage's top-p field (YuE2, ACE Music)."
+                ),
+                io.Int.Output(display_name="top_k", tooltip="For the stage's top-k field (YuE2, ACE Music)."),
             ],
         )
 

@@ -145,6 +145,23 @@ def test_a_request_makes_the_prompt_the_frontend_makes(template_id: str, variant
     assert v1.prompt == pinned
 
 
+def test_the_unmastered_take_is_a_release_field_of_v2_and_saved_by_v1_as_before() -> None:
+    """Export Release's *unmastered take* (GitHub issue 42): v2 offers it; a v1 song keeps the take whatever its
+    formats, as in 1.6.0, and has no new field."""
+    name, workflow = TEMPLATES["yue2-song"]
+    v2 = load_template(name, workflow, NODES.get)
+    assert [f.id for f in v2.release] == [*RELEASE_FIELDS, "unmastered_take"]
+
+    def asked(found: song_api.Template) -> Any:
+        prompt = prepare(found, {"release": {"flac": False, "mp3": True}}, NODES.get).prompt
+        return next(n for n in prompt.values() if n["class_type"] == "PlenioExportRelease")["inputs"]
+
+    assert asked(v2)["unmastered_take"] == "with the FLAC"
+    assert asked(template("yue2-song"))["unmastered_take"] == "always"
+    with pytest.raises(SongApiError):
+        prepare(template("yue2-song"), {"release": {"unmastered_take": "off"}}, NODES.get)
+
+
 def test_a_new_dynamic_choice_brings_its_input_slots_into_the_workflow() -> None:
     prepared = prepare(template("yue2-song"), {"fields": {"vocals": "instrumental"}}, NODES.get)
     brief = next(n for n in prepared.workflow["nodes"] if n["type"] == "PlenioSongBrief")

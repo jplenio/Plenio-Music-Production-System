@@ -5,7 +5,7 @@ result; another seed gives something new. The templates have a seed per part:
 
 | Seed | Part | Default |
 |---|---|---|
-| **Take seed** | the render: how YuE2 or MiniMax sings and plays the documents | 🎲 new seed - every run a new take |
+| **Take seed** | the render: how the music model sings and plays the documents | 🎲 new seed - every run a new take |
 | **Draft seed** | the writer's draft: title, style, lyrics, artwork prompt | 🔒 same seed - the draft stays |
 | **Arrangement seed** (YuE2 Song, YuE2 Cover) | the creative mode's arrangement | 🔒 same seed - the arrangement stays |
 | **Plan seed** (YuE2 Song) | YuE2's plan of the score: melody and song form (the brief's song seed is added) | 🔒 same seed - the plan stays |

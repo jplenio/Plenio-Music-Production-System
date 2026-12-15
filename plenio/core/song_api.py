@@ -32,7 +32,7 @@ import json
 import random
 import re
 from collections.abc import Callable, Iterable, Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
@@ -603,11 +603,12 @@ def load_template(
     hidden: frozenset[str] = frozenset(),
     hidden_fields: frozenset[str] = frozenset(),
     pinned: Mapping[str, Mapping[str, Any]] | None = None,
+    texts: Mapping[str, str] | None = None,
 ) -> Template:
     """The API's view of a template (``extra.plenio_api`` must be there), with the node definitions of ``info``;
     the nodes of a type in ``hidden`` and the fields in ``hidden_fields`` give no field, and ``pinned`` (node type
-    -> input -> value) sets widgets of the template before it runs (API v1: ``V1_HIDDEN_NODES``,
-    ``V1_HIDDEN_FIELDS``, ``V1_PINNED``)."""
+    -> input -> value) sets widgets of the template before it runs; ``texts`` (field -> description) keeps the words
+    of an earlier version (API v1: ``V1_VIEW``)."""
     if pinned:
         own: dict[str, Any] = copy.deepcopy(dict(workflow))
         for node in _top_nodes(own):
@@ -724,9 +725,11 @@ def load_template(
         name=name,
         workflow=workflow,
         fields=tuple(
-            f for f in fields if f.id not in hidden_fields and f.id not in _unused_brief_fields(brief)
+            replace(f, description=(texts or {}).get(f.id, f.description))
+            for f in fields
+            if f.id not in hidden_fields and f.id not in _unused_brief_fields(brief)
         ),
-        release=tuple(release),
+        release=tuple(f for f in release if f.id not in hidden_fields),
         seeds=tuple(seeds),
         sheets=tuple((kind, owners[kind]) for kind in DOCUMENT_KINDS if kind in owners),
     )
@@ -771,15 +774,28 @@ V1_TEMPLATES = ("yue2-song", "yue2-cover")
 V1_HIDDEN_NODES = frozenset({"PlenioComposerChoice"})
 """Nodes of a later version that give API v1 no field: v1 answers as 1.6.0 did (the ABC composer, 2.5, is v2's
 ``score.composer``)."""
-V1_HIDDEN_FIELDS = frozenset({"abc_loop", "yue2_steps"})
-"""The Song Brief's fields of a later version (2.5, the performance settings) that API v1 does not offer: a v1 song
-renders with YuE2's 32 steps, as before."""
-V1_PINNED: Mapping[str, Mapping[str, Any]] = {"PlenioComposerChoice": {"composer": "YuE2"}}
+V1_HIDDEN_FIELDS = frozenset({"abc_loop", "yue2_steps", "unmastered_take"})
+"""The fields of a later version that API v1 does not offer: the Song Brief's performance settings (2.5; a v1 song
+renders with YuE2's 32 steps, as before) and Export Release's *unmastered take*."""
+V1_PINNED: Mapping[str, Mapping[str, Any]] = {
+    "PlenioComposerChoice": {"composer": "YuE2"},
+    EXPORT_TYPE: {"unmastered_take": "always"},
+}
 """What a v1 song keeps whatever the template now chooses: YuE2 writes its score, as in 1.6.0 (2.5's templates
-let ACE Music v1 Flash write it)."""
+let ACE Music v1 Flash write it), and the unmastered take is saved whatever the formats, as it was."""
 V1_UNUSED_COMPONENTS = frozenset({"ace-music-flash"})
 """Catalogue components a v1 song never loads (its score is YuE2's): left out of v1's ``GET /models``."""
-V1_VIEW: dict[str, Any] = {"hidden": V1_HIDDEN_NODES, "hidden_fields": V1_HIDDEN_FIELDS, "pinned": V1_PINNED}
+V1_TEXTS: Mapping[str, str] = {
+    "creativity": "0 steady ... 50 the reference (as before the slider) ... 100 experimental (the default) ... 200 "
+    "adventurous: how much the writer and YuE2 dare. More surprises also means more misses - try a few seeds."
+}
+"""Descriptions in 1.6.0's words: every song of API v1 is YuE2's."""
+V1_VIEW: dict[str, Any] = {
+    "hidden": V1_HIDDEN_NODES,
+    "hidden_fields": V1_HIDDEN_FIELDS,
+    "pinned": V1_PINNED,
+    "texts": V1_TEXTS,
+}
 """``load_template``'s arguments for API v1."""
 """The templates API v1 runs - as in 1.6.0 (phase 5.1); API v2 runs every template that carries the marker."""
 

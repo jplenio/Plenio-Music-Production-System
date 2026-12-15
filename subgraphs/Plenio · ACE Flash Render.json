@@ -102,6 +102,15 @@
       "name": "caption_from"
      },
      "link": null
+    },
+    {
+     "localized_name": "creativity",
+     "name": "creativity",
+     "type": "INT",
+     "widget": {
+      "name": "creativity"
+     },
+     "link": null
     }
    ],
    "outputs": [
@@ -135,7 +144,8 @@
    "widgets_values": [
     0,
     false,
-    "the plan's caption"
+    "the plan's caption",
+    100
    ]
   }
  ],
@@ -148,8 +158,8 @@
     "version": 1,
     "state": {
      "lastGroupId": 0,
-     "lastNodeId": 1718,
-     "lastLinkId": 62,
+     "lastNodeId": 1719,
+     "lastLinkId": 72,
      "lastRerouteId": 0
     },
     "revision": 0,
@@ -161,7 +171,7 @@
       -260,
       0,
       160,
-      280
+      300
      ]
     },
     "outputNode": {
@@ -179,9 +189,9 @@
       "name": "model",
       "type": "MODEL",
       "linkIds": [
-       38,
-       39,
-       40
+       47,
+       48,
+       49
       ],
       "pos": [
        0,
@@ -193,9 +203,9 @@
       "name": "clip",
       "type": "CLIP",
       "linkIds": [
-       41,
-       42,
-       43
+       50,
+       51,
+       52
       ],
       "pos": [
        0,
@@ -207,9 +217,9 @@
       "name": "vae",
       "type": "VAE",
       "linkIds": [
-       44,
-       45,
-       46
+       53,
+       54,
+       55
       ],
       "pos": [
        0,
@@ -221,7 +231,7 @@
       "name": "engine",
       "type": "PLENIO_ENGINE",
       "linkIds": [
-       47
+       56
       ],
       "pos": [
        0,
@@ -233,7 +243,7 @@
       "name": "score",
       "type": "STRING",
       "linkIds": [
-       48
+       57
       ],
       "pos": [
        0,
@@ -245,7 +255,7 @@
       "name": "plan",
       "type": "STRING",
       "linkIds": [
-       49
+       58
       ],
       "pos": [
        0,
@@ -257,7 +267,7 @@
       "name": "caption",
       "type": "STRING",
       "linkIds": [
-       50
+       59
       ],
       "pos": [
        0,
@@ -269,7 +279,7 @@
       "name": "lyrics",
       "type": "STRING",
       "linkIds": [
-       51
+       60
       ],
       "pos": [
        0,
@@ -281,7 +291,7 @@
       "name": "max_seconds",
       "type": "FLOAT",
       "linkIds": [
-       52
+       61
       ],
       "pos": [
        0,
@@ -294,10 +304,10 @@
       "name": "seed",
       "type": "INT",
       "linkIds": [
-       53,
-       54,
-       55,
-       56
+       62,
+       63,
+       64,
+       65
       ],
       "pos": [
        0,
@@ -310,7 +320,7 @@
       "name": "plan_follows_score",
       "type": "BOOLEAN",
       "linkIds": [
-       57
+       66
       ],
       "pos": [
        0,
@@ -323,13 +333,25 @@
       "name": "caption_from",
       "type": "COMBO",
       "linkIds": [
-       58
+       67
       ],
       "pos": [
        0,
        220
       ],
       "label": "caption from"
+     },
+     {
+      "id": "03ffacae-582e-5d68-9e7e-c04e6e76e89b",
+      "name": "creativity",
+      "type": "INT",
+      "linkIds": [
+       68
+      ],
+      "pos": [
+       0,
+       240
+      ]
      }
     ],
     "outputs": [
@@ -338,7 +360,7 @@
       "name": "AUDIO",
       "type": "AUDIO",
       "linkIds": [
-       59
+       69
       ],
       "pos": [
        0,
@@ -350,7 +372,7 @@
       "name": "seconds",
       "type": "FLOAT",
       "linkIds": [
-       60
+       70
       ],
       "pos": [
        0,
@@ -362,7 +384,7 @@
       "name": "second",
       "type": "AUDIO",
       "linkIds": [
-       61
+       71
       ],
       "pos": [
        0,
@@ -374,7 +396,7 @@
       "name": "third",
       "type": "AUDIO",
       "linkIds": [
-       62
+       72
       ],
       "pos": [
        0,
@@ -403,38 +425,38 @@
         "localized_name": "score",
         "name": "score",
         "type": "STRING",
-        "link": 48
+        "link": 57
        },
        {
         "localized_name": "plan",
         "name": "plan",
         "type": "STRING",
-        "link": 49
+        "link": 58
        },
        {
         "localized_name": "caption",
         "name": "caption",
         "type": "STRING",
-        "link": 50
+        "link": 59
        },
        {
         "localized_name": "lyrics",
         "name": "lyrics",
         "type": "STRING",
-        "link": 51
+        "link": 60
        },
        {
         "localized_name": "max_seconds",
         "name": "max_seconds",
         "type": "FLOAT",
-        "link": 52
+        "link": 61
        },
        {
         "localized_name": "engine",
         "name": "engine",
         "shape": 7,
         "type": "PLENIO_ENGINE",
-        "link": 47
+        "link": 56
        },
        {
         "localized_name": "plan_follows_score",
@@ -443,7 +465,7 @@
         "widget": {
          "name": "plan_follows_score"
         },
-        "link": 57
+        "link": 66
        },
        {
         "localized_name": "caption_from",
@@ -452,7 +474,7 @@
         "widget": {
          "name": "caption_from"
         },
-        "link": 58
+        "link": 67
        }
       ],
       "outputs": [
@@ -461,9 +483,9 @@
         "name": "abc",
         "type": "STRING",
         "links": [
-         23,
-         28,
-         33
+         26,
+         34,
+         42
         ]
        },
        {
@@ -471,9 +493,9 @@
         "name": "plan",
         "type": "STRING",
         "links": [
-         24,
-         29,
-         34
+         27,
+         35,
+         43
         ]
        },
        {
@@ -481,9 +503,9 @@
         "name": "caption",
         "type": "STRING",
         "links": [
-         25,
-         30,
-         35
+         28,
+         36,
+         44
         ]
        },
        {
@@ -491,9 +513,9 @@
         "name": "lyrics",
         "type": "STRING",
         "links": [
-         26,
-         31,
-         36
+         29,
+         37,
+         45
         ]
        },
        {
@@ -501,9 +523,9 @@
         "name": "duration",
         "type": "FLOAT",
         "links": [
-         27,
-         32,
-         37
+         30,
+         38,
+         46
         ]
        }
       ],
@@ -534,7 +556,7 @@
         "localized_name": "clip",
         "name": "clip",
         "type": "CLIP",
-        "link": 41
+        "link": 50
        },
        {
         "localized_name": "caption",
@@ -543,7 +565,7 @@
         "widget": {
          "name": "caption"
         },
-        "link": 25
+        "link": 28
        },
        {
         "localized_name": "lyrics",
@@ -552,7 +574,7 @@
         "widget": {
          "name": "lyrics"
         },
-        "link": 26
+        "link": 29
        },
        {
         "localized_name": "duration",
@@ -561,7 +583,7 @@
         "widget": {
          "name": "duration"
         },
-        "link": 27
+        "link": 30
        },
        {
         "localized_name": "seed",
@@ -570,7 +592,7 @@
         "widget": {
          "name": "seed"
         },
-        "link": 53
+        "link": 62
        },
        {
         "localized_name": "use_abc",
@@ -597,7 +619,7 @@
         "widget": {
          "name": "plan_mode.plan"
         },
-        "link": 24
+        "link": 27
        },
        {
         "localized_name": "abc",
@@ -606,7 +628,7 @@
         "widget": {
          "name": "abc"
         },
-        "link": 23
+        "link": 26
        },
        {
         "localized_name": "music_temperature",
@@ -615,7 +637,7 @@
         "widget": {
          "name": "music_temperature"
         },
-        "link": null
+        "link": 23
        },
        {
         "localized_name": "music_top_k",
@@ -624,7 +646,7 @@
         "widget": {
          "name": "music_top_k"
         },
-        "link": null
+        "link": 25
        },
        {
         "localized_name": "music_top_p",
@@ -633,7 +655,7 @@
         "widget": {
          "name": "music_top_p"
         },
-        "link": null
+        "link": 24
        },
        {
         "localized_name": "music_repetition_penalty",
@@ -724,7 +746,7 @@
         "type": "FLOAT",
         "links": [
          1,
-         60
+         70
         ]
        }
       ],
@@ -862,7 +884,7 @@
         "localized_name": "model",
         "name": "model",
         "type": "MODEL",
-        "link": 38
+        "link": 47
        },
        {
         "localized_name": "positive",
@@ -889,7 +911,7 @@
         "widget": {
          "name": "seed"
         },
-        "link": 54
+        "link": 63
        },
        {
         "localized_name": "steps",
@@ -985,7 +1007,7 @@
         "localized_name": "vae",
         "name": "vae",
         "type": "VAE",
-        "link": 44
+        "link": 53
        }
       ],
       "outputs": [
@@ -994,7 +1016,7 @@
         "name": "AUDIO",
         "type": "AUDIO",
         "links": [
-         59
+         69
         ]
        }
       ],
@@ -1022,7 +1044,7 @@
         "localized_name": "clip",
         "name": "clip",
         "type": "CLIP",
-        "link": 42
+        "link": 51
        },
        {
         "localized_name": "caption",
@@ -1031,7 +1053,7 @@
         "widget": {
          "name": "caption"
         },
-        "link": 30
+        "link": 36
        },
        {
         "localized_name": "lyrics",
@@ -1040,7 +1062,7 @@
         "widget": {
          "name": "lyrics"
         },
-        "link": 31
+        "link": 37
        },
        {
         "localized_name": "duration",
@@ -1049,7 +1071,7 @@
         "widget": {
          "name": "duration"
         },
-        "link": 32
+        "link": 38
        },
        {
         "localized_name": "seed",
@@ -1085,7 +1107,7 @@
         "widget": {
          "name": "plan_mode.plan"
         },
-        "link": 29
+        "link": 35
        },
        {
         "localized_name": "abc",
@@ -1094,7 +1116,7 @@
         "widget": {
          "name": "abc"
         },
-        "link": 28
+        "link": 34
        },
        {
         "localized_name": "music_temperature",
@@ -1103,7 +1125,7 @@
         "widget": {
          "name": "music_temperature"
         },
-        "link": null
+        "link": 31
        },
        {
         "localized_name": "music_top_k",
@@ -1112,7 +1134,7 @@
         "widget": {
          "name": "music_top_k"
         },
-        "link": null
+        "link": 33
        },
        {
         "localized_name": "music_top_p",
@@ -1121,7 +1143,7 @@
         "widget": {
          "name": "music_top_p"
         },
-        "link": null
+        "link": 32
        },
        {
         "localized_name": "music_repetition_penalty",
@@ -1350,7 +1372,7 @@
         "localized_name": "model",
         "name": "model",
         "type": "MODEL",
-        "link": 39
+        "link": 48
        },
        {
         "localized_name": "positive",
@@ -1473,7 +1495,7 @@
         "localized_name": "vae",
         "name": "vae",
         "type": "VAE",
-        "link": 45
+        "link": 54
        }
       ],
       "outputs": [
@@ -1482,7 +1504,7 @@
         "name": "AUDIO",
         "type": "AUDIO",
         "links": [
-         61
+         71
         ]
        }
       ],
@@ -1510,7 +1532,7 @@
         "localized_name": "clip",
         "name": "clip",
         "type": "CLIP",
-        "link": 43
+        "link": 52
        },
        {
         "localized_name": "caption",
@@ -1519,7 +1541,7 @@
         "widget": {
          "name": "caption"
         },
-        "link": 35
+        "link": 44
        },
        {
         "localized_name": "lyrics",
@@ -1528,7 +1550,7 @@
         "widget": {
          "name": "lyrics"
         },
-        "link": 36
+        "link": 45
        },
        {
         "localized_name": "duration",
@@ -1537,7 +1559,7 @@
         "widget": {
          "name": "duration"
         },
-        "link": 37
+        "link": 46
        },
        {
         "localized_name": "seed",
@@ -1573,7 +1595,7 @@
         "widget": {
          "name": "plan_mode.plan"
         },
-        "link": 34
+        "link": 43
        },
        {
         "localized_name": "abc",
@@ -1582,7 +1604,7 @@
         "widget": {
          "name": "abc"
         },
-        "link": 33
+        "link": 42
        },
        {
         "localized_name": "music_temperature",
@@ -1591,7 +1613,7 @@
         "widget": {
          "name": "music_temperature"
         },
-        "link": null
+        "link": 39
        },
        {
         "localized_name": "music_top_k",
@@ -1600,7 +1622,7 @@
         "widget": {
          "name": "music_top_k"
         },
-        "link": null
+        "link": 41
        },
        {
         "localized_name": "music_top_p",
@@ -1609,7 +1631,7 @@
         "widget": {
          "name": "music_top_p"
         },
-        "link": null
+        "link": 40
        },
        {
         "localized_name": "music_repetition_penalty",
@@ -1838,7 +1860,7 @@
         "localized_name": "model",
         "name": "model",
         "type": "MODEL",
-        "link": 40
+        "link": 49
        },
        {
         "localized_name": "positive",
@@ -1961,7 +1983,7 @@
         "localized_name": "vae",
         "name": "vae",
         "type": "VAE",
-        "link": 46
+        "link": 55
        }
       ],
       "outputs": [
@@ -1970,7 +1992,7 @@
         "name": "AUDIO",
         "type": "AUDIO",
         "links": [
-         62
+         72
         ]
        }
       ],
@@ -1983,8 +2005,8 @@
       "id": 1717,
       "type": "ComfyMathExpression",
       "pos": [
-       0,
-       660
+       0.0,
+       700
       ],
       "size": [
        300,
@@ -2000,7 +2022,7 @@
         "label": "a",
         "shape": 7,
         "type": "FLOAT,INT,BOOLEAN",
-        "link": 55
+        "link": 64
        },
        {
         "localized_name": "values.b",
@@ -2072,7 +2094,7 @@
         "label": "a",
         "shape": 7,
         "type": "FLOAT,INT,BOOLEAN",
-        "link": 56
+        "link": 65
        },
        {
         "localized_name": "values.b",
@@ -2121,6 +2143,88 @@
       },
       "widgets_values": [
        "a + 2"
+      ]
+     },
+     {
+      "id": 1719,
+      "type": "PlenioCreativity",
+      "pos": [
+       0,
+       400
+      ],
+      "size": [
+       320,
+       230
+      ],
+      "flags": {},
+      "order": 18,
+      "mode": 0,
+      "inputs": [
+       {
+        "localized_name": "brief",
+        "name": "brief",
+        "shape": 7,
+        "type": "PLENIO_BRIEF",
+        "link": null
+       },
+       {
+        "localized_name": "stage",
+        "name": "stage",
+        "type": "COMBO",
+        "widget": {
+         "name": "stage"
+        },
+        "link": null
+       },
+       {
+        "localized_name": "creativity",
+        "name": "creativity",
+        "type": "INT",
+        "widget": {
+         "name": "creativity"
+        },
+        "link": 68
+       }
+      ],
+      "outputs": [
+       {
+        "localized_name": "temperature",
+        "name": "temperature",
+        "type": "FLOAT",
+        "links": [
+         23,
+         31,
+         39
+        ]
+       },
+       {
+        "localized_name": "top_p",
+        "name": "top_p",
+        "type": "FLOAT",
+        "links": [
+         24,
+         32,
+         40
+        ]
+       },
+       {
+        "localized_name": "top_k",
+        "name": "top_k",
+        "type": "INT",
+        "links": [
+         25,
+         33,
+         41
+        ]
+       }
+      ],
+      "title": "Take creativity",
+      "properties": {
+       "Node name for S&R": "PlenioCreativity"
+      },
+      "widgets_values": [
+       "ace_take",
+       100
       ]
      }
     ],
@@ -2304,110 +2408,182 @@
      },
      {
       "id": 23,
-      "origin_id": 1701,
+      "origin_id": 1719,
       "origin_slot": 0,
       "target_id": 1702,
-      "target_slot": 8,
-      "type": "STRING"
+      "target_slot": 9,
+      "type": "FLOAT"
      },
      {
       "id": 24,
-      "origin_id": 1701,
+      "origin_id": 1719,
       "origin_slot": 1,
       "target_id": 1702,
-      "target_slot": 7,
-      "type": "STRING"
+      "target_slot": 11,
+      "type": "FLOAT"
      },
      {
       "id": 25,
-      "origin_id": 1701,
+      "origin_id": 1719,
       "origin_slot": 2,
       "target_id": 1702,
-      "target_slot": 1,
-      "type": "STRING"
+      "target_slot": 10,
+      "type": "INT"
      },
      {
       "id": 26,
       "origin_id": 1701,
-      "origin_slot": 3,
+      "origin_slot": 0,
       "target_id": 1702,
-      "target_slot": 2,
+      "target_slot": 8,
       "type": "STRING"
      },
      {
       "id": 27,
       "origin_id": 1701,
+      "origin_slot": 1,
+      "target_id": 1702,
+      "target_slot": 7,
+      "type": "STRING"
+     },
+     {
+      "id": 28,
+      "origin_id": 1701,
+      "origin_slot": 2,
+      "target_id": 1702,
+      "target_slot": 1,
+      "type": "STRING"
+     },
+     {
+      "id": 29,
+      "origin_id": 1701,
+      "origin_slot": 3,
+      "target_id": 1702,
+      "target_slot": 2,
+      "type": "STRING"
+     },
+     {
+      "id": 30,
+      "origin_id": 1701,
       "origin_slot": 4,
       "target_id": 1702,
       "target_slot": 3,
       "type": "FLOAT"
      },
      {
-      "id": 28,
-      "origin_id": 1701,
+      "id": 31,
+      "origin_id": 1719,
       "origin_slot": 0,
       "target_id": 1707,
-      "target_slot": 8,
-      "type": "STRING"
-     },
-     {
-      "id": 29,
-      "origin_id": 1701,
-      "origin_slot": 1,
-      "target_id": 1707,
-      "target_slot": 7,
-      "type": "STRING"
-     },
-     {
-      "id": 30,
-      "origin_id": 1701,
-      "origin_slot": 2,
-      "target_id": 1707,
-      "target_slot": 1,
-      "type": "STRING"
-     },
-     {
-      "id": 31,
-      "origin_id": 1701,
-      "origin_slot": 3,
-      "target_id": 1707,
-      "target_slot": 2,
-      "type": "STRING"
+      "target_slot": 9,
+      "type": "FLOAT"
      },
      {
       "id": 32,
-      "origin_id": 1701,
-      "origin_slot": 4,
+      "origin_id": 1719,
+      "origin_slot": 1,
       "target_id": 1707,
-      "target_slot": 3,
+      "target_slot": 11,
       "type": "FLOAT"
      },
      {
       "id": 33,
-      "origin_id": 1701,
-      "origin_slot": 0,
-      "target_id": 1712,
-      "target_slot": 8,
-      "type": "STRING"
+      "origin_id": 1719,
+      "origin_slot": 2,
+      "target_id": 1707,
+      "target_slot": 10,
+      "type": "INT"
      },
      {
       "id": 34,
       "origin_id": 1701,
-      "origin_slot": 1,
-      "target_id": 1712,
-      "target_slot": 7,
+      "origin_slot": 0,
+      "target_id": 1707,
+      "target_slot": 8,
       "type": "STRING"
      },
      {
       "id": 35,
       "origin_id": 1701,
+      "origin_slot": 1,
+      "target_id": 1707,
+      "target_slot": 7,
+      "type": "STRING"
+     },
+     {
+      "id": 36,
+      "origin_id": 1701,
+      "origin_slot": 2,
+      "target_id": 1707,
+      "target_slot": 1,
+      "type": "STRING"
+     },
+     {
+      "id": 37,
+      "origin_id": 1701,
+      "origin_slot": 3,
+      "target_id": 1707,
+      "target_slot": 2,
+      "type": "STRING"
+     },
+     {
+      "id": 38,
+      "origin_id": 1701,
+      "origin_slot": 4,
+      "target_id": 1707,
+      "target_slot": 3,
+      "type": "FLOAT"
+     },
+     {
+      "id": 39,
+      "origin_id": 1719,
+      "origin_slot": 0,
+      "target_id": 1712,
+      "target_slot": 9,
+      "type": "FLOAT"
+     },
+     {
+      "id": 40,
+      "origin_id": 1719,
+      "origin_slot": 1,
+      "target_id": 1712,
+      "target_slot": 11,
+      "type": "FLOAT"
+     },
+     {
+      "id": 41,
+      "origin_id": 1719,
+      "origin_slot": 2,
+      "target_id": 1712,
+      "target_slot": 10,
+      "type": "INT"
+     },
+     {
+      "id": 42,
+      "origin_id": 1701,
+      "origin_slot": 0,
+      "target_id": 1712,
+      "target_slot": 8,
+      "type": "STRING"
+     },
+     {
+      "id": 43,
+      "origin_id": 1701,
+      "origin_slot": 1,
+      "target_id": 1712,
+      "target_slot": 7,
+      "type": "STRING"
+     },
+     {
+      "id": 44,
+      "origin_id": 1701,
       "origin_slot": 2,
       "target_id": 1712,
       "target_slot": 1,
       "type": "STRING"
      },
      {
-      "id": 36,
+      "id": 45,
       "origin_id": 1701,
       "origin_slot": 3,
       "target_id": 1712,
@@ -2415,7 +2591,7 @@
       "type": "STRING"
      },
      {
-      "id": 37,
+      "id": 46,
       "origin_id": 1701,
       "origin_slot": 4,
       "target_id": 1712,
@@ -2423,7 +2599,7 @@
       "type": "FLOAT"
      },
      {
-      "id": 38,
+      "id": 47,
       "origin_id": -10,
       "origin_slot": 0,
       "target_id": 1705,
@@ -2431,7 +2607,7 @@
       "type": "MODEL"
      },
      {
-      "id": 39,
+      "id": 48,
       "origin_id": -10,
       "origin_slot": 0,
       "target_id": 1710,
@@ -2439,7 +2615,7 @@
       "type": "MODEL"
      },
      {
-      "id": 40,
+      "id": 49,
       "origin_id": -10,
       "origin_slot": 0,
       "target_id": 1715,
@@ -2447,7 +2623,7 @@
       "type": "MODEL"
      },
      {
-      "id": 41,
+      "id": 50,
       "origin_id": -10,
       "origin_slot": 1,
       "target_id": 1702,
@@ -2455,7 +2631,7 @@
       "type": "CLIP"
      },
      {
-      "id": 42,
+      "id": 51,
       "origin_id": -10,
       "origin_slot": 1,
       "target_id": 1707,
@@ -2463,7 +2639,7 @@
       "type": "CLIP"
      },
      {
-      "id": 43,
+      "id": 52,
       "origin_id": -10,
       "origin_slot": 1,
       "target_id": 1712,
@@ -2471,7 +2647,7 @@
       "type": "CLIP"
      },
      {
-      "id": 44,
+      "id": 53,
       "origin_id": -10,
       "origin_slot": 2,
       "target_id": 1706,
@@ -2479,7 +2655,7 @@
       "type": "VAE"
      },
      {
-      "id": 45,
+      "id": 54,
       "origin_id": -10,
       "origin_slot": 2,
       "target_id": 1711,
@@ -2487,7 +2663,7 @@
       "type": "VAE"
      },
      {
-      "id": 46,
+      "id": 55,
       "origin_id": -10,
       "origin_slot": 2,
       "target_id": 1716,
@@ -2495,7 +2671,7 @@
       "type": "VAE"
      },
      {
-      "id": 47,
+      "id": 56,
       "origin_id": -10,
       "origin_slot": 3,
       "target_id": 1701,
@@ -2503,7 +2679,7 @@
       "type": "PLENIO_ENGINE"
      },
      {
-      "id": 48,
+      "id": 57,
       "origin_id": -10,
       "origin_slot": 4,
       "target_id": 1701,
@@ -2511,7 +2687,7 @@
       "type": "STRING"
      },
      {
-      "id": 49,
+      "id": 58,
       "origin_id": -10,
       "origin_slot": 5,
       "target_id": 1701,
@@ -2519,7 +2695,7 @@
       "type": "STRING"
      },
      {
-      "id": 50,
+      "id": 59,
       "origin_id": -10,
       "origin_slot": 6,
       "target_id": 1701,
@@ -2527,7 +2703,7 @@
       "type": "STRING"
      },
      {
-      "id": 51,
+      "id": 60,
       "origin_id": -10,
       "origin_slot": 7,
       "target_id": 1701,
@@ -2535,7 +2711,7 @@
       "type": "STRING"
      },
      {
-      "id": 52,
+      "id": 61,
       "origin_id": -10,
       "origin_slot": 8,
       "target_id": 1701,
@@ -2543,7 +2719,7 @@
       "type": "FLOAT"
      },
      {
-      "id": 53,
+      "id": 62,
       "origin_id": -10,
       "origin_slot": 9,
       "target_id": 1702,
@@ -2551,7 +2727,7 @@
       "type": "INT"
      },
      {
-      "id": 54,
+      "id": 63,
       "origin_id": -10,
       "origin_slot": 9,
       "target_id": 1705,
@@ -2559,7 +2735,7 @@
       "type": "INT"
      },
      {
-      "id": 55,
+      "id": 64,
       "origin_id": -10,
       "origin_slot": 9,
       "target_id": 1717,
@@ -2567,7 +2743,7 @@
       "type": "INT"
      },
      {
-      "id": 56,
+      "id": 65,
       "origin_id": -10,
       "origin_slot": 9,
       "target_id": 1718,
@@ -2575,7 +2751,7 @@
       "type": "INT"
      },
      {
-      "id": 57,
+      "id": 66,
       "origin_id": -10,
       "origin_slot": 10,
       "target_id": 1701,
@@ -2583,7 +2759,7 @@
       "type": "BOOLEAN"
      },
      {
-      "id": 58,
+      "id": 67,
       "origin_id": -10,
       "origin_slot": 11,
       "target_id": 1701,
@@ -2591,7 +2767,15 @@
       "type": "COMBO"
      },
      {
-      "id": 59,
+      "id": 68,
+      "origin_id": -10,
+      "origin_slot": 12,
+      "target_id": 1719,
+      "target_slot": 2,
+      "type": "INT"
+     },
+     {
+      "id": 69,
       "origin_id": 1706,
       "origin_slot": 0,
       "target_id": -20,
@@ -2599,7 +2783,7 @@
       "type": "AUDIO"
      },
      {
-      "id": 60,
+      "id": 70,
       "origin_id": 1702,
       "origin_slot": 1,
       "target_id": -20,
@@ -2607,7 +2791,7 @@
       "type": "FLOAT"
      },
      {
-      "id": 61,
+      "id": 71,
       "origin_id": 1711,
       "origin_slot": 0,
       "target_id": -20,
@@ -2615,7 +2799,7 @@
       "type": "AUDIO"
      },
      {
-      "id": 62,
+      "id": 72,
       "origin_id": 1716,
       "origin_slot": 0,
       "target_id": -20,
@@ -2625,7 +2809,7 @@
     ],
     "extra": {},
     "category": "Plenio/ACE Music",
-    "description": "Renders the approved score, plan, caption and lyrics with ACE Music v1 Flash exactly as given (native nodes and sampling, 15 steps): ACE Render Input stops the run before anything would be planned anew or cut. The take seed drives the encoder and the sampler. A second and a third take (seed + 1, + 2) render only when Best Take asks for them (the brief's lyrics fidelity)."
+    "description": "Renders the approved score, plan, caption and lyrics with ACE Music v1 Flash exactly as given (native nodes, 15 steps; its own sampling at creativity 100): ACE Render Input stops the run before anything would be planned anew or cut. The take seed drives the encoder and the sampler. A second and a third take (seed + 1, + 2) render only when Best Take asks for them (the brief's lyrics fidelity)."
    }
   ]
  },

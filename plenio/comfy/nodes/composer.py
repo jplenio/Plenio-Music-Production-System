@@ -15,6 +15,7 @@ from typing import Any
 from comfy_api.latest import io
 
 from ...core import composer as rules
+from ...core import creativity as creativity_rules
 from ...core import performance
 from ...core.reports import Report, Status
 from ...core.score import native
@@ -78,6 +79,17 @@ class PlenioAbcComposer(io.ComfyNode):
                     optional=True,
                     tooltip=performance.LOOP_TOOLTIP,
                 ),
+                # appended: a block saved without it takes 100, ACE's own sampling
+                io.Int.Input(
+                    "creativity",
+                    default=creativity_rules.CREATIVITY_DEFAULT,
+                    min=0,
+                    max=creativity_rules.CREATIVITY_MAX,
+                    optional=True,
+                    tooltip="The brief's creativity, for ACE Music v1 Flash's plan and score: 100 is its own "
+                    "sampling (the default), lower is steadier, higher freer. YuE2's plan has its own (Plan "
+                    "creativity).",
+                ),
             ],
             outputs=[
                 io.String.Output(display_name="score", tooltip="The score, in YuE2's native two-voice ABC."),
@@ -106,6 +118,7 @@ class PlenioAbcComposer(io.ComfyNode):
         yue2_score: str | None = None,
         seconds: float | None = None,
         abc_loop: int = performance.LOOP_DEFAULT,
+        creativity: int = creativity_rules.CREATIVITY_DEFAULT,
     ) -> io.NodeOutput:
         chosen = rules.choice(composer)
         reason = host.ace_unavailable() if chosen == rules.ACE else ""
@@ -116,12 +129,21 @@ class PlenioAbcComposer(io.ComfyNode):
             return _output(yue2_score or "", data, text, warning=bool(note))
         duration = rules.seconds(seconds)
         loop = performance.loop_depth(abc_loop)
-        abc, plan, model = host.ace_compose(rules.caption(style), lyrics, duration, int(seed), loop)
+        value = creativity_rules.creativity_value(creativity)
+        sampling = {
+            "plan": creativity_rules.sampling(value, "ace_plan"),
+            "abc": creativity_rules.sampling(value, "ace_score"),
+        }
+        abc, plan, model = host.ace_compose(rules.caption(style), lyrics, duration, int(seed), loop, sampling)
         score = rules.for_yue2(abc)
         native.validate(score)
-        data = rules.provenance(chosen, seed=seed, duration=duration, plan=plan, model=model, loop=loop)
+        data = rules.provenance(
+            chosen, seed=seed, duration=duration, plan=plan, model=model, loop=loop, sampling=sampling
+        )
         return _output(
-            score, data, f"{rules.summary(chosen)} (seed {seed}, loop {loop}, planned for {duration:g} s)."
+            score,
+            data,
+            f"{rules.summary(chosen)} (seed {seed}, loop {loop}, creativity {value}, planned for {duration:g} s).",
         )
 
 

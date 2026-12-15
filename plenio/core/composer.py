@@ -10,9 +10,11 @@ from __future__ import annotations
 
 import re
 from collections.abc import Mapping, Sequence
+from dataclasses import asdict
 from typing import Any
 
 from . import ace_plan
+from .creativity import Sampling
 from .engines import ace_music_flash as ace
 
 YUE2 = "YuE2"
@@ -74,11 +76,12 @@ def provenance(
     plan: str = "",
     model: Mapping[str, Any] | None = None,
     loop: int | None = None,
+    sampling: Mapping[str, Sampling] | None = None,
     fallback: str = "",
 ) -> dict[str, Any]:
     """Where the score came from, for the release record: the composer, its engine id, the seed and, for ACE,
-    its loop depth, the plan it wrote and the model's identity; ``fallback`` says why YuE2 wrote a score that ACE
-    was chosen for."""
+    its loop depth, the sampling of its plan and its score (``plan`` and ``abc``), the plan it wrote and the
+    model's identity; ``fallback`` says why YuE2 wrote a score that ACE was chosen for."""
     data: dict[str, Any] = {
         "composer": choice(composer),
         "engine": ENGINE_OF[choice(composer)],
@@ -86,6 +89,8 @@ def provenance(
     }
     if loop is not None:
         data["loop"] = int(loop)
+    if sampling:
+        data["sampling"] = {stage: asdict(values) for stage, values in sampling.items()}
     if duration is not None:
         data["duration"] = duration
     if plan:

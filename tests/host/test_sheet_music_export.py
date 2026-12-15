@@ -289,3 +289,37 @@ def test_the_flac_carries_the_record_and_continues_the_song(server: ComfyServer)
     plain_record = json.loads((off / "Plain.plenio.json").read_text(encoding="utf-8"))
     assert all("project" not in f for f in plain_record["files"])
     assert hashlib.sha256((off / "Plain.flac").read_bytes()).hexdigest() == plain_record["files"][0]["sha256"]
+
+
+@pytest.mark.parametrize(
+    ("settings", "written"),
+    [
+        ({"flac": False, "mp3": True}, {"Song.mp3"}),
+        (
+            {"flac": False, "mp3": True, "unmastered_take": "always"},
+            {"Song.mp3", "Song (original).flac"},
+        ),
+        ({}, {"Song.flac", "Song (original).flac"}),
+        ({"unmastered_take": "off"}, {"Song.flac"}),
+    ],
+    ids=["mp3 only", "mp3 and the take", "flac", "flac without the take"],
+)
+def test_without_the_flac_no_flac_is_written(
+    server: ComfyServer, settings: dict[str, Any], written: set[str]
+) -> None:
+    """GitHub issue 42: FLAC off still wrote the unmastered take as a FLAC."""
+    outputs, folder = export(
+        server,
+        {"title": "Song"},
+        sheet_music="off",
+        original=["2", 0],
+        lyrics_srt=False,
+        song_page=False,
+        **settings,
+    )
+    assert {path.name for path in folder.iterdir()} - {"Song.plenio.json"} == written
+    record = json.loads((folder / "Song.plenio.json").read_text(encoding="utf-8"))
+    files = {Path(str(entry.get("path") or entry.get("name") or "")).name for entry in record["files"]}
+    assert files == written
+    summary = outputs["plenio_summary"][0]["markdown"]
+    assert ("unmastered take: not saved" in summary) is ("Song (original).flac" not in written)

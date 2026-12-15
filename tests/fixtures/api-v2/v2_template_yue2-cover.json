@@ -597,7 +597,7 @@
     "label": "creativity",
     "type": "integer",
     "default": 100,
-    "description": "0 steady ... 50 the reference (as before the slider) ... 100 experimental (the default) ... 200 adventurous: how much the writer and YuE2 dare. More surprises also means more misses - try a few seeds.",
+    "description": "0 steady ... 50 the reference (as before the slider) ... 100 experimental (the default) ... 200 adventurous: how much the writer and the music model dare. More surprises also means more misses - try a few seeds.",
     "node": {
      "id": 4,
      "type": "PlenioCoverBrief",
@@ -1148,6 +1148,24 @@
      "title": "Export Release"
     },
     "group": "7 · FINISH"
+   },
+   {
+    "id": "unmastered_take",
+    "label": "unmastered take",
+    "type": "choice",
+    "default": "with the FLAC",
+    "description": "Saves the unmastered take (the original input) as '<name> (original).flac', to master it again without a new render: with the FLAC (only when FLAC is on - off means no FLAC at all), always, or off.",
+    "node": {
+     "id": 29,
+     "type": "PlenioExportRelease",
+     "title": "Export Release"
+    },
+    "group": "7 · FINISH",
+    "choices": [
+     "with the FLAC",
+     "always",
+     "off"
+    ]
    }
   ],
   "seeds": [

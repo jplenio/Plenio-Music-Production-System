@@ -44,10 +44,10 @@ export interface Brief {
   sources?: Record<string, 'typed' | 'template' | 'default'>
 }
 
-export type SamplingStage = 'writer' | 'arrangement' | 'plan' | 'take'
+export type SamplingStage = 'writer' | 'arrangement' | 'plan' | 'take' | 'ace_score' | 'ace_take'
 
-/** A stage's sampling as the song was made: the writer's and a creative mode's temperature, YuE2's plan and take
- * with top-p and top-k. */
+/** A stage's sampling as the song was made: the writer's and a creative mode's temperature, YuE2's plan and take and
+ * ACE Music v1 Flash's score and take with top-p and top-k. */
 export interface SamplingValues {
   temperature: number
   top_p?: number

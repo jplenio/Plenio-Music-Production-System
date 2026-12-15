@@ -107,3 +107,32 @@ Kreativitätswert schon hatte ... 100% ist der neue Default".
 | Above 100 | 101-150 keeps the experimental writer rules and samples more freely. *adventurous* asks for a fresh blend with a clear touch of another genre, a signature instrument or sound, and a surprising perspective in the lyrics (an object that speaks, a letter, a dialogue, a story told from its end) - the chorus hook stays singable; the YuE2 style gets two unexpected colours instead of one, the MiniMax caption two surprising turns. The sampling at 200: writer 1.1, arrangement 1.0, plan 1.00 / 0.96 / 64, take 1.15 / 0.98 / 200. |
 | Why so moderate | There is no official guidance for YuE2's sampling beyond its defaults (ABC 0.7 / 0.9 / 30 with repetition penalty 1.005, music 1.0 / 0.95 / 100 with 1.2). Community reports (wrapper nodes' option ranges, the YuE issue tracker, the YuE demo app) agree that a plan temperature above 1.0 makes the ABC lose its form and a music temperature above about 1.15-1.2 its coherence, that a higher temperature works better with a narrower top-k, and that a lower repetition penalty buys variety at the cost of loops. So 200 stops at those edges, widens top-p and top-k a little and leaves the repetition penalties and the CFG alone. Sources: comfy.icu (SomoraYuE2GenerationOptions), YuE GitHub issue #45, docs.comfy.org (YuE2), the YuE demo `app.py` on Hugging Face. No listening series by Plenio's side; the owner listens. |
 | Old songs and workflows | Nothing to convert: a value means what it meant. A 1.4 workflow saved at 50 stays at 50 (set 100 for the new default). The brief's fingerprint still leaves out a creativity of 50, so a brief keeps the fingerprint it had. |
+
+## 8. ACE Music v1 Flash (2026-12-15)
+
+2.5.0 gave ACE Music v1 Flash's nodes no sampling at all: as the ABC composer and in the ACE Flash templates it ran
+with its own defaults whatever the slider said. Since then the slider reaches its three stages too. The owner's rule:
+100 is ACE's default, below it the values go down, above it up.
+
+| Fact | Source |
+|---|---|
+| Defaults: plan temperature 1.0, top-p 0.9, top-k 30, no penalty; score (ABC) 0.7 / 0.9 / 30, penalty 1.005 (window 100); music 1.0 / 0.95 / 100, penalty 1.2 (window 50). The same in ComfyUI and in the model's repository. | ComfyUI `comfy/text_encoders/ace_music_flash.py` `SAMPLING_DEFAULTS` [VF]; [API.md](https://github.com/ACE-Music/ACE-Music-V1-Flash/blob/main/docs/API.md) [UP] |
+| "The defaults are the evaluated settings"; a lower music temperature is safer and more repetitive, a higher one brings variety and mistakes. The only other values its authors write are an example of an override: music temperature 0.9, top-k 80. | [PROMPTING.md](https://github.com/ACE-Music/ACE-Music-V1-Flash/blob/main/docs/PROMPTING.md), API.md [UP] |
+| The nodes take temperature 0.05-2, top-p 0.01-1, top-k 1-1000: a range of the fields, not a recommendation. | [ComfyUI's node page](https://docs.comfy.org/built-in-nodes/TextEncodeAceMusicFlash) [UP] |
+| Another symbolic music model: a temperature below 1.0 repeated itself, a repetition penalty above 1.2 hurt the structure. | [MIDI-RWKV](https://arxiv.org/pdf/2506.13001) [UP] |
+| No value above ACE's defaults is published, and none was measured or heard by Plenio. | - |
+
+| Stage | 0 | 50 | **100 (ACE's own)** | 150 | 200 |
+|---|---|---|---|---|---|
+| ace_score: temperature / top-p / top-k | 0.55 / 0.85 / 20 | 0.625 / 0.875 / 25 | **0.70 / 0.90 / 30** | 0.80 / 0.925 / 40 | 0.90 / 0.95 / 50 |
+| ace_plan | 0.80 / 0.85 / 20 | 0.90 / 0.875 / 25 | **1.00 / 0.90 / 30** | 1.05 / 0.915 / 38 | 1.10 / 0.93 / 45 |
+| ace_take | 0.85 / 0.92 / 60 | 0.925 / 0.935 / 80 | **1.00 / 0.95 / 100** | 1.05 / 0.96 / 125 | 1.10 / 0.97 / 150 |
+
+| Question | Decision |
+|---|---|
+| Why these ends | Estimates, kept moderate. The score and the take start from the same defaults as YuE2's at 50 and write the same ABC dialect, so 200 goes about as far as YuE2's stages do at 100, the default in use since 1.5.0, and 0 stays close to YuE2's 0. The authors' own override (0.9 / top-k 80) lies inside. |
+| The penalties and their windows | Stay ACE's, as YuE2's do. |
+| The loop depth | Not the slider's: it is the performance preset's (quality, not character). |
+| Where | The *YuE2 Plan* block's creativity goes to the ABC composer too (its input *creativity*; missing: 100); *ACE Flash Plan* and *ACE Flash Render* have an input *creativity*, linked from the brief, and Creativity nodes for `ace_score`, `ace_plan` and `ace_take`. |
+| A workflow saved with 2.5.0 | Its ACE blocks and its *YuE2 Plan* block become the current ones when it opens (§5's way). At 100 they give the numbers they had. A *YuE2 Plan* block from before the composer is left alone. |
+| The record and the player | The ABC composer's report keeps the sampling of ACE's plan and score; the song's page shows *ACE score sampling* and *ACE take sampling*, marked *the reference* at ACE's own values. |

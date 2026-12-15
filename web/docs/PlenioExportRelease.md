@@ -27,7 +27,9 @@ Writes the finished song into the ComfyUI output folder with a **release record*
 
 **brief** - optional: the Song Brief or Cover Brief, for the brief's variables. The templates connect it.
 
-**original** - optional: also writes this audio (for example the unmastered take) as `<name> (original).flac`.
+**original** - optional: also writes this audio (for example the unmastered take) as `<name> (original).flac`, to master it again later without a new render.
+
+**unmastered take** - whether that file is written: *with the FLAC* (default: only when *flac* is on - with *mp3* or *wav* alone the song is saved without any FLAC), *always*, or *off*. Stems you save in the Stem Mixer are FLAC files of their own.
 
 **Naming** - *naming* pattern with the variables above (`{date} {title}` by default; `{artist} - {title}`, `{genre}/{title}` ...); `/` makes sub-folders (a value's own slashes do not); *collision* decides what happens when a file exists (number, overwrite, error). All files of one export share one name: with *number* the whole set becomes `<name> (2)` when any of its files - audio, original, cover or record - already exists, so an earlier export is never overwritten. Since 1.1.0 *number* also numbers the **title** when another song of the export folder has it (the second cover of *Yesterday* is *Yesterday (2)* - in its tags, its record and its file name), so every song can be told apart in a player; the export's summary says so.
 

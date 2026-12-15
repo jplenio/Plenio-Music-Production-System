@@ -26,6 +26,7 @@ TEMPLATES = {
 BRIEFS = b.brief_outputs(TEMPLATES.values())
 PLAN, RENDER, TAKES = "Plenio · YuE2 Plan", "Plenio · YuE2 Render", "Plenio · YuE2 Takes"
 WRITE, ARRANGE = "Plenio · Write Song", "Plenio · Arrange"
+ACE_PLAN, ACE_RENDER = "Plenio · ACE Flash Plan", "Plenio · ACE Flash Render"
 
 
 def fixture(name: str) -> dict[str, Any]:
@@ -61,7 +62,9 @@ def creativity_origin(workflow: dict[str, Any], name: str) -> tuple[str, str] | 
 
 
 def test_the_shipped_blocks_that_follow_the_creativity():
-    assert sorted(block.name for block in BLOCKS.values()) == [ARRANGE, WRITE, PLAN, RENDER, TAKES]
+    assert sorted(block.name for block in BLOCKS.values()) == [
+        ACE_PLAN, ACE_RENDER, ARRANGE, WRITE, PLAN, RENDER, TAKES,
+    ]  # fmt: skip
     for template in TEMPLATES.values():
         assert b.outdated(template, BLOCKS) == []
         found = b.upgrade(template, BLOCKS, BRIEFS)
@@ -200,3 +203,57 @@ def test_a_creativity_already_linked_is_left_and_a_workflow_without_blocks_is_un
     assert again.updated == (PLAN,) and again.linked == ()
     assert creativity_origin(again.workflow, PLAN) == ("PlenioSongBrief", "creativity")
     assert b.upgrade({"nodes": [], "links": []}, BLOCKS, BRIEFS).updated == ()
+
+
+def test_the_ace_blocks_of_2_5_0_get_the_briefs_creativity():
+    """2.5.0 sampled with ACE's own values whatever the brief said: at 100 the current blocks give the same ones."""
+    saved = fixture("2.5.0 ACE song template.json.gz")
+    assert b.outdated(saved, BLOCKS) == [ACE_PLAN, ACE_RENDER]
+    found = b.upgrade(saved, BLOCKS, BRIEFS)
+    assert set(found.updated) == set(found.linked) == {ACE_PLAN, ACE_RENDER}
+    assert found.kept == found.unlinked == ()
+    for name in (ACE_PLAN, ACE_RENDER):
+        assert creativity_origin(found.workflow, name) == ("PlenioSongBrief", "creativity")
+        assert instance(found.workflow, name)["widgets_values"][-1] == 100
+    stages = {
+        "AceMusicFlashGenerateABC": {"ace_score": "abc", "ace_plan": "plan_mode.plan"},
+        "TextEncodeAceMusicFlash": {"ace_take": "music"},
+    }
+    for name in (ACE_PLAN, ACE_RENDER):
+        block = definition(found.workflow, name)
+        before = {node["id"]: node for node in definition(saved, name)["nodes"]}
+        for node in (n for n in block["nodes"] if n["type"] in stages):
+            # the same node, its native values in place: the links bring the creativity's
+            assert node["widgets_values"] == before[node["id"]]["widgets_values"]
+            fed = {slot["name"] for slot in node["inputs"] if slot.get("link") is not None}
+            for prefix in stages[node["type"]].values():
+                assert {f"{prefix}_{field}" for field in ("temperature", "top_p", "top_k")} <= fed
+    again = b.upgrade(found.workflow, BLOCKS, BRIEFS)
+    assert again.updated == () and again.workflow == found.workflow
+
+
+def test_the_abc_composer_of_2_5_0_gets_the_creativity_and_one_changed_inside_is_kept():
+    saved = fixture("2.5.0 YuE2 song template.json.gz")
+    assert b.outdated(saved, BLOCKS) == [PLAN]
+    found = b.upgrade(saved, BLOCKS, BRIEFS)
+    assert found.updated == (PLAN,) and found.kept == found.linked == found.unlinked == ()
+    composers = [n for n in definition(found.workflow, PLAN)["nodes"] if n["type"] == b.COMPOSER_NODE]
+    assert len(composers) == 2 and all(
+        any(slot["name"] == "creativity" and slot["link"] is not None for slot in node["inputs"])
+        for node in composers
+    )
+    # the block's own values and links are the workflow's
+    assert instance(found.workflow, PLAN) == instance(saved, PLAN)
+    changed = copy.deepcopy(saved)
+    node = next(n for n in definition(changed, PLAN)["nodes"] if n["type"] == b.COMPOSER_NODE)
+    next(slot for slot in node["inputs"] if slot["name"] == "composer")["link"] = None
+    kept = b.upgrade(changed, BLOCKS, BRIEFS)
+    assert kept.updated == () and kept.kept == ((PLAN, "its node ABC Composer was changed inside the block"),)
+
+
+def test_a_plan_block_from_before_the_abc_composer_is_left_alone():
+    """1.0.2 to 2.0: YuE2 plans, with the creativity - the composer's block does not take its place."""
+    saved = copy.deepcopy(TEMPLATES["1 · YuE2 · Song"])
+    block = definition(saved, PLAN)
+    block["nodes"] = [node for node in block["nodes"] if node["type"] != b.COMPOSER_NODE]
+    assert b.outdated(saved, BLOCKS) == []

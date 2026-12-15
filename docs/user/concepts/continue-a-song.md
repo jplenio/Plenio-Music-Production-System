@@ -31,7 +31,7 @@ Export Release's **project in FLAC** (on by default) writes the release record i
 | new takes of the same song | set the **take seed** to 🎲 *new seed* (or type another number) and run |
 | a changed melody, chords or form | open the score sheet's **Edit the score** - the score editor - and run |
 | new lyrics, or a new score from the writer or the plan | press **Back to auto** for that document in the Song Sheet and run (change the draft or plan seed for a different one) |
-| the same song mastered or split anew, without a new render | *4 · Enhance & Master* with the song's `(original).flac` |
+| the same song mastered or split anew, without a new render | *4 · Enhance & Master* with the song's `(original).flac` (saved when FLAC is on, or with *unmastered take* on *always*) |
 
 ## Limits
 

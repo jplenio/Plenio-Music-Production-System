@@ -40,6 +40,19 @@ describe('blocks saved before the creativity', () => {
     expect(mayBeOutdated(null)).toBe(false)
   })
 
+  it("are ACE Music's blocks of 2.5.0 too, and a plan block whose composer does not get the creativity", () => {
+    expect(mayBeOutdated(graph(block('Plenio · ACE Flash Render', 'TextEncodeAceMusicFlash', 'KSampler')))).toBe(true)
+    expect(mayBeOutdated(graph(block('Plenio · ACE Flash Plan', 'AceMusicFlashGenerateABC', 'PlenioCreativity')))).toBe(false)
+    const plan = (inputs: unknown[]) => ({
+      id: 'p',
+      name: 'Plenio · YuE2 Plan',
+      nodes: [{ type: 'YuE2GenerateABC' }, { type: 'PlenioCreativity' }, { type: 'PlenioAbcComposer', inputs }]
+    })
+    expect(mayBeOutdated(graph(plan([{ name: 'composer', link: 38 }])))).toBe(true)
+    expect(mayBeOutdated(graph(plan([{ name: 'creativity', link: null }])))).toBe(true)
+    expect(mayBeOutdated(graph(plan([{ name: 'creativity', link: 44 }])))).toBe(false)
+  })
+
   it('are brought up to date in place, so the frontend configures the new graph', async () => {
     const workflow = graph(block('Plenio · YuE2 Plan', 'YuE2GenerateABC'))
     const fresh = graph(block('Plenio · YuE2 Plan', 'YuE2GenerateABC', 'PlenioCreativity'))
@@ -75,7 +88,7 @@ describe('blocks saved before the creativity', () => {
     expect(info.severity).toBe('info')
     expect(info.detail).toContain('Write Song, YuE2 Plan are the current blocks now')
     expect(info.detail).toContain('The creativity of YuE2 Plan now comes from the brief')
-    expect(info.detail).toContain('At creativity 50 they work exactly as before')
+    expect(info.detail).toContain('At creativity 50 (ACE Music: 100) they work exactly as before')
     expect(warn.severity).toBe('warn')
     expect(warn.detail).toContain('YuE2 Render was kept as it was (its node YuE2GenerateMusic was changed inside the block) - its sampling stays fixed')
     expect(warn.detail).toContain('YuE2 Takes has its own creativity slider (the workflow has no single brief to link it from)')

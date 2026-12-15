@@ -68,6 +68,15 @@
      "label": "song seed",
      "type": "INT",
      "link": null
+    },
+    {
+     "localized_name": "creativity",
+     "name": "creativity",
+     "type": "INT",
+     "widget": {
+      "name": "creativity"
+     },
+     "link": null
     }
    ],
    "outputs": [
@@ -90,7 +99,8 @@
     null,
     null,
     30,
-    0
+    0,
+    100
    ]
   }
  ],
@@ -103,8 +113,8 @@
     "version": 1,
     "state": {
      "lastGroupId": 0,
-     "lastNodeId": 1604,
-     "lastLinkId": 12,
+     "lastNodeId": 1606,
+     "lastLinkId": 20,
      "lastRerouteId": 0
     },
     "revision": 0,
@@ -116,7 +126,7 @@
       -260,
       0,
       160,
-      160
+      180
      ]
     },
     "outputNode": {
@@ -134,7 +144,7 @@
       "name": "clip",
       "type": "CLIP",
       "linkIds": [
-       5
+       11
       ],
       "pos": [
        0,
@@ -146,7 +156,7 @@
       "name": "caption",
       "type": "STRING",
       "linkIds": [
-       6
+       12
       ],
       "pos": [
        0,
@@ -158,7 +168,7 @@
       "name": "lyrics",
       "type": "STRING",
       "linkIds": [
-       7
+       13
       ],
       "pos": [
        0,
@@ -170,7 +180,7 @@
       "name": "duration",
       "type": "FLOAT",
       "linkIds": [
-       8
+       14
       ],
       "pos": [
        0,
@@ -183,7 +193,7 @@
       "name": "seed",
       "type": "INT",
       "linkIds": [
-       9
+       15
       ],
       "pos": [
        0,
@@ -196,13 +206,26 @@
       "name": "song_seed",
       "type": "INT",
       "linkIds": [
-       10
+       16
       ],
       "pos": [
        0,
        100
       ],
       "label": "song seed"
+     },
+     {
+      "id": "25c3947b-dbe0-5b46-806a-d64d09a34309",
+      "name": "creativity",
+      "type": "INT",
+      "linkIds": [
+       17,
+       18
+      ],
+      "pos": [
+       0,
+       120
+      ]
      }
     ],
     "outputs": [
@@ -211,7 +234,7 @@
       "name": "score",
       "type": "STRING",
       "linkIds": [
-       11
+       19
       ],
       "pos": [
        0,
@@ -223,7 +246,7 @@
       "name": "plan",
       "type": "STRING",
       "linkIds": [
-       12
+       20
       ],
       "pos": [
        0,
@@ -252,7 +275,7 @@
         "localized_name": "clip",
         "name": "clip",
         "type": "CLIP",
-        "link": 5
+        "link": 11
        },
        {
         "localized_name": "caption",
@@ -261,7 +284,7 @@
         "widget": {
          "name": "caption"
         },
-        "link": 6
+        "link": 12
        },
        {
         "localized_name": "lyrics",
@@ -270,7 +293,7 @@
         "widget": {
          "name": "lyrics"
         },
-        "link": 7
+        "link": 13
        },
        {
         "localized_name": "duration",
@@ -279,7 +302,7 @@
         "widget": {
          "name": "duration"
         },
-        "link": 8
+        "link": 14
        },
        {
         "localized_name": "seed",
@@ -288,7 +311,7 @@
         "widget": {
          "name": "seed"
         },
-        "link": 2
+        "link": 8
        },
        {
         "localized_name": "max_abc_tokens",
@@ -315,7 +338,7 @@
         "widget": {
          "name": "plan_mode.plan_temperature"
         },
-        "link": null
+        "link": 4
        },
        {
         "localized_name": "plan_mode.plan_top_k",
@@ -324,7 +347,7 @@
         "widget": {
          "name": "plan_mode.plan_top_k"
         },
-        "link": null
+        "link": 6
        },
        {
         "localized_name": "plan_mode.plan_top_p",
@@ -333,7 +356,7 @@
         "widget": {
          "name": "plan_mode.plan_top_p"
         },
-        "link": null
+        "link": 5
        },
        {
         "localized_name": "plan_mode.plan_repetition_penalty",
@@ -360,7 +383,7 @@
         "widget": {
          "name": "abc_temperature"
         },
-        "link": null
+        "link": 1
        },
        {
         "localized_name": "abc_top_k",
@@ -369,7 +392,7 @@
         "widget": {
          "name": "abc_top_k"
         },
-        "link": null
+        "link": 3
        },
        {
         "localized_name": "abc_top_p",
@@ -378,7 +401,7 @@
         "widget": {
          "name": "abc_top_p"
         },
-        "link": null
+        "link": 2
        },
        {
         "localized_name": "abc_repetition_penalty",
@@ -414,7 +437,7 @@
         "name": "abc",
         "type": "STRING",
         "links": [
-         3
+         9
         ]
        },
        {
@@ -422,7 +445,7 @@
         "name": "plan",
         "type": "STRING",
         "links": [
-         4
+         10
         ]
        }
       ],
@@ -472,7 +495,7 @@
         "widget": {
          "name": "value"
         },
-        "link": 9
+        "link": 15
        }
       ],
       "outputs": [
@@ -481,7 +504,7 @@
         "name": "INT",
         "type": "INT",
         "links": [
-         1
+         7
         ]
        }
       ],
@@ -515,7 +538,7 @@
         "label": "a",
         "shape": 7,
         "type": "FLOAT,INT,BOOLEAN",
-        "link": 1
+        "link": 7
        },
        {
         "localized_name": "values.b",
@@ -523,7 +546,7 @@
         "label": "b",
         "shape": 7,
         "type": "FLOAT,INT,BOOLEAN",
-        "link": 10
+        "link": 16
        },
        {
         "localized_name": "expression",
@@ -547,7 +570,7 @@
         "name": "INT",
         "type": "INT",
         "links": [
-         2
+         8
         ]
        },
        {
@@ -584,14 +607,14 @@
         "localized_name": "abc",
         "name": "abc",
         "type": "STRING",
-        "link": 3
+        "link": 9
        },
        {
         "localized_name": "plan",
         "name": "plan",
         "shape": 7,
         "type": "STRING",
-        "link": 4
+        "link": 10
        },
        {
         "localized_name": "caption",
@@ -614,7 +637,7 @@
         "name": "score",
         "type": "STRING",
         "links": [
-         11
+         19
         ]
        },
        {
@@ -622,7 +645,7 @@
         "name": "plan",
         "type": "STRING",
         "links": [
-         12
+         20
         ]
        }
       ],
@@ -630,12 +653,212 @@
        "Node name for S&R": "PlenioAceScore"
       },
       "widgets_values": []
+     },
+     {
+      "id": 1605,
+      "type": "PlenioCreativity",
+      "pos": [
+       400,
+       330
+      ],
+      "size": [
+       320,
+       230
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+       {
+        "localized_name": "brief",
+        "name": "brief",
+        "shape": 7,
+        "type": "PLENIO_BRIEF",
+        "link": null
+       },
+       {
+        "localized_name": "stage",
+        "name": "stage",
+        "type": "COMBO",
+        "widget": {
+         "name": "stage"
+        },
+        "link": null
+       },
+       {
+        "localized_name": "creativity",
+        "name": "creativity",
+        "type": "INT",
+        "widget": {
+         "name": "creativity"
+        },
+        "link": 17
+       }
+      ],
+      "outputs": [
+       {
+        "localized_name": "temperature",
+        "name": "temperature",
+        "type": "FLOAT",
+        "links": [
+         1
+        ]
+       },
+       {
+        "localized_name": "top_p",
+        "name": "top_p",
+        "type": "FLOAT",
+        "links": [
+         2
+        ]
+       },
+       {
+        "localized_name": "top_k",
+        "name": "top_k",
+        "type": "INT",
+        "links": [
+         3
+        ]
+       }
+      ],
+      "title": "Score creativity",
+      "properties": {
+       "Node name for S&R": "PlenioCreativity"
+      },
+      "widgets_values": [
+       "ace_score",
+       100
+      ]
+     },
+     {
+      "id": 1606,
+      "type": "PlenioCreativity",
+      "pos": [
+       400.0,
+       654
+      ],
+      "size": [
+       320,
+       230
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+       {
+        "localized_name": "brief",
+        "name": "brief",
+        "shape": 7,
+        "type": "PLENIO_BRIEF",
+        "link": null
+       },
+       {
+        "localized_name": "stage",
+        "name": "stage",
+        "type": "COMBO",
+        "widget": {
+         "name": "stage"
+        },
+        "link": null
+       },
+       {
+        "localized_name": "creativity",
+        "name": "creativity",
+        "type": "INT",
+        "widget": {
+         "name": "creativity"
+        },
+        "link": 18
+       }
+      ],
+      "outputs": [
+       {
+        "localized_name": "temperature",
+        "name": "temperature",
+        "type": "FLOAT",
+        "links": [
+         4
+        ]
+       },
+       {
+        "localized_name": "top_p",
+        "name": "top_p",
+        "type": "FLOAT",
+        "links": [
+         5
+        ]
+       },
+       {
+        "localized_name": "top_k",
+        "name": "top_k",
+        "type": "INT",
+        "links": [
+         6
+        ]
+       }
+      ],
+      "title": "Plan creativity",
+      "properties": {
+       "Node name for S&R": "PlenioCreativity"
+      },
+      "widgets_values": [
+       "ace_plan",
+       100
+      ]
      }
     ],
     "groups": [],
     "links": [
      {
       "id": 1,
+      "origin_id": 1605,
+      "origin_slot": 0,
+      "target_id": 1601,
+      "target_slot": 12,
+      "type": "FLOAT"
+     },
+     {
+      "id": 2,
+      "origin_id": 1605,
+      "origin_slot": 1,
+      "target_id": 1601,
+      "target_slot": 14,
+      "type": "FLOAT"
+     },
+     {
+      "id": 3,
+      "origin_id": 1605,
+      "origin_slot": 2,
+      "target_id": 1601,
+      "target_slot": 13,
+      "type": "INT"
+     },
+     {
+      "id": 4,
+      "origin_id": 1606,
+      "origin_slot": 0,
+      "target_id": 1601,
+      "target_slot": 7,
+      "type": "FLOAT"
+     },
+     {
+      "id": 5,
+      "origin_id": 1606,
+      "origin_slot": 1,
+      "target_id": 1601,
+      "target_slot": 9,
+      "type": "FLOAT"
+     },
+     {
+      "id": 6,
+      "origin_id": 1606,
+      "origin_slot": 2,
+      "target_id": 1601,
+      "target_slot": 8,
+      "type": "INT"
+     },
+     {
+      "id": 7,
       "origin_id": 1602,
       "origin_slot": 0,
       "target_id": 1603,
@@ -643,7 +866,7 @@
       "type": "INT"
      },
      {
-      "id": 2,
+      "id": 8,
       "origin_id": 1603,
       "origin_slot": 1,
       "target_id": 1601,
@@ -651,7 +874,7 @@
       "type": "INT"
      },
      {
-      "id": 3,
+      "id": 9,
       "origin_id": 1601,
       "origin_slot": 0,
       "target_id": 1604,
@@ -659,7 +882,7 @@
       "type": "STRING"
      },
      {
-      "id": 4,
+      "id": 10,
       "origin_id": 1601,
       "origin_slot": 1,
       "target_id": 1604,
@@ -667,7 +890,7 @@
       "type": "STRING"
      },
      {
-      "id": 5,
+      "id": 11,
       "origin_id": -10,
       "origin_slot": 0,
       "target_id": 1601,
@@ -675,7 +898,7 @@
       "type": "CLIP"
      },
      {
-      "id": 6,
+      "id": 12,
       "origin_id": -10,
       "origin_slot": 1,
       "target_id": 1601,
@@ -683,7 +906,7 @@
       "type": "STRING"
      },
      {
-      "id": 7,
+      "id": 13,
       "origin_id": -10,
       "origin_slot": 2,
       "target_id": 1601,
@@ -691,7 +914,7 @@
       "type": "STRING"
      },
      {
-      "id": 8,
+      "id": 14,
       "origin_id": -10,
       "origin_slot": 3,
       "target_id": 1601,
@@ -699,7 +922,7 @@
       "type": "FLOAT"
      },
      {
-      "id": 9,
+      "id": 15,
       "origin_id": -10,
       "origin_slot": 4,
       "target_id": 1602,
@@ -707,7 +930,7 @@
       "type": "INT"
      },
      {
-      "id": 10,
+      "id": 16,
       "origin_id": -10,
       "origin_slot": 5,
       "target_id": 1603,
@@ -715,7 +938,23 @@
       "type": "INT"
      },
      {
-      "id": 11,
+      "id": 17,
+      "origin_id": -10,
+      "origin_slot": 6,
+      "target_id": 1605,
+      "target_slot": 2,
+      "type": "INT"
+     },
+     {
+      "id": 18,
+      "origin_id": -10,
+      "origin_slot": 6,
+      "target_id": 1606,
+      "target_slot": 2,
+      "type": "INT"
+     },
+     {
+      "id": 19,
       "origin_id": 1604,
       "origin_slot": 0,
       "target_id": -20,
@@ -723,7 +962,7 @@
       "type": "STRING"
      },
      {
-      "id": 12,
+      "id": 20,
       "origin_id": 1604,
       "origin_slot": 1,
       "target_id": -20,
@@ -733,7 +972,7 @@
     ],
     "extra": {},
     "category": "Plenio/ACE Music",
-    "description": "Plans the song with ACE Music v1 Flash's own planner (native node and sampling): the score (ABC, the same two voices as YuE2's) and the plan (tempo, metre, key, caption, duration) for the brief's length. The brief's song seed is added to the plan seed: every song of a 'new song every run' series gets its own plan. Both go to Song Sheet · Score for review."
+    "description": "Plans the song with ACE Music v1 Flash's own planner (native node; its own sampling at creativity 100): the score (ABC, the same two voices as YuE2's) and the plan (tempo, metre, key, caption, duration) for the brief's length. The brief's song seed is added to the plan seed: every song of a 'new song every run' series gets its own plan. Both go to Song Sheet · Score for review."
    }
   ]
  },

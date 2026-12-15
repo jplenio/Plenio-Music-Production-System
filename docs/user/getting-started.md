@@ -85,7 +85,7 @@ The numbered sections stand in one row: they start at the same top and end at th
 - **Nodes and grey groups marked *(optional)*** are switched off (bypassed). Select the nodes and press **Ctrl+B** to switch them on.
 - **Seeds** follow the brief's mode: *new song every run* starts with every seed on 🎲 (something new every run), *one song, stop to review* keeps the song's seeds on 🔒 while you review it.
 - The **MUSIC MODEL** group: in the YuE2 templates *checkpoint* chooses the YuE2 file - the original or a [finetune](models.md#yue2-finetunes). In the MiniMax template the block is collapsed: expand it (the dot at its top left, or right-click > *Expand*), then open it with the icon at its top right to change the model files.
-- **Plenio · Master** finishes every song (tone match, -14 LUFS / -1 dBTP) before Export - with the **stems** first when you switch *stems* on on the block; Export also keeps the unmastered take as `(original).flac`.
+- **Plenio · Master** finishes every song (tone match, -14 LUFS / -1 dBTP) before Export - with the **stems** first when you switch *stems* on on the block; Export also keeps the unmastered take as `(original).flac` (with FLAC on).
 
 ## Two ways to work
 
@@ -103,7 +103,7 @@ The cover template offers *new cover every run* (its default: a new title, style
 Export writes into ComfyUI's output folder, `output/plenio/` (Enhance & Master: `output/plenio/enhanced/`):
 
 - `<date> <title>.flac` (and MP3/WAV if chosen) - the mastered song, with tags
-- `<date> <title> (original).flac` - the unmastered take
+- `<date> <title> (original).flac` - the unmastered take, when FLAC is on; *unmastered take* on Export Release keeps it always or never
 - `<date> <title>.jpg` - the cover, if Cover Art is on (it is also embedded in the FLAC and MP3 files)
 - `<date> <title>.plenio.json` - the release record: the documents, seeds and settings of the run, the workflow, reports, measured loudness and model licences. **File > Continue a Plenio song…** (or dropping the record onto ComfyUI) opens the song again where you stopped - see [Continue a song](concepts/continue-a-song.md)
 

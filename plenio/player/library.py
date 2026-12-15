@@ -33,7 +33,7 @@ from ..core.llm.gemma import AUTO as AUTO_WRITER
 from ..core.release import RECORD_SUFFIX, base_title, numbered_title_in
 from . import other as other_music
 
-CACHE_VERSION = 16
+CACHE_VERSION = 17
 REFRESH_S = 15.0
 """A reader's songs are read again (in the background) when they are older than this."""
 RETIRED_DIR = "_retired"
@@ -257,13 +257,23 @@ def _sampling_value(prompt: Mapping[str, Any], value: Any, creativity: Any) -> f
     return None
 
 
+SAMPLED_NODES = (
+    ("plan", "YuE2GenerateABC", ""),
+    ("take", "YuE2GenerateMusic", ""),
+    ("ace_score", "AceMusicFlashGenerateABC", "abc_"),
+    ("ace_take", "TextEncodeAceMusicFlash", "music_"),
+)
+"""The music models' sampling on a song's page: the stage, its node and the prefix of the node's fields."""
+
+
 def sampling_facts(
-    prompt: Mapping[str, Any], creativity: Any = None
+    prompt: Mapping[str, Any], creativity: Any = None, composer: Mapping[str, Any] | None = None
 ) -> dict[str, dict[str, float | int | bool]]:
     """The sampling the song was made with (owner's request 2026-10-19: the creativity's values on the song's
     page): the writer's first draft and a creative mode's plan (their temperature, from the branch the chosen
-    writer model ran), YuE2's plan and take (temperature, top-p, top-k). What a record does not have is left
-    out. ``fixed``: the numbers were written in the workflow, not given by a Creativity node - a block saved
+    writer model ran), YuE2's plan and take and ACE Music v1 Flash's score and take (temperature, top-p, top-k) -
+    the score ACE wrote as the ABC composer as ``composer``, the record's account of it, says. What a record does not
+    have is left out. ``fixed``: the numbers were written in the workflow, not given by a Creativity node - a block saved
     before it followed the brief's creativity, or a value set by hand (owner's report 2026-10-20)."""
 
     def first(kind: str, prompt_from: str = "") -> Mapping[str, Any] | None:
@@ -303,15 +313,20 @@ def sampling_facts(
             value = _sampling_value(prompt, raw, creativity)
             if value is not None:
                 facts[stage] = {"temperature": value, **written(raw)}
-    for stage, kind in (("plan", "YuE2GenerateABC"), ("take", "YuE2GenerateMusic")):
+    for stage, kind, prefix in SAMPLED_NODES:
         node = first(kind)
         if node is None:
             continue
         inputs = node.get("inputs") or {}
-        values = {name: _sampling_value(prompt, inputs.get(name), creativity) for name in SAMPLING_NAMES}
+        raw_values = {name: inputs.get(prefix + name) for name in SAMPLING_NAMES}
+        values = {name: _sampling_value(prompt, raw, creativity) for name, raw in raw_values.items()}
         if all(value is not None for value in values.values()):
             facts[stage] = {name: value for name, value in values.items() if value is not None}
-            facts[stage].update(written(*(inputs.get(name) for name in SAMPLING_NAMES)))
+            facts[stage].update(written(*raw_values.values()))
+    composed = (composer or {}).get("sampling")
+    score = composed.get("abc") if isinstance(composed, Mapping) else None
+    if isinstance(score, Mapping) and all(isinstance(score.get(n), (int, float)) for n in SAMPLING_NAMES):
+        facts["ace_score"] = {name: score[name] for name in SAMPLING_NAMES}
     return facts
 
 
@@ -566,7 +581,9 @@ def summarize(record: Mapping[str, Any], path: Path, root: Path) -> Song:
         },
         **score_facts(doc("score")),
         **prompt_facts(prompt),
-        "sampling": sampling_facts(prompt, brief.get("creativity")),
+        "sampling": sampling_facts(
+            prompt, brief.get("creativity"), composer_rules.from_reports(record.get("reports") or [])
+        ),
     }
     song = Song(song_id(path, root), path, root, summary, files)
     summary["id"] = song.id

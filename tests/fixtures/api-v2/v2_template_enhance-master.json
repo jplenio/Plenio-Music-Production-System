@@ -1274,6 +1274,24 @@
      "title": "Export Release"
     },
     "group": "4 · FINISH"
+   },
+   {
+    "id": "unmastered_take",
+    "label": "unmastered take",
+    "type": "choice",
+    "default": "with the FLAC",
+    "description": "Saves the unmastered take (the original input) as '<name> (original).flac', to master it again without a new render: with the FLAC (only when FLAC is on - off means no FLAC at all), always, or off.",
+    "node": {
+     "id": 11,
+     "type": "PlenioExportRelease",
+     "title": "Export Release"
+    },
+    "group": "4 · FINISH",
+    "choices": [
+     "with the FLAC",
+     "always",
+     "off"
+    ]
    }
   ],
   "seeds": [],

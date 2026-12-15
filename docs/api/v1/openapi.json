@@ -2151,22 +2151,6 @@
         "description": "standard: one take. high: a second take when the first sang under 96 % of the words as written; the better is kept. highest: a third when neither reached 96 %. Takes longer (up to 2x or 3x).",
         "default": "standard"
        },
-       "abc_loop": {
-        "type": "integer",
-        "minimum": 1.0,
-        "maximum": 6.0,
-        "title": "ABC loop (ACE)",
-        "description": "How often ACE Music v1 Flash's language model goes through its shared layers per token of the score: 1 is the fastest, 3 the standard; more takes longer. Only when ACE writes the score.",
-        "default": 3
-       },
-       "yue2_steps": {
-        "type": "integer",
-        "minimum": 8.0,
-        "maximum": 100.0,
-        "title": "YuE2 steps",
-        "description": "Sampling steps of each YuE2 take: 32 is the standard; fewer is faster, more takes longer. The time of a take grows with the steps; the memory it needs does not.",
-        "default": 32
-       },
        "finish.hq_mastering": {
         "type": "boolean",
         "title": "HQ mastering",
@@ -2907,14 +2891,6 @@
         "title": "original notes",
         "description": "How many of the source's notes YuE2 gets: 100 all. Less leaves out the least important of the instrument line and chords (an instrumental's melody too; a sung one keeps all), nothing new; 0 about a quarter.",
         "default": 100
-       },
-       "yue2_steps": {
-        "type": "integer",
-        "minimum": 8.0,
-        "maximum": 100.0,
-        "title": "YuE2 steps",
-        "description": "Sampling steps of each YuE2 take: 32 is the standard; fewer is faster, more takes longer. The time of a take grows with the steps; the memory it needs does not.",
-        "default": 32
        },
        "finish.hq_mastering": {
         "type": "boolean",

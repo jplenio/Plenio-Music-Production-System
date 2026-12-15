@@ -613,7 +613,7 @@
    ],
    "size": [
     380,
-    698
+    722
    ],
    "flags": {},
    "order": 10,
@@ -841,6 +841,15 @@
       "name": "song_page"
      },
      "link": null
+    },
+    {
+     "localized_name": "unmastered_take",
+     "name": "unmastered_take",
+     "type": "COMBO",
+     "widget": {
+      "name": "unmastered_take"
+     },
+     "link": null
     }
    ],
    "outputs": [
@@ -873,7 +882,8 @@
     true,
     true,
     "vocal stem",
-    true
+    true,
+    "with the FLAC"
    ]
   },
   {

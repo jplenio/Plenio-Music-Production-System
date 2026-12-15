@@ -21,8 +21,8 @@ sys.path.insert(0, str(PROJECT))
 
 from plenio import __version__  # noqa: E402
 from plenio.core.song_api import (  # noqa: E402
-    V1_HIDDEN_NODES,
     V1_TEMPLATES,
+    V1_VIEW,
     Field,
     Template,
     api_templates,
@@ -55,9 +55,9 @@ def templates(version: str = "v2") -> list[Template]:
         path.stem: json.loads(path.read_text(encoding="utf-8"))
         for path in sorted((PROJECT / "example_workflows").glob("*.json"))
     }
-    ids, hidden = (V1_TEMPLATES, V1_HIDDEN_NODES) if version == "v1" else (None, frozenset[str]())
+    ids, view = (V1_TEMPLATES, V1_VIEW) if version == "v1" else (None, {})
     return [
-        load_template(name, workflow, nodes.get, hidden=hidden)
+        load_template(name, workflow, nodes.get, **view)
         for name, workflow in api_templates(workflows, ids).values()
     ]
 

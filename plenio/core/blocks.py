@@ -8,7 +8,9 @@ the creativity slider: the slider then changed the writer's rules and nothing el
 opens, the frontend (``frontend/src/extension/blocks.ts``) has it brought up to date here: each such block
 becomes the current one (the definition the package ships in ``subgraphs/``, under the id its instances use),
 its instances get the new inputs, and the YuE2 blocks' *creativity* is linked from the brief - in the graph,
-exactly as the current templates have it. At 50 the Creativity nodes give the numbers the blocks had.
+exactly as the current templates have it. At 50 the Creativity nodes give the numbers the blocks had (ACE Music v1
+Flash's: at 100). The same holds for the ACE blocks and the ABC composer of 2.5.0, which sampled with ACE's own
+values whatever the brief said.
 
 A block is kept as it is, and named, when the current one does not fit in its place: other inputs or
 outputs (inputs and outputs it adds after the old ones are fine), or a node behind the sampling that differs from the current block's (a value set by hand inside
@@ -25,6 +27,8 @@ from dataclasses import dataclass
 from typing import Any
 
 CREATIVITY_NODE = "PlenioCreativity"
+COMPOSER_NODE = "PlenioAbcComposer"
+"""Takes the creativity itself, for ACE Music v1 Flash's sampling (2.5.0's did not)."""
 BRIEF_NODES = ("PlenioSongBrief", "PlenioCoverBrief")
 CREATIVITY = "creativity"
 """The brief's output and the YuE2 blocks' input that carry the creativity."""
@@ -76,6 +80,23 @@ def has_creativity(definition: Mapping[str, Any]) -> bool:
     return any(node.get("type") == CREATIVITY_NODE for node in _nodes(definition))
 
 
+def _linked(node: Mapping[str, Any], name: str) -> bool:
+    return any(
+        isinstance(slot, Mapping) and slot.get("name") == name and slot.get("link") is not None
+        for slot in node.get("inputs") or []
+    )
+
+
+def _composers(definition: Mapping[str, Any]) -> list[Mapping[str, Any]]:
+    return [node for node in _nodes(definition) if node.get("type") == COMPOSER_NODE]
+
+
+def follows_creativity(definition: Mapping[str, Any]) -> bool:
+    """Whether the creativity reaches all of the block's sampling: it has a Creativity node, and its ABC
+    composers - a block from before 2.5 has none - get the creativity too."""
+    return has_creativity(definition) and all(_linked(node, CREATIVITY) for node in _composers(definition))
+
+
 def current_blocks(files: Iterable[Mapping[str, Any]]) -> dict[str, Block]:
     """The blocks of the blueprint files (``subgraphs/*.json``) that have Creativity nodes, by definition id."""
     blocks: dict[str, Block] = {}
@@ -117,12 +138,12 @@ def _block_for(definition: Mapping[str, Any], blocks: Mapping[str, Block]) -> Bl
 
 
 def outdated(workflow: Mapping[str, Any], blocks: Mapping[str, Block]) -> list[str]:
-    """The workflow's blocks that have no Creativity node while the current block has (by name)."""
+    """The workflow's blocks the creativity does not reach while it reaches the current block (by name)."""
     return [
         str(definition.get("name") or definition.get("id"))
         for definition in (workflow.get("definitions") or {}).get("subgraphs") or []
         if isinstance(definition, Mapping)
-        and not has_creativity(definition)
+        and not follows_creativity(definition)
         and _block_for(definition, blocks) is not None
     ]
 
@@ -172,6 +193,9 @@ def misfit(old: Mapping[str, Any], current: Mapping[str, Any]) -> str | None:
             return "its sampling nodes differ from the current block's"
         if not _same(_shipped_limits(before, now), now.get("widgets_values")):
             return f"its node {now.get('title') or now.get('type')} was changed inside the block"
+    for node in _composers(old):  # the composer and its loop are the block's own inputs
+        if not (_linked(node, "composer") and _linked(node, "abc_loop")):
+            return f"its node {node.get('title') or 'ABC Composer'} was changed inside the block"
     return None
 
 
@@ -265,7 +289,7 @@ def upgrade(
     kept: list[tuple[str, str]] = []
     replaced: dict[str, tuple[Block, list[str], list[str]]] = {}
     for index, old in enumerate(definitions):
-        if not isinstance(old, Mapping) or has_creativity(old):
+        if not isinstance(old, Mapping) or follows_creativity(old):
             continue
         block = _block_for(old, blocks)
         if block is None:

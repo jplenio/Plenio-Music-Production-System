@@ -81,6 +81,13 @@ TIMING_TOOLTIP = (
     "model of Stems and Sung Pitch, about half a minute per take - or the song (quicker)."
 )
 ORIGINAL_SUFFIX = " (original).flac"
+TAKE_WITH_FLAC = "with the FLAC"
+TAKE_ALWAYS = "always"
+UNMASTERED_TAKE = (TAKE_WITH_FLAC, TAKE_ALWAYS, OFF)
+TAKE_TOOLTIP = (
+    "Saves the unmastered take (the original input) as '<name> (original).flac', to master it again without a new "
+    "render: with the FLAC (only when FLAC is on - off means no FLAC at all), always, or off."
+)
 TAG_MODES = ("title only", "tags", "copy from loaded file")
 EXTRA_TAGS = tuple(field for field in TAG_FIELDS if field != "title")
 # what the *tags* mode writes as the comment unless the user changes it
@@ -380,7 +387,8 @@ class PlenioExportRelease(io.ComfyNode):
                 io.Audio.Input(
                     "original",
                     optional=True,
-                    tooltip="Also export this audio (for example the unmastered take) as '<name> (original).flac'.",
+                    tooltip="Also export this audio (for example the unmastered take) as '<name> (original).flac' - "
+                    "when FLAC is on, unless *unmastered take* says otherwise.",
                 ),
                 io.Image.Input("cover", optional=True, tooltip="Cover art (square crop, JPEG)."),
                 Brief.Input("brief", optional=True, tooltip=BRIEF_TOOLTIP),
@@ -476,6 +484,14 @@ class PlenioExportRelease(io.ComfyNode):
                     default=True,
                     tooltip=PAGE_TOOLTIP,
                 ),
+                io.Combo.Input(
+                    "unmastered_take",
+                    display_name="unmastered take",
+                    options=list(UNMASTERED_TAKE),
+                    default=TAKE_WITH_FLAC,
+                    optional=True,
+                    tooltip=TAKE_TOOLTIP,
+                ),
             ],
             outputs=[
                 io.String.Output(display_name="files", tooltip="Written files, one per line."),
@@ -515,6 +531,7 @@ class PlenioExportRelease(io.ComfyNode):
         lyrics_srt: bool = True,
         lyrics_timing: str = TIMING_STEM,
         song_page: bool = True,
+        unmastered_take: str = TAKE_WITH_FLAC,
     ) -> io.NodeOutput:
         if sheet_music not in SHEET_MUSIC_OPTIONS:
             raise PlenioUserError(
@@ -525,6 +542,10 @@ class PlenioExportRelease(io.ComfyNode):
         kinds = [kind for kind, wanted in (("flac", flac), ("mp3", mp3), ("wav", wav)) if wanted]
         if not kinds:
             raise PlenioUserError("Choose at least one format (flac, mp3 or wav).")
+        if unmastered_take not in UNMASTERED_TAKE:
+            raise PlenioUserError(
+                f"Unknown unmastered take option {unmastered_take!r}; use one of {list(UNMASTERED_TAKE)}."
+            )
         base = host.output_directory()
         target_folder = (base / folder.strip().strip("/\\")) if folder.strip() else base
         if base.resolve() not in (target_folder.resolve(), *target_folder.resolve().parents):
@@ -546,6 +567,12 @@ class PlenioExportRelease(io.ComfyNode):
         metadata, picture, notes = _metadata(
             tags or {"tags": "title only"}, title, cover, cls.hidden.prompt, values
         )
+        if original is not None and (
+            unmastered_take == OFF or (unmastered_take == TAKE_WITH_FLAC and not flac)
+        ):
+            original = None
+            why = "switched off" if unmastered_take == OFF else "FLAC is off"
+            notes.append(f"unmastered take: not saved, {why} (Export Release > unmastered take)")
         song_title = metadata.get("title") or "Untitled"
         if collision == "number":
             # a title another song of the folder has gets a number, as a file name does (owner's request

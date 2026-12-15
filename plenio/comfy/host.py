@@ -21,6 +21,7 @@ from typing import Any
 from .. import __version__
 from ..core.assets import Asset, asset_folder, missing_files
 from ..core.config import CONFIG_FILE_NAME, PlenioConfig
+from ..core.creativity import Sampling
 from ..core.dependencies import probe
 from ..core.engines import EngineInfo, ace_music_flash, minimax, yue2
 from ..core.errors import PlenioError, PlenioModelError, PlenioUserError
@@ -565,6 +566,18 @@ def _free_mib() -> int | None:
         return None
 
 
+def _ace_sampling(stage: str, sampling: Mapping[str, Sampling] | None) -> dict[str, float | int]:
+    """The native ACE node's sampling fields of one stage (``abc_temperature`` ...); none: its own defaults."""
+    values = (sampling or {}).get(stage)
+    if values is None:
+        return {}
+    return {
+        f"{stage}_temperature": values.temperature,
+        f"{stage}_top_p": values.top_p,
+        f"{stage}_top_k": values.top_k,
+    }
+
+
 def ace_unavailable() -> str:
     """Why ACE Music v1 Flash cannot write a score here ('' when it can): what to do, in a few words."""
     if "ace_music_flash" in missing_engines():
@@ -575,12 +588,18 @@ def ace_unavailable() -> str:
 
 
 def ace_compose(
-    caption: str, lyrics: str, duration: float, seed: int, loop_depth: int = 2
+    caption: str,
+    lyrics: str,
+    duration: float,
+    seed: int,
+    loop_depth: int = 2,
+    sampling: Mapping[str, Sampling] | None = None,
 ) -> tuple[str, str, dict[str, Any]]:
     """ACE Music v1 Flash writes a score and its plan (the native Generate ABC, plan generated): only the
     checkpoint's text encoder is loaded - no diffusion model, no VAE - and it leaves the graphics card before
     this returns, also after an error or a cancel. ``loop_depth``: passes through the language model's shared
-    layers per token (ComfyUI's node: 2). Returns the native ABC, the plan and the model's identity."""
+    layers per token (ComfyUI's node: 2). ``sampling``: temperature, top-p and top-k of the ``plan`` and of the
+    score (``abc``); without it ACE's own. Returns the native ABC, the plan and the model's identity."""
     import gc
 
     try:
@@ -632,8 +651,9 @@ def ace_compose(
                 lyrics=lyrics,
                 duration=duration,
                 seed=seed,
-                plan_mode={"plan_mode": "generate"},
+                plan_mode={"plan_mode": "generate", **_ace_sampling("plan", sampling)},
                 loop_depth=loop_depth,
+                **_ace_sampling("abc", sampling),
             )
         except Exception as error:
             if is_out_of_memory(error):

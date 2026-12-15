@@ -1224,6 +1224,15 @@
        "min": 1,
        "max": 6
       }
+     ],
+     "creativity": [
+      "INT",
+      {
+       "tooltip": "The brief's creativity, for ACE Music v1 Flash's plan and score: 100 is its own sampling (the default), lower is steadier, higher freer. YuE2's plan has its own (Plan creativity).",
+       "default": 100,
+       "min": 0,
+       "max": 200
+      }
      ]
     }
    },
@@ -1237,7 +1246,8 @@
     "optional": [
      "yue2_score",
      "seconds",
-     "abc_loop"
+     "abc_loop",
+     "creativity"
     ]
    },
    "output": [
@@ -2643,7 +2653,7 @@
      "creativity": [
       "INT",
       {
-       "tooltip": "0 steady ... 50 the reference (as before the slider) ... 100 experimental (the default) ... 200 adventurous: how much the writer and YuE2 dare. More surprises also means more misses - try a few seeds.",
+       "tooltip": "0 steady ... 50 the reference (as before the slider) ... 100 experimental (the default) ... 200 adventurous: how much the writer and the music model dare. More surprises also means more misses - try a few seeds.",
        "default": 100,
        "min": 0,
        "max": 200,
@@ -2807,21 +2817,24 @@
      "stage": [
       "COMBO",
       {
-       "tooltip": "writer: the first draft's temperature; arrangement: a creative mode's plan; plan: YuE2's score (ABC); take: YuE2's performance (music tokens).",
+       "tooltip": "writer: the first draft; arrangement: a creative mode's plan; plan and take: YuE2's score (ABC) and performance; ace_plan, ace_score and ace_take: ACE Music v1 Flash's plan (tempo, key), score and performance.",
        "default": "take",
        "multiselect": false,
        "options": [
         "writer",
         "arrangement",
         "plan",
-        "take"
+        "take",
+        "ace_plan",
+        "ace_score",
+        "ace_take"
        ]
       }
      ],
      "creativity": [
       "INT",
       {
-       "tooltip": "0 steady ... 50 the reference (the native defaults) ... 100 experimental (the default) ... 200 adventurous. A connected brief's creativity takes its place.",
+       "tooltip": "0 steady ... 50 the reference (the native defaults; ACE Music v1 Flash's are at 100) ... 100 experimental (the default) ... 200 adventurous. A connected brief's creativity takes its place.",
        "default": 100,
        "min": 0,
        "max": 200,
@@ -3119,7 +3132,7 @@
      "original": [
       "AUDIO",
       {
-       "tooltip": "Also export this audio (for example the unmastered take) as '<name> (original).flac'."
+       "tooltip": "Also export this audio (for example the unmastered take) as '<name> (original).flac' - when FLAC is on, unless *unmastered take* says otherwise."
       }
      ],
      "cover": [
@@ -3342,6 +3355,20 @@
        "tooltip": "Also write '<name>.html': the song on one page to open in any browser - the lyrics with their sections and the prompts to copy, every setting, how it was made, the sound, the score and links to the files.",
        "default": true
       }
+     ],
+     "unmastered_take": [
+      "COMBO",
+      {
+       "display_name": "unmastered take",
+       "tooltip": "Saves the unmastered take (the original input) as '<name> (original).flac', to master it again without a new render: with the FLAC (only when FLAC is on - off means no FLAC at all), always, or off.",
+       "default": "with the FLAC",
+       "multiselect": false,
+       "options": [
+        "with the FLAC",
+        "always",
+        "off"
+       ]
+      }
      ]
     },
     "hidden": {
@@ -3375,7 +3402,8 @@
      "project_in_flac",
      "lyrics_srt",
      "lyrics_timing",
-     "song_page"
+     "song_page",
+     "unmastered_take"
     ],
     "hidden": [
      "prompt",
@@ -5869,7 +5897,7 @@
      "creativity": [
       "INT",
       {
-       "tooltip": "0 steady ... 50 the reference (as before the slider) ... 100 experimental (the default) ... 200 adventurous: how much the writer and YuE2 dare. More surprises also means more misses - try a few seeds.",
+       "tooltip": "0 steady ... 50 the reference (as before the slider) ... 100 experimental (the default) ... 200 adventurous: how much the writer and the music model dare. More surprises also means more misses - try a few seeds.",
        "default": 100,
        "min": 0,
        "max": 200,

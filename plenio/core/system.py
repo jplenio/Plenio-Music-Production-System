@@ -253,7 +253,7 @@ def _recommendations(devices: tuple[Device, ...], rows: tuple[Rule, ...] = ()) -
     gpu = largest_gpu(devices)
     if gpu is None:
         return [
-            "No GPU detected: YuE2 and MiniMax Music 3 are not practical on the CPU. "
+            "No GPU detected: the music models are not practical on the CPU. "
             "0 · System Check and 4 · Enhance & Master run on the CPU."
         ]
     vram = (gpu.total_bytes or 0) / GIB
@@ -483,7 +483,7 @@ def check_system(
             Finding(
                 "gpu.none",
                 Status.WARNING,
-                "No graphics card was found: YuE2 and MiniMax Music 3 are not practical on the CPU.",
+                "No graphics card was found: the music models are not practical on the CPU.",
             )
         )
     messages.append(f"System RAM: {_gib(facts.ram_total_bytes)}.")

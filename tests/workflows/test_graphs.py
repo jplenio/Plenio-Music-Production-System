@@ -822,9 +822,10 @@ def test_export_takes_the_brief_and_writes_tags_with_variables(name: str) -> Non
         "",
         "{lyrics}",
     ]
-    assert values[-3] is True  # lyrics subtitles (SRT): on
-    assert values[-2] == "vocal stem"  # the lyrics heard on the vocal stem: the song is the quicker choice.1
-    assert values[-1] is True  # the song's page (HTML), GitHub issue 2026-10-28
+    assert values[-4] is True  # lyrics subtitles (SRT): on
+    assert values[-3] == "vocal stem"  # the lyrics heard on the vocal stem: the song is the quicker choice.1
+    assert values[-2] is True  # the song's page (HTML), GitHub issue 2026-10-28
+    assert values[-1] == "with the FLAC"  # no FLAC of the song, none of the unmastered take (GitHub issue 42)
     note = next(n for n in nodes.values() if n.get("title") == "Tags & variables")
     for word in ("{genre}", "{mood}", "{lyrics}", "{take_seed}", "(notes).srt"):
         assert word in note["widgets_values"][0], word

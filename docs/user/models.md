@@ -44,6 +44,8 @@ The list below is the model catalogue Plenio's templates are built from (`resour
 | `ace_music_v1_flash_int8_convrot.safetensors` | `checkpoints` | 6.9 GB | ACE Music v1 Flash Community License ([ACE Music](https://acemusic.ai)) | needed: plan, score and music in one file |
 | Gemma 4 12B, a GGUF ([the writer](#the-writer-gemma-4-12b)) | `LLM` | 9.8 or 6.7 GB | Apache-2.0 | needed: one already on your computer, else fetched by Plenio for your graphics card |
 | `sheetsage2_bf16.safetensors` | `audio_encoders` | 1.4 GB | CC BY-NC 4.0 | Cover only (score transcription) |
+| Qwen3-ASR 1.7B and Qwen3-ForcedAligner 0.6B (Plenio assets, below) | `plenio/asr/qwen3-asr-1.7b-hf`, `plenio/asr/qwen3-forcedaligner-0.6b-hf` | 4.1 + 1.8 GB | Apache-2.0 | fetched by Plenio when *original lyrics*, *Check sung lyrics* or the subtitles first need them |
+| FLUX.2 Klein files (below) | | 16.1 GB | Apache-2.0 | Cover Art (on; the *Cover Art* card switches it off) |
 
 The ACE templates are optional: without the checkpoint, every other template works as before. A ComfyUI
 without the ACE Music nodes (0.48.2 and older) shows these templates as not supported by this ComfyUI.
@@ -52,7 +54,7 @@ In Plenio Player (the whole studio) and in Plenio VST3, choose *ACE Music v1 Fla
 form for a new song; the choice shows only where ComfyUI serves the ACE templates. Songs made with it credit
 [ACE Music](https://acemusic.ai) ([licensing](licensing.md#ace-music-v1-flash)).
 
-### Audio HQ 2 (UniverSR), in the Master block of templates 1-5
+### Audio HQ 2 (UniverSR), in the Master block of templates 1-8
 
 | File | Folder | Size | Licence |
 |---|---|---|---|
@@ -60,7 +62,7 @@ form for a new song; the choice shows only where ComfyUI serves the ACE template
 
 **Needed for HQ mastering** (the switch at the top of every template: off by default in the song templates, **on** in 4 · Enhance & Master since 2026-10-24): with it on, [HQ 2 · Regenerate Highs](concepts/audio-hq.md) runs in the Master block (in 4 · Enhance & Master as a plain node); switched off, the model is not loaded and the file is not needed. ComfyUI offers the download when a template opens. The one file serves every template, and the *Refine (48 kHz)* node of the library uses it too (its *resample only* engine needs no model at all).
 
-### Stems (BS-RoFormer), the optional block of templates 1-5
+### Stems (BS-RoFormer), the optional block of templates 1-8
 
 | File | Folder | Size | Licence |
 |---|---|---|---|
@@ -70,7 +72,7 @@ form for a new song; the choice shows only where ComfyUI serves the ACE template
 
 The block is **experimental** until its listening check (L2) is accepted: the separation itself is measured (MUSDB18-HQ SDR 9.66 reported by the authors), but how the stems are used here is not.
 
-### Cover Art (templates 1, 2, 3 and 5: on, the *Cover Art* card switches it off)
+### Cover Art (every song template: on, the *Cover Art* card switches it off)
 
 | File | Folder | Size | Licence |
 |---|---|---|---|
@@ -78,7 +80,7 @@ The block is **experimental** until its listening check (L2) is accepted: the se
 | `qwen_3_4b.safetensors` | `text_encoders` | 8.0 GB | Apache-2.0 |
 | `flux2-vae.safetensors` | `vae` | 336 MB | Apache-2.0 |
 
-The block stays bypassed until you turn it on, so a template runs without these files.
+With the *Cover Art* card off, a template runs without these files.
 
 ### 0 · System Check and 4 · Enhance & Master (the other files)
 

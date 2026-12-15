@@ -495,6 +495,27 @@ def test_the_creativity_and_the_sampling_it_gave() -> None:
     )
 
 
+def test_the_sampling_ace_musics_creativity_gave() -> None:
+    """ACE Music v1 Flash as the music model: its nodes' fields; as the ABC composer: what the record says of it."""
+    creativity = {"class_type": "PlenioCreativity", "inputs": {"stage": "ace_take", "creativity": ["2", 19]}}
+    take = {f"music_{name}": ["9:1", i] for i, name in enumerate(("temperature", "top_p", "top_k"))}
+    prompt = {
+        "9:1": creativity,
+        "9:2": {"class_type": "TextEncodeAceMusicFlash", "inputs": {"abc_temperature": 0.7, **take}},
+        "8:1": {
+            "class_type": "AceMusicFlashGenerateABC",
+            "inputs": {"abc_temperature": 0.7, "abc_top_p": 0.9, "abc_top_k": 30},
+        },
+    }
+    assert sampling_facts(prompt, 200) == {
+        "ace_take": {"temperature": 1.1, "top_p": 0.97, "top_k": 150},
+        "ace_score": {"temperature": 0.7, "top_p": 0.9, "top_k": 30, "fixed": True},  # 2.5.0's block
+    }
+    composed = {"sampling": {"abc": {"temperature": 0.9, "top_p": 0.95, "top_k": 50}, "plan": {}}}
+    assert sampling_facts({}, 200, composed) == {"ace_score": composed["sampling"]["abc"]}
+    assert sampling_facts({}, 200, {"composer": "YuE2"}) == {}  # no sampling in the record: no row
+
+
 def add_song_with_stems(songs: Path) -> None:
     folder = songs / "plenio"
     files = [

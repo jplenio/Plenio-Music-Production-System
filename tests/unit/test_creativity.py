@@ -1,10 +1,13 @@
 """Creativity (owner's requests 2026-10-19 and 2026-10-31): one slider, 0 steady ... 50 the reference ... 100
 experimental (the default since 1.5.0) ... 200 adventurous. Up to 100 everything is as in 1.4; at 50 as before the
-slider; the ends stay moderate."""
+slider; the ends stay moderate. ACE Music v1 Flash's own sampling is at 100."""
 
 from __future__ import annotations
 
+import json
 from dataclasses import replace
+from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -17,6 +20,7 @@ from plenio.core.errors import PlenioUserError
 from plenio.core.hashing import sha256_json
 from plenio.core.writing import compose
 
+ROOT = Path(__file__).resolve().parents[2]
 REFERENCE = {
     "writer": c.Sampling(0.8, 0.95, 64),
     "arrangement": c.Sampling(0.7, 0.95, 64),
@@ -32,7 +36,11 @@ AT_100 = {
 }
 
 
-@pytest.mark.parametrize("stage", c.STAGES)
+NATIVE_STAGES = tuple(REFERENCE)
+"""The stages whose reference is at 50; ACE Music v1 Flash's is at 100."""
+
+
+@pytest.mark.parametrize("stage", NATIVE_STAGES)
 def test_50_gives_exactly_the_values_of_before_and_the_default_those_of_1_4s_100(stage: str) -> None:
     assert c.sampling(50, stage) == REFERENCE[stage]
     assert c.sampling(c.CREATIVITY_DEFAULT, stage) == c.sampling(100, stage) == AT_100[stage]
@@ -45,7 +53,7 @@ def test_up_to_100_the_values_are_1_4s() -> None:
     assert c.sampling(25, "writer") == c.Sampling(0.7, 0.95, 64)
 
 
-@pytest.mark.parametrize("stage", c.STAGES)
+@pytest.mark.parametrize("stage", NATIVE_STAGES)
 def test_the_values_rise_with_the_slider_and_stay_within_their_ends(stage: str) -> None:
     values = [c.sampling(v, stage) for v in range(0, 201, 5)]
     for low, high in zip(values, values[1:], strict=False):
@@ -59,6 +67,49 @@ def test_the_values_rise_with_the_slider_and_stay_within_their_ends(stage: str) 
     # moderate ends: at most what is reported as risky, and no greedy decoding at 0
     assert values[-1].temperature <= {"writer": 1.1, "arrangement": 1.0, "plan": 1.0, "take": 1.15}[stage]
     assert values[0].temperature >= 0.5 and values[-1].top_p <= 0.98
+
+
+ACE_FIELDS = {
+    "ace_score": ("AceMusicFlashGenerateABC", "abc_"),
+    "ace_plan": ("AceMusicFlashGenerateABC", "plan_"),
+    "ace_take": ("TextEncodeAceMusicFlash", "music_"),
+}
+
+
+def ace_field(stage: str, name: str) -> dict[str, Any]:
+    """The options of one sampling field of ComfyUI's ACE Music nodes (the snapshot of a ComfyUI that has them)."""
+    node, prefix = ACE_FIELDS[stage]
+    nodes = json.loads((ROOT / "tools/data/node_types_optional.json").read_text(encoding="utf-8"))["nodes"]
+    fields = dict(nodes[node]["input"]["optional"])
+    modes = fields["plan_mode"][1]["options"]
+    fields.update(next(mode for mode in modes if mode["key"] == "generate")["inputs"]["optional"])
+    options: dict[str, Any] = fields[prefix + name][1]
+    return options
+
+
+@pytest.mark.parametrize("stage", c.ACE_STAGES)
+def test_100_gives_exactly_ace_musics_own_sampling(stage: str) -> None:
+    """The default of the slider is what ACE does natively: its authors' evaluated settings."""
+    chosen = c.sampling(c.CREATIVITY_DEFAULT, stage)
+    for name in ("temperature", "top_p", "top_k"):
+        assert getattr(chosen, name) == ace_field(stage, name)["default"], name
+    assert c.reference(stage) == 100 and c.reference("take") == c.reference("writer") == 50
+
+
+@pytest.mark.parametrize("stage", c.ACE_STAGES)
+def test_aces_values_go_down_below_100_and_up_above_it_within_what_its_nodes_take(stage: str) -> None:
+    values = [c.sampling(v, stage) for v in range(0, 201, 5)]
+    for low, high in zip(values, values[1:], strict=False):
+        assert low.temperature <= high.temperature and low.top_p <= high.top_p and low.top_k <= high.top_k
+    own = c.sampling(100, stage)
+    for lower, higher in ((c.sampling(80, stage), own), (own, c.sampling(120, stage))):
+        assert lower.temperature < higher.temperature
+        assert lower.top_p < higher.top_p and lower.top_k < higher.top_k
+    for name in ("temperature", "top_p", "top_k"):
+        options = ace_field(stage, name)
+        assert all(options["min"] <= getattr(value, name) <= options["max"] for value in values)
+    # no greedy decoding at 0, and at 200 at most what YuE2's stages take at 100 (the plan is text: 1.1)
+    assert values[0].temperature >= 0.5 and values[-1].temperature <= 1.1 and values[-1].top_p <= 0.97
 
 
 def test_the_levels_and_the_slider_values() -> None:

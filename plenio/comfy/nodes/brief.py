@@ -77,16 +77,18 @@ GENRE_CLOSENESS_TOOLTIP = (
 )
 CREATIVITY_TOOLTIP = (
     "0 steady ... 50 the reference (as before the slider) ... 100 experimental (the default) ... 200 adventurous: "
-    "how much the writer and YuE2 dare. More surprises also means more misses - try a few seeds."
+    "how much the writer and the music model dare. More surprises also means more misses - try a few seeds."
 )
 CREATIVITY_EFFECTS = {
-    STEADY: "simple, steady writing; YuE2 plans and performs more predictably",
-    RESTRAINED: "conventional writing; YuE2 a little more predictable",
-    BALANCED: "the writing of the reference; YuE2 close to its native sampling",
-    VARIED: "writing with more contrast and character; YuE2 plans and performs a little more freely",
-    EXPERIMENTAL: "bold writing; YuE2 plans and performs more freely - expect more misses, try a few seeds",
-    ADVENTUROUS: "adventurous writing - blends, an unusual signature sound, surprising turns; YuE2 at its freest "
-    "moderate sampling - expect more misses, try a few seeds",
+    STEADY: "simple, steady writing; YuE2 and ACE Music plan and perform more predictably",
+    RESTRAINED: "conventional writing; YuE2 and ACE Music a little more predictable",
+    BALANCED: "the writing of the reference; YuE2 close to its native sampling, ACE Music steadier than its own",
+    VARIED: "writing with more contrast and character; YuE2 plans and performs a little more freely, ACE Music a "
+    "little steadier than its own sampling",
+    EXPERIMENTAL: "bold writing; YuE2 plans and performs more freely, ACE Music close to its own sampling (at 100) - "
+    "expect more misses, try a few seeds",
+    ADVENTUROUS: "adventurous writing - blends, an unusual signature sound, surprising turns; YuE2 and ACE Music at "
+    "their freest moderate sampling - expect more misses, try a few seeds",
 }
 VOCALS_TOOLTIP = (
     "sung: a song with lyrics. sparse vocals: mostly instrumental, the voice sings only a few short phrases (a hook, "
@@ -130,7 +132,7 @@ SONG_FIELD_OUTPUTS: tuple[tuple[str, str, str], ...] = (
     ("arrangement", "STRING", "The creative mode."),
     ("genre_closeness", "INT", "The genre closeness (0-100)."),
     ("lines_under_singing", "BOOLEAN", "Whether instrument lines also sound under the singing."),
-    ("creativity", "INT", "The creativity (0-200, 100 the default): for the YuE2 blocks' sampling."),
+    ("creativity", "INT", "The creativity (0-200, 100 the default): for the music blocks' sampling."),
 )
 """The brief's fields as outputs (owner's request 2026-10-15): name, type, tooltip."""
 FIELD_ATTRIBUTES = {"genre_closeness": "closeness", "song_flow_closeness": "closeness"}

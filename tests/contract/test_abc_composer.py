@@ -20,19 +20,22 @@ def ace_calls(comfy_path: Path, monkeypatch: pytest.MonkeyPatch) -> list[tuple[A
     calls: list[tuple[Any, ...]] = []
 
     def compose(
-        caption: str, lyrics: str, duration: float, seed: int, loop_depth: int = 2
+        caption: str, lyrics: str, duration: float, seed: int, loop_depth: int = 2, sampling: Any = None
     ) -> tuple[str, str, dict[str, Any]]:
         calls.append((caption, lyrics, duration, seed))
         loops.append(loop_depth)
+        samplings.append(sampling)
         return ACE_SCORE, "bpm: 128\nduration: 60\n", {"checkpoint": host.ACE_CHECKPOINT}
 
     loops.clear()
+    samplings.clear()
     monkeypatch.setattr(host, "ace_compose", compose)
     monkeypatch.setattr(host, "ace_unavailable", lambda: "")
     return calls
 
 
 loops: list[int] = []
+samplings: list[Any] = []
 
 
 def composer() -> Any:
@@ -100,6 +103,38 @@ def test_ace_is_the_default_and_its_loop_comes_from_the_brief(ace_calls: list[tu
     composer().execute(composer=ACE, style="pop", lyrics="la", seed=3)
     composer().execute(composer=ACE, style="pop", lyrics="la", seed=3, abc_loop=99)
     assert loops == [4, 3, 6]
+
+
+def test_the_briefs_creativity_reaches_aces_plan_and_score_and_the_record(
+    ace_calls: list[tuple[Any, ...]],
+) -> None:
+    """100 - also for a block saved without it - is ACE's own sampling; below it steadier, above it freer."""
+    from plenio.core.creativity import Sampling
+
+    composer().execute(composer=ACE, style="pop", lyrics="la", seed=3)
+    composer().execute(composer=ACE, style="pop", lyrics="la", seed=3, creativity=0)
+    out = composer().execute(composer=ACE, style="pop", lyrics="la", seed=3, creativity=200)
+    own, steady, free = samplings
+    assert own == {"plan": Sampling(1.0, 0.9, 30), "abc": Sampling(0.7, 0.9, 30)}
+    for stage in ("plan", "abc"):
+        assert steady[stage].temperature < own[stage].temperature < free[stage].temperature
+        assert steady[stage].top_k < own[stage].top_k < free[stage].top_k
+    assert out.result[1].data["sampling"]["abc"] == {"temperature": 0.9, "top_p": 0.95, "top_k": 50}
+    assert "creativity 200" in out.ui["plenio_summary"][0]["markdown"]
+
+
+def test_the_sampling_goes_into_the_native_nodes_fields(comfy_path: Path) -> None:
+    from plenio.comfy import host
+    from plenio.core.creativity import Sampling
+
+    given = {"plan": Sampling(0.8, 0.85, 20), "abc": Sampling(0.55, 0.86, 21)}
+    assert host._ace_sampling("abc", given) == {
+        "abc_temperature": 0.55,
+        "abc_top_p": 0.86,
+        "abc_top_k": 21,
+    }
+    assert host._ace_sampling("plan", given)["plan_temperature"] == 0.8
+    assert host._ace_sampling("abc", None) == {}  # ACE's own
 
 
 def test_where_ace_is_not_set_up_yue2_writes_the_score_and_says_why(

@@ -2,7 +2,7 @@
  "id": "89b5b876-605e-5ae3-b83d-7f6aee64c7d6",
  "revision": 0,
  "last_node_id": 34,
- "last_link_id": 97,
+ "last_link_id": 98,
  "nodes": [
   {
    "id": 1,
@@ -25,7 +25,7 @@
     "Node name for S&R": "MarkdownNote"
    },
    "widgets_values": [
-    "# 7 · ACE Flash · Cover\n\n**Source -> Transcribe Score -> Arrange -> Song Sheet · Score -> lyrics (ASR, writer or section tags) -> Song Sheet · Text -> ACE Score (plan from the score) -> ACE Flash Render -> Master -> Export**\n\n1. Load the **source** recording (upload in *Load Audio*; up to 5:00 - trim longer songs with the optional *Excerpt* node).\n2. In **Cover Brief** choose the **mode**, the target style and what happens to the vocals (*original lyrics*, *instrumental* or *new lyrics*); *harmony* keeps or replaces the original chords.\n3. Press **Run**: SheetSage2 transcribes the source (once; later runs reuse it). With *new cover every run* the run goes on to the export.\n4. With *one cover, stop to review* the run **stops at Song Sheet · Score** (check the score, *Approve*), then at **Song Sheet · Text** (check the lyrics and the caption, *Approve*).\n5. Run again to render: **ACE Music v1 Flash** performs the approved score. Its **plan** (tempo, metre, key, caption, duration) is written from the approved score's header, the approved caption and the score's length - nothing ACE reads is planned anew.\n\n**Original lyrics** are what *Transcribe Lyrics* hears in the source (Qwen3-ASR), placed into the score's sections and checked by **Fix Misheard Words**; your text always wins.\n\n**Creative modes (experimental):** *arrangement* in the brief. They can give unexpected results and are meant for experimenting - try a mode, listen, keep what you like. *off* (default, the dependable choice): no arrangement - the transcribed score stays as it is. A creative mode - from *standard*, *sterile* and *unplugged* over *call and response*, *signature motif*, *hypnotic* and *breakdown* to *jazz colours* and *fantasy* (the line under the brief says what the chosen one does), *key change* for one lift of the final chorus, or your own file in `user/plenio/arrangement` - adds its hints to the writing and lets the writer model plan every section of the score in **Arrange**: chords, what the instrument line plays, energy. *song flow closeness* sets how close it stays to the original: 100 exactly the original (no plan), 80 chords and key stay, 50 recognisable, 20 a free version, 0 only a hint - the form always remains, below 80 the melody follows the new chords. *lyrics closeness* (new lyrics) sets how close the new words stay to the source's: 0 without them (as before) up to 100, their meaning line by line. The writer answers with a small plan, never notes: Plenio writes every note itself and checks the result, so the score stays valid - a plan it cannot use leaves the score as it was, and Song Sheet · Score says so. A **harmony guard** keeps every chord in the key and the genre and on the melody, and the instrument line plays where the voice rests (*lines under the singing* in the brief lets it sound under the voice, calmly). **Arrangement seed:** another arrangement of the same song. Changing the mode or a slider writes the text again (the brief changed); a Local LLM answers from its cache when the request is the same.\n\n**Writer model:** one list in the *Writer model* node - at the start, under the two cards - for every writing step (Write Song and Arrange): *Gemma 4 12B (auto)* by default - the Gemma 4 12B GGUF on this computer, else the one for its graphics card, downloaded once into `models/LLM` -, ComfyUI's text models (the lighter Gemma 4 E4B) and every local LLM - GGUF files in `models/LLM`, LM Studio, Ollama ... Only the chosen one is loaded. Local LLM answers are kept: the same request with the same seed is answered from Plenio's cache, without asking the model again.\n\n**Where the run stands:** a badge above each Plenio node shows its result - ✓ done, ⚠ warning, ✖ error; every Song Sheet that will stop carries ⏸ *review stop* before the run, ⏸ *waiting for your approval* (and an amber frame) when the run stopped there, ✓ *approved* once you approved it. A new run clears the badges, so they show how far this run got.\n\n**Creativity** (the brief's slider) shapes the writer here; ACE renders with its native sampling.\n\n**Lyrics fidelity** (the brief's last field): a music model does not always sing its lyrics - it leaves a line out, repeats one, sings other words. *standard* renders one take. *high - best of 2 takes* renders a second take (the next seed) when the first sang less than 96 % of the words as written, and **Best Take** keeps the one that sings more of the lyrics, as the lyrics ASR hears it; *highest - best of 3 takes* adds a third take when neither reached 96 %. A take of 96 % is close enough: the run goes on with it at once. Higher fidelity makes the generation take **longer** - up to about twice (high) or three times (highest). Best Take's summary and the release record say what each take sang and which one was kept.\n\n**Seeds:** each seed node has one switch - **🔒 same seed**: the next run keeps that part (the same draft, the same take), so you can change other things; **🎲 new seed**: every run draws a new number - something new each time. The number shown is always the one the last run used: liked a take? Switch its seed to 🔒. Blue nodes keep, amber nodes renew. The seeds follow the brief's **mode**: *new song (cover) every run* starts with every seed on 🎲, *one song (cover), stop to review* with the song's seeds on 🔒 and the take seed on 🎲 - switching the mode switches them (a toast says so).\n\n**Finish:** *Plenio · Master* mixes the stems when you switch *stems* on, refines the take (*Audio HQ*, below) and brings it to -14 LUFS / -1 dBTP with a gentle tone match (open the block to change a stage, the EQ or the loudness target). Export writes the mastered FLAC 24-bit, the unmastered take as `(original).flac` and a release record to `output/plenio` - in the YuE2 templates also the **sheet music** with the lyrics as `<name>.pdf` (*sheet music* in Export: A4, Letter or off; *sheet music size*: standard about 3 bars a line, smaller, compact or large; this page draws it right after the export), and the lyrics as **subtitles** - `<name> (lines).srt` and `<name> (notes).srt`, timed by listening. The **tags** take the brief's fields as variables (`{genre}`, `{mood}` ...); the *Tags & variables* note beside Export lists them all.\n\n**Cover art (on):** *Cover Art* (the COVER ART group above the render) paints a cover from the sheet's artwork prompt with FLUX.2 Klein 4B (about 16 GB of model files, Apache-2.0); Export embeds it in the FLAC and MP3 files and saves it as `.jpg`. The **Cover Art** card in *HQ Mastering & Cover Art* at the top switches it off - its three nodes are then bypassed and no image model loads.\n\n**Stems (in the Master block, off):** switch *stems* on the *Plenio · Master* node on: *Separate Stems* splits the take into vocals, drums, bass and other, and the *Stem Mixer* - inside the block, open it with the icon at the top right of the node - balances them (gain, mute/solo, compression, reverb/delay sends, muted time ranges) and mixes the residual *rest* along, so a neutral mix returns the render unchanged. Off, the separation does not run. It needs the BS-RoFormer checkpoint (527 MB). The user guide *Stems* covers it.\n\n**HQ Mastering & Cover Art** (the two cards at the top - click one to switch it): **HQ Mastering** (**off** by default) runs the mastering at its highest quality - it can clearly reduce AI shimmer and artifacts, but the song takes **about twice as long** (UniverSR, 229 MB in `models/audio_sr`, needed only then); **Cover Art** (**on**) paints the song's cover.\n\n**Audio HQ (in the Master block, before the EQ):** *HQ 1 · Stereo Cleanup* calms the unsteady stereo shimmer in the render's highs (always); *HQ 2 · Regenerate Highs*, with HQ mastering on, lets the UniverSR model generate new highs above 8.2 kHz - in every preset - and blends them in at the original's level, about 1.5 s per second of music on an RTX 5060 Ti (its *model steps* 3: about 1.1 s); *HQ 3 · De-Reverb* (bypassed) dries the short metallic room but also dulls the highs. Their presets are on **auto**: the brief's genre picks *standard*, *gentle* (classical, jazz, folk), *strong* (rock, metal, punk) or *wide* (electronic, dance, ambient). Open the block (the icon at the top right of the node) to choose another preset or to bypass a stage (**Ctrl+B**). The user guide *Audio HQ* covers it.\n\n**Models:** every file, its folder and the files for a smaller or larger graphics card are in the note *Models · what goes where* on the left. ACE Music v1 Flash needs a ComfyUI newer than 0.48.2. SheetSage2 is **CC BY-NC 4.0 (non-commercial)**; ACE Music v1 Flash: **ACE Music v1 Flash Community License**; [ACE Music](https://acemusic.ai).\n"
+    "# 7 · ACE Flash · Cover\n\n**Source -> Transcribe Score -> Arrange -> Song Sheet · Score -> lyrics (ASR, writer or section tags) -> Song Sheet · Text -> ACE Score (plan from the score) -> ACE Flash Render -> Master -> Export**\n\n1. Load the **source** recording (upload in *Load Audio*; up to 5:00 - trim longer songs with the optional *Excerpt* node).\n2. In **Cover Brief** choose the **mode**, the target style and what happens to the vocals (*original lyrics*, *instrumental* or *new lyrics*); *harmony* keeps or replaces the original chords.\n3. Press **Run**: SheetSage2 transcribes the source (once; later runs reuse it). With *new cover every run* the run goes on to the export.\n4. With *one cover, stop to review* the run **stops at Song Sheet · Score** (check the score, *Approve*), then at **Song Sheet · Text** (check the lyrics and the caption, *Approve*).\n5. Run again to render: **ACE Music v1 Flash** performs the approved score. Its **plan** (tempo, metre, key, caption, duration) is written from the approved score's header, the approved caption and the score's length - nothing ACE reads is planned anew.\n\n**Original lyrics** are what *Transcribe Lyrics* hears in the source (Qwen3-ASR), placed into the score's sections and checked by **Fix Misheard Words**; your text always wins.\n\n**Creative modes (experimental):** *arrangement* in the brief. They can give unexpected results and are meant for experimenting - try a mode, listen, keep what you like. *off* (default, the dependable choice): no arrangement - the transcribed score stays as it is. A creative mode - from *standard*, *sterile* and *unplugged* over *call and response*, *signature motif*, *hypnotic* and *breakdown* to *jazz colours* and *fantasy* (the line under the brief says what the chosen one does), *key change* for one lift of the final chorus, or your own file in `user/plenio/arrangement` - adds its hints to the writing and lets the writer model plan every section of the score in **Arrange**: chords, what the instrument line plays, energy. *song flow closeness* sets how close it stays to the original: 100 exactly the original (no plan), 80 chords and key stay, 50 recognisable, 20 a free version, 0 only a hint - the form always remains, below 80 the melody follows the new chords. *lyrics closeness* (new lyrics) sets how close the new words stay to the source's: 0 without them (as before) up to 100, their meaning line by line. The writer answers with a small plan, never notes: Plenio writes every note itself and checks the result, so the score stays valid - a plan it cannot use leaves the score as it was, and Song Sheet · Score says so. A **harmony guard** keeps every chord in the key and the genre and on the melody, and the instrument line plays where the voice rests (*lines under the singing* in the brief lets it sound under the voice, calmly). **Arrangement seed:** another arrangement of the same song. Changing the mode or a slider writes the text again (the brief changed); a Local LLM answers from its cache when the request is the same.\n\n**Writer model:** one list in the *Writer model* node - at the start, under the two cards - for every writing step (Write Song and Arrange): *Gemma 4 12B (auto)* by default - the Gemma 4 12B GGUF on this computer, else the one for its graphics card, downloaded once into `models/LLM` -, ComfyUI's text models (the lighter Gemma 4 E4B) and every local LLM - GGUF files in `models/LLM`, LM Studio, Ollama ... Only the chosen one is loaded. Local LLM answers are kept: the same request with the same seed is answered from Plenio's cache, without asking the model again.\n\n**Where the run stands:** a badge above each Plenio node shows its result - ✓ done, ⚠ warning, ✖ error; every Song Sheet that will stop carries ⏸ *review stop* before the run, ⏸ *waiting for your approval* (and an amber frame) when the run stopped there, ✓ *approved* once you approved it. A new run clears the badges, so they show how far this run got.\n\n**Creativity** (the brief's slider): **100 (the default) is ACE Music v1 Flash's own sampling**; lower is steadier and repeats more, higher (to 200) freer and with more misses - in the score, its plan and the take. It also shapes the writer's rules and the temperature of its draft. Try a few seeds away from 100.\n\n**Lyrics fidelity** (the brief's last field): a music model does not always sing its lyrics - it leaves a line out, repeats one, sings other words. *standard* renders one take. *high - best of 2 takes* renders a second take (the next seed) when the first sang less than 96 % of the words as written, and **Best Take** keeps the one that sings more of the lyrics, as the lyrics ASR hears it; *highest - best of 3 takes* adds a third take when neither reached 96 %. A take of 96 % is close enough: the run goes on with it at once. Higher fidelity makes the generation take **longer** - up to about twice (high) or three times (highest). Best Take's summary and the release record say what each take sang and which one was kept.\n\n**Seeds:** each seed node has one switch - **🔒 same seed**: the next run keeps that part (the same draft, the same take), so you can change other things; **🎲 new seed**: every run draws a new number - something new each time. The number shown is always the one the last run used: liked a take? Switch its seed to 🔒. Blue nodes keep, amber nodes renew. The seeds follow the brief's **mode**: *new song (cover) every run* starts with every seed on 🎲, *one song (cover), stop to review* with the song's seeds on 🔒 and the take seed on 🎲 - switching the mode switches them (a toast says so).\n\n**Finish:** *Plenio · Master* mixes the stems when you switch *stems* on, refines the take (*Audio HQ*, below) and brings it to -14 LUFS / -1 dBTP with a gentle tone match (open the block to change a stage, the EQ or the loudness target). Export writes the mastered FLAC 24-bit, the unmastered take as `(original).flac` (*unmastered take*: with the FLAC, always or off) and a release record to `output/plenio` - in the YuE2 templates also the **sheet music** with the lyrics as `<name>.pdf` (*sheet music* in Export: A4, Letter or off; *sheet music size*: standard about 3 bars a line, smaller, compact or large; this page draws it right after the export), and the lyrics as **subtitles** - `<name> (lines).srt` and `<name> (notes).srt`, timed by listening. The **tags** take the brief's fields as variables (`{genre}`, `{mood}` ...); the *Tags & variables* note beside Export lists them all.\n\n**Cover art (on):** *Cover Art* (the COVER ART group above the render) paints a cover from the sheet's artwork prompt with FLUX.2 Klein 4B (about 16 GB of model files, Apache-2.0); Export embeds it in the FLAC and MP3 files and saves it as `.jpg`. The **Cover Art** card in *HQ Mastering & Cover Art* at the top switches it off - its three nodes are then bypassed and no image model loads.\n\n**Stems (in the Master block, off):** switch *stems* on the *Plenio · Master* node on: *Separate Stems* splits the take into vocals, drums, bass and other, and the *Stem Mixer* - inside the block, open it with the icon at the top right of the node - balances them (gain, mute/solo, compression, reverb/delay sends, muted time ranges) and mixes the residual *rest* along, so a neutral mix returns the render unchanged. Off, the separation does not run. It needs the BS-RoFormer checkpoint (527 MB). The user guide *Stems* covers it.\n\n**HQ Mastering & Cover Art** (the two cards at the top - click one to switch it): **HQ Mastering** (**off** by default) runs the mastering at its highest quality - it can clearly reduce AI shimmer and artifacts, but the song takes **about twice as long** (UniverSR, 229 MB in `models/audio_sr`, needed only then); **Cover Art** (**on**) paints the song's cover.\n\n**Audio HQ (in the Master block, before the EQ):** *HQ 1 · Stereo Cleanup* calms the unsteady stereo shimmer in the render's highs (always); *HQ 2 · Regenerate Highs*, with HQ mastering on, lets the UniverSR model generate new highs above 8.2 kHz - in every preset - and blends them in at the original's level, about 1.5 s per second of music on an RTX 5060 Ti (its *model steps* 3: about 1.1 s); *HQ 3 · De-Reverb* (bypassed) dries the short metallic room but also dulls the highs. Their presets are on **auto**: the brief's genre picks *standard*, *gentle* (classical, jazz, folk), *strong* (rock, metal, punk) or *wide* (electronic, dance, ambient). Open the block (the icon at the top right of the node) to choose another preset or to bypass a stage (**Ctrl+B**). The user guide *Audio HQ* covers it.\n\n**Models:** every file, its folder and the files for a smaller or larger graphics card are in the note *Models · what goes where* on the left. ACE Music v1 Flash needs a ComfyUI newer than 0.48.2. SheetSage2 is **CC BY-NC 4.0 (non-commercial)**; ACE Music v1 Flash: **ACE Music v1 Flash Community License**; [ACE Music](https://acemusic.ai).\n"
    ]
   },
   {
@@ -121,8 +121,8 @@
       5,
       17,
       20,
-      92,
-      93
+      93,
+      94
      ]
     }
    ],
@@ -333,9 +333,9 @@
       24,
       32,
       47,
-      65,
-      68,
-      69
+      66,
+      69,
+      70
      ]
     },
     {
@@ -445,7 +445,9 @@
      "localized_name": "creativity",
      "name": "creativity",
      "type": "INT",
-     "links": null
+     "links": [
+      61
+     ]
     },
     {
      "localized_name": "original_notes",
@@ -600,7 +602,7 @@
      "name": "report",
      "type": "PLENIO_REPORT",
      "links": [
-      81
+      82
      ]
     },
     {
@@ -779,7 +781,7 @@
      "name": "sung_pitch",
      "shape": 7,
      "type": "PLENIO_PITCH",
-     "link": 94
+     "link": 95
     },
     {
      "localized_name": "brief",
@@ -885,7 +887,7 @@
      "name": "report",
      "type": "PLENIO_REPORT",
      "links": [
-      79
+      80
      ]
     },
     {
@@ -1101,7 +1103,7 @@
      "name": "vocals",
      "shape": 7,
      "type": "AUDIO",
-     "link": 96
+     "link": 97
     },
     {
      "localized_name": "score",
@@ -1525,7 +1527,7 @@
      "name": "report",
      "type": "PLENIO_REPORT",
      "links": [
-      83
+      84
      ]
     }
    ],
@@ -1739,14 +1741,14 @@
      "name": "reference_audio",
      "shape": 7,
      "type": "AUDIO",
-     "link": 92
+     "link": 93
     },
     {
      "localized_name": "sung_pitch",
      "name": "sung_pitch",
      "shape": 7,
      "type": "PLENIO_PITCH",
-     "link": 95
+     "link": 96
     },
     {
      "localized_name": "brief",
@@ -1802,7 +1804,7 @@
      "name": "title",
      "type": "STRING",
      "links": [
-      75
+      76
      ]
     },
     {
@@ -1820,8 +1822,8 @@
      "type": "STRING",
      "links": [
       58,
-      64,
-      67
+      65,
+      68
      ]
     },
     {
@@ -1835,7 +1837,7 @@
      "name": "artwork_prompt",
      "type": "STRING",
      "links": [
-      76
+      77
      ]
     },
     {
@@ -1855,7 +1857,7 @@
      "name": "report",
      "type": "PLENIO_REPORT",
      "links": [
-      80
+      81
      ]
     },
     {
@@ -2109,6 +2111,15 @@
       "name": "caption_from"
      },
      "link": null
+    },
+    {
+     "localized_name": "creativity",
+     "name": "creativity",
+     "type": "INT",
+     "widget": {
+      "name": "creativity"
+     },
+     "link": 61
     }
    ],
    "outputs": [
@@ -2117,7 +2128,7 @@
      "name": "AUDIO",
      "type": "AUDIO",
      "links": [
-      61
+      62
      ]
     },
     {
@@ -2131,7 +2142,7 @@
      "name": "second",
      "type": "AUDIO",
      "links": [
-      62
+      63
      ]
     },
     {
@@ -2139,7 +2150,7 @@
      "name": "third",
      "type": "AUDIO",
      "links": [
-      63
+      64
      ]
     }
    ],
@@ -2148,7 +2159,8 @@
    "widgets_values": [
     0,
     false,
-    "the plan's caption"
+    "the plan's caption",
+    100
    ]
   },
   {
@@ -2170,7 +2182,7 @@
      "localized_name": "audio",
      "name": "audio",
      "type": "AUDIO",
-     "link": 66
+     "link": 67
     },
     {
      "localized_name": "vocals",
@@ -2205,7 +2217,7 @@
      "name": "expected_lyrics",
      "shape": 7,
      "type": "STRING",
-     "link": 67
+     "link": 68
     },
     {
      "localized_name": "engine",
@@ -2259,7 +2271,7 @@
      "name": "report",
      "type": "PLENIO_REPORT",
      "links": [
-      82
+      83
      ]
     }
    ],
@@ -2292,34 +2304,34 @@
      "localized_name": "take",
      "name": "take",
      "type": "AUDIO",
-     "link": 61
+     "link": 62
     },
     {
      "localized_name": "lyrics",
      "name": "lyrics",
      "type": "STRING",
-     "link": 64
+     "link": 65
     },
     {
      "localized_name": "brief",
      "name": "brief",
      "shape": 7,
      "type": "PLENIO_BRIEF",
-     "link": 65
+     "link": 66
     },
     {
      "localized_name": "second",
      "name": "second",
      "shape": 7,
      "type": "AUDIO",
-     "link": 62
+     "link": 63
     },
     {
      "localized_name": "third",
      "name": "third",
      "shape": 7,
      "type": "AUDIO",
-     "link": 63
+     "link": 64
     }
    ],
    "outputs": [
@@ -2328,9 +2340,9 @@
      "name": "audio",
      "type": "AUDIO",
      "links": [
-      66,
-      71,
-      74
+      67,
+      72,
+      75
      ]
     },
     {
@@ -2338,7 +2350,7 @@
      "name": "report",
      "type": "PLENIO_REPORT",
      "links": [
-      84
+      85
      ]
     }
    ],
@@ -2367,7 +2379,7 @@
      "localized_name": "audio",
      "name": "audio",
      "type": "AUDIO",
-     "link": 71
+     "link": 72
     },
     {
      "localized_name": "reference",
@@ -2379,7 +2391,7 @@
      "localized_name": "brief",
      "name": "brief",
      "type": "PLENIO_BRIEF",
-     "link": 69
+     "link": 70
     },
     {
      "localized_name": "hq_mastering",
@@ -2389,7 +2401,7 @@
      "widget": {
       "name": "hq_mastering"
      },
-     "link": 97
+     "link": 98
     },
     {
      "localized_name": "stems",
@@ -2418,8 +2430,8 @@
      "name": "audio",
      "type": "AUDIO",
      "links": [
-      72,
-      73
+      73,
+      74
      ]
     },
     {
@@ -2427,7 +2439,7 @@
      "name": "eq_report",
      "type": "PLENIO_REPORT",
      "links": [
-      90
+      91
      ]
     },
     {
@@ -2435,7 +2447,7 @@
      "name": "loudness_report",
      "type": "PLENIO_REPORT",
      "links": [
-      91
+      92
      ]
     },
     {
@@ -2443,7 +2455,7 @@
      "name": "hq1_report",
      "type": "PLENIO_REPORT",
      "links": [
-      87
+      88
      ]
     },
     {
@@ -2451,7 +2463,7 @@
      "name": "hq2_report",
      "type": "PLENIO_REPORT",
      "links": [
-      88
+      89
      ]
     },
     {
@@ -2459,7 +2471,7 @@
      "name": "hq3_report",
      "type": "PLENIO_REPORT",
      "links": [
-      89
+      90
      ]
     },
     {
@@ -2467,7 +2479,7 @@
      "name": "stems_report",
      "type": "PLENIO_REPORT",
      "links": [
-      85
+      86
      ]
     },
     {
@@ -2475,7 +2487,7 @@
      "name": "separation_report",
      "type": "PLENIO_REPORT",
      "links": [
-      86
+      87
      ]
     }
    ],
@@ -2506,7 +2518,7 @@
      "localized_name": "audio",
      "name": "audio",
      "type": "AUDIO",
-     "link": 72
+     "link": 73
     }
    ],
    "outputs": [
@@ -2532,7 +2544,7 @@
    ],
    "size": [
     440,
-    1048
+    1072
    ],
    "flags": {},
    "order": 25,
@@ -2542,35 +2554,35 @@
      "localized_name": "audio",
      "name": "audio",
      "type": "AUDIO",
-     "link": 73
+     "link": 74
     },
     {
      "localized_name": "title",
      "name": "title",
      "shape": 7,
      "type": "STRING",
-     "link": 75
+     "link": 76
     },
     {
      "localized_name": "original",
      "name": "original",
      "shape": 7,
      "type": "AUDIO",
-     "link": 74
+     "link": 75
     },
     {
      "localized_name": "cover",
      "name": "cover",
      "shape": 7,
      "type": "IMAGE",
-     "link": 77
+     "link": 78
     },
     {
      "localized_name": "brief",
      "name": "brief",
      "shape": 7,
      "type": "PLENIO_BRIEF",
-     "link": 68
+     "link": 69
     },
     {
      "localized_name": "reports.report_0",
@@ -2578,7 +2590,7 @@
      "label": "report_0",
      "shape": 7,
      "type": "PLENIO_REPORT",
-     "link": 79
+     "link": 80
     },
     {
      "localized_name": "reports.report_1",
@@ -2586,7 +2598,7 @@
      "label": "report_1",
      "shape": 7,
      "type": "PLENIO_REPORT",
-     "link": 80
+     "link": 81
     },
     {
      "localized_name": "reports.report_2",
@@ -2594,7 +2606,7 @@
      "label": "report_2",
      "shape": 7,
      "type": "PLENIO_REPORT",
-     "link": 81
+     "link": 82
     },
     {
      "localized_name": "reports.report_3",
@@ -2602,7 +2614,7 @@
      "label": "report_3",
      "shape": 7,
      "type": "PLENIO_REPORT",
-     "link": 82
+     "link": 83
     },
     {
      "localized_name": "reports.report_4",
@@ -2610,7 +2622,7 @@
      "label": "report_4",
      "shape": 7,
      "type": "PLENIO_REPORT",
-     "link": 83
+     "link": 84
     },
     {
      "localized_name": "reports.report_5",
@@ -2618,7 +2630,7 @@
      "label": "report_5",
      "shape": 7,
      "type": "PLENIO_REPORT",
-     "link": 84
+     "link": 85
     },
     {
      "localized_name": "reports.report_6",
@@ -2626,7 +2638,7 @@
      "label": "report_6",
      "shape": 7,
      "type": "PLENIO_REPORT",
-     "link": 85
+     "link": 86
     },
     {
      "localized_name": "reports.report_7",
@@ -2634,7 +2646,7 @@
      "label": "report_7",
      "shape": 7,
      "type": "PLENIO_REPORT",
-     "link": 86
+     "link": 87
     },
     {
      "localized_name": "reports.report_8",
@@ -2642,7 +2654,7 @@
      "label": "report_8",
      "shape": 7,
      "type": "PLENIO_REPORT",
-     "link": 87
+     "link": 88
     },
     {
      "localized_name": "reports.report_9",
@@ -2650,7 +2662,7 @@
      "label": "report_9",
      "shape": 7,
      "type": "PLENIO_REPORT",
-     "link": 88
+     "link": 89
     },
     {
      "localized_name": "reports.report_10",
@@ -2658,7 +2670,7 @@
      "label": "report_10",
      "shape": 7,
      "type": "PLENIO_REPORT",
-     "link": 89
+     "link": 90
     },
     {
      "localized_name": "reports.report_11",
@@ -2666,7 +2678,7 @@
      "label": "report_11",
      "shape": 7,
      "type": "PLENIO_REPORT",
-     "link": 90
+     "link": 91
     },
     {
      "localized_name": "reports.report_12",
@@ -2674,7 +2686,7 @@
      "label": "report_12",
      "shape": 7,
      "type": "PLENIO_REPORT",
-     "link": 91
+     "link": 92
     },
     {
      "localized_name": "reports.report_13",
@@ -2881,6 +2893,15 @@
       "name": "song_page"
      },
      "link": null
+    },
+    {
+     "localized_name": "unmastered_take",
+     "name": "unmastered_take",
+     "type": "COMBO",
+     "widget": {
+      "name": "unmastered_take"
+     },
+     "link": null
     }
    ],
    "outputs": [
@@ -2922,7 +2943,8 @@
     true,
     true,
     "vocal stem",
-    true
+    true,
+    "with the FLAC"
    ]
   },
   {
@@ -2972,7 +2994,7 @@
      "widget": {
       "name": "text"
      },
-     "link": 76
+     "link": 77
     },
     {
      "localized_name": "noise_seed",
@@ -2982,7 +3004,7 @@
      "widget": {
       "name": "noise_seed"
      },
-     "link": 70
+     "link": 71
     },
     {
      "localized_name": "size",
@@ -3001,8 +3023,8 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      77,
-      78
+      78,
+      79
      ]
     }
    ],
@@ -3035,7 +3057,7 @@
      "localized_name": "images",
      "name": "images",
      "type": "IMAGE",
-     "link": 78
+     "link": 79
     }
    ],
    "outputs": [
@@ -3094,7 +3116,7 @@
      "name": "seed",
      "type": "INT",
      "links": [
-      70
+      71
      ]
     }
    ],
@@ -3130,7 +3152,7 @@
      "localized_name": "audio",
      "name": "audio",
      "type": "AUDIO",
-     "link": 93
+     "link": 94
     },
     {
      "localized_name": "separation",
@@ -3148,8 +3170,8 @@
      "name": "sung_pitch",
      "type": "PLENIO_PITCH",
      "links": [
-      94,
-      95
+      95,
+      96
      ]
     },
     {
@@ -3157,7 +3179,7 @@
      "name": "vocals",
      "type": "AUDIO",
      "links": [
-      96
+      97
      ]
     }
    ],
@@ -3207,7 +3229,7 @@
      "name": "hq_mastering",
      "type": "BOOLEAN",
      "links": [
-      97
+      98
      ]
     }
    ],
@@ -3761,6 +3783,14 @@
   ],
   [
    61,
+   4,
+   17,
+   21,
+   12,
+   "INT"
+  ],
+  [
+   62,
    21,
    0,
    23,
@@ -3768,7 +3798,7 @@
    "AUDIO"
   ],
   [
-   62,
+   63,
    21,
    2,
    23,
@@ -3776,7 +3806,7 @@
    "AUDIO"
   ],
   [
-   63,
+   64,
    21,
    3,
    23,
@@ -3784,7 +3814,7 @@
    "AUDIO"
   ],
   [
-   64,
+   65,
    18,
    2,
    23,
@@ -3792,7 +3822,7 @@
    "STRING"
   ],
   [
-   65,
+   66,
    4,
    0,
    23,
@@ -3800,7 +3830,7 @@
    "PLENIO_BRIEF"
   ],
   [
-   66,
+   67,
    23,
    0,
    22,
@@ -3808,7 +3838,7 @@
    "AUDIO"
   ],
   [
-   67,
+   68,
    18,
    2,
    22,
@@ -3816,7 +3846,7 @@
    "STRING"
   ],
   [
-   68,
+   69,
    4,
    0,
    26,
@@ -3824,7 +3854,7 @@
    "PLENIO_BRIEF"
   ],
   [
-   69,
+   70,
    4,
    0,
    24,
@@ -3832,7 +3862,7 @@
    "PLENIO_BRIEF"
   ],
   [
-   70,
+   71,
    30,
    0,
    28,
@@ -3840,18 +3870,10 @@
    "INT"
   ],
   [
-   71,
+   72,
    23,
    0,
    24,
-   0,
-   "AUDIO"
-  ],
-  [
-   72,
-   24,
-   0,
-   25,
    0,
    "AUDIO"
   ],
@@ -3859,12 +3881,20 @@
    73,
    24,
    0,
-   26,
+   25,
    0,
    "AUDIO"
   ],
   [
    74,
+   24,
+   0,
+   26,
+   0,
+   "AUDIO"
+  ],
+  [
+   75,
    23,
    0,
    26,
@@ -3872,7 +3902,7 @@
    "AUDIO"
   ],
   [
-   75,
+   76,
    18,
    0,
    26,
@@ -3880,7 +3910,7 @@
    "STRING"
   ],
   [
-   76,
+   77,
    18,
    4,
    28,
@@ -3888,7 +3918,7 @@
    "STRING"
   ],
   [
-   77,
+   78,
    28,
    0,
    26,
@@ -3896,7 +3926,7 @@
    "IMAGE"
   ],
   [
-   78,
+   79,
    28,
    0,
    29,
@@ -3904,7 +3934,7 @@
    "IMAGE"
   ],
   [
-   79,
+   80,
    8,
    7,
    26,
@@ -3912,7 +3942,7 @@
    "PLENIO_REPORT"
   ],
   [
-   80,
+   81,
    18,
    7,
    26,
@@ -3920,7 +3950,7 @@
    "PLENIO_REPORT"
   ],
   [
-   81,
+   82,
    6,
    2,
    26,
@@ -3928,7 +3958,7 @@
    "PLENIO_REPORT"
   ],
   [
-   82,
+   83,
    22,
    3,
    26,
@@ -3936,7 +3966,7 @@
    "PLENIO_REPORT"
   ],
   [
-   83,
+   84,
    15,
    1,
    26,
@@ -3944,7 +3974,7 @@
    "PLENIO_REPORT"
   ],
   [
-   84,
+   85,
    23,
    1,
    26,
@@ -3952,7 +3982,7 @@
    "PLENIO_REPORT"
   ],
   [
-   85,
+   86,
    24,
    6,
    26,
@@ -3960,7 +3990,7 @@
    "PLENIO_REPORT"
   ],
   [
-   86,
+   87,
    24,
    7,
    26,
@@ -3968,7 +3998,7 @@
    "PLENIO_REPORT"
   ],
   [
-   87,
+   88,
    24,
    3,
    26,
@@ -3976,7 +4006,7 @@
    "PLENIO_REPORT"
   ],
   [
-   88,
+   89,
    24,
    4,
    26,
@@ -3984,7 +4014,7 @@
    "PLENIO_REPORT"
   ],
   [
-   89,
+   90,
    24,
    5,
    26,
@@ -3992,7 +4022,7 @@
    "PLENIO_REPORT"
   ],
   [
-   90,
+   91,
    24,
    1,
    26,
@@ -4000,7 +4030,7 @@
    "PLENIO_REPORT"
   ],
   [
-   91,
+   92,
    24,
    2,
    26,
@@ -4008,7 +4038,7 @@
    "PLENIO_REPORT"
   ],
   [
-   92,
+   93,
    3,
    0,
    18,
@@ -4016,7 +4046,7 @@
    "AUDIO"
   ],
   [
-   93,
+   94,
    3,
    0,
    31,
@@ -4024,7 +4054,7 @@
    "AUDIO"
   ],
   [
-   94,
+   95,
    31,
    0,
    8,
@@ -4032,7 +4062,7 @@
    "PLENIO_PITCH"
   ],
   [
-   95,
+   96,
    31,
    0,
    18,
@@ -4040,7 +4070,7 @@
    "PLENIO_PITCH"
   ],
   [
-   96,
+   97,
    31,
    1,
    11,
@@ -4048,7 +4078,7 @@
    "AUDIO"
   ],
   [
-   97,
+   98,
    32,
    0,
    24,
@@ -10614,8 +10644,8 @@
     "version": 1,
     "state": {
      "lastGroupId": 0,
-     "lastNodeId": 1718,
-     "lastLinkId": 62,
+     "lastNodeId": 1719,
+     "lastLinkId": 72,
      "lastRerouteId": 0
     },
     "revision": 0,
@@ -10627,7 +10657,7 @@
       -260,
       0,
       160,
-      280
+      300
      ]
     },
     "outputNode": {
@@ -10645,9 +10675,9 @@
       "name": "model",
       "type": "MODEL",
       "linkIds": [
-       38,
-       39,
-       40
+       47,
+       48,
+       49
       ],
       "pos": [
        0,
@@ -10659,9 +10689,9 @@
       "name": "clip",
       "type": "CLIP",
       "linkIds": [
-       41,
-       42,
-       43
+       50,
+       51,
+       52
       ],
       "pos": [
        0,
@@ -10673,9 +10703,9 @@
       "name": "vae",
       "type": "VAE",
       "linkIds": [
-       44,
-       45,
-       46
+       53,
+       54,
+       55
       ],
       "pos": [
        0,
@@ -10687,7 +10717,7 @@
       "name": "engine",
       "type": "PLENIO_ENGINE",
       "linkIds": [
-       47
+       56
       ],
       "pos": [
        0,
@@ -10699,7 +10729,7 @@
       "name": "score",
       "type": "STRING",
       "linkIds": [
-       48
+       57
       ],
       "pos": [
        0,
@@ -10711,7 +10741,7 @@
       "name": "plan",
       "type": "STRING",
       "linkIds": [
-       49
+       58
       ],
       "pos": [
        0,
@@ -10723,7 +10753,7 @@
       "name": "caption",
       "type": "STRING",
       "linkIds": [
-       50
+       59
       ],
       "pos": [
        0,
@@ -10735,7 +10765,7 @@
       "name": "lyrics",
       "type": "STRING",
       "linkIds": [
-       51
+       60
       ],
       "pos": [
        0,
@@ -10747,7 +10777,7 @@
       "name": "max_seconds",
       "type": "FLOAT",
       "linkIds": [
-       52
+       61
       ],
       "pos": [
        0,
@@ -10760,10 +10790,10 @@
       "name": "seed",
       "type": "INT",
       "linkIds": [
-       53,
-       54,
-       55,
-       56
+       62,
+       63,
+       64,
+       65
       ],
       "pos": [
        0,
@@ -10776,7 +10806,7 @@
       "name": "plan_follows_score",
       "type": "BOOLEAN",
       "linkIds": [
-       57
+       66
       ],
       "pos": [
        0,
@@ -10789,13 +10819,25 @@
       "name": "caption_from",
       "type": "COMBO",
       "linkIds": [
-       58
+       67
       ],
       "pos": [
        0,
        220
       ],
       "label": "caption from"
+     },
+     {
+      "id": "03ffacae-582e-5d68-9e7e-c04e6e76e89b",
+      "name": "creativity",
+      "type": "INT",
+      "linkIds": [
+       68
+      ],
+      "pos": [
+       0,
+       240
+      ]
      }
     ],
     "outputs": [
@@ -10804,7 +10846,7 @@
       "name": "AUDIO",
       "type": "AUDIO",
       "linkIds": [
-       59
+       69
       ],
       "pos": [
        0,
@@ -10816,7 +10858,7 @@
       "name": "seconds",
       "type": "FLOAT",
       "linkIds": [
-       60
+       70
       ],
       "pos": [
        0,
@@ -10828,7 +10870,7 @@
       "name": "second",
       "type": "AUDIO",
       "linkIds": [
-       61
+       71
       ],
       "pos": [
        0,
@@ -10840,7 +10882,7 @@
       "name": "third",
       "type": "AUDIO",
       "linkIds": [
-       62
+       72
       ],
       "pos": [
        0,
@@ -10869,38 +10911,38 @@
         "localized_name": "score",
         "name": "score",
         "type": "STRING",
-        "link": 48
+        "link": 57
        },
        {
         "localized_name": "plan",
         "name": "plan",
         "type": "STRING",
-        "link": 49
+        "link": 58
        },
        {
         "localized_name": "caption",
         "name": "caption",
         "type": "STRING",
-        "link": 50
+        "link": 59
        },
        {
         "localized_name": "lyrics",
         "name": "lyrics",
         "type": "STRING",
-        "link": 51
+        "link": 60
        },
        {
         "localized_name": "max_seconds",
         "name": "max_seconds",
         "type": "FLOAT",
-        "link": 52
+        "link": 61
        },
        {
         "localized_name": "engine",
         "name": "engine",
         "shape": 7,
         "type": "PLENIO_ENGINE",
-        "link": 47
+        "link": 56
        },
        {
         "localized_name": "plan_follows_score",
@@ -10909,7 +10951,7 @@
         "widget": {
          "name": "plan_follows_score"
         },
-        "link": 57
+        "link": 66
        },
        {
         "localized_name": "caption_from",
@@ -10918,7 +10960,7 @@
         "widget": {
          "name": "caption_from"
         },
-        "link": 58
+        "link": 67
        }
       ],
       "outputs": [
@@ -10927,9 +10969,9 @@
         "name": "abc",
         "type": "STRING",
         "links": [
-         23,
-         28,
-         33
+         26,
+         34,
+         42
         ]
        },
        {
@@ -10937,9 +10979,9 @@
         "name": "plan",
         "type": "STRING",
         "links": [
-         24,
-         29,
-         34
+         27,
+         35,
+         43
         ]
        },
        {
@@ -10947,9 +10989,9 @@
         "name": "caption",
         "type": "STRING",
         "links": [
-         25,
-         30,
-         35
+         28,
+         36,
+         44
         ]
        },
        {
@@ -10957,9 +10999,9 @@
         "name": "lyrics",
         "type": "STRING",
         "links": [
-         26,
-         31,
-         36
+         29,
+         37,
+         45
         ]
        },
        {
@@ -10967,9 +11009,9 @@
         "name": "duration",
         "type": "FLOAT",
         "links": [
-         27,
-         32,
-         37
+         30,
+         38,
+         46
         ]
        }
       ],
@@ -11000,7 +11042,7 @@
         "localized_name": "clip",
         "name": "clip",
         "type": "CLIP",
-        "link": 41
+        "link": 50
        },
        {
         "localized_name": "caption",
@@ -11009,7 +11051,7 @@
         "widget": {
          "name": "caption"
         },
-        "link": 25
+        "link": 28
        },
        {
         "localized_name": "lyrics",
@@ -11018,7 +11060,7 @@
         "widget": {
          "name": "lyrics"
         },
-        "link": 26
+        "link": 29
        },
        {
         "localized_name": "duration",
@@ -11027,7 +11069,7 @@
         "widget": {
          "name": "duration"
         },
-        "link": 27
+        "link": 30
        },
        {
         "localized_name": "seed",
@@ -11036,7 +11078,7 @@
         "widget": {
          "name": "seed"
         },
-        "link": 53
+        "link": 62
        },
        {
         "localized_name": "use_abc",
@@ -11063,7 +11105,7 @@
         "widget": {
          "name": "plan_mode.plan"
         },
-        "link": 24
+        "link": 27
        },
        {
         "localized_name": "abc",
@@ -11072,7 +11114,7 @@
         "widget": {
          "name": "abc"
         },
-        "link": 23
+        "link": 26
        },
        {
         "localized_name": "music_temperature",
@@ -11081,7 +11123,7 @@
         "widget": {
          "name": "music_temperature"
         },
-        "link": null
+        "link": 23
        },
        {
         "localized_name": "music_top_k",
@@ -11090,7 +11132,7 @@
         "widget": {
          "name": "music_top_k"
         },
-        "link": null
+        "link": 25
        },
        {
         "localized_name": "music_top_p",
@@ -11099,7 +11141,7 @@
         "widget": {
          "name": "music_top_p"
         },
-        "link": null
+        "link": 24
        },
        {
         "localized_name": "music_repetition_penalty",
@@ -11190,7 +11232,7 @@
         "type": "FLOAT",
         "links": [
          1,
-         60
+         70
         ]
        }
       ],
@@ -11328,7 +11370,7 @@
         "localized_name": "model",
         "name": "model",
         "type": "MODEL",
-        "link": 38
+        "link": 47
        },
        {
         "localized_name": "positive",
@@ -11355,7 +11397,7 @@
         "widget": {
          "name": "seed"
         },
-        "link": 54
+        "link": 63
        },
        {
         "localized_name": "steps",
@@ -11451,7 +11493,7 @@
         "localized_name": "vae",
         "name": "vae",
         "type": "VAE",
-        "link": 44
+        "link": 53
        }
       ],
       "outputs": [
@@ -11460,7 +11502,7 @@
         "name": "AUDIO",
         "type": "AUDIO",
         "links": [
-         59
+         69
         ]
        }
       ],
@@ -11488,7 +11530,7 @@
         "localized_name": "clip",
         "name": "clip",
         "type": "CLIP",
-        "link": 42
+        "link": 51
        },
        {
         "localized_name": "caption",
@@ -11497,7 +11539,7 @@
         "widget": {
          "name": "caption"
         },
-        "link": 30
+        "link": 36
        },
        {
         "localized_name": "lyrics",
@@ -11506,7 +11548,7 @@
         "widget": {
          "name": "lyrics"
         },
-        "link": 31
+        "link": 37
        },
        {
         "localized_name": "duration",
@@ -11515,7 +11557,7 @@
         "widget": {
          "name": "duration"
         },
-        "link": 32
+        "link": 38
        },
        {
         "localized_name": "seed",
@@ -11551,7 +11593,7 @@
         "widget": {
          "name": "plan_mode.plan"
         },
-        "link": 29
+        "link": 35
        },
        {
         "localized_name": "abc",
@@ -11560,7 +11602,7 @@
         "widget": {
          "name": "abc"
         },
-        "link": 28
+        "link": 34
        },
        {
         "localized_name": "music_temperature",
@@ -11569,7 +11611,7 @@
         "widget": {
          "name": "music_temperature"
         },
-        "link": null
+        "link": 31
        },
        {
         "localized_name": "music_top_k",
@@ -11578,7 +11620,7 @@
         "widget": {
          "name": "music_top_k"
         },
-        "link": null
+        "link": 33
        },
        {
         "localized_name": "music_top_p",
@@ -11587,7 +11629,7 @@
         "widget": {
          "name": "music_top_p"
         },
-        "link": null
+        "link": 32
        },
        {
         "localized_name": "music_repetition_penalty",
@@ -11816,7 +11858,7 @@
         "localized_name": "model",
         "name": "model",
         "type": "MODEL",
-        "link": 39
+        "link": 48
        },
        {
         "localized_name": "positive",
@@ -11939,7 +11981,7 @@
         "localized_name": "vae",
         "name": "vae",
         "type": "VAE",
-        "link": 45
+        "link": 54
        }
       ],
       "outputs": [
@@ -11948,7 +11990,7 @@
         "name": "AUDIO",
         "type": "AUDIO",
         "links": [
-         61
+         71
         ]
        }
       ],
@@ -11976,7 +12018,7 @@
         "localized_name": "clip",
         "name": "clip",
         "type": "CLIP",
-        "link": 43
+        "link": 52
        },
        {
         "localized_name": "caption",
@@ -11985,7 +12027,7 @@
         "widget": {
          "name": "caption"
         },
-        "link": 35
+        "link": 44
        },
        {
         "localized_name": "lyrics",
@@ -11994,7 +12036,7 @@
         "widget": {
          "name": "lyrics"
         },
-        "link": 36
+        "link": 45
        },
        {
         "localized_name": "duration",
@@ -12003,7 +12045,7 @@
         "widget": {
          "name": "duration"
         },
-        "link": 37
+        "link": 46
        },
        {
         "localized_name": "seed",
@@ -12039,7 +12081,7 @@
         "widget": {
          "name": "plan_mode.plan"
         },
-        "link": 34
+        "link": 43
        },
        {
         "localized_name": "abc",
@@ -12048,7 +12090,7 @@
         "widget": {
          "name": "abc"
         },
-        "link": 33
+        "link": 42
        },
        {
         "localized_name": "music_temperature",
@@ -12057,7 +12099,7 @@
         "widget": {
          "name": "music_temperature"
         },
-        "link": null
+        "link": 39
        },
        {
         "localized_name": "music_top_k",
@@ -12066,7 +12108,7 @@
         "widget": {
          "name": "music_top_k"
         },
-        "link": null
+        "link": 41
        },
        {
         "localized_name": "music_top_p",
@@ -12075,7 +12117,7 @@
         "widget": {
          "name": "music_top_p"
         },
-        "link": null
+        "link": 40
        },
        {
         "localized_name": "music_repetition_penalty",
@@ -12304,7 +12346,7 @@
         "localized_name": "model",
         "name": "model",
         "type": "MODEL",
-        "link": 40
+        "link": 49
        },
        {
         "localized_name": "positive",
@@ -12427,7 +12469,7 @@
         "localized_name": "vae",
         "name": "vae",
         "type": "VAE",
-        "link": 46
+        "link": 55
        }
       ],
       "outputs": [
@@ -12436,7 +12478,7 @@
         "name": "AUDIO",
         "type": "AUDIO",
         "links": [
-         62
+         72
         ]
        }
       ],
@@ -12449,8 +12491,8 @@
       "id": 1717,
       "type": "ComfyMathExpression",
       "pos": [
-       0,
-       660
+       0.0,
+       700
       ],
       "size": [
        300,
@@ -12466,7 +12508,7 @@
         "label": "a",
         "shape": 7,
         "type": "FLOAT,INT,BOOLEAN",
-        "link": 55
+        "link": 64
        },
        {
         "localized_name": "values.b",
@@ -12538,7 +12580,7 @@
         "label": "a",
         "shape": 7,
         "type": "FLOAT,INT,BOOLEAN",
-        "link": 56
+        "link": 65
        },
        {
         "localized_name": "values.b",
@@ -12587,6 +12629,88 @@
       },
       "widgets_values": [
        "a + 2"
+      ]
+     },
+     {
+      "id": 1719,
+      "type": "PlenioCreativity",
+      "pos": [
+       0,
+       400
+      ],
+      "size": [
+       320,
+       230
+      ],
+      "flags": {},
+      "order": 18,
+      "mode": 0,
+      "inputs": [
+       {
+        "localized_name": "brief",
+        "name": "brief",
+        "shape": 7,
+        "type": "PLENIO_BRIEF",
+        "link": null
+       },
+       {
+        "localized_name": "stage",
+        "name": "stage",
+        "type": "COMBO",
+        "widget": {
+         "name": "stage"
+        },
+        "link": null
+       },
+       {
+        "localized_name": "creativity",
+        "name": "creativity",
+        "type": "INT",
+        "widget": {
+         "name": "creativity"
+        },
+        "link": 68
+       }
+      ],
+      "outputs": [
+       {
+        "localized_name": "temperature",
+        "name": "temperature",
+        "type": "FLOAT",
+        "links": [
+         23,
+         31,
+         39
+        ]
+       },
+       {
+        "localized_name": "top_p",
+        "name": "top_p",
+        "type": "FLOAT",
+        "links": [
+         24,
+         32,
+         40
+        ]
+       },
+       {
+        "localized_name": "top_k",
+        "name": "top_k",
+        "type": "INT",
+        "links": [
+         25,
+         33,
+         41
+        ]
+       }
+      ],
+      "title": "Take creativity",
+      "properties": {
+       "Node name for S&R": "PlenioCreativity"
+      },
+      "widgets_values": [
+       "ace_take",
+       100
       ]
      }
     ],
@@ -12770,110 +12894,182 @@
      },
      {
       "id": 23,
-      "origin_id": 1701,
+      "origin_id": 1719,
       "origin_slot": 0,
       "target_id": 1702,
-      "target_slot": 8,
-      "type": "STRING"
+      "target_slot": 9,
+      "type": "FLOAT"
      },
      {
       "id": 24,
-      "origin_id": 1701,
+      "origin_id": 1719,
       "origin_slot": 1,
       "target_id": 1702,
-      "target_slot": 7,
-      "type": "STRING"
+      "target_slot": 11,
+      "type": "FLOAT"
      },
      {
       "id": 25,
-      "origin_id": 1701,
+      "origin_id": 1719,
       "origin_slot": 2,
       "target_id": 1702,
-      "target_slot": 1,
-      "type": "STRING"
+      "target_slot": 10,
+      "type": "INT"
      },
      {
       "id": 26,
       "origin_id": 1701,
-      "origin_slot": 3,
+      "origin_slot": 0,
       "target_id": 1702,
-      "target_slot": 2,
+      "target_slot": 8,
       "type": "STRING"
      },
      {
       "id": 27,
       "origin_id": 1701,
+      "origin_slot": 1,
+      "target_id": 1702,
+      "target_slot": 7,
+      "type": "STRING"
+     },
+     {
+      "id": 28,
+      "origin_id": 1701,
+      "origin_slot": 2,
+      "target_id": 1702,
+      "target_slot": 1,
+      "type": "STRING"
+     },
+     {
+      "id": 29,
+      "origin_id": 1701,
+      "origin_slot": 3,
+      "target_id": 1702,
+      "target_slot": 2,
+      "type": "STRING"
+     },
+     {
+      "id": 30,
+      "origin_id": 1701,
       "origin_slot": 4,
       "target_id": 1702,
       "target_slot": 3,
       "type": "FLOAT"
      },
      {
-      "id": 28,
-      "origin_id": 1701,
+      "id": 31,
+      "origin_id": 1719,
       "origin_slot": 0,
       "target_id": 1707,
-      "target_slot": 8,
-      "type": "STRING"
-     },
-     {
-      "id": 29,
-      "origin_id": 1701,
-      "origin_slot": 1,
-      "target_id": 1707,
-      "target_slot": 7,
-      "type": "STRING"
-     },
-     {
-      "id": 30,
-      "origin_id": 1701,
-      "origin_slot": 2,
-      "target_id": 1707,
-      "target_slot": 1,
-      "type": "STRING"
-     },
-     {
-      "id": 31,
-      "origin_id": 1701,
-      "origin_slot": 3,
-      "target_id": 1707,
-      "target_slot": 2,
-      "type": "STRING"
+      "target_slot": 9,
+      "type": "FLOAT"
      },
      {
       "id": 32,
-      "origin_id": 1701,
-      "origin_slot": 4,
+      "origin_id": 1719,
+      "origin_slot": 1,
       "target_id": 1707,
-      "target_slot": 3,
+      "target_slot": 11,
       "type": "FLOAT"
      },
      {
       "id": 33,
-      "origin_id": 1701,
-      "origin_slot": 0,
-      "target_id": 1712,
-      "target_slot": 8,
-      "type": "STRING"
+      "origin_id": 1719,
+      "origin_slot": 2,
+      "target_id": 1707,
+      "target_slot": 10,
+      "type": "INT"
      },
      {
       "id": 34,
       "origin_id": 1701,
-      "origin_slot": 1,
-      "target_id": 1712,
-      "target_slot": 7,
+      "origin_slot": 0,
+      "target_id": 1707,
+      "target_slot": 8,
       "type": "STRING"
      },
      {
       "id": 35,
       "origin_id": 1701,
+      "origin_slot": 1,
+      "target_id": 1707,
+      "target_slot": 7,
+      "type": "STRING"
+     },
+     {
+      "id": 36,
+      "origin_id": 1701,
+      "origin_slot": 2,
+      "target_id": 1707,
+      "target_slot": 1,
+      "type": "STRING"
+     },
+     {
+      "id": 37,
+      "origin_id": 1701,
+      "origin_slot": 3,
+      "target_id": 1707,
+      "target_slot": 2,
+      "type": "STRING"
+     },
+     {
+      "id": 38,
+      "origin_id": 1701,
+      "origin_slot": 4,
+      "target_id": 1707,
+      "target_slot": 3,
+      "type": "FLOAT"
+     },
+     {
+      "id": 39,
+      "origin_id": 1719,
+      "origin_slot": 0,
+      "target_id": 1712,
+      "target_slot": 9,
+      "type": "FLOAT"
+     },
+     {
+      "id": 40,
+      "origin_id": 1719,
+      "origin_slot": 1,
+      "target_id": 1712,
+      "target_slot": 11,
+      "type": "FLOAT"
+     },
+     {
+      "id": 41,
+      "origin_id": 1719,
+      "origin_slot": 2,
+      "target_id": 1712,
+      "target_slot": 10,
+      "type": "INT"
+     },
+     {
+      "id": 42,
+      "origin_id": 1701,
+      "origin_slot": 0,
+      "target_id": 1712,
+      "target_slot": 8,
+      "type": "STRING"
+     },
+     {
+      "id": 43,
+      "origin_id": 1701,
+      "origin_slot": 1,
+      "target_id": 1712,
+      "target_slot": 7,
+      "type": "STRING"
+     },
+     {
+      "id": 44,
+      "origin_id": 1701,
       "origin_slot": 2,
       "target_id": 1712,
       "target_slot": 1,
       "type": "STRING"
      },
      {
-      "id": 36,
+      "id": 45,
       "origin_id": 1701,
       "origin_slot": 3,
       "target_id": 1712,
@@ -12881,7 +13077,7 @@
       "type": "STRING"
      },
      {
-      "id": 37,
+      "id": 46,
       "origin_id": 1701,
       "origin_slot": 4,
       "target_id": 1712,
@@ -12889,7 +13085,7 @@
       "type": "FLOAT"
      },
      {
-      "id": 38,
+      "id": 47,
       "origin_id": -10,
       "origin_slot": 0,
       "target_id": 1705,
@@ -12897,7 +13093,7 @@
       "type": "MODEL"
      },
      {
-      "id": 39,
+      "id": 48,
       "origin_id": -10,
       "origin_slot": 0,
       "target_id": 1710,
@@ -12905,7 +13101,7 @@
       "type": "MODEL"
      },
      {
-      "id": 40,
+      "id": 49,
       "origin_id": -10,
       "origin_slot": 0,
       "target_id": 1715,
@@ -12913,7 +13109,7 @@
       "type": "MODEL"
      },
      {
-      "id": 41,
+      "id": 50,
       "origin_id": -10,
       "origin_slot": 1,
       "target_id": 1702,
@@ -12921,7 +13117,7 @@
       "type": "CLIP"
      },
      {
-      "id": 42,
+      "id": 51,
       "origin_id": -10,
       "origin_slot": 1,
       "target_id": 1707,
@@ -12929,7 +13125,7 @@
       "type": "CLIP"
      },
      {
-      "id": 43,
+      "id": 52,
       "origin_id": -10,
       "origin_slot": 1,
       "target_id": 1712,
@@ -12937,7 +13133,7 @@
       "type": "CLIP"
      },
      {
-      "id": 44,
+      "id": 53,
       "origin_id": -10,
       "origin_slot": 2,
       "target_id": 1706,
@@ -12945,7 +13141,7 @@
       "type": "VAE"
      },
      {
-      "id": 45,
+      "id": 54,
       "origin_id": -10,
       "origin_slot": 2,
       "target_id": 1711,
@@ -12953,7 +13149,7 @@
       "type": "VAE"
      },
      {
-      "id": 46,
+      "id": 55,
       "origin_id": -10,
       "origin_slot": 2,
       "target_id": 1716,
@@ -12961,7 +13157,7 @@
       "type": "VAE"
      },
      {
-      "id": 47,
+      "id": 56,
       "origin_id": -10,
       "origin_slot": 3,
       "target_id": 1701,
@@ -12969,7 +13165,7 @@
       "type": "PLENIO_ENGINE"
      },
      {
-      "id": 48,
+      "id": 57,
       "origin_id": -10,
       "origin_slot": 4,
       "target_id": 1701,
@@ -12977,7 +13173,7 @@
       "type": "STRING"
      },
      {
-      "id": 49,
+      "id": 58,
       "origin_id": -10,
       "origin_slot": 5,
       "target_id": 1701,
@@ -12985,7 +13181,7 @@
       "type": "STRING"
      },
      {
-      "id": 50,
+      "id": 59,
       "origin_id": -10,
       "origin_slot": 6,
       "target_id": 1701,
@@ -12993,7 +13189,7 @@
       "type": "STRING"
      },
      {
-      "id": 51,
+      "id": 60,
       "origin_id": -10,
       "origin_slot": 7,
       "target_id": 1701,
@@ -13001,7 +13197,7 @@
       "type": "STRING"
      },
      {
-      "id": 52,
+      "id": 61,
       "origin_id": -10,
       "origin_slot": 8,
       "target_id": 1701,
@@ -13009,7 +13205,7 @@
       "type": "FLOAT"
      },
      {
-      "id": 53,
+      "id": 62,
       "origin_id": -10,
       "origin_slot": 9,
       "target_id": 1702,
@@ -13017,7 +13213,7 @@
       "type": "INT"
      },
      {
-      "id": 54,
+      "id": 63,
       "origin_id": -10,
       "origin_slot": 9,
       "target_id": 1705,
@@ -13025,7 +13221,7 @@
       "type": "INT"
      },
      {
-      "id": 55,
+      "id": 64,
       "origin_id": -10,
       "origin_slot": 9,
       "target_id": 1717,
@@ -13033,7 +13229,7 @@
       "type": "INT"
      },
      {
-      "id": 56,
+      "id": 65,
       "origin_id": -10,
       "origin_slot": 9,
       "target_id": 1718,
@@ -13041,7 +13237,7 @@
       "type": "INT"
      },
      {
-      "id": 57,
+      "id": 66,
       "origin_id": -10,
       "origin_slot": 10,
       "target_id": 1701,
@@ -13049,7 +13245,7 @@
       "type": "BOOLEAN"
      },
      {
-      "id": 58,
+      "id": 67,
       "origin_id": -10,
       "origin_slot": 11,
       "target_id": 1701,
@@ -13057,7 +13253,15 @@
       "type": "COMBO"
      },
      {
-      "id": 59,
+      "id": 68,
+      "origin_id": -10,
+      "origin_slot": 12,
+      "target_id": 1719,
+      "target_slot": 2,
+      "type": "INT"
+     },
+     {
+      "id": 69,
       "origin_id": 1706,
       "origin_slot": 0,
       "target_id": -20,
@@ -13065,7 +13269,7 @@
       "type": "AUDIO"
      },
      {
-      "id": 60,
+      "id": 70,
       "origin_id": 1702,
       "origin_slot": 1,
       "target_id": -20,
@@ -13073,7 +13277,7 @@
       "type": "FLOAT"
      },
      {
-      "id": 61,
+      "id": 71,
       "origin_id": 1711,
       "origin_slot": 0,
       "target_id": -20,
@@ -13081,7 +13285,7 @@
       "type": "AUDIO"
      },
      {
-      "id": 62,
+      "id": 72,
       "origin_id": 1716,
       "origin_slot": 0,
       "target_id": -20,
@@ -13091,7 +13295,7 @@
     ],
     "extra": {},
     "category": "Plenio/ACE Music",
-    "description": "Renders the approved score, plan, caption and lyrics with ACE Music v1 Flash exactly as given (native nodes and sampling, 15 steps): ACE Render Input stops the run before anything would be planned anew or cut. The take seed drives the encoder and the sampler. A second and a third take (seed + 1, + 2) render only when Best Take asks for them (the brief's lyrics fidelity)."
+    "description": "Renders the approved score, plan, caption and lyrics with ACE Music v1 Flash exactly as given (native nodes, 15 steps; its own sampling at creativity 100): ACE Render Input stops the run before anything would be planned anew or cut. The take seed drives the encoder and the sampler. A second and a third take (seed + 1, + 2) render only when Best Take asks for them (the brief's lyrics fidelity)."
    },
    {
     "id": "259b88ba-7c57-57fb-b73e-58f691fe4b56",

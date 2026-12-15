@@ -76,6 +76,14 @@ describe('the creativity', () => {
     expect(songFacts(SONGS[5]).some((f) => f.label === 'Creativity')).toBe(false)
   })
 
+  it("marks ACE Music's own sampling as the reference at 100", () => {
+    const own = { ace_score: { temperature: 0.7, top_p: 0.9, top_k: 30 }, ace_take: { temperature: 1, top_p: 0.95, top_k: 100, fixed: true } }
+    const facts = (creativity: number) => samplingFacts(made('a', creativity, { sampling: own })).map((f) => [f.label, f.note])
+    expect(facts(100)).toEqual([['ACE score sampling', 'the reference'], ['ACE take sampling', 'the reference']])
+    // a take block of 2.5.0: ACE's own numbers whatever the brief asked for
+    expect(facts(50)).toEqual([['ACE score sampling', 'the reference'], ['ACE take sampling', FIXED_NOTE]])
+  })
+
   it('says where the workflow had the sampling fixed while the brief asked for another creativity', () => {
     // owner's report 2026-10-20: a workflow saved before 1.0.2 - the slider at 100, its blocks' numbers fixed
     const fixed = {

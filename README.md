@@ -10,7 +10,7 @@
 
 <p align="center"><sub>Composition by <a href="https://acemusic.ai">ACE Music</a> · Audio generation by YuE2</sub></p>
 
-<p align="center">A song production suite for ComfyUI: from one sentence to a mastered song with YuE2 and MiniMax Music 3,<br />every word, note and chord yours to change - and a player that turns any party into a live music studio.<br /><b>Free, open source and completely local.</b></p>
+<p align="center">A song production suite for ComfyUI: from one sentence to a mastered song with YuE2, MiniMax Music 3 and ACE Music v1 Flash,<br />every word, note and chord yours to change - and a player that turns any party into a live music studio.<br /><b>Free, open source and completely local.</b></p>
 
 <p align="center">
   <a href="https://github.com/jplenio/Plenio-Music-Production-System/releases"><img src="https://img.shields.io/github/v/release/jplenio/Plenio-Music-Production-System?label=release&color=8b2bff" alt="Latest release" /></a>
@@ -106,7 +106,7 @@ The ACE score lands in the Song Sheet like any other: change a note, approve, re
 </tr>
 </table>
 
-Also new: six **recipes**, *Approve* goes on with the run, the same six **presets** in ComfyUI, the player and the API, a short *Make a song* form in the player, and a guide you can search. Everything: [release notes](docs/releases/2.0.0.md) · [CHANGELOG](CHANGELOG.md). Coming from 1.x? Nothing to migrate - [what changes](docs/user/from-1x-to-2.md).
+Also new: six **recipes**, *Approve* goes on with the run, the same **presets** in ComfyUI, the player and the API, a short *Make a song* form in the player, and a guide you can search. Everything: [release notes](docs/releases/2.0.0.md) · [CHANGELOG](CHANGELOG.md). Coming from 1.x? Nothing to migrate - [what changes](docs/user/from-1x-to-2.md).
 
 ## 🎧 Listen first
 
@@ -256,7 +256,7 @@ curl "http://127.0.0.1:8188/plenio/api/v2/jobs/<id>?wait=30"      # answers the 
 - **Two packages, one boundary.** The Comfy Registry package starts nothing but ComfyUI's own Python with Plenio's own modules; what starts another program - the player starting ComfyUI, a `llama-server`, the file manager - lives in the Studio add-on of the GitHub download, and a gate in the CI fails the build if that line is crossed ([SECURITY.md](SECURITY.md#programs-plenio-starts)).
 - **LoRAs, joined exactly.** ComfyUI's YuE2 fuses q/k/v and gate/up into one projection each; a LoRA trained on the separate ones is joined block-diagonally - `down = [A_q; A_k; A_v]`, `up = diag(B_q, B_k, B_v)` - so that `up · down` is exactly the stacked deltas ([plenio/comfy/loras.py](plenio/comfy/loras.py)).
 - **The player is plain.** A Python standard-library HTTP server and a Vue page: it reads the records, serves only the files a record lists, renders the song's page, muxes the browser's video with PyAV and runs a separate, rate-limited server for the party's phones behind a random 96-bit path. What it starts, writes and opens is listed in [SECURITY.md](SECURITY.md).
-- **Checked.** <!--fact:tests.all-->2 683<!--/fact--> test functions - unit, contract tests against ComfyUI in-process, host tests with real ComfyUI servers, frontend tests - run in CI on Linux and Windows, with mypy strict and ruff. [Architecture](docs/dev/architecture.md) · [Extending Plenio](docs/dev/extending.md) · [Testing](docs/dev/testing.md)
+- **Checked.** <!--fact:tests.all-->2 700<!--/fact--> test functions - unit, contract tests against ComfyUI in-process, host tests with real ComfyUI servers, frontend tests - run in CI on Linux and Windows, with mypy strict and ruff. [Architecture](docs/dev/architecture.md) · [Extending Plenio](docs/dev/extending.md) · [Testing](docs/dev/testing.md)
 
 </details>
 

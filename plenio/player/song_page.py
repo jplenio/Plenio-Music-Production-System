@@ -49,6 +49,8 @@ SAMPLING_LABELS = (
     ("arrangement", "Arrangement temperature"),
     ("plan", "YuE2 plan sampling"),
     ("take", "YuE2 take sampling"),
+    ("ace_score", "ACE score sampling"),
+    ("ace_take", "ACE take sampling"),
 )
 OPEN = "open - the writer chose"
 

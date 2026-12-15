@@ -67,3 +67,30 @@ def test_the_v1_reference_is_frozen() -> None:
     assert document["servers"][0]["url"].endswith("/plenio/api/v1")
     assert set(document["components"]["schemas"]) >= {"JobRequest_yue2_song", "JobRequest_yue2_cover"}
     assert "JobRequest_yue2_daw" not in document["components"]["schemas"]
+
+
+def test_the_v1_reference_has_no_field_of_a_later_version() -> None:
+    """2.5.0's copy of the frozen v1 named fields the v1 server does not offer."""
+    from plenio.core.song_api import V1_HIDDEN_FIELDS
+
+    v1 = {
+        field.id for template in api_docs.templates("v1") for field in (*template.fields, *template.release)
+    }
+    v2 = {
+        field.id for template in api_docs.templates("v2") for field in (*template.fields, *template.release)
+    }
+    assert not V1_HIDDEN_FIELDS & v1
+    assert v2 >= V1_HIDDEN_FIELDS
+
+
+def test_the_v1_reference_speaks_of_yue2_only() -> None:
+    """Every song of API v1 is YuE2's: the creativity keeps 1.6.0's words there, v2 says *the music model*."""
+    texts = {
+        version: {
+            f.description for t in api_docs.templates(version) for f in t.fields if f.id == "creativity"
+        }
+        for version in ("v1", "v2")
+    }
+    assert len(texts["v1"]) == len(texts["v2"]) == 1
+    assert "how much the writer and YuE2 dare" in texts["v1"].pop()
+    assert "how much the writer and the music model dare" in texts["v2"].pop()

@@ -78,7 +78,7 @@ COVER_FIELD_OUTPUTS: tuple[tuple[str, str, str], ...] = (
     ("song_flow_closeness", "INT", "The song flow closeness (0-100)."),
     ("lyrics_closeness", "INT", "The lyrics closeness of new lyrics (0-100)."),
     ("lines_under_singing", "BOOLEAN", "Whether instrument lines also sound under the singing."),
-    ("creativity", "INT", "The creativity (0-200, 100 the default): for the YuE2 Takes' sampling."),
+    ("creativity", "INT", "The creativity (0-200, 100 the default): for the music blocks' sampling."),
     ("original_notes", "INT", "How many of the source's notes the score keeps (0-100, 100 every one)."),
 )
 """The brief's fields as outputs, as the Song Brief has them (owner's request 2026-10-15)."""

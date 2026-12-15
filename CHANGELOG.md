@@ -2,6 +2,27 @@
 
 All notable changes of the current version and the one before. Versions follow semantic versioning; published Registry versions are immutable. Earlier versions (0.2.0 to 1.5.0): the [changelog of 1.5.1](https://github.com/jplenio/Plenio-Music-Production-System/blob/v1.5.1/CHANGELOG.md) (1.5.0), the [changelog of 1.5.0](https://github.com/jplenio/Plenio-Music-Production-System/blob/v1.5.0/CHANGELOG.md) (1.4.1), the [changelog of 1.4.1](https://github.com/jplenio/Plenio-Music-Production-System/blob/v1.4.1/CHANGELOG.md) (1.4.0), the [changelog of 1.4.0](https://github.com/jplenio/Plenio-Music-Production-System/blob/v1.4.0/CHANGELOG.md) (1.3.2), the [changelog of 1.3.2](https://github.com/jplenio/Plenio-Music-Production-System/blob/v1.3.2/CHANGELOG.md) (1.3.1), the [changelog of 1.3.1](https://github.com/jplenio/Plenio-Music-Production-System/blob/v1.3.1/CHANGELOG.md) (1.3.0), the [changelog of 1.3.0](https://github.com/jplenio/Plenio-Music-Production-System/blob/v1.3.0/CHANGELOG.md) (1.2.1), the [changelog of 1.2.1](https://github.com/jplenio/Plenio-Music-Production-System/blob/v1.2.1/CHANGELOG.md) (1.2.0), the [changelog of 1.2.0](https://github.com/jplenio/Plenio-Music-Production-System/blob/v1.2.0/CHANGELOG.md) (1.1.0), the [changelog of 1.1.0](https://github.com/jplenio/Plenio-Music-Production-System/blob/v1.1.0/CHANGELOG.md) (1.0.2), the [changelog of 1.0.2](https://github.com/jplenio/Plenio-Music-Production-System/blob/v1.0.2/CHANGELOG.md) (1.0.1), the [changelog of 1.0.1](https://github.com/jplenio/Plenio-Music-Production-System/blob/v1.0.1/CHANGELOG.md) (1.0.0), the [changelog of 1.0.0](https://github.com/jplenio/Plenio-Music-Production-System/blob/v1.0.0/CHANGELOG.md) (0.8.0), the [changelog of 0.8.0](https://github.com/jplenio/Plenio-Music-Production-System/blob/v0.8.0/CHANGELOG.md) (0.7.0), the [changelog of 0.7.0](https://github.com/jplenio/Plenio-Music-Production-System/blob/v0.7.0/CHANGELOG.md) (0.6.1), the [changelog of 0.6.0](https://github.com/jplenio/Plenio-Music-Production-System/blob/v0.6.0/CHANGELOG.md) (0.5.0 and 0.6.0), the [changelog of 0.4.4](https://github.com/jplenio/Plenio-Music-Production-System/blob/v0.4.4/CHANGELOG.md) (0.2.0 to 0.4.4) and the [GitHub releases](https://github.com/jplenio/Plenio-Music-Production-System/releases).
 
+## 2.5.1 - unreleased
+
+**The creativity slider reaches ACE Music v1 Flash too, a song can be released without any FLAC, and model files in Hugging Face's new shared cache load again.**
+
+### Added
+
+- **Creativity steers ACE Music v1 Flash.** The brief's slider (0 to 200) changed the writer and YuE2 only; a score by ACE and a song sung by ACE always used ACE's own sampling. It now sets temperature, top-p and top-k of all three of ACE's steps: its plan, its score (the ABC composer of template 1, and template 6) and its audio (templates 6 to 8). **100, the default, is exactly ACE's own**, so a song at 100 is made as before; lower is steadier, higher freer. The score moves furthest, the audio least, and everything stays within what ACE's documentation calls usable. Its loop, its penalties and YuE2's sampling are untouched. The values at 0 and at 200 are estimates from published advice, not yet judged by ear ([Creativity](docs/user/concepts/creativity.md)).
+- **The record and the song's details name ACE's sampling** next to YuE2's.
+- **Export Release: *unmastered take*.** The song as the model made it, before mastering, is saved as *<name> (original).flac*: *with the FLAC* (the default), *always* (as before) or *off*. Song API v2 has it as the release field `unmastered_take`; v1 saves it as before.
+
+### Changed
+
+- **With FLAC off, no FLAC is written.** Export Release still saved the unmastered take as a FLAC when only MP3 or WAV was chosen. It now follows the FLAC switch; choose *always* to keep it.
+- **A workflow saved with 2.5.0** gets the creativity inputs of its ACE blocks when it opens, as Plenio asks for every block that was brought up to date; at 100 they change nothing. A block you changed yourself stays yours.
+
+### Fixed
+
+- **A GGUF writer in Hugging Face's cache loads again.** Since `huggingface_hub` 1.32 a downloaded file can live once in a store shared by every repository, with a link to it in the model's folder. Plenio took that link for a path leading out of the cache, refused the file and the download ended in an error. A link the cache itself made is followed now; a file *name* that leads out of its folder is refused as before.
+- **The frozen reference of Song API v1 lists v1's fields only.** 2.5.0's `docs/api/v1/` also named `abc_loop` and `yue2_steps`, which v1 does not take (the server itself answered as before).
+- **The guide and the nodes' texts know all three music models.** HQ 2, stems and cover art are listed for the ACE templates, and the file list of templates 6 to 8 is complete.
+
 ## 2.5.0 - 2026-12-14
 
 **Let ACE write the score, let YuE2 perform it: ACE Music v1 Flash is the ABC composer of every YuE2 song, and four performance presets set the quality in one choice. And ACE Music v1 Flash as a second music model: a song, a cover and a DAW song from an editable score and plan, in ComfyUI, the Song API, Plenio Player and Plenio VST3.**

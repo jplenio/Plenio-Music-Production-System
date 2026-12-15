@@ -9,7 +9,7 @@ The System Check (and Plenio Setup) name what needs attention as a finding with 
 | Finding | What it means | What to do |
 |---|---|---|
 | `comfyui.too_old` | ComfyUI is older than 0.41.0 | Update ComfyUI (*Open ComfyUI's releases*) |
-| `gpu.none` | no graphics card was found | YuE2 and MiniMax Music 3 need one; 0 · System Check and 4 · Enhance & Master run on the CPU |
+| `gpu.none` | no graphics card was found | The music models need one; 0 · System Check and 4 · Enhance & Master run on the CPU |
 | `package.missing` | `av`, `PIL` or `scipy` is missing - ComfyUI installs them | Run the copied `pip install` line with ComfyUI's Python, or reinstall ComfyUI's requirements |
 | `engine.unsupported` | this ComfyUI has no nodes for ACE Music v1 Flash (they come with a ComfyUI newer than 0.48.2); the ACE Flash templates cannot run, every other template can | Update ComfyUI (*Open ComfyUI's releases*), or keep using the other templates |
 | `model.missing` | a template needs a file you do not have (not a fault) | *Download* in Plenio Setup, or place the file as [Models and downloads](models.md) says |
@@ -41,7 +41,7 @@ The System Check (and Plenio Setup) name what needs attention as a finding with 
 |---|---|---|
 | *Missing models* dialog when opening a template | the template names files you do not have yet | Download them from the dialog, or place them as listed in [Models and downloads](models.md) |
 | *Value not in list* for `ckpt_name`, `unet_name`, `clip_name` ... | a file is missing or has another name | Place the file (System Check lists what is missing) or choose your file in the loader |
-| *The connected model is not a supported music model* | a different model is connected to Engine Profile | Use the template's model block (YuE2 or MiniMax Music 3 files) |
+| *The connected model is not a supported music model* | a different model is connected to Engine Profile | Use the template's model block (YuE2, MiniMax Music 3 or ACE Music v1 Flash files) |
 | Cover Art fails although the song renders | Cover Art is optional and needs 16 GB of extra files | Install the FLUX.2 Klein files, or switch the cover off with the *Cover Art* card at the top of the template |
 | *... does not match the BS-RoFormer architecture: Unexpected key(s) in state_dict: ...rotary_embed.freqs* (Stems, Sung Pitch) | Plenio 0.6.0 and earlier without the Python package `rotary-embedding-torch` (ComfyUI Desktop) | Update Plenio to 0.6.1 or later; the checkpoint is fine (or install `rotary-embedding-torch` into ComfyUI's Python) |
 | *Transcribe Score needs the SheetSage2 audio encoder* | the SheetSage2 file is missing | Place `sheetsage2_bf16.safetensors` in `models/audio_encoders` |
