@@ -85,8 +85,9 @@ word was timed where nobody sings, and 99 % of the words start within 3 seconds 
 ([report](../../test-reports/2026-12-16-lyrics-asr.md)).
 
 The heard words are matched to the final lyrics - Chinese and Japanese character by character -; with a score (YuE2),
-the score is fitted to them and every syllable takes its note's time - the heard time wins where the two disagree. A
-YuE2 render is shifted against its score (1.7 s in the median song), so the score's own times are not used.
+the score is fitted to them: a word begins when it was heard, and the syllables that were not heard on their own take
+the notes sung between (with faster-whisper, whose times are rougher, a word takes its note's time where the two are
+near). A YuE2 render is shifted against its score (1.7 s in the median song), so the score's own times are not used.
 
 Cohere is asked for English, German, French, Spanish, Italian, Portuguese, Dutch, Polish, Greek, Arabic, Japanese,
 Korean and Vietnamese. **Chinese**, which it hears less well sung, goes to **Qwen3-ASR 1.7B** with its aligner

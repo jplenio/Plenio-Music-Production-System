@@ -41,8 +41,9 @@ clearly freer. Its authors call their defaults the evaluated settings and say th
 safer, more repetitive songs, a higher one more variety and more mistakes; they publish no other values. Its score and
 take start from the same numbers as YuE2's and go a little less far, at 100 and at 200. In a check of the form only, ACE wrote
 the scores of ten invented songs at 50, 100 and 200: all thirty were valid, at most 5 seconds off the planned length,
-and more varied the higher the slider (49, 54 and 60 % of the sung bars differed from each other). How the songs sound
-at these values has not been judged yet. The *ACE plan* is ACE's short plan
+and more varied the higher the slider (49, 54 and 60 % of the sung bars differed from each other). In listening,
+songs with ACE's score sung by YuE2 were good at 50, 100, 150 and 200: at 200 they were very varied and still played
+nothing wrong or out of place. How ACE's own audio sounds at these values has not been judged yet. The *ACE plan* is ACE's short plan
 (tempo, metre, key, caption); in the cover and DAW templates it is written from the score, so only the take's
 sampling follows the slider.
 

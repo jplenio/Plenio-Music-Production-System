@@ -15,7 +15,8 @@ any version. The routes below are a contract: they keep their meaning through 2.
 ## How it works
 
 The music plays in a browser: the player's page. Its server knows only what an open page tells it. Every player
-page reports what it plays - on each change and every few seconds - and takes commands the moment they arrive.
+page reports what it plays - on each change and every few seconds. One page per user, the one a command would go to,
+also keeps a request waiting and so takes commands the moment they arrive.
 
 - A command goes to **the page that plays** (of several that play, the one that started last; of none that
   plays, the one that reported last). With no page open the answer is `409` with the code `no_player`: open the

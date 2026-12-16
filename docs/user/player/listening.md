@@ -36,12 +36,13 @@ In the Plenio folder (`ComfyUI/custom_nodes/Plenio-Music-Production-System`), wi
 or the release zip - the ComfyUI Manager's package leaves the start and stop scripts out, see
 [two ways to install](../getting-started.md#two-ways-to-install); there, use the command below):
 
-- **Windows:** double-click **`Plenio Player.bat`**. It finds the Python of your ComfyUI - the portable
-  build's `python_embeded`, or the `.venv` of a manual or Desktop install.
+- **Windows:** double-click **`Plenio Player.bat`**. It finds the Python of your ComfyUI - the one ComfyUI last
+  ran on with Plenio, the portable build's `python_embeded`, or the `.venv` of a manual or Desktop install.
 - **macOS and Linux:** run **`./plenio_player.sh`**.
 
-The browser opens at `http://127.0.0.1:8765/`. The same by hand, with the Python that runs your ComfyUI (any Python 3.10 or newer works;
-the waveform needs PyAV and numpy):
+The browser opens at `http://127.0.0.1:8765/`. The same by hand, with the Python that runs your ComfyUI (any Python 3.10 or newer plays
+the songs; the waveform, the following of notes and lyrics and the measured stars need PyAV and numpy, which ComfyUI's
+has - without them the player says so in its console and in *Settings*):
 
 ```bash
 # from the ComfyUI folder (a venv install)
@@ -489,20 +490,20 @@ elsewhere.
 | Esc | close |
 | ? | all keys |
 
-**The cursor follows the music** - through the instrumental parts too. The player finds the score's path
-through the recording, frame by frame, by comparing the notes' pitch classes with the music (once per song, a
-moment on its first notation; kept in the player's cache): where the take holds a chord longer than planned,
-where it leaves part of its plan out. Until 1.1 the cursor followed only the sung syllables and ran straight
-from one to the next - through an instrumental part often far too fast or too slow (in 85 % of the time between
-syllables more than 4 s apart it ran over 30 % off the score's tempo), so it raced through and then waited at
-the lyrics. Measured on 20 songs against their vocal stems: the score's vocal notes land within 0.15 s of a sung
-onset 75 % of the time (the syllables gave 69 %), and 99 % of their time lies on the voice (94 %).
+**The cursor follows the music** - through the instrumental parts too. The player finds the place of every bar in the
+recording, once per song (about a second, the first time its page opens; kept in the player's cache). It looks for it
+in two ways - the pulse of the music, and the score's path through the recording by its pitch classes, which also
+follows a chord held longer than planned or a part left out - and takes, stretch by stretch, the one on which the
+score's notes begin where the recording's do. Measured on 143 songs, in the stretches where the notes are clear: 82 %
+of a sung song and 89 % of an instrumental lie within 0.05 s of the music ([report](../../test-reports/2026-12-16-player-follow.md)).
+A song whose music the player cannot match with its score is followed at the score's tempo.
 
 **Songs without measured times** (exported before 1.0.0): the cursor follows the music the same way -
 *The cursor follows the music as the player heard it*. A YuE2 render is shifted against
 its score, often by about a bar, and the shift wanders over the song; on the songs measured at export the
 estimate lands within a few tenths of a second. If a song's cursor still runs ahead or behind, move it with
-the buttons above the sheet (a quarter second or a bar at a time); the player keeps it for that song.
+the buttons above the sheet (a quarter second or a bar at a time); the player keeps it for that song. *reset*
+takes a correction back - one made before 2.5.1 may not be needed any more.
 
 ## Written and sung lyrics
 <!-- media: player.listening.written-and-sung-lyrics -->
@@ -542,6 +543,11 @@ for 1.0.0, half the words were within 0.16 seconds and 82 % within half a second
 vocal stem (Export Release's *lyrics heard on*, since 1.4.1 a choice - it takes extra time), words lit up while
 nobody sings went from 2.5 % to 0.3 % in the songs measured ([how](../concepts/tags-and-subtitles.md#lyrics-subtitles)).
 
+- **The word's own time counts** (since 2.5.1): a line begins with the word that was heard, and the syllables that
+  were not heard on their own take the notes sung between. The player knows the place of the score's notes better than
+  the export did, so it times the lyrics anew when a song's page opens, from the words the record keeps as heard
+  (songs made since 1.2) - the record stays as it is. Measured on the vocal stems of 25 songs, 85 % of the lines begin
+  within 0.1 s of the voice; as the record has them, 78 %.
 - **Songs without measured times** - exported before 1.0.0, with *lyrics subtitles (SRT)* off, or when the
   lyrics ASR could not run - follow the **score's** times instead (since 1.1.0): where the player finds the
   score in the recording (as for the sheet's cursor, above), the lyrics lines light up as the score sings them,

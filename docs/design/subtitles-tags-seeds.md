@@ -88,6 +88,14 @@ most), the break chosen once per line so a growing line never jumps between rows
    out and the report names it.
 6. Times never go backwards; cues end before the next line.
 
+**Since 2.5.1** steps 4 and 5 hold for faster-whisper only. Cohere's and the aligner's starts are good to a few
+hundredths of a second, so the heard start wins (`HeardTiming.exact`): the score says which notes are sung, not where
+the planned word is. A word starts on the sung note within 0.05 s of it, else as heard; of words heard within 0.06 s
+of each other the first keeps its time; every other syllable takes one of the notes between its heard neighbours, in
+order, so that all move the least (`_on_notes`). The Plenio Player runs the same again when it opens a song, with the
+place of the score's bars in the music (`plenio/player/scoremap.py`) and the words kept in the record
+(`timing[].sung`; `exact: false` for Whisper's). Measured: `docs/test-reports/2026-12-16-player-follow.md`.
+
 **Songs without lyrics.** Instrumental songs (no sung lines): no SRT, no ASR. A song whose lyrics are not
 known (Enhance & Master): the subtitles are the **heard** words, lines split where Whisper's segments and
 pauses of more than 0.9 s split them; sentences Whisper invents into music are left out
