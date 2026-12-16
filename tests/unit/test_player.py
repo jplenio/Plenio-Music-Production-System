@@ -17,6 +17,7 @@ from pathlib import Path
 import pytest
 
 from plenio.player import launch
+from plenio.player import server as player_server
 from plenio.player.library import (
     RETIRED_DIR,
     Library,
@@ -605,6 +606,33 @@ def test_only_the_players_page_removes_a_song_and_only_the_one_it_names(
     assert (songs / "plenio" / "River.flac").exists()
 
 
+def test_a_sound_element_gets_a_part_at_a_time(
+    server: tuple[str, int, Library], songs: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A paused song kept its connection open, half read: with the six a browser has for all its tabs taken, the
+    next song did not start. In parts each request ends, and the browser asks on where it left off."""
+    monkeypatch.setattr(player_server, "MEDIA_PART", 300)
+    river = next(
+        s for s in json.loads(request(server, "GET", "/api/library")[2])["songs"] if s["title"] == "River"
+    )
+    url = f"/media/{river['id']}/audio"
+    whole = bytes(request(server, "GET", url)[2])
+    heard, got = b"", 0
+    while got < len(whole):
+        status, headers, part = request(
+            server, "GET", url, Range=f"bytes={got}-", **{"Sec-Fetch-Dest": "audio"}
+        )
+        assert status == 206 and 0 < len(part) <= 300
+        assert headers["Content-Range"] == f"bytes {got}-{got + len(part) - 1}/{len(whole)}"
+        heard, got = heard + part, got + len(part)
+    assert heard == whole
+    # a download that goes on where it stopped, and a range with its end named, get all they asked for
+    assert len(request(server, "GET", url, Range="bytes=10-")[2]) == len(whole) - 10
+    named = request(server, "GET", url, Range="bytes=0-999", **{"Sec-Fetch-Dest": "audio"})
+    assert len(named[2]) == 1000
+    assert len(request(server, "GET", url, **{"Sec-Fetch-Dest": "audio"})[2]) == len(whole)
+
+
 def test_a_second_player_on_a_taken_port_does_not_start(
     server: tuple[str, int, Library], tmp_path: Path
 ) -> None:
@@ -618,6 +646,7 @@ def test_the_player_says_who_it_is_and_finds_a_song_by_its_record(
     info = json.loads(request(server, "GET", "/api/info")[2])
     assert (
         info["app"] == "plenio-player"
+        and info["hears"] is True
         and info["state"].endswith("state.json")
         and info["retired"] == RETIRED_DIR
     )

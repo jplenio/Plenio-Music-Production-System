@@ -1,8 +1,10 @@
 /**
  * The Player API's page side (``docs/api/player.md``): this page tells its server what it plays - on every change
- * and every five seconds - and carries out the commands of remote controls, stream decks and home automation,
- * which it asks for with a long poll that answers the moment one arrives. The server sends a command to the page
- * that plays; a shared player (portable) has no server and takes part in nothing.
+ * and every five seconds - and carries out the commands of remote controls, stream decks and home automation.
+ * The server sends a command to the page that plays, and says so in its answer to a report: only that page waits for
+ * commands, with a long poll that answers the moment one arrives. (With a waiting request in every open tab six tabs
+ * took all the connections a browser opens to the player, and no song started any more.) A shared player (portable)
+ * has no server and takes part in nothing.
  */
 import { watch } from 'vue'
 
@@ -86,39 +88,62 @@ const ACTIONS: Actions = {
 
 let reportTimer: number | undefined
 let heartbeat: number | undefined
-let polling = false
-let after = 0
+
+/** Waits for commands while the server sends them to this page. ``told`` takes the server's word on it (a player
+ * before 2.5.1 says nothing: every page waits). */
+export function listener(
+  ask: (after: number) => Promise<{ commands: RemoteCommand[]; listen?: boolean }>,
+  carryOut: (command: RemoteCommand) => void
+): { told(listen: boolean | undefined): void; stop(): void } {
+  let waiting = false
+  let stopped = false
+  let after = 0
+  async function wait(): Promise<void> {
+    while (waiting && !stopped) {
+      try {
+        const { commands, listen } = await ask(after)
+        for (const command of commands) {
+          after = Math.max(after, command.n)
+          carryOut(command)
+        }
+        if (listen === false) waiting = false
+      } catch {
+        // the player restarts, or this browser is a guest's (no login): ask again a little later
+        await new Promise((done) => window.setTimeout(done, 5000))
+      }
+    }
+  }
+  return {
+    told(listen) {
+      if (listen === false || waiting || stopped) return
+      waiting = true
+      void wait()
+    },
+    stop() {
+      stopped = true
+    },
+  }
+}
+
+const ears = listener(
+  (after) => api.remoteCommands(PAGE_ID, after),
+  (command) => {
+    carryOutCommand(command, ACTIONS)
+    report(300)
+  }
+)
 
 function report(soon = 200): void {
   window.clearTimeout(reportTimer)
-  reportTimer = window.setTimeout(() => void api.remoteReport(shownToRemote()).catch(() => undefined), soon)
-}
-
-async function poll(): Promise<void> {
-  if (polling) return
-  polling = true
-  while (polling) {
-    try {
-      const { commands } = await api.remoteCommands(PAGE_ID, after)
-      for (const command of commands) {
-        after = Math.max(after, command.n)
-        carryOutCommand(command, ACTIONS)
-      }
-      if (commands.length) report(300)
-    } catch {
-      // the player restarts, or this browser is a guest's (no login): ask again a little later
-      await new Promise((done) => window.setTimeout(done, 5000))
-    }
-  }
+  reportTimer = window.setTimeout(() => void api.remoteReport(shownToRemote()).then((answer) => ears.told(answer.listen)).catch(() => undefined), soon)
 }
 
 function start(): void {
   report(0)
   heartbeat = window.setInterval(() => report(0), 5000)
-  void poll()
   watch([playing, () => current.value?.id, () => queue.value.slice(index.value + 1, index.value + 4).join(','), () => ({ ...settings.live })], () => report(), { deep: true })
   window.addEventListener('pagehide', () => {
-    polling = false
+    ears.stop()
     window.clearInterval(heartbeat)
     navigator.sendBeacon?.('/api/remote/leave', new Blob([JSON.stringify({ page: PAGE_ID })], { type: 'application/json' }))
   })

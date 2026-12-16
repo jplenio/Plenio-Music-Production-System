@@ -2,10 +2,12 @@
 
 The page plays the music; the server only knows what a page tells it. Every open player page reports its state -
 the song, the position, what comes next, Live Play - on each change and every few seconds
-(``POST /api/remote/now``), and asks for commands with a long poll (``GET /api/remote/commands``), which answers
-the moment one arrives. A command of the Player API goes to the page that plays (the newest report that plays,
-else the newest report) of the same account - each user of the player has a queue of their own. Events of the
-Player API (``now``, ``queue``, ``live``, ``reaction``) are made from the reports and the guests' reactions.
+(``POST /api/remote/now``). A command of the Player API goes to the page that plays (the one that started last; when
+none plays, the one that did) of the same account - each user of the player has a queue of their own. That page, and
+only that one, asks for commands with a long poll (``GET /api/remote/commands``), which answers the moment one
+arrives: a browser opens six connections to a server at once, for all its tabs together, and a waiting request in
+every open tab left none for the songs. Events of the Player API (``now``, ``queue``, ``live``, ``reaction``) are
+made from the reports and the guests' reactions.
 """
 
 from __future__ import annotations
@@ -60,6 +62,8 @@ class Page:
     owner: str
     shown: dict[str, Any]
     at: float
+    seen: float = 0.0
+    """When it last reported or waited for commands (a browser slows the reports of a tab in the background)."""
     playing_since: float = 0.0
     commands: deque[tuple[int, dict[str, Any]]] = field(default_factory=lambda: deque(maxlen=COMMANDS_KEPT))
 
@@ -138,6 +142,8 @@ class PlayerRemote:
         self._stale = stale
         self._clock = clock
         self._pages: dict[str, Page] = {}
+        self._listening: dict[str, str] = {}
+        """Per account the page its commands go to."""
         self._changed = threading.Condition()
         self._numbers = itertools.count(1)
         self._events: deque[Event] = deque(maxlen=EVENTS_KEPT)
@@ -146,9 +152,10 @@ class PlayerRemote:
 
     # -- the page's side ---------------------------------------------------------------------------------------
 
-    def report(self, page: str, owner: str, shown: Mapping[str, Any]) -> None:
+    def report(self, page: str, owner: str, shown: Mapping[str, Any]) -> bool:
         """A page's state (``frontend/src/player/remote.ts``): ``playing``, ``position``, ``duration``, ``now``
-        (``{"id"}``), ``next`` (song ids), ``queue_length``, ``live``."""
+        (``{"id"}``), ``next`` (song ids), ``queue_length``, ``live``. Whether commands go to this page now: then it
+        is the one to wait for them."""
         if not page or len(page) > 64:
             raise RemoteError(400, "invalid_value", "'page': the page's own id.")
         now = self._clock()
@@ -173,6 +180,7 @@ class PlayerRemote:
                 self._pages[page] = known
             else:
                 known.shown, known.at = kept, now
+            known.seen = now
             if shown.get("playing") and not (known.playing_since and old.get("playing")):
                 known.playing_since = now
             if not shown.get("playing"):
@@ -181,20 +189,31 @@ class PlayerRemote:
             if after is not None and after.id == page:
                 self._compare(owner, _view(old) if before else None, _view(after.shown))
             self._changed.notify_all()
+            return after is not None and after.id == page
 
-    def commands(self, page: str, owner: str, after: int, wait: float) -> list[dict[str, Any]]:
-        """The commands for ``page`` after the number ``after``; waits up to ``wait`` seconds for one."""
+    def listens(self, page: str, owner: str) -> bool:
+        """Whether the account's commands go to ``page``."""
+        with self._changed:
+            found = self._latest(owner)
+            return found is not None and found.id == page
+
+    def commands(
+        self, page: str, owner: str, after: int, wait: float, *, while_listening: bool = False
+    ) -> list[dict[str, Any]]:
+        """The commands for ``page`` after the number ``after``; waits up to ``wait`` seconds for one.
+        ``while_listening``: no longer than commands go to this page (a page of the version before 2.5.1 does not
+        know that answer and would ask again at once)."""
         deadline = self._clock() + max(0.0, wait)
         with self._changed:
             while True:
                 known = self._pages.get(page)
-                found = (
-                    [{"n": n, **c} for n, c in known.commands if n > after]
-                    if known and known.owner == owner
-                    else []
-                )
+                if known is not None and known.owner != owner:
+                    known = None
+                found = [{"n": n, **c} for n, c in known.commands if n > after] if known else []
+                if known is not None:
+                    known.seen = self._clock()
                 left = deadline - self._clock()
-                if found or left <= 0:
+                if found or left <= 0 or (while_listening and self._latest(owner) is not known):
                     return found
                 self._changed.wait(min(left, 1.0))
 
@@ -280,16 +299,24 @@ class PlayerRemote:
     # -- inside ------------------------------------------------------------------------------------------------
 
     def _forget(self, now: float) -> None:
-        for gone in [p.id for p in self._pages.values() if now - p.at > self._stale]:
+        for gone in [p.id for p in self._pages.values() if now - max(p.at, p.seen) > self._stale]:
             del self._pages[gone]
 
     def _latest(self, owner: str) -> Page | None:
         mine = [p for p in self._pages.values() if p.owner == owner]
         if not mine:
+            self._listening.pop(owner, None)
             return None
         playing = [p for p in mine if p.shown.get("playing")]
-        # of the pages that play, the one that started last; else the one that reported last
-        return max(playing, key=lambda p: p.playing_since) if playing else max(mine, key=lambda p: p.at)
+        # of the pages that play, the one that started last; else the one that had the commands before (the page
+        # that played), else the one that reported last
+        kept = self._pages.get(self._listening.get(owner, ""))
+        if playing:
+            found = max(playing, key=lambda p: p.playing_since)
+        else:
+            found = kept if kept is not None and kept.owner == owner else max(mine, key=lambda p: p.at)
+        self._listening[owner] = found.id
+        return found
 
     def _add(self, kind: str, owner: str, data: dict[str, Any]) -> None:
         self._events.append(Event(next(self._numbers), kind, owner, data))

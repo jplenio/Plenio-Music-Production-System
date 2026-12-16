@@ -7,7 +7,7 @@ import { computed, nextTick, reactive, ref, shallowRef, watch } from 'vue'
 import { api, coverUrl, media, mediaReady, type Playlist, type PlayerInfo, type PlayerState, type RemoveAnswer, type SongDetail, type SongSummary, type StateAnswer } from './api'
 import { isPortable, loading as portableLoading, mediaArrived } from './portable'
 import { mergeState } from './stateMerge'
-import { engine } from './engine'
+import { type DeckSource, engine } from './engine'
 import { type LiveSettings, liveWithDefaults } from './liveSettings'
 import { type LyricsStyle, lyricsWithDefaults } from './lyricsStyle'
 import { choiceOf, choicesOf, type LyricsChoice, type LyricsVersion } from './lyricsVersion'
@@ -227,6 +227,8 @@ export function openSong(id: string, cover?: Element | null): void {
 // Everything the page remembers is saved on the player's server (its state file), half a second after a
 // change and once more when the page closes - nothing lives only in this browser.
 export const info = shallowRef<PlayerInfo | null>(null)
+/** What a player says that runs on a Python without PyAV or numpy (``plenio/player/hearing.py``). */
+export const DEAF = 'This player was started with a Python that cannot read audio: no waveform, no measured stars, and the notation only roughly in time.'
 export const lastSaved = ref<Date | null>(null)
 export const saveError = ref('')
 let saving: number | undefined
@@ -374,6 +376,7 @@ export async function load(): Promise<void> {
     library.value = answer.songs
     folders.value = answer.folders
     info.value = about
+    if (about?.hears === false) say(`${DEAF} Open the player from ComfyUI.`, 12000)
     const { rev, ...kept } = saved
     Object.assign(state, kept)
     state.tags = tagsOf(kept.tags)
@@ -709,12 +712,26 @@ export function openCurrentPage(): void {
   go(`/song/${current.value.id}`)
 }
 
-export async function songDetail(id: string): Promise<SongDetail> {
+/** The details on their way: the first answer, and the whole one. */
+const asked = new Map<string, { first: Promise<SongDetail>; whole: Promise<SongDetail> }>()
+
+/** A song's details. The first time the player looks for the score's place in the music, which takes a second or two:
+ * ``early`` gets what is known until then. */
+export async function songDetail(id: string, early?: (detail: SongDetail) => void): Promise<SongDetail> {
   const cached = details.get(id)
   if (cached) return cached
-  const found = await api.song(id)
-  details.set(id, found)
-  return found
+  let going = asked.get(id)
+  if (!going) {
+    const first = api.song(id, true)
+    const whole = first.then((d) => (d.pending ? api.song(id) : d)).then((d) => {
+      details.set(id, d)
+      return d
+    }).finally(() => asked.delete(id)) // prettier-ignore
+    going = { first, whole }
+    asked.set(id, going)
+  }
+  if (early) void going.first.then((d) => d.pending && !details.has(id) && early(d)).catch(() => undefined)
+  return going.whole
 }
 
 /** The song's sound: its MP3 where the listener wants less data and the song has one, else its first file. */
@@ -737,15 +754,30 @@ export async function playAt(i: number, { crossfade = 0, at = 0, autoplay = true
   // a shared player makes the song's sound from the page first (a large one is still reading it in)
   if (!mediaArrived(song.id)) say(`“${song.title}” is still arriving (${portableLoading.got} of ${portableLoading.total} files) - it plays as soon as it is here`, 4000)
   await mediaReady(song.id, 'audio')
-  await engine.load(
-    { id: song.id, url: audioUrl(song), original: song.has.original ? media(song.id, 'original') : null },
-    { crossfade, at, autoplay }
-  )
-  detail.value = null
-  songDetail(song.id).then((d) => {
+  // the words and the notation do not wait for the sound (nor for a crossfade)
+  const show = (d: SongDetail) => {
     if (current.value?.id === d.id) detail.value = d
-  }).catch(() => {})
+  }
+  detail.value = details.get(song.id) ?? null
+  if (!detail.value) songDetail(song.id, show).then(show).catch(() => {})
   mediaSession(song)
+  await engine.load(sourceOf(song), { crossfade, at, autoplay })
+}
+
+const sourceOf = (song: SongSummary): DeckSource => ({ id: song.id, url: audioUrl(song), original: song.has.original ? media(song.id, 'original') : null })
+
+/** How long a song plays before the next one is made ready: its sound on the other deck, its words and the place of
+ * its notes - so that it starts at once, at the end of this one or by a click on ⏭. */
+const READY_AFTER_S = 4
+let madeReady = ''
+function makeNextReady(): void {
+  const song = upNext.value
+  if (!song || !playing.value || engine.time < READY_AFTER_S || !mediaArrived(song.id)) return
+  engine.prepare(sourceOf(song))
+  if (madeReady === song.id) return
+  madeReady = song.id
+  // one after the other; the player keeps the waveform once it is worked out
+  void songDetail(song.id).then(() => api.peaks(song.id)).catch(() => undefined)
 }
 
 export async function playSongs(ids: string[], start = 0, source = ''): Promise<void> {
@@ -954,6 +986,7 @@ const backgroundTick = window.setInterval(() => {
   if (document.hidden) {
     sleepTick()
     nearEnd()
+    makeNextReady()
   }
 }, 250)
 
@@ -965,6 +998,7 @@ function tick(): void {
   const song = current.value
   if (song && playing.value) {
     nearEnd()
+    makeNextReady()
     if (counted !== song.id && engine.time > 30) {
       counted = song.id
       state.plays[song.id] = (state.plays[song.id] ?? 0) + 1

@@ -1,8 +1,9 @@
 /**
  * The Plenio Player's sound: two decks for gapless crossfades, each with its song's unmastered take beside
  * it for A/B (switched in step, without a gap), playback speed, a master volume, and the analysers the
- * visuals read (the mix, and left and right for the stereo scope). Built on audio elements fed into Web
- * Audio, so the browser streams the files.
+ * visuals read (the mix, and left and right for the stereo scope). The deck that rests takes the next song ahead
+ * of its turn, so that it starts at once. Built on audio elements fed into Web Audio, so the browser streams the
+ * files.
  */
 import { BeatDetector, band, type Frame, quietFrame } from './visuals/analysis'
 
@@ -13,6 +14,8 @@ interface Deck {
   mainGain: GainNode
   altGain: GainNode
   id: string | null
+  /** The song loaded here ahead of its turn. */
+  ahead: DeckSource | null
 }
 
 export interface DeckSource {
@@ -49,7 +52,9 @@ export class Engine {
   /** A jump waiting for a song's length to be known (a song started at a moment): one per player, dropped
    * when the next song is loaded before it came - else that song would start at the old moment. */
   private pendingSeek = new Map<HTMLAudioElement, () => void>()
-  private fading: number | null = null
+  private fading: number | undefined
+  /** Counts the songs loaded: one that came to play after the next was chosen starts no crossfade any more. */
+  private turn = 0
   ab = false
   rate = 1
   volume = 0.85
@@ -102,7 +107,7 @@ export class Engine {
     main.addEventListener('ended', () => {
       if (this.deckNow?.main === main) for (const listener of this.endListeners) listener()
     })
-    return { main, alt, gain, mainGain, altGain, id: null }
+    return { main, alt, gain, mainGain, altGain, id: null, ahead: null }
   }
 
   /** When the song that plays ends - also in a tab in the background, where the page's frames stop. */
@@ -158,21 +163,59 @@ export class Engine {
     return this.deckNow?.id ?? null
   }
 
-  /** Load a song on the current deck (or, with ``crossfade`` seconds, on the other one, fading over). */
-  async load(source: DeckSource, { autoplay = true, crossfade = 0, at = 0 } = {}): Promise<void> {
-    this.build()
-    const ctx = this.ctx as AudioContext
-    if (ctx.state === 'suspended') await ctx.resume()
-    const previous = this.deckNow as Deck
-    const fade = crossfade > 0 && !previous.main.paused && previous.id !== null
-    if (fade) this.current = 1 - this.current
-    const deck = this.deckNow as Deck
+  /** Load the song that plays next on the deck that rests, so that it starts at once. Nothing while that deck still
+   * fades out, nor before the first song. */
+  prepare(source: DeckSource): void {
+    const deck = this.decks[1 - this.current]
+    if (!deck || deck.id !== null || deck.ahead?.url === source.url) return
+    deck.ahead = source
+    deck.main.src = source.url
+  }
+
+  private dropJump(deck: Deck): void {
     const waiting = this.pendingSeek.get(deck.main)
     if (waiting) deck.main.removeEventListener('loadedmetadata', waiting)
     this.pendingSeek.delete(deck.main)
+  }
+
+  /** A deck that plays no more: it lets go of its files (an element with a file can hold one of the few connections a
+   * browser opens to the player). */
+  private rest(deck: Deck): void {
+    this.dropJump(deck)
+    for (const element of [deck.main, deck.alt]) {
+      element.pause()
+      if (element.getAttribute('src')) {
+        element.removeAttribute('src')
+        element.load()
+      }
+    }
+    deck.alt.dataset.src = ''
+    deck.id = null
+    deck.ahead = null
+  }
+
+  /** Load a song: on the deck that has it already (``prepare``), with ``crossfade`` seconds on the other one, fading
+   * over from the moment it plays, else on the current one. */
+  async load(source: DeckSource, { autoplay = true, crossfade = 0, at = 0 } = {}): Promise<void> {
+    this.build()
+    const ctx = this.ctx as AudioContext
+    const turn = ++this.turn
+    window.clearTimeout(this.fading)
+    const before = this.deckNow as Deck
+    const other = this.decks[1 - this.current]
+    const fade = autoplay && crossfade > 0 && !before.main.paused && before.id !== null
+    const ahead = other.ahead?.url === source.url
+    if (fade || ahead) this.current = 1 - this.current
+    const deck = this.deckNow as Deck
+    const left = deck === other ? before : other
+    this.dropJump(deck)
+    if (!fade) this.rest(left)
     deck.id = source.id
-    deck.main.src = source.url
+    deck.ahead = null
+    // asked for at once: the browser may hold the sound back until a click, but not the file
+    if (!ahead) deck.main.src = source.url
     deck.main.playbackRate = this.rate
+    deck.alt.pause()
     deck.alt.removeAttribute('src')
     deck.alt.dataset.src = source.original ?? ''
     deck.altGain.gain.value = 0
@@ -186,27 +229,21 @@ export class Engine {
       this.pendingSeek.set(deck.main, jump)
       deck.main.addEventListener('loadedmetadata', jump, { once: true })
     }
-    const now = ctx.currentTime
-    if (fade) {
+    const start = ctx.currentTime
+    deck.gain.gain.cancelScheduledValues(start)
+    deck.gain.gain.setValueAtTime(fade ? 0 : 1, start)
+    this.emit()
+    if (autoplay) await this.play()
+    if (fade && turn === this.turn) {
+      // the next song plays now: until here the one before went on as it was
+      const now = ctx.currentTime
       deck.gain.gain.setValueAtTime(0, now)
       deck.gain.gain.linearRampToValueAtTime(1, now + crossfade)
-      previous.gain.gain.setValueAtTime(previous.gain.gain.value, now)
-      previous.gain.gain.linearRampToValueAtTime(0, now + crossfade)
-      if (this.fading) clearTimeout(this.fading)
-      this.fading = window.setTimeout(() => {
-        previous.main.pause()
-        previous.alt.pause()
-        previous.id = null
-      }, crossfade * 1000 + 100)
-    } else {
-      deck.gain.gain.cancelScheduledValues(now)
-      deck.gain.gain.setValueAtTime(1, now)
-      for (const other of this.decks) if (other !== deck) {
-        other.main.pause()
-        other.alt.pause()
-      }
+      before.gain.gain.cancelScheduledValues(now)
+      before.gain.gain.setValueAtTime(before.gain.gain.value, now)
+      before.gain.gain.linearRampToValueAtTime(0, now + crossfade)
+      this.fading = window.setTimeout(() => this.rest(before), crossfade * 1000 + 100)
     }
-    if (autoplay) await this.play()
     this.emit()
   }
 
@@ -222,13 +259,7 @@ export class Engine {
   /** Let go of a song's files (before they are moved or deleted): its deck stops and forgets them. */
   release(id: string): void {
     for (const deck of this.decks) {
-      if (deck.id !== id) continue
-      for (const element of [deck.main, deck.alt]) {
-        element.pause()
-        element.removeAttribute('src')
-        element.load()
-      }
-      deck.id = null
+      if (deck.id === id || deck.ahead?.id === id) this.rest(deck)
     }
     this.emit()
   }

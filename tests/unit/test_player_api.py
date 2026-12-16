@@ -73,7 +73,8 @@ def report(port: int, page: str, library: Library, *, playing: bool = True, now:
         "next": [known["Paper Boats"], known["Iron Hearts"]], "queue_length": 3,
         "live": live or {"on": False, "insert": "next", "auto": True, "atEnd": "again"},
     }  # fmt: skip
-    assert call(port, "POST", "/api/remote/now", shown, **JSON) == (200, {"ok": True})
+    code, answer = call(port, "POST", "/api/remote/now", shown, **JSON)
+    assert (code, answer["ok"]) == (200, True) and isinstance(answer["listen"], bool)
 
 
 def test_the_index_and_the_document_name_every_route(player: tuple[int, Library]) -> None:
@@ -258,6 +259,66 @@ def test_commands_go_to_the_page_that_started_playing_last_and_a_page_goes_stale
     with pytest.raises(RemoteError) as gone:
         hub.send("admin", {"do": "play"})
     assert gone.value.status == 409 and gone.value.code == "no_player"
+
+
+def test_one_page_of_an_account_holds_the_connection_for_commands() -> None:
+    """A browser opens six connections to a server at once, for all its tabs together: with a waiting request in
+    every open player tab, a song asked for in the sixth never came."""
+    clock = Clock()
+    hub = PlayerRemote(stale=15, clock=clock)
+    assert hub.report("first", "admin", {"playing": False}) is True
+    assert hub.report("second", "admin", {"playing": False}) is False
+    clock.now += 5
+    hub.report("second", "admin", {"playing": False})  # a later heartbeat takes nothing over
+    assert hub.listens("first", "admin") and not hub.listens("second", "admin")
+    assert hub.report("other", "anna", {"playing": False}) is True  # each account has its own
+    # the page that plays takes over, and keeps it when it is paused
+    assert hub.report("second", "admin", {"playing": True}) is True
+    assert not hub.listens("first", "admin")
+    hub.report("second", "admin", {"playing": False})
+    hub.report("first", "admin", {"playing": False})
+    assert hub.listens("second", "admin")
+    n = hub.send("admin", {"do": "play"})
+    assert hub.commands("second", "admin", 0, 0) == [{"n": n, "do": "play"}]
+    # it closes: another one listens from its next report on
+    hub.leave("second", "admin")
+    assert hub.report("first", "admin", {"playing": False}) is True
+
+
+def test_a_page_that_stops_listening_hears_it_at_once_and_one_of_before_waits_on() -> None:
+    hub = PlayerRemote()
+    hub.report("old", "admin", {"playing": True})
+    answers: list[tuple[float, list[dict[str, object]]]] = []
+
+    def wait(listening: bool) -> None:
+        began = time.monotonic()
+        found = hub.commands("old", "admin", 0, 1.2, while_listening=listening)
+        answers.append((time.monotonic() - began, found))
+
+    waiting = [threading.Thread(target=wait, args=(flag,)) for flag in (True, False)]
+    for thread in waiting:
+        thread.start()
+    time.sleep(0.2)
+    hub.report("new", "admin", {"playing": True})
+    for thread in waiting:
+        thread.join(timeout=5)
+    (left, nothing), (waited, _) = sorted(answers, key=lambda a: a[0])
+    assert left < 0.9 and nothing == []
+    assert waited >= 1.1  # a page of the version before knows no other answer: it would ask again at once
+
+
+def test_a_waiting_page_is_there_also_when_its_reports_come_late() -> None:
+    """A browser slows the timers of a tab in the background to one a minute; the waiting request goes on."""
+    clock = Clock()
+    hub = PlayerRemote(stale=15, clock=clock)
+    hub.report("tab", "admin", {"playing": False})
+    for _ in range(4):
+        clock.now += 14
+        hub.commands("tab", "admin", 0, 0)
+    assert hub.send("admin", {"do": "play"})
+    clock.now += 16
+    with pytest.raises(RemoteError):
+        hub.send("admin", {"do": "play"})
 
 
 def test_the_position_is_estimated_while_playing() -> None:

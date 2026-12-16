@@ -10,7 +10,7 @@ import { computed, nextTick, onMounted, ref, watch } from 'vue'
 
 import { api, type ComfyFound, type FoldersAnswer } from '../api'
 import { version as pageVersion } from '../../../package.json'
-import { allTags, comfyuiAddress, deleteTag, go, info, lastSaved, library, reloadLibrary, remote, renameTag, replaceState, rescan, saveError, say, settings, state } from '../store'
+import { allTags, comfyuiAddress, DEAF, deleteTag, go, info, lastSaved, library, reloadLibrary, remote, renameTag, replaceState, rescan, saveError, say, settings, state } from '../store'
 import { countOf } from '../timing'
 import FolderBrowser from './FolderBrowser.vue'
 import Icon from './Icon.vue'
@@ -429,6 +429,7 @@ const index = computed(() =>
     <section v-if="!isPortable && !remote" v-show="visible('player')" id="player" class="block">
       <h3><Icon name="info" /> The player</h3>
       <p class="lead">Plenio Player {{ info?.version }} - a program of its own, which runs without ComfyUI. Started from ComfyUI it has no window: stop it here.</p>
+      <p v-if="info?.hears === false" class="lead">{{ DEAF }} Stop it and open it from ComfyUI, whose Python can.</p>
       <button class="ghost danger" @click="stop">Stop the player</button>
     </section>
   </div>

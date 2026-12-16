@@ -161,7 +161,7 @@ export interface Notation {
   seconds?: number
   warp?: [number, number] | null
   /** ``(audio, score)`` time pairs: the score's path through the recording, found in its music
-   * (plenio/player/align.py ``follow``) - or, for an older song the music could not be followed in, estimated. */
+   * (plenio/player/scoremap.py): every bar's place in the recording. */
   anchors?: [number, number][]
   /** No measured times: where the score is was worked out from the music alone. */
   estimated?: boolean
@@ -178,6 +178,8 @@ export interface SongDetail extends SongSummary {
   /** What the take sings, as heard (empty for songs exported before it was kept). */
   sung?: SungLyrics | Record<string, never>
   timing_source: string
+  /** The score's place in the music is still to be found: the whole answer comes without ``now``. */
+  pending?: boolean
   /** Why the song has no measured lyrics times (empty when it has them). */
   timing_note?: string
   files: Record<string, string>
@@ -286,6 +288,8 @@ export interface PlayerInfo {
   pid: number
   /** This page came from the network (by the player's gateway): it does all but this computer's own things. */
   remote?: boolean
+  /** The player can read audio (the waveform, the measured stars, the notation's place in the music). */
+  hears?: boolean
 }
 
 /** The player and ComfyUI from the network (``plenio/player/network.py``). */
@@ -504,7 +508,9 @@ function keepInBrowser(state: PlayerState): void {
 
 const serverApi = {
   library: () => json<LibraryAnswer>('/api/library'),
-  song: (id: string) => json<SongDetail>(`/api/song/${id}`),
+  /** A song's details. ``now``: what is known at once - ``pending`` while the player has still to find the score's
+   * place in the music (a second or two, the first time). */
+  song: (id: string, now = false) => json<SongDetail>(`/api/song/${id}${now ? '?now=1' : ''}`),
   /** How well a song came out, measured (the record's, else measured now - about half a second). */
   quality: (id: string) => json<{ quality: Quality | null }>(`/api/quality/${id}`),
   /** The measured stars of every song known now, for the library's filter. */
@@ -601,9 +607,9 @@ const serverApi = {
   /** What the page shows of the live playlist, for the guests. */
   showGuests: (shown: unknown) => post<{ ok: boolean }>('/api/guests/live', shown),
   /** The Player API (remote.ts): this page's state, the commands for it (a long poll), its leaving. */
-  remoteReport: (shown: unknown) => post<{ ok: boolean }>('/api/remote/now', shown),
+  remoteReport: (shown: unknown) => post<{ ok: boolean; listen?: boolean }>('/api/remote/now', shown),
   remoteCommands: (page: string, after: number, wait = 25) =>
-    json<{ commands: RemoteCommand[] }>(`/api/remote/commands?page=${encodeURIComponent(page)}&after=${after}&wait=${wait}`),
+    json<{ commands: RemoteCommand[]; listen?: boolean }>(`/api/remote/commands?page=${encodeURIComponent(page)}&after=${after}&wait=${wait}&listen=1`),
   /** The guests' wishes after ``after``, and their reactions after ``reacted`` (left out: only the counts). */
   guestWishes: (after: number, reacted?: number) =>
     json<{ wishes: GuestWish[]; last: number; reactions?: GuestReaction[]; last_reaction?: number; cheers?: Record<string, Record<string, number>> }>(

@@ -28,9 +28,9 @@ from urllib.parse import parse_qs, quote, unquote, urlparse
 from .. import __version__
 from . import accounts as account_rules
 from . import folders as folder_choice
+from . import hearing, player_api
 from . import maker as maker_rules
 from . import other as other_music
-from . import player_api
 from .analysis import track as analysis_track
 from .guest import GuestHub, lan_addresses
 from .library import RETIRED_DIR, Library, song_detail
@@ -70,6 +70,10 @@ VIDEO_MAX_SIDE = 3840
 VIDEO_AUDIO_KBITS = (128, 192, 256, 320)
 """The video's sound as AAC (owner's request 2026-10-29: more quality settings)."""
 CHUNK = 256 * 1024
+MEDIA_PART = 512 * 1024
+"""What a page's audio or video element gets for *from here on* (``bytes=N-``): a part, after which it asks on. A
+paused song otherwise keeps its connection open, half read, for as long as its tab is open - and a browser opens six
+to a server at once, for all its tabs together."""
 GZIP_MIN = 1400
 """Answers at least this large go compressed to a browser that takes gzip: the library of 2958 songs is 9.6 MB of
 JSON, 1 MB compressed (2026-10-26) - a phone in the network had to load all of it at every start."""
@@ -651,6 +655,8 @@ def make_handler(
                 else:
                     start = max(0, size - int(match.group(2)))
                 end = min(end, size - 1)
+                if not match.group(2) and self.headers.get("Sec-Fetch-Dest") in ("audio", "video"):
+                    end = min(end, start + MEDIA_PART - 1)
                 if start > end or start >= size:
                     self.send_response(HTTPStatus.REQUESTED_RANGE_NOT_SATISFIABLE)
                     self.send_header("Content-Range", f"bytes */{size}")
@@ -708,6 +714,7 @@ def make_handler(
                         "comfyui": comfyui,
                         "pid": os.getpid(),
                         "remote": not self.here,
+                        "hears": hearing.can_hear(),
                     }
                 )
             if route == "/api/network":
@@ -767,7 +774,9 @@ def make_handler(
                 if song is None:
                     return self._error(404, "no such song")
                 try:
-                    return self._json(song_detail(song, cache=state.path.parent / "cache"))
+                    # ``now``: what is known at once; the score's place in the music takes a second the first time
+                    wait = query.get("now") != "1"
+                    return self._json(song_detail(song, cache=state.path.parent / "cache", wait=wait))
                 except (OSError, ValueError) as error:
                     return self._error(500, str(error))
             if route == "/api/session":
@@ -1067,8 +1076,7 @@ def make_handler(
             if method == "POST" and route == "/api/remote/now":
                 if not isinstance(body, dict) or not isinstance(body.get("page"), str):
                     return self._api_error(400, "bad_request", "The page's state, with its 'page' id.")
-                hub.report(body["page"], owner, body)
-                return self._json({"ok": True})
+                return self._json({"ok": True, "listen": hub.report(body["page"], owner, body)})
             if method == "POST" and route == "/api/remote/leave":
                 if isinstance(body, dict) and isinstance(body.get("page"), str):
                     hub.leave(body["page"], owner)
@@ -1079,7 +1087,11 @@ def make_handler(
                     wait = max(0.0, min(30.0, float(query.get("wait", "25"))))
                 except ValueError:
                     return self._api_error(400, "invalid_value", "'after' and 'wait' are numbers.")
-                return self._json({"commands": hub.commands(query.get("page", ""), owner, after, wait)})
+                page = query.get("page", "")
+                # a page that knows it may be told to stop waiting says so (``listen=1``)
+                listening = query.get("listen") == "1"
+                found = hub.commands(page, owner, after, wait, while_listening=listening)
+                return self._json({"commands": found, "listen": hub.listens(page, owner)})
             return self._api_error(404, "not_found", f"No {method} {route}.")
 
         def _from_this_page(self) -> bool:

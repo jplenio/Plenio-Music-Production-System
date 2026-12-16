@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type { RemoteCommand } from '../src/player/api'
-import { type Actions, PAGE_ID, carryOutCommand, shownToRemote } from '../src/player/remote'
+import { type Actions, PAGE_ID, carryOutCommand, listener, shownToRemote } from '../src/player/remote'
 import { index, queue } from '../src/player/store'
 
 function recorder(): { done: unknown[][]; actions: Actions } {
@@ -45,5 +45,52 @@ describe('the Player API on the page', () => {
     expect(shown.next).toEqual(['c', 'd', 'e'])
     expect(shown.queue_length).toBe(6)
     expect(Object.keys(shown.live as object).sort()).toEqual(['atEnd', 'auto', 'insert', 'on'])
+  })
+})
+
+describe('waiting for commands', () => {
+  /** A server whose answers the test gives one by one. */
+  function server() {
+    const asked: number[] = []
+    const answers: ((a: { commands: RemoteCommand[]; listen?: boolean }) => void)[] = []
+    const ask = (after: number) => {
+      asked.push(after)
+      return new Promise<{ commands: RemoteCommand[]; listen?: boolean }>((done) => answers.push(done))
+    }
+    return { asked, answers, ask }
+  }
+  const settle = () => new Promise((done) => setTimeout(done, 0))
+
+  it('waits only while commands go to this page, and goes on where it was', async () => {
+    const { asked, answers, ask } = server()
+    const carried: string[] = []
+    const ears = listener(ask, (c) => carried.push(c.do))
+    ears.told(false)
+    expect(asked).toEqual([]) // a tab that nobody plays in holds no connection
+    ears.told(true)
+    ears.told(true)
+    expect(asked).toEqual([0]) // one request, however often it is told
+    answers[0]({ commands: [{ n: 4, do: 'pause' }], listen: true })
+    await settle()
+    expect(carried).toEqual(['pause'])
+    expect(asked).toEqual([0, 4])
+    answers[1]({ commands: [], listen: false }) // another page plays now
+    await settle()
+    expect(asked).toEqual([0, 4])
+    ears.told(true)
+    expect(asked).toEqual([0, 4, 4])
+  })
+
+  it('waits always with a player that does not say who listens', async () => {
+    const { asked, answers, ask } = server()
+    const ears = listener(ask, () => undefined)
+    ears.told(undefined)
+    answers[0]({ commands: [] })
+    await settle()
+    expect(asked).toEqual([0, 0])
+    ears.stop()
+    answers[1]({ commands: [] })
+    await settle()
+    expect(asked).toEqual([0, 0])
   })
 })

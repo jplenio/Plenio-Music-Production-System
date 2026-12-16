@@ -23,6 +23,8 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
+from . import hearing
+
 log = logging.getLogger(__name__)
 
 CACHE_FILE = "quality.json"
@@ -146,6 +148,8 @@ class Measured:
             from ..core.quality import song_quality  # noqa: F401 - only where it can measure
         except ImportError:
             return
+        if not hearing.can_hear():
+            return
         if self._thread is not None and self._thread.is_alive():
             return
         stop = self._stop = threading.Event()
@@ -208,6 +212,9 @@ class Measured:
         ):
             return dict(cached["quality"])
         samples, rate = None, 0
+        if audio is not None and not hearing.can_hear():
+            # the record's measures alone, and not kept: a player that can read the audio measures it
+            return song_quality(None, 0, record or None)
         if audio is not None and stat is not None:
             try:
                 samples, rate = decode(audio, MAX_SECONDS)

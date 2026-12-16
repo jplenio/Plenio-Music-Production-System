@@ -103,7 +103,10 @@ watch(
     detail.value = null
     error.value = ''
     try {
-      detail.value = await songDetail(id)
+      const show = (d: SongDetail) => {
+        if (props.id === id) detail.value = d
+      }
+      show(await songDetail(id, show))
     } catch (e) {
       error.value = e instanceof Error ? e.message : String(e)
     }

@@ -17,7 +17,7 @@ from pathlib import Path
 
 from .. import __version__
 from . import folders as folder_choice
-from . import launch
+from . import hearing, launch
 from .accounts import Accounts
 from .guest import GuestHub
 from .library import Library
@@ -81,6 +81,11 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="stop the Plenio Player that runs on this computer instead of starting one (with --port: the one there)",
     )
+    parser.add_argument(
+        "--python",
+        action="store_true",
+        help="print the Python that runs the player best (one that can read audio) and end - for the start scripts",
+    )
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--no-browser", action="store_true", help="do not open the browser")
     parser.add_argument("--comfyui", default="", help="the ComfyUI address that Open in ComfyUI goes to")
@@ -100,6 +105,9 @@ def main(argv: list[str] | None = None) -> int:
         "every network; PLENIO_NETWORK_HOST sets it too)",
     )
     args = parser.parse_args(argv)
+    if args.python:
+        hearing.tell_python(state_dir())
+        return 0
     if args.stop:
         return stop(args.port)
     if args.port is None:
@@ -151,6 +159,8 @@ def main(argv: list[str] | None = None) -> int:
     shown = "127.0.0.1" if args.host in ("0.0.0.0", "::", "") else args.host  # noqa: S104 - the bind address
     url = f"http://{shown}:{server.server_address[1]}/"
     say(f"Plenio Player {__version__} is running at {url} - stop it with Ctrl+C")
+    if not hearing.can_hear():
+        say(hearing.DEAF)
 
     # The songs are read while the player already answers (owner's report 2026-10-23: with thousands of
     # records - all read anew after an update - the player took longer than ComfyUI's button waited, which

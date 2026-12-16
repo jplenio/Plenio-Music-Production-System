@@ -57,7 +57,8 @@ function draw(): void {
   gradient.addColorStop(0, accent)
   gradient.addColorStop(1, accent2)
   for (let i = 0; i < bars; i++) {
-    const p = peaks.value.length ? peaks.value[Math.floor((i / bars) * peaks.value.length)] : 0.35 + 0.15 * Math.sin(i * 0.7)
+    // a plain line until the song's waveform is there (and where the player cannot read audio)
+    const p = peaks.value.length ? peaks.value[Math.floor((i / bars) * peaks.value.length)] : 0
     const bh = Math.max(2 * ratio, p * h * 0.92)
     const x = (i / bars) * w
     ctx.fillStyle = i / bars <= done ? gradient : 'rgba(255,255,255,0.22)'
