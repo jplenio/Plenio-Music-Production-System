@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import itertools
 import json
 from pathlib import Path
 from typing import Any
@@ -752,7 +753,16 @@ def _input_spec(inputs: dict[str, Any], name: str) -> dict[str, Any] | None:
             found = _input_spec(option.get("inputs", {}), child) if isinstance(option, dict) else None
             if found is not None:
                 return found
+        grown = (options.get("template") or {}).get("input", {}).get("required", {})
+        if child.startswith(options.get("template", {}).get("prefix", "\0")):
+            return _input_spec(
+                {"required": grown}, next(iter(grown))
+            )  # an Autogrow input: report_0, report_1
     return None
+
+
+TOOLTIP_LIMIT = 220
+"""As ``tests/contract/test_node_schemas.py`` asks of the nodes."""
 
 
 def _tooltip_of(node_type: str, name: str, locale: dict[str, Any]) -> str:
@@ -763,25 +773,40 @@ def _tooltip_of(node_type: str, name: str, locale: dict[str, Any]) -> str:
     return str((spec or {}).get("tooltip") or "")
 
 
-@pytest.mark.parametrize("path", sorted((PROJECT / "example_workflows").glob("*.json")), ids=lambda p: p.name)
-def test_every_field_a_template_shows_has_a_tooltip(path: Path) -> None:
-    """The owner's request (2026-10-09): every input field in the workflows explains itself. A blueprint's
-    wrapper node has no node definition of its own, so its tooltips ship in ``locales/en/nodeDefs.json``
-    (built by ``tools/build_graphs.py``), as do those of the two native widgets the templates show that
-    ComfyUI ships without one."""
+@pytest.mark.parametrize(
+    "path", sorted((PROJECT / "example_workflows").rglob("*.json")), ids=lambda p: p.name
+)
+def test_every_input_a_template_shows_has_a_short_tooltip(path: Path) -> None:
+    """The owner's request (2026-10-09, all inputs and the recipes since 2026-12-16): every input in the
+    workflows explains itself, in a few lines. A blueprint's wrapper node has no node definition of its own,
+    so its tooltips ship in ``locales/en/nodeDefs.json`` (built by ``tools/build_graphs.py``), as do those of
+    the native inputs the templates show that ComfyUI ships without one."""
     locale = json.loads((PROJECT / "locales" / "en" / "nodeDefs.json").read_text(encoding="utf-8"))
     graph = json.loads(path.read_text(encoding="utf-8"))
-    missing = []
+    missing, long = [], []
     for node in graph["nodes"]:
         if node["type"] in ("MarkdownNote", "Note"):
             continue
         for slot in node.get("inputs", []):
-            # a field: a widget nothing is linked to (a linked one is driven by another node, as the switches
-            # the Cover Brief sets in 2 · YuE2 · Cover)
-            field = "widget" in slot and slot.get("link") is None
-            if field and not _tooltip_of(node["type"], slot["name"], locale):
-                missing.append(f"{node.get('title') or node['type']}.{slot['name']}")
-    assert missing == []
+            name = f"{node.get('title') or node['type']}.{slot['name']}"
+            tooltip = _tooltip_of(node["type"], slot["name"], locale)
+            if not tooltip:
+                missing.append(name)
+            elif len(tooltip) > TOOLTIP_LIMIT:
+                long.append(f"{name}: {len(tooltip)}")
+    assert (missing, long) == ([], [])
+
+
+@pytest.mark.parametrize("path", sorted((PROJECT / "example_workflows").glob("*.json")), ids=lambda p: p.name)
+def test_a_templates_sections_stand_a_gap_apart(path: Path) -> None:
+    """The numbered sections are one row without holes, and what stands under it follows right below (2.5.1: the
+    cover templates left a third of a screen empty before *Finish* and above the music model)."""
+    groups = [(g["title"], *g["bounding"]) for g in json.loads(path.read_text(encoding="utf-8"))["groups"]]
+    row = sorted((g for g in groups if g[0].split(" ", 1)[0].isdigit()), key=lambda g: g[1])
+    gaps = [right[1] - (left[1] + left[3]) for left, right in itertools.pairwise(row)]
+    bottom = max((g[2] + g[4] for g in row), default=0)
+    gaps += [g[2] - bottom for g in groups if row and g not in row and g[2] > bottom]
+    assert all(30 <= gap <= 50 for gap in gaps), gaps
 
 
 def test_every_blueprint_input_and_output_has_a_tooltip() -> None:
@@ -791,7 +816,9 @@ def test_every_blueprint_input_and_output_has_a_tooltip() -> None:
         entry = locale[definition["id"]]
         assert set(entry["inputs"]) == {i["name"].replace(".", "_") for i in definition["inputs"]}, path.name
         assert set(entry["outputs"]) == {str(index) for index in range(len(definition["outputs"]))}, path.name
-        assert all(v["tooltip"].strip() for v in [*entry["inputs"].values(), *entry["outputs"].values()])
+        tooltips = [v["tooltip"] for v in [*entry["inputs"].values(), *entry["outputs"].values()]]
+        assert all(t.strip() for t in tooltips)
+        assert [t for t in tooltips if len(t) > TOOLTIP_LIMIT] == [], path.name
 
 
 @pytest.mark.parametrize(

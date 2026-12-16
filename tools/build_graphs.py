@@ -89,8 +89,8 @@ FLUX_VAE = "flux2-vae.safetensors"
 
 FROM_MODEL_BLOCK = "From the music model block."
 CREATIVITY = (
-    "From the brief: 0 steady, 50 the reference (the native defaults), 100 experimental (the default), 200 "
-    "adventurous - the sampling of this block follows it."
+    " From the brief: 0 steady, 50 the reference (the model's own sampling), 100 experimental (the default), 200 "
+    "adventurous."
 )
 ENGINE_OUT = "The music model's rules and exact tokenizer, for Write Song and the Song Sheets."
 TAKE_SEED = (
@@ -101,11 +101,8 @@ MAX_SECONDS = (
     "The longest the take may run (the Song Sheet derives it from the score's length); YuE2 may end earlier."
 )
 WRITER_MODEL = (
-    "The writer: Gemma 4 12B (auto) by default - the Gemma 4 12B GGUF on this machine, else the one for its card "
-    "(Q6_K from 16 GB, else a QAT Q4) downloaded once into models/LLM -, a text model of ComfyUI (a bare file "
-    "name, written by Generate Text, e.g. the lighter Gemma 4 E4B) or another Local LLM model (GGUF files, LM "
-    "Studio, Ollama ...). Only the chosen one is loaded; the templates link it to the Writer model node. Press R "
-    "to refresh the list."
+    "Gemma 4 12B (auto): the GGUF file on this computer, else the one for its card, downloaded once. Or a text model "
+    "of ComfyUI, or another local model (GGUF, LM Studio, Ollama). Press R to refresh the list."
 )
 NATIVE_TOOLTIPS = {
     "SeedNode": {
@@ -113,8 +110,16 @@ NATIVE_TOOLTIPS = {
         "fixed keeps it, increment and decrement step it, randomize draws a new one."
     },
     "LoadAudio": {"audio": "The audio file: one from ComfyUI's input folder, or upload one."},
+    "TrimAudioDuration": {"audio": "The audio an excerpt is cut from."},
+    "PreviewAudio": {"audio": "The audio to listen to here. It is kept in ComfyUI's temp folder only."},
+    "PreviewImage": {"images": "The picture to look at here. It is kept in ComfyUI's temp folder only."},
+    "ComfySwitchNode": {
+        "switch": "Which of the two inputs goes on: on_true when it is on, on_false when it is off.",
+        "on_false": "What goes on while the switch is off.",
+        "on_true": "What goes on while the switch is on.",
+    },
 }
-"""Native widgets that the templates show at the top level and that ComfyUI ships without a tooltip."""
+"""Native inputs that the templates show at the top level and that ComfyUI ships without a tooltip."""
 
 
 def model(name: str) -> dict[str, list[dict[str, str]]]:
@@ -140,8 +145,8 @@ def model_choice(g: Graph, component: str, pos: tuple[float, float], title: str)
 
 
 MODEL_FILE = (
-    "auto: the file for this computer, chosen when the workflow runs (Plenio Setup shows which and why; "
-    "config.toml can pin one). Or a file of your own in that folder."
+    "auto: the file for this computer, chosen when the workflow runs (Plenio Setup shows which). Or a file of your "
+    "own in that folder."
 )
 
 
@@ -253,8 +258,7 @@ def minimax_model() -> Blueprint:
                 widget=True,
                 default="auto",
                 label="text encoder",
-                tooltip="MiniMax Music 3's text encoder (models/text_encoders); the Song Sheet counts the prompt "
-                "budget with it. " + MODEL_FILE,
+                tooltip="MiniMax Music 3's text encoder (models/text_encoders). " + MODEL_FILE,
             ),
             BlueprintInput(
                 "vae_name",
@@ -654,9 +658,8 @@ def master() -> Blueprint:
 
 
 STEMS_TOOLTIP = (
-    "Off (default): the song goes straight to Audio HQ. On: Separate Stems splits it into vocals, drums, bass and "
-    "other, and the Stem Mixer inside this block mixes them back (gain, mute/solo, compression, reverb and delay, "
-    "muted time ranges; a neutral mix returns the song unchanged). Needs the BS-RoFormer model (527 MB)."
+    "Off (default): the song goes straight to Audio HQ. On: it is split into vocals, drums, bass and other, and the "
+    "Stem Mixer inside this block mixes them back. Needs the BS-RoFormer model (527 MB)."
 )
 
 
@@ -1662,9 +1665,7 @@ def yue2_plan() -> Blueprint:
                 ],
                 widget=True,
                 default=CREATIVITY_DEFAULT,
-                tooltip=CREATIVITY
-                + " Here: the temperature, top-p and top-k of whoever writes the score (how freely it picks notes, "
-                "chords and rhythms).",
+                tooltip="How freely the notes, chords and rhythms of the score are picked." + CREATIVITY,
             ),
             # 2.5, at the end: a block saved before keeps its inputs' order (Bring the blocks up to date)
             BlueprintInput(
@@ -1674,9 +1675,8 @@ def yue2_plan() -> Blueprint:
                 widget=True,
                 default="ACE Music v1 Flash",
                 label="ABC composer",
-                tooltip="Choose who writes the notes. YuE2 always renders the audio. ACE Music v1 Flash needs its "
-                "checkpoint (Plenio Setup) and a ComfyUI newer than 0.48.2; without them YuE2 writes the score. "
-                "Using your existing score: change the composer for the next new score.",
+                tooltip="Choose who writes the notes. YuE2 always renders the audio. ACE Music v1 Flash needs "
+                "its checkpoint (Plenio Setup) and a ComfyUI newer than 0.48.2; without them YuE2 writes the score.",
             ),
             BlueprintInput(
                 "seconds",
@@ -1808,9 +1808,7 @@ def yue2_render() -> Blueprint:
                 [(creativity, "creativity")],
                 widget=True,
                 default=CREATIVITY_DEFAULT,
-                tooltip=CREATIVITY
-                + " Here: the take's temperature, top-p and top-k (how freely YuE2 performs the "
-                "score).",
+                tooltip="How freely YuE2 performs the score." + CREATIVITY,
             ),
             # 2.5, at the end: a block saved before keeps its inputs' order (and its 32 steps)
             BlueprintInput(
@@ -1985,9 +1983,7 @@ def yue2_takes() -> Blueprint:
                 [(creativity, "creativity")],
                 widget=True,
                 default=CREATIVITY_DEFAULT,
-                tooltip=CREATIVITY
-                + " Here: the take's temperature, top-p and top-k (how freely YuE2 performs the "
-                "score).",
+                tooltip="How freely YuE2 performs the score." + CREATIVITY,
             ),
             # 2.5, at the end: a block saved before keeps its inputs' order (and its 32 steps)
             BlueprintInput(
@@ -2139,7 +2135,7 @@ def ace_plan() -> Blueprint:
                 [(score_creativity, "creativity"), (plan_creativity, "creativity")],
                 widget=True,
                 default=CREATIVITY_DEFAULT,
-                tooltip=CREATIVITY + " Here: the temperature, top-p and top-k of the score and of the plan.",
+                tooltip="How freely the score and the plan are written." + CREATIVITY,
             ),
         ],
         [
@@ -2288,9 +2284,7 @@ def ace_render() -> Blueprint:
                 [(creativity, "creativity")],
                 widget=True,
                 default=CREATIVITY_DEFAULT,
-                tooltip=CREATIVITY
-                + " Here: the take's temperature, top-p and top-k (how freely ACE performs the "
-                "score).",
+                tooltip="How freely ACE performs the score." + CREATIVITY,
             ),
         ],
         [
@@ -2547,12 +2541,12 @@ def _gb(size: int) -> str:
     return f"{size / 1e9:.1f} GB" if size >= 1e9 else f"{size / 1e6:.0f} MB" if size else "see the model card"
 
 
-def _models_tree(models: list[ModelFile], needed: set[str], *, asr: bool) -> list[str]:
+def _models_tree(models: list[ModelFile], needed: set[str]) -> list[str]:
     """The folders under ``ComfyUI/models`` with their files, drawn as ComfyUI's own templates draw them."""
     folders: dict[str, list[str]] = {}
     for model in models:
         folders.setdefault(model.folder, []).append(model.file)
-    names = sorted(folders) + (["plenio/asr"] if asr else [])
+    names = [*sorted(folders), "plenio/asr"]
     tree = ["📂 ComfyUI/", "└── 📂 models/"]
     for index, folder in enumerate(names):
         last = index == len(names) - 1
@@ -2621,7 +2615,7 @@ def models_note_text(template: str) -> str:
         "",
         "## Where they go",
         "",
-        *_models_tree([*needed, *optional], {m.file for m in needed}, asr=not enhance),
+        *_models_tree([*needed, *optional], {m.file for m in needed}),
     ]
     if overview:
         rows = ["| Template | Needs |", "|---|---|"]
@@ -2638,14 +2632,14 @@ def models_note_text(template: str) -> str:
             files = [m.file for m in catalogue if name in m.templates]
             rows.append(f"| {name} | {', '.join(f'`{f}`' for f in files)} |")
         lines += ["", *rows]
-    if not enhance:
-        lines += [
-            "",
-            "The lyrics ASR (Cohere Transcribe 2, 4.3 GB) times the lyrics subtitles and hears a cover's words: "
-            "Plenio downloads it into `models/plenio/asr` the first time it is needed. Chinese is heard by Qwen3-ASR "
-            "(4.1 GB, and 1.8 GB for its aligner), fetched for such a song. Offline (`PLENIO_OFFLINE=1`) it names the "
-            "files to place.",
-        ]
+    hears = "hears a sung recording's lyrics" if enhance else "hears a cover's words"
+    lines += [
+        "",
+        f"The lyrics ASR (Cohere Transcribe 2, 4.3 GB) times the lyrics subtitles and {hears}: "
+        "Plenio downloads it into `models/plenio/asr` the first time it is needed. Chinese is heard by Qwen3-ASR "
+        "(4.1 GB, and 1.8 GB for its aligner), fetched for such a song. Offline (`PLENIO_OFFLINE=1`) it names the "
+        "files to place.",
+    ]
     if not enhance:
         lines += ["", *writer_note_lines()]
     if enhance:
@@ -2654,7 +2648,7 @@ def models_note_text(template: str) -> str:
             "## Your computer",
             "",
             "Enhance & Master runs on the CPU. HQ mastering (UniverSR) is faster on a graphics card: about 1.5 s per "
-            "second of music on an RTX 5060 Ti; switched off it needs no model at all.",
+            "second of music on an RTX 5060 Ti; switched off, the mastering needs no model at all.",
         ]
     else:
         columns = (
@@ -2689,7 +2683,8 @@ def models_note_text(template: str) -> str:
         if alternatives:
             lines += [
                 "",
-                "**Files for another card** (choose them in the loader nodes - nothing is switched by itself):",
+                "**Files for another card** (*auto* asks for the one that suits yours; any of them can be chosen in its "
+                "block):",
                 *[
                     f"- instead of `{default.file}`: [{other.file}]({other.url}) · {_gb(other.bytes)} · `{other.folder}/`"
                     for default, other in alternatives
@@ -2723,7 +2718,7 @@ def writer_note_lines() -> list[str]:
         "",
         "*Gemma 4 12B (auto)* in *Writer model* (the default) uses the Gemma 4 12B GGUF already on this computer "
         "(`models/LLM`, LM Studio's models, the Hugging Face cache). Without one, the first song downloads the file for "
-        f"this graphics card into `models/LLM`: {link(large)} from 16 GB of VRAM, {link(small)} below "
+        f"this graphics card into `models/LLM`: {link(large)} from {gemma.LARGE_FROM_GIB:g} GB of VRAM, {link(small)} below "
         f"({large.licence}). Offline (`PLENIO_OFFLINE=1`) it names the file to place.",
         "",
         "*Writer model* also takes any other GGUF in `models/LLM`, a model of a running LM Studio, Ollama, llama.cpp, "
@@ -3729,6 +3724,7 @@ def yue2_cover(bp: dict[str, Blueprint]) -> tuple[Graph, App]:
     g.group("MUSIC MODEL", [model_node, adapter, adapter_switch], color=MODEL_GROUP)
     make_room(g, brief, CREATIVITY_ROW + (COVER_FIELD_ROWS + 3) * SLOT_HEIGHT)
     g.align()
+    g.close_up()
     cover_over(g, "6 · RENDER")
     yue2_loras(g, model_node)
     # The options of the default vocals (original lyrics) only, as in song_app; the two review stops use
@@ -3966,6 +3962,7 @@ def ace_cover(bp: dict[str, Blueprint]) -> tuple[Graph, App]:
     g.group("MUSIC MODEL", [model_node], color=MODEL_GROUP)
     make_room(g, brief, CREATIVITY_ROW + (COVER_FIELD_ROWS + 3) * SLOT_HEIGHT)
     g.align()
+    g.close_up()
     cover_over(g, "6 · RENDER")
     controls = ["mode", "template", "description", "genre", "mood", "vocals"]
     controls += ["vocals.language", "vocals.voice", "harmony", "arrangement", "song_flow_closeness"]

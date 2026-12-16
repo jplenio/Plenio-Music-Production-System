@@ -2,7 +2,7 @@
  "be8d0fd4-8ce7-561b-8778-c59f81c6c6b4": {
   "inputs": {
    "ckpt_name": {
-    "tooltip": "The YuE2 checkpoint (models/checkpoints), or a finetune in ComfyUI's format. auto: the file for this computer, chosen when the workflow runs (Plenio Setup shows which and why; config.toml can pin one). Or a file of your own in that folder."
+    "tooltip": "The YuE2 checkpoint (models/checkpoints), or a finetune in ComfyUI's format. auto: the file for this computer, chosen when the workflow runs (Plenio Setup shows which). Or a file of your own in that folder."
    }
   },
   "outputs": {
@@ -38,7 +38,7 @@
     "tooltip": "The source's transcribed lyrics (new cover lyrics with the phrasing reference or a lyrics closeness above 0); requested only then."
    },
    "model": {
-    "tooltip": "The writer: Gemma 4 12B (auto) by default - the Gemma 4 12B GGUF on this machine, else the one for its card (Q6_K from 16 GB, else a QAT Q4) downloaded once into models/LLM -, a text model of ComfyUI (a bare file name, written by Generate Text, e.g. the lighter Gemma 4 E4B) or another Local LLM model (GGUF files, LM Studio, Ollama ...). Only the chosen one is loaded; the templates link it to the Writer model node. Press R to refresh the list."
+    "tooltip": "Gemma 4 12B (auto): the GGUF file on this computer, else the one for its card, downloaded once. Or a text model of ComfyUI, or another local model (GGUF, LM Studio, Ollama). Press R to refresh the list."
    },
    "sampling_mode_seed": {
     "tooltip": "The draft seed: the same seed and brief give the same draft; another seed, another draft. The brief's song seed is added, so every song of a series gets its own."
@@ -89,7 +89,7 @@
     "tooltip": "The song's lyrics: the mood, and the exact context budget."
    },
    "model": {
-    "tooltip": "The writer: Gemma 4 12B (auto) by default - the Gemma 4 12B GGUF on this machine, else the one for its card (Q6_K from 16 GB, else a QAT Q4) downloaded once into models/LLM -, a text model of ComfyUI (a bare file name, written by Generate Text, e.g. the lighter Gemma 4 E4B) or another Local LLM model (GGUF files, LM Studio, Ollama ...). Only the chosen one is loaded; the templates link it to the Writer model node. Press R to refresh the list."
+    "tooltip": "Gemma 4 12B (auto): the GGUF file on this computer, else the one for its card, downloaded once. Or a text model of ComfyUI, or another local model (GGUF, LM Studio, Ollama). Press R to refresh the list."
    },
    "seed": {
     "tooltip": "Another seed, another arrangement of the same song (the writer's plan and the notes Plenio writes). The brief's song seed is added."
@@ -122,7 +122,7 @@
     "tooltip": "The language Transcribe Lyrics heard."
    },
    "model": {
-    "tooltip": "The writer: Gemma 4 12B (auto) by default - the Gemma 4 12B GGUF on this machine, else the one for its card (Q6_K from 16 GB, else a QAT Q4) downloaded once into models/LLM -, a text model of ComfyUI (a bare file name, written by Generate Text, e.g. the lighter Gemma 4 E4B) or another Local LLM model (GGUF files, LM Studio, Ollama ...). Only the chosen one is loaded; the templates link it to the Writer model node. Press R to refresh the list."
+    "tooltip": "Gemma 4 12B (auto): the GGUF file on this computer, else the one for its card, downloaded once. Or a text model of ComfyUI, or another local model (GGUF, LM Studio, Ollama). Press R to refresh the list."
    }
   },
   "outputs": {
@@ -158,10 +158,10 @@
     "tooltip": "full: melody and chords; melody: the melody only (YuE2 harmonises it when it renders)."
    },
    "creativity": {
-    "tooltip": "From the brief: 0 steady, 50 the reference (the native defaults), 100 experimental (the default), 200 adventurous - the sampling of this block follows it. Here: the temperature, top-p and top-k of whoever writes the score (how freely it picks notes, chords and rhythms)."
+    "tooltip": "How freely the notes, chords and rhythms of the score are picked. From the brief: 0 steady, 50 the reference (the model's own sampling), 100 experimental (the default), 200 adventurous."
    },
    "composer": {
-    "tooltip": "Choose who writes the notes. YuE2 always renders the audio. ACE Music v1 Flash needs its checkpoint (Plenio Setup) and a ComfyUI newer than 0.48.2; without them YuE2 writes the score. Using your existing score: change the composer for the next new score."
+    "tooltip": "Choose who writes the notes. YuE2 always renders the audio. ACE Music v1 Flash needs its checkpoint (Plenio Setup) and a ComfyUI newer than 0.48.2; without them YuE2 writes the score."
    },
    "seconds": {
     "tooltip": "From the brief (target_seconds): the length ACE Music v1 Flash plans for. YuE2 does not read it."
@@ -209,7 +209,7 @@
     "tooltip": "The longest the take may run (the Song Sheet derives it from the score's length); YuE2 may end earlier."
    },
    "creativity": {
-    "tooltip": "From the brief: 0 steady, 50 the reference (the native defaults), 100 experimental (the default), 200 adventurous - the sampling of this block follows it. Here: the take's temperature, top-p and top-k (how freely YuE2 performs the score)."
+    "tooltip": "How freely YuE2 performs the score. From the brief: 0 steady, 50 the reference (the model's own sampling), 100 experimental (the default), 200 adventurous."
    },
    "steps": {
     "tooltip": "From the brief (yue2_steps): sampling steps of every take - more is slower and cleaner, fewer faster. Unconnected: 32."
@@ -284,7 +284,7 @@
     "tooltip": "How many takes: take seed, take seed + 1, ...; Check Vocals keeps the best. N takes cost N renders."
    },
    "creativity": {
-    "tooltip": "From the brief: 0 steady, 50 the reference (the native defaults), 100 experimental (the default), 200 adventurous - the sampling of this block follows it. Here: the take's temperature, top-p and top-k (how freely YuE2 performs the score)."
+    "tooltip": "How freely YuE2 performs the score. From the brief: 0 steady, 50 the reference (the model's own sampling), 100 experimental (the default), 200 adventurous."
    },
    "steps": {
     "tooltip": "From the brief (yue2_steps): sampling steps of every take - more is slower and cleaner, fewer faster. Unconnected: 32."
@@ -305,13 +305,13 @@
  "a469aeef-bca2-5738-b40d-1130a141291b": {
   "inputs": {
    "unet_name": {
-    "tooltip": "MiniMax Music 3's diffusion model (models/diffusion_models). auto: the file for this computer, chosen when the workflow runs (Plenio Setup shows which and why; config.toml can pin one). Or a file of your own in that folder."
+    "tooltip": "MiniMax Music 3's diffusion model (models/diffusion_models). auto: the file for this computer, chosen when the workflow runs (Plenio Setup shows which). Or a file of your own in that folder."
    },
    "clip_name": {
-    "tooltip": "MiniMax Music 3's text encoder (models/text_encoders); the Song Sheet counts the prompt budget with it. auto: the file for this computer, chosen when the workflow runs (Plenio Setup shows which and why; config.toml can pin one). Or a file of your own in that folder."
+    "tooltip": "MiniMax Music 3's text encoder (models/text_encoders). auto: the file for this computer, chosen when the workflow runs (Plenio Setup shows which). Or a file of your own in that folder."
    },
    "vae_name": {
-    "tooltip": "MiniMax Music 3's audio decoder (models/vae). auto: the file for this computer, chosen when the workflow runs (Plenio Setup shows which and why; config.toml can pin one). Or a file of your own in that folder."
+    "tooltip": "MiniMax Music 3's audio decoder (models/vae). auto: the file for this computer, chosen when the workflow runs (Plenio Setup shows which). Or a file of your own in that folder."
    }
   },
   "outputs": {
@@ -386,7 +386,7 @@
     "tooltip": "Highest mastering quality: UniverSR (HQ 2) regenerates the highs - clearly fewer AI shimmer and artifacts, but the song takes about twice as long. Off (default; on in Enhance & Master): UniverSR is not needed."
    },
    "stems": {
-    "tooltip": "Off (default): the song goes straight to Audio HQ. On: Separate Stems splits it into vocals, drums, bass and other, and the Stem Mixer inside this block mixes them back (gain, mute/solo, compression, reverb and delay, muted time ranges; a neutral mix returns the song unchanged). Needs the BS-RoFormer model (527 MB)."
+    "tooltip": "Off (default): the song goes straight to Audio HQ. On: it is split into vocals, drums, bass and other, and the Stem Mixer inside this block mixes them back. Needs the BS-RoFormer model (527 MB)."
    },
    "sample_rate": {
     "tooltip": "keep, 44100 or 48000 Hz; converted before the limiter, so the true-peak ceiling holds."
@@ -467,7 +467,7 @@
  "806010e9-c07d-5d04-b17b-3550b918d59a": {
   "inputs": {
    "ckpt_name": {
-    "tooltip": "The ACE Music v1 Flash checkpoint (models/checkpoints). auto: the file for this computer, chosen when the workflow runs (Plenio Setup shows which and why; config.toml can pin one). Or a file of your own in that folder."
+    "tooltip": "The ACE Music v1 Flash checkpoint (models/checkpoints). auto: the file for this computer, chosen when the workflow runs (Plenio Setup shows which). Or a file of your own in that folder."
    }
   },
   "outputs": {
@@ -506,7 +506,7 @@
     "tooltip": "From the brief: added to the plan seed, so every song of a series gets its own plan."
    },
    "creativity": {
-    "tooltip": "From the brief: 0 steady, 50 the reference (the native defaults), 100 experimental (the default), 200 adventurous - the sampling of this block follows it. Here: the temperature, top-p and top-k of the score and of the plan."
+    "tooltip": "How freely the score and the plan are written. From the brief: 0 steady, 50 the reference (the model's own sampling), 100 experimental (the default), 200 adventurous."
    }
   },
   "outputs": {
@@ -557,7 +557,7 @@
     "tooltip": "The plan's caption (as ACE does it natively) or the sheet's caption (after you changed it)."
    },
    "creativity": {
-    "tooltip": "From the brief: 0 steady, 50 the reference (the native defaults), 100 experimental (the default), 200 adventurous - the sampling of this block follows it. Here: the take's temperature, top-p and top-k (how freely ACE performs the score)."
+    "tooltip": "How freely ACE performs the score. From the brief: 0 steady, 50 the reference (the model's own sampling), 100 experimental (the default), 200 adventurous."
    }
   },
   "outputs": {
@@ -604,6 +604,40 @@
   "inputs": {
    "audio": {
     "tooltip": "The audio file: one from ComfyUI's input folder, or upload one."
+   }
+  }
+ },
+ "TrimAudioDuration": {
+  "inputs": {
+   "audio": {
+    "tooltip": "The audio an excerpt is cut from."
+   }
+  }
+ },
+ "PreviewAudio": {
+  "inputs": {
+   "audio": {
+    "tooltip": "The audio to listen to here. It is kept in ComfyUI's temp folder only."
+   }
+  }
+ },
+ "PreviewImage": {
+  "inputs": {
+   "images": {
+    "tooltip": "The picture to look at here. It is kept in ComfyUI's temp folder only."
+   }
+  }
+ },
+ "ComfySwitchNode": {
+  "inputs": {
+   "switch": {
+    "tooltip": "Which of the two inputs goes on: on_true when it is on, on_false when it is off."
+   },
+   "on_false": {
+    "tooltip": "What goes on while the switch is off."
+   },
+   "on_true": {
+    "tooltip": "What goes on while the switch is on."
    }
   }
  }

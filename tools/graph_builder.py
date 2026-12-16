@@ -451,6 +451,37 @@ class Graph:
         left, top, right, bottom = self._extent(index)
         self.groups[index]["bounding"] = [left, top, right - left, bottom - top]
 
+    def close_up(self) -> None:
+        """No holes in the row of sections (``align``) or under it: each section stands a group gap right of the
+        one before, and what stands under the row a group gap below it. What is right of a section (a note)
+        moves with it."""
+        self.settle()
+        grouped = {id(n) for members in self._members for n in members}
+        loose = [n for n in self.nodes if id(n) not in grouped]
+
+        def move(nodes: list[Node], dx: float, dy: float) -> None:
+            for node in nodes:
+                node.pos = (node.pos[0] + dx, node.pos[1] + dy)
+
+        row = sorted(self._row, key=lambda i: self.groups[i]["bounding"][0])
+        for place, index in enumerate(row[1:], start=1):
+            before = self.groups[row[place - 1]]["bounding"]
+            left = self.groups[index]["bounding"][0]
+            hole = left - (before[0] + before[2] + GROUP_GAP)
+            if hole > 0:
+                for later in row[place:]:
+                    move(self._members[later], -hole, 0.0)
+                move([n for n in loose if n.pos[0] > left], -hole, 0.0)
+                self._fit(index)
+                for later in row[place:]:
+                    self._fit(later)
+        bottom = max(g["bounding"][1] + g["bounding"][3] for g in (self.groups[i] for i in row))
+        for index, group in enumerate(self.groups):
+            hole = group["bounding"][1] - (bottom + GROUP_GAP)
+            if index not in row and hole > 0:
+                move(self._members[index], 0.0, -hole)
+                self._fit(index)
+
     def settle(self) -> None:
         """Nothing overlaps: in a group, a node that reaches into the one above it in its column moves down;
         then of two groups (or nodes outside every group) that come too close, the one that starts right of the
