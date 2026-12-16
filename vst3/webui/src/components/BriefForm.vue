@@ -130,6 +130,7 @@ const own = computed(() => props.simple.lyrics_from === OWN_LYRICS)
               :minimum="f.minimum"
               :maximum="f.maximum"
               :step="f.step"
+              :unavailable="f.unavailable"
               @change="setMore(f.id, $event)"
             />
           </template>

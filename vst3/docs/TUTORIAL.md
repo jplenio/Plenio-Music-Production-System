@@ -178,7 +178,8 @@ chords (3) to a MIDI track routed from it.
 
 ## 10. Cover art
 
-With *Cover Art* switched on, every take comes with its own cover. The song shows the chosen take's cover at the top
+With *Cover Art* switched on, every take comes with its own cover. The switch is locked where ComfyUI's image model is
+not installed (an optional part of Plenio Setup). The song shows the chosen take's cover at the top
 left; click it to see it large. The song's folder keeps it as `cover.jpg`, and in REAPER it becomes the icon of the
 song's tracks.
 

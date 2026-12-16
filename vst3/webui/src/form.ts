@@ -168,7 +168,7 @@ export function request(kind: Kind, simple: Values, more: Values, template: Temp
   const out: Values = {}
   for (const [name, value] of Object.entries(simple)) if (name === 'template' || name === 'description' || applies(name, kind, simple)) out[name] = value
   const all = { ...simple, ...more }
-  for (const g of moreGroups(template)) for (const f of g.fields) if (f.id in more && fieldApplies(f, all, template)) out[f.id] = more[f.id]
+  for (const g of moreGroups(template)) for (const f of g.fields) if (f.id in more && !f.unavailable && fieldApplies(f, all, template)) out[f.id] = more[f.id]
   return out
 }
 

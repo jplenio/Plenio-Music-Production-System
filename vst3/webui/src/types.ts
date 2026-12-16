@@ -171,6 +171,8 @@ export interface Field {
   required?: boolean
   advanced?: boolean
   group?: string
+  /** Why a switch cannot be on in this ComfyUI (the cover art's image model is not installed): it is off then. */
+  unavailable?: string
 }
 
 export interface TemplateDetail {

@@ -36,6 +36,15 @@ describe('the brief form', () => {
     expect('melody' in body).toBe(true)
   })
 
+  it('asks for no switch that cannot be on in this ComfyUI', () => {
+    const why = 'The image model that paints it is not installed.'
+    const without = { ...SONG_TEMPLATE, fields: SONG_TEMPLATE.fields.map((f) => (f.id === 'finish.cover_art' ? { ...f, unavailable: why } : f)) }
+    const simple = fromStyle(synthwave, 'song', SONG_TEMPLATE)
+    const more = { ...moreStart(without), 'finish.cover_art': true } // kept from a song made before
+    expect(request('song', simple, more, without)).not.toHaveProperty('finish.cover_art')
+    expect(request('song', simple, more, SONG_TEMPLATE)['finish.cover_art']).toBe(true)
+  })
+
   it('evaluates a field’s when against the choices made', () => {
     const melody = SONG_TEMPLATE.fields.find((f) => f.id === 'melody')!
     expect(fieldApplies(melody, { vocals: 'sung' }, SONG_TEMPLATE)).toBe(false)

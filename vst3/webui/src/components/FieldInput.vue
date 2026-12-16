@@ -16,6 +16,8 @@ const props = defineProps<{
   maximum?: number
   step?: number
   rows?: number
+  /** Why a switch cannot be on here: shown beside it, and it stays off. */
+  unavailable?: string
 }>()
 const emit = defineEmits<{ change: [value: string | number | boolean] }>()
 
@@ -40,9 +42,9 @@ function numberChange(e: Event): void {
 </script>
 
 <template>
-  <label v-if="type === 'boolean'" class="toggle field-toggle" :title="hint">
-    <input type="checkbox" :checked="value === true" @change="emit('change', ($event.target as HTMLInputElement).checked)" />
-    <span class="track" />{{ label }}
+  <label v-if="type === 'boolean'" class="toggle field-toggle" :class="{ unavailable }" :title="unavailable || hint">
+    <input type="checkbox" :checked="value === true && !unavailable" :disabled="!!unavailable" @change="emit('change', ($event.target as HTMLInputElement).checked)" />
+    <span class="track" />{{ label }}<small v-if="unavailable"> · {{ unavailable }}</small>
   </label>
   <div v-else class="field">
     <label :for="id" class="field-label" :title="hint">{{ label }}</label>
