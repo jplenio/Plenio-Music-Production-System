@@ -18,6 +18,8 @@ All notable changes of the current version and the one before. Versions follow s
 
 - **With FLAC off, no FLAC is written.** Export Release still saved the unmastered take as a FLAC when only MP3 or WAV was chosen. It now follows the FLAC switch; choose *always* to keep it.
 - **A workflow saved with 2.5.0** gets the creativity inputs of its ACE blocks when it opens, as Plenio asks for every block that was brought up to date; at 50 ACE then samples as in 2.5.0, at 100 (the default) it is freer than it was. A block you changed yourself stays yours.
+- **Every input of every template says what it does.** A short tooltip stands on each input of the nine templates, the recipes and the blocks, also on those of ComfyUI's own nodes in them; the long ones are cut to a few lines. The notes name the models and sizes of this version, and the cover templates have no empty spaces between their groups any more.
+- **Enhance & Master in App mode** names its two Audio HQ presets apart: *stereo cleanup (HQ 1)* and *regenerate highs (HQ 2)*. Both were called *preset*.
 
 ### Fixed
 
@@ -26,6 +28,8 @@ All notable changes of the current version and the one before. Versions follow s
 - **A GGUF writer in Hugging Face's cache loads again.** Since `huggingface_hub` 1.32 a downloaded file can live once in a store shared by every repository, with a link to it in the model's folder. Plenio took that link for a path leading out of the cache, refused the file and the download ended in an error. A link the cache itself made is followed now; a file *name* that leads out of its folder is refused as before.
 - **The frozen reference of Song API v1 lists v1's fields only.** 2.5.0's `docs/api/v1/` also named `abc_loop` and `yue2_steps`, which v1 does not take (the server itself answered as before).
 - **The guide and the nodes' texts know all three music models.** HQ 2, stems and cover art are listed for the ACE templates, and the file list of templates 6 to 8 is complete.
+- **The EQ panel's *bands as text*** stands on one line, and only where the node has bands to write down.
+- **A request with an unknown name is answered as one.** The lists behind the *Template* and *Preset* fields answered an unknown name as an error in Plenio (500), and the Plenio Player did the same with an address no file can have. They say now what is wrong (400) or that there is nothing (404).
 
 ## 2.5.0 - 2026-12-14
 

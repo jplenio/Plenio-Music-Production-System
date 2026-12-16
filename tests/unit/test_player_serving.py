@@ -240,3 +240,9 @@ def test_the_page_is_kept_out_of_other_sites_frames(server: tuple[str, int, Libr
         assert headers["X-Frame-Options"] == "SAMEORIGIN"
         assert headers["Content-Security-Policy"] == "frame-ancestors 'self'"
         assert headers["X-Content-Type-Options"] == "nosniff"
+
+
+def test_a_path_with_a_null_character_is_not_found(server: tuple[str, int, Library]) -> None:
+    """No file name holds one: until 2.5.0 such an address answered as an error in the player (500)."""
+    for path in ("/assets/%00", "/videos/%00", "/packages/%00", "/api/users/%00/avatar", "/%00"):
+        assert call(server, "GET", path)[0] == 404, path

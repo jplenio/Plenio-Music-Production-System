@@ -104,6 +104,10 @@ def test_the_brief_lists_need_no_token(server: ComfyServer, config) -> None:
             "finish.hq_mastering",
         }, preset
     assert {c["field"]: c["value"] for c in data["changes"]["draft"]}["yue2_steps"] == 16
+    # a name Plenio does not know is the caller's mistake, not an error in Plenio (2.5.0 answered 500)
+    for path in ("/plenio/brief/choices?kind=nonsense", "/plenio/presets?template=nonsense"):
+        status, _headers, data = raw(server, path, REMOTE)
+        assert status == 400 and data["error"]["type"] == "PlenioUserError", (path, data)
 
 
 def test_a_token_sees_its_own_runs_in_v1_and_the_queue(

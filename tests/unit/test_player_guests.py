@@ -94,7 +94,9 @@ def test_the_access_is_off_until_switched_on_and_answers_only_below_its_token(
     assert call(port, "GET", f"/{token}")[1]["Location"] == f"/{token}/"
     # one character off (never the token itself, whatever its last character is)
     near = token[:-1] + ("y" if token.endswith("x") else "x")
-    for wrong in ("/", "/api/live", f"/{near}/api/live", "/api/library", f"/{token}/../api/library"):
+    # no file name holds a null character: not found, not a failure
+    nul = (f"/{token}/make/assets/%00", f"/{token}/locales/%00")
+    for wrong in ("/", "/api/live", f"/{near}/api/live", "/api/library", f"/{token}/../api/library", *nul):
         assert call(port, "GET", wrong)[0] == 404
     # a new address: the old one leads nowhere
     call(player, "PUT", "/api/guests", {"regenerate": True})

@@ -692,6 +692,8 @@ def make_handler(
             parsed = urlparse(self.path)
             route = unquote(parsed.path)
             query = {k: v[0] for k, v in parse_qs(parsed.query).items()}
+            if "\0" in route:
+                return self._error(404, "not found")  # no file name holds it, and looking for one raises
             if route == "/api/v1" or route.startswith(("/api/v1/", "/api/remote/")):
                 return self._player_api("GET", route, query, None)
             if route == "/api/info":

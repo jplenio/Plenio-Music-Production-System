@@ -25,6 +25,7 @@ from ..core.access import Route, from_this_computer
 from ..core.engines import rules_for
 from ..core.errors import PlenioAccessError, PlenioError, PlenioUserError, public_error
 from ..core.sheet import DOCUMENT_KINDS, REVIEW_MODES, evaluate_sheet, parse_sheet_state
+from ..core.song_api import SongApiError
 from ..player.launch import ensure_player
 from ..player.paths import state_dir
 from . import host
@@ -107,6 +108,8 @@ def guarded(route: Route) -> Handler:
             return await handler(request)
         except PlenioError as error:
             return error_response(error, is_here(request))
+        except SongApiError as refusal:  # the forms read the Song API's lists
+            return error_response(PlenioUserError(refusal.message, hint=refusal.hint), is_here(request))
         except Exception as error:
             log.exception("Plenio route %s failed", request.path)
             return error_response(error, is_here(request))
@@ -532,7 +535,7 @@ async def brief_choices(request: web.Request) -> web.StreamResponse:
 
 
 async def make_presets(request: web.Request) -> web.StreamResponse:
-    """The six presets for the templates' *Preset* field (``?template=``: what each changes there) - a ``data``
+    """The presets for the templates' *Preset* field (``?template=``: what each changes there) - a ``data``
     route: a page opened from another computer needs no API token for it."""
     from . import song_api_v1
 
