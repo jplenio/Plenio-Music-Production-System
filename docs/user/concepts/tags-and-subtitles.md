@@ -73,21 +73,27 @@ themselves come from an ASR: a cover's original lyrics, before the render
 Export Release) chooses the **vocal stem** (the default) or *the song* (quicker): Export Release then separates
 the take's vocals first (BS-RoFormer, the model of Stems and Sung Pitch - about 25 seconds for three to four minutes
 on a free GPU, longer while it is busy), so the music does not pull words into the instrumental parts. Measured on 20
-songs against the vocals' own onsets and silence: words timed where nobody sings 2.5 % -> 0.3 %, words within
-0.3 s of a sung onset 86.7 % -> 88.8 %. Without the separation model the song is heard, and the summary says so. **Qwen3-ASR
-1.7B** hears the words and **Qwen3-ForcedAligner 0.6B** places every word on the audio (Apache-2.0, 4.1 + 1.8 GB, downloaded on
-first use; its results are cached). It hears the song in pieces of at most 20 seconds, cut at quiet moments,
-each with a second and a half of its neighbours (a word heard by both at a cut is kept once): over a whole song
-with its music the aligner loses its place - in 1.1.0, when it heard a song in one piece, lines could come up
-to a minute early. Measured on 15 YuE2 songs against faster-whisper, an independent timing: 94 % of the words
-within 3 seconds of Whisper's, 72 % of the word starts within 0.15 s of where the separated vocals set in. Its
-words are matched to the final lyrics - Chinese and Japanese character by character -; with a score (YuE2),
-the score is fitted to the heard words and every syllable takes its note's time - the heard time wins where
-the two disagree. A YuE2 render is shifted against its score (1.7 s in the median song), so the score's own
-times are not used. For a language the aligner does not know (it times English, German, French, Spanish, Italian,
-Portuguese, Russian, Chinese, Cantonese, Japanese and Korean) **faster-whisper large-v3** (MIT, 3.1 GB) takes
-over and the export's summary says so; its word times start early and are corrected - measured on 48 YuE2
-songs against the aligner: half the words within 0.16 s, 82 % within 0.5 s, 92 % within 1 s.
+songs against the vocals' own onsets and silence, with Qwen3-ASR: words timed where nobody sings 2.5 % -> 0.3 %,
+words within 0.3 s of a sung onset 86.7 % -> 88.8 %. Without the separation model the song is heard, and the summary
+says so.
+
+**Cohere Transcribe 2** hears the words and times them (Apache-2.0, 4.3 GB, downloaded on first use; its results are
+cached). It hears the song in pieces of at most 30 seconds, cut at quiet moments, each with a second and a half of its
+neighbours (a word heard by both at a cut is kept once). Measured on 40 English YuE2 songs: 10.6 % of the words not as
+written, against 14.5 % for Whisper and 16.2 % for Qwen3-ASR, the engine of 2.5.0 and before; on twelve songs not one
+word was timed where nobody sings, and 99 % of the words start within 3 seconds of Whisper's, an independent timing
+([report](../../test-reports/2026-12-16-lyrics-asr.md)).
+
+The heard words are matched to the final lyrics - Chinese and Japanese character by character -; with a score (YuE2),
+the score is fitted to them and every syllable takes its note's time - the heard time wins where the two disagree. A
+YuE2 render is shifted against its score (1.7 s in the median song), so the score's own times are not used.
+
+Cohere is asked for English, German, French, Spanish, Italian, Portuguese, Dutch, Polish, Greek, Arabic, Japanese,
+Korean and Vietnamese. **Chinese**, which it hears less well sung, goes to **Qwen3-ASR 1.7B** with its aligner
+(Apache-2.0, 4.1 + 1.8 GB), and so do Cantonese and Russian; every other language to **faster-whisper large-v3** (MIT,
+3.1 GB, with the optional `faster-whisper` package), whose word times start early and are corrected - measured on 48
+YuE2 songs against the aligner: half the words within 0.16 s, 82 % within 0.5 s, 92 % within 1 s. The export's summary
+names the engine that took over. The models of both are fetched only when a song needs them.
 
 - **Without lyrics** (*Enhance & Master*): the subtitles are the words as heard, a line per phrase; the
   sentences an ASR is known to invent into music are left out, and without singing there are none.

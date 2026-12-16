@@ -45,7 +45,7 @@ The System Check (and Plenio Setup) name what needs attention as a finding with 
 | Cover Art fails although the song renders | Cover Art is optional and needs 16 GB of extra files | Install the FLUX.2 Klein files, or switch the cover off with the *Cover Art* card at the top of the template |
 | *... does not match the BS-RoFormer architecture: Unexpected key(s) in state_dict: ...rotary_embed.freqs* (Stems, Sung Pitch) | Plenio 0.6.0 and earlier without the Python package `rotary-embedding-torch` (ComfyUI Desktop) | Update Plenio to 0.6.1 or later; the checkpoint is fine (or install `rotary-embedding-torch` into ComfyUI's Python) |
 | *Transcribe Score needs the SheetSage2 audio encoder* | the SheetSage2 file is missing | Place `sheetsage2_bf16.safetensors` in `models/audio_encoders` |
-| The lyrics ASR asks for files / *offline* | Qwen3-ASR and its aligner (and faster-whisper for other languages) are fetched on first use; offline mode or `PLENIO_AUTO_DOWNLOAD=0` stop that - **0 · System Check** shows the folders | Allow the download once, or place the files as the message says (or use `[asset_paths]`, see [Configuration](configuration.md)) |
+| The lyrics ASR asks for files / *offline* | Cohere Transcribe 2 (and Qwen3-ASR or faster-whisper for other languages) is fetched on first use; offline mode or `PLENIO_AUTO_DOWNLOAD=0` stop that - **0 · System Check** shows the folders | Allow the download once, or place the files as the message says (or use `[asset_paths]`, see [Configuration](configuration.md)) |
 
 ## Running
 

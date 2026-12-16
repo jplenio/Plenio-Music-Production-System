@@ -4,10 +4,12 @@ All notable changes of the current version and the one before. Versions follow s
 
 ## 2.5.1 - unreleased
 
-**The creativity slider reaches ACE Music v1 Flash too, a song can be released without any FLAC, and model files in Hugging Face's new shared cache load again.**
+**Lyrics are heard more exactly, with Cohere Transcribe 2; the creativity slider reaches ACE Music v1 Flash too, a song can be released without any FLAC, and model files in Hugging Face's new shared cache load again.**
 
 ### Added
 
+- **Cohere Transcribe 2 hears the lyrics.** The new default of *Transcribe Lyrics*, *Best Take* and the lyrics subtitles of *Export Release*. On 40 English songs it got 10.6 % of the words wrong, where Qwen3-ASR, the default until now, got 16.2 % and Whisper 14.5 %; in German, Spanish, French, Italian, Portuguese, Japanese and Arabic it was the best of the three as well, on one to four songs each. It times the words itself and put none where nobody sings, so subtitles and the player's lyrics follow the voice more closely. It is about twice as fast, and one download of 4.3 GB (Apache-2.0) instead of two of 5.9 GB; nothing is installed ([report](docs/test-reports/2026-12-16-lyrics-asr.md)).
+- **Qwen3-ASR and Whisper are the fallbacks.** Chinese, which Qwen3 hears better sung, goes to Qwen3 by itself, a language neither knows to Whisper; the summary names who took over. Where the new model cannot be fetched and Qwen3-ASR is on the computer, Qwen3-ASR goes on hearing the lyrics. A workflow saved with one of them keeps it.
 - **Creativity steers ACE Music v1 Flash.** The brief's slider (0 to 200) changed the writer and YuE2 only; a score by ACE and a song sung by ACE always used ACE's own sampling. It now sets temperature, top-p and top-k of all three of ACE's steps: its plan, its score (the ABC composer of template 1, and template 6) and its audio (templates 6 to 8). As with YuE2, **50 is ACE's own sampling and 100, the default, is clearly freer**; 200 goes on toward experimental, 0 is steadier. The values stay a little below YuE2's. ACE's scores stayed valid and on length in a check with ten invented songs at 50, 100 and 200, and grew more varied with the slider. Its loop, its penalties and YuE2's sampling are untouched. The sound of the songs at these values is not judged yet ([Creativity](docs/user/concepts/creativity.md)).
 - **The record and the song's details name ACE's sampling** next to YuE2's.
 - **Export Release: *unmastered take*.** The song as the model made it, before mastering, is saved as *<name> (original).flac*: *with the FLAC* (the default), *always* (as before) or *off*. Song API v2 has it as the release field `unmastered_take`; v1 saves it as before.
@@ -19,6 +21,8 @@ All notable changes of the current version and the one before. Versions follow s
 
 ### Fixed
 
+- **Korean and Japanese lyrics without extra packages.** Qwen3's aligner needs `soynlp` for Korean and `nagisa` for Japanese; without them such a song got no subtitles. Cohere Transcribe 2 needs neither, and when Qwen3-ASR is chosen and the package is missing, Whisper takes over.
+- **A line sung across two pieces stays one line** in the lyrics as heard: the ASR hears a song in pieces, and a cut inside a line broke it in two.
 - **A GGUF writer in Hugging Face's cache loads again.** Since `huggingface_hub` 1.32 a downloaded file can live once in a store shared by every repository, with a link to it in the model's folder. Plenio took that link for a path leading out of the cache, refused the file and the download ended in an error. A link the cache itself made is followed now; a file *name* that leads out of its folder is refused as before.
 - **The frozen reference of Song API v1 lists v1's fields only.** 2.5.0's `docs/api/v1/` also named `abc_loop` and `yue2_steps`, which v1 does not take (the server itself answered as before).
 - **The guide and the nodes' texts know all three music models.** HQ 2, stems and cover art are listed for the ACE templates, and the file list of templates 6 to 8 is complete.

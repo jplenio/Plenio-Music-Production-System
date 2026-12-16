@@ -3,10 +3,16 @@
 The ASR itself runs in a worker process (``plenio.workers.asr``). This module is
 pure: it describes what to run and stores what came back.
 
-Engines (owner's decision 2026-10-22): **Qwen3-ASR 1.7B** hears the words and **Qwen3-ForcedAligner 0.6B**
-places them on the audio - exact word times, the reference of the subtitle study - in the eleven languages
-the aligner knows. **faster-whisper large-v3** stays as the fallback for every other language (and as a
-choice in Transcribe Lyrics, so workflows saved with it keep running); the switch is named in the result.
+Engines, each with the next as its fallback (ADR-0004; owner's decision 2026-12-16):
+
+1. **Cohere Transcribe 2** hears the words and times them itself, in thirteen languages: of three it heard sung
+   lyrics best. Chinese goes to Qwen3, which hears it better sung.
+2. **Qwen3-ASR 1.7B** with **Qwen3-ForcedAligner 0.6B** for the word times, in the eleven languages the aligner
+   knows: the default until 2.5.0.
+3. **faster-whisper large-v3** for every other language.
+
+All three are a choice in Transcribe Lyrics, so workflows saved with one keep running; a switch to the fallback
+is named in the result.
 
 Reproducibility (yue2-cover-design section 5.3): an edited lyrics document stays
 valid only while its ASR draft is unchanged, so every result is cached on disk
@@ -46,10 +52,10 @@ class AsrEngine:
     """``host`` = ComfyUI's Python; otherwise the name of an isolated package folder."""
     aligner_asset_id: str = ""
     """Catalogue id of the forced aligner that times the heard words (empty: the ASR times them itself)."""
-    timed_languages: frozenset[str] = frozenset()
-    """Language codes the engine can time; empty = every language it hears."""
+    languages: frozenset[str] = frozenset()
+    """Language codes the engine is asked for; empty = every language. The others go to ``fallback``."""
     fallback: str = ""
-    """The engine (label) for a language this one cannot time."""
+    """The engine (label) for every other language, and where this one cannot run."""
     vram_bytes: int = 4 * 2**30
     """What the worker asks ComfyUI to free on the GPU before it starts."""
 
@@ -90,9 +96,24 @@ QWEN3_LANGUAGES = {
 ALIGNER_LANGUAGES = frozenset({"zh", "en", "yue", "fr", "de", "it", "ja", "ko", "pt", "ru", "es"})
 """The languages Qwen3-ForcedAligner can time (its model card)."""
 
+COHERE_LANGUAGES = frozenset({"ar", "de", "el", "en", "es", "fr", "it", "ja", "ko", "nl", "pl", "pt", "vi"})
+"""The languages Cohere Transcribe 2 is asked for: those of its model card but Chinese, which Qwen3-ASR heard
+better in all four sung songs measured (ADR-0004)."""
+
+COHERE = "Cohere Transcribe 2"
 QWEN3 = "Qwen3-ASR 1.7B"
 WHISPER = "faster-whisper large-v3"
 ENGINES: dict[str, AsrEngine] = {
+    COHERE: AsrEngine(
+        "cohere-transcribe-2",
+        COHERE,
+        "cohere-transcribe-2.0",
+        "plenio.workers.asr",
+        "Apache-2.0 (Cohere Transcribe 2; inference code from transformers 5.27)",
+        languages=COHERE_LANGUAGES,
+        fallback=QWEN3,
+        vram_bytes=5 * 2**30,
+    ),
     QWEN3: AsrEngine(
         "qwen3-asr-1.7b",
         QWEN3,
@@ -100,7 +121,7 @@ ENGINES: dict[str, AsrEngine] = {
         "plenio.workers.asr",
         "Apache-2.0 (Qwen3-ASR-1.7B, Qwen3-ForcedAligner-0.6B; inference code from transformers 5.17)",
         aligner_asset_id="qwen3-forcedaligner-0.6b-hf",
-        timed_languages=ALIGNER_LANGUAGES,
+        languages=ALIGNER_LANGUAGES,
         fallback=WHISPER,
         vram_bytes=5 * 2**30,
     ),
@@ -112,7 +133,7 @@ ENGINES: dict[str, AsrEngine] = {
         "MIT (faster-whisper, CTranslate2, Whisper weights)",
     ),
 }
-DEFAULT_ENGINE = QWEN3
+DEFAULT_ENGINE = COHERE
 
 
 @dataclass(frozen=True)
@@ -194,17 +215,23 @@ def engine_for(label: str) -> AsrEngine:
         ) from error
 
 
-def can_time(engine: AsrEngine, language: str) -> bool:
-    """Can ``engine`` time words in ``language`` (a code; empty = not known yet)?"""
-    return not engine.timed_languages or not language or language in engine.timed_languages
+def takes(engine: AsrEngine, language: str) -> bool:
+    """Is ``engine`` asked for ``language`` (a code; empty = not known yet)?"""
+    return not engine.languages or not language or language in engine.languages
 
 
 def fallback_note(engine: AsrEngine, language: str) -> str:
-    """The line a result carries when ``engine`` handed a language it cannot time to its fallback."""
-    return (
-        f"{engine.label} cannot time {language!r} words (its aligner knows "
-        f"{', '.join(sorted(engine.timed_languages))}): transcribed with {engine.fallback} instead"
-    )
+    """The line a result carries when ``engine`` handed a language to its fallback (empty: no clear language)."""
+    known = ", ".join(sorted(engine.languages))
+    if not language:
+        why = f"could not tell the language (it knows {known})"
+    elif engine.aligner_asset_id:
+        why = f"cannot time {language!r} words (its aligner knows {known})"
+    elif language == "zh":
+        why = "hears Chinese singing less well"
+    else:
+        why = f"does not know {language!r} (it knows {known})"
+    return f"{engine.label} {why}: transcribed with {engine.fallback} instead"
 
 
 def cache_key(source_sha256: str, settings: AsrSettings, model_revision: str) -> str:

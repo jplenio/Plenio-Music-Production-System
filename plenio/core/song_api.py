@@ -717,6 +717,11 @@ def load_template(
             )
         )
     owners = sheet_owners(workflow)
+
+    def offered(found: Iterable[Field], left_out: Iterable[str]) -> tuple[Field, ...]:
+        words, out = texts or {}, {*left_out}
+        return tuple(replace(f, description=words.get(f.id, f.description)) for f in found if f.id not in out)
+
     return Template(
         id=template_id,
         kind=str(
@@ -724,12 +729,8 @@ def load_template(
         ),
         name=name,
         workflow=workflow,
-        fields=tuple(
-            replace(f, description=(texts or {}).get(f.id, f.description))
-            for f in fields
-            if f.id not in hidden_fields and f.id not in _unused_brief_fields(brief)
-        ),
-        release=tuple(f for f in release if f.id not in hidden_fields),
+        fields=offered(fields, {*hidden_fields, *_unused_brief_fields(brief)}),
+        release=offered(release, hidden_fields),
         seeds=tuple(seeds),
         sheets=tuple((kind, owners[kind]) for kind in DOCUMENT_KINDS if kind in owners),
     )
@@ -787,9 +788,13 @@ V1_UNUSED_COMPONENTS = frozenset({"ace-music-flash"})
 """Catalogue components a v1 song never loads (its score is YuE2's): left out of v1's ``GET /models``."""
 V1_TEXTS: Mapping[str, str] = {
     "creativity": "0 steady ... 50 the reference (as before the slider) ... 100 experimental (the default) ... 200 "
-    "adventurous: how much the writer and YuE2 dare. More surprises also means more misses - try a few seeds."
+    "adventurous: how much the writer and YuE2 dare. More surprises also means more misses - try a few seeds.",
+    "lyrics_srt": "Write the lyrics as subtitles: '(lines).srt' whole lines, '(notes).srt' note by note, "
+    "'(sung).srt' what the take really sings. Timed by listening (Qwen3-ASR and its aligner, 5.9 GB, fetched on "
+    "first use).",
 }
-"""Descriptions in 1.6.0's words: every song of API v1 is YuE2's."""
+"""Descriptions in 1.6.0's words (API v1 is frozen): every song of it is YuE2's. Its subtitles are timed by the
+lyrics ASR of this version, whatever the text names."""
 V1_VIEW: dict[str, Any] = {
     "hidden": V1_HIDDEN_NODES,
     "hidden_fields": V1_HIDDEN_FIELDS,

@@ -9,6 +9,7 @@ All scripts run with ComfyUI's Python and `PLENIO_COMFYUI_ROOT` set; GPU scripts
 | `sheetsage_timeline.py` | E1 | native SheetSage2 transcription (same path as `SheetSage2AudioToABC`, full mode) plus the decoded beat grid; drift of a constant-tempo reading; comparison with the plan in a release record |
 | `sheetsage_chunks.py` | E3 | SheetSage2 peak memory per audio length (`--memory`), chunked re-transcription of takes longer than one native window for the vocal detector |
 | `asr_whisper.py` | E2 | faster-whisper transcription with word timestamps; WER against a release record or `<stem>.lyrics.txt` |
+| `asr_songs.py` | ADR-0004 | the lyrics ASR engines on songs with known lyrics, through the product's worker: share of wrong words, line ends, speed; aggregates only (`docs/test-reports/2026-12-16-lyrics-asr.md`) |
 | `alignment.py` | E2b | places ASR words into score sections (beat grid, constant tempo, phrase and pickup rules) and scores them against the lyric sheet; writes the automatic draft |
 | `excerpt.py` | E5 | cuts an excerpt exactly like native `TrimAudioDuration` |
 | `cover_budget.py` | Q-C6 | exact YuE2 context budget for transcribed scores (tokenizer only) |

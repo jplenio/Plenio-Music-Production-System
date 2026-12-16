@@ -32,7 +32,7 @@ Load Audio -> Audio HQ 1-3 -> EQ -> Loudness & Dynamics -> Preview
 ## Correcting the lyrics
 
 Export writes a sung recording's lyrics - the subtitles, the lyrics tag and the release record - from what the
-lyrics ASR (Qwen3-ASR, or Whisper) hears, misheard words included. To correct them, select the two nodes of
+lyrics ASR (Cohere Transcribe 2) hears, misheard words included. To correct them, select the two nodes of
 **Lyrics (optional)** under the source and press **Ctrl+B**:
 
 1. **Run**: *Transcribe Lyrics* hears the words and the **Song Sheet · Lyrics** stops the run (*stop for review*);

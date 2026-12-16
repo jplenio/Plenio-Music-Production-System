@@ -246,8 +246,8 @@ def primed(server: ComfyServer, tmp_path_factory: pytest.TempPathFactory) -> dic
     probe = events(log, "timeline")[-1]
     assert probe["bars"] == len(FIXTURE["bar_starts"]) and probe["vocal_notes"] > 0
     revision = load_catalogue(ROOT / "resources" / "assets.toml")["faster-whisper-large-v3"].revision
-    # the cover prompt names faster-whisper (Transcribe Lyrics' engine widget); Qwen3-ASR is the default since
-    # 2026-10-22, and a workflow saved with Whisper keeps it
+    # the cover prompt names faster-whisper (Transcribe Lyrics' engine widget), not the default: a workflow saved
+    # with Whisper keeps it
     settings = AsrSettings(
         engine=WHISPER, language="", regions=tuple((float(a), float(b)) for a, b in probe["regions"])
     )

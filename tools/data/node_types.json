@@ -3331,7 +3331,7 @@
       "BOOLEAN",
       {
        "display_name": "lyrics subtitles (SRT)",
-       "tooltip": "Write the lyrics as subtitles: '(lines).srt' whole lines, '(notes).srt' note by note, '(sung).srt' what the take really sings. Timed by listening (Qwen3-ASR and its aligner, 5.9 GB, fetched on first use).",
+       "tooltip": "Write the lyrics as subtitles: '(lines).srt' whole lines, '(notes).srt' note by note, '(sung).srt' what the take really sings. Timed by listening (Cohere Transcribe 2, 4.3 GB, fetched on first use).",
        "default": true
       }
      ],
@@ -6433,10 +6433,11 @@
      "engine": [
       "COMBO",
       {
-       "tooltip": "Qwen3-ASR 1.7B: its aligner times the words; faster-whisper takes over a language it cannot time (the summary says so). faster-whisper large-v3: always Whisper. Separate process.",
-       "default": "Qwen3-ASR 1.7B",
+       "tooltip": "Cohere Transcribe 2: the most exact on sung lyrics. Each engine hands the languages it does not know to the next, and the summary says so: Cohere, Qwen3-ASR, faster-whisper. Separate process.",
+       "default": "Cohere Transcribe 2",
        "multiselect": false,
        "options": [
+        "Cohere Transcribe 2",
         "Qwen3-ASR 1.7B",
         "faster-whisper large-v3"
        ]
@@ -6453,7 +6454,7 @@
      "device": [
       "COMBO",
       {
-       "tooltip": "auto: the GPU, else the CPU with a warning (Qwen3 there takes several times the audio length, Whisper about 0.6 x).",
+       "tooltip": "auto: the GPU, else the CPU with a warning. Time on the CPU, in lengths of the audio: Cohere about 0.2, Whisper about 0.6, Qwen3 several.",
        "advanced": true,
        "default": "auto",
        "multiselect": false,

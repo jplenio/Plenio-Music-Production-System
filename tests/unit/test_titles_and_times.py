@@ -12,7 +12,7 @@ from typing import Any
 import pytest
 
 from plenio.core import subtitles
-from plenio.core.asr import QWEN3, WHISPER, AsrResult, AsrSettings
+from plenio.core.asr import COHERE, QWEN3, WHISPER, AsrResult, AsrSettings
 from plenio.core.errors import PlenioValidationError, PlenioWorkerError
 from plenio.core.release import RecordInput, base_title, build_record, numbered_title, release_titles
 from plenio.core.score import canonical as c
@@ -187,25 +187,28 @@ def test_qwen3_that_cannot_run_hands_the_song_to_whisper(monkeypatch: pytest.Mon
         return AsrResult("faster-whisper-large-v3", "model", "en", 0.9, (), ())
 
     monkeypatch.setattr(lyrics_asr, "_run", fake)
-    heard = lyrics_asr.run_asr(None, AsrSettings(language="en"), "sha", SimpleNamespace())
+    heard = lyrics_asr.run_asr(None, AsrSettings(QWEN3, "en"), "sha", SimpleNamespace())
     assert asked == [QWEN3, WHISPER] and heard.engine == "faster-whisper-large-v3"
     assert "Qwen3-ASR 1.7B could not run" in heard.settings["engine_note"]
 
 
-def test_when_neither_can_run_the_qwen3_error_says_what_to_install(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_when_none_can_run_the_chosen_engines_error_says_what_to_install(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     from plenio.comfy import lyrics_asr
 
     def fake(audio: Any, settings: AsrSettings, source: str, progress: Any) -> AsrResult:
-        if settings.engine == QWEN3:
+        if settings.engine != WHISPER:
             raise missing_transformers()
         raise PlenioWorkerError("faster-whisper is not installed", details={"type": "PlenioDependencyError"})
 
     monkeypatch.setattr(lyrics_asr, "_run", fake)
-    with pytest.raises(PlenioWorkerError, match="transformers 5.5 or newer"):
-        lyrics_asr.run_asr(None, AsrSettings(language="en"), "sha", SimpleNamespace())
+    for engine in (COHERE, QWEN3):
+        with pytest.raises(PlenioWorkerError, match="transformers 5.5 or newer"):
+            lyrics_asr.run_asr(None, AsrSettings(engine, "en"), "sha", SimpleNamespace())
 
 
-def test_other_qwen3_errors_are_not_hidden(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_other_errors_are_not_hidden(monkeypatch: pytest.MonkeyPatch) -> None:
     from plenio.comfy import lyrics_asr
 
     def fake(audio: Any, settings: AsrSettings, source: str, progress: Any) -> AsrResult:

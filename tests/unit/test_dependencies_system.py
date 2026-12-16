@@ -200,16 +200,18 @@ def test_the_check_says_where_every_model_file_and_asset_goes() -> None:
         facts(
             models_root="F:/ComfyUI/models",
             asset_root="F:/ComfyUI/models/plenio",
-            assets={"qwen3-asr-1.7b-hf": "installed", "faster-whisper-large-v3": "not downloaded"},
+            assets={"cohere-transcribe-2.0": "installed", "faster-whisper-large-v3": "not downloaded"},
         ),
         load_models(root / "models.toml"),
         load_catalogue(root / "assets.toml"),
     )
     rows = {row["asset"]: row for row in report.data["assets"]}
-    assert rows["qwen3-asr-1.7b-hf"]["folder"] == "F:/ComfyUI/models/plenio/asr/qwen3-asr-1.7b-hf"
+    assert rows["cohere-transcribe-2.0"]["folder"] == "F:/ComfyUI/models/plenio/asr/cohere-transcribe-2.0"
     assert rows["qwen3-forcedaligner-0.6b-hf"]["status"] == "unknown"  # no state gathered for it here
     markdown = to_markdown(report)
-    assert "### Plenio assets" in markdown and "`F:/ComfyUI/models/plenio/asr/qwen3-asr-1.7b-hf`" in markdown
+    assert (
+        "### Plenio assets" in markdown and "`F:/ComfyUI/models/plenio/asr/cohere-transcribe-2.0`" in markdown
+    )
     assert "ComfyUI's models folder (`F:/ComfyUI/models`)" in markdown
     universr = next(line for line in markdown.splitlines() if line.startswith("| [`pytorch_model.bin`]("))
     assert (

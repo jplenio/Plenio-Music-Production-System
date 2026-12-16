@@ -23,7 +23,7 @@ The list below is the model catalogue Plenio's templates are built from (`resour
 | `sheetsage2_bf16.safetensors` | `audio_encoders` | 1.4 GB | CC BY-NC 4.0 | needed (score transcription, Check Vocals) |
 | `ar_lora_inst_v3abc_comfyui.safetensors` | `loras` | (see the model card) | CC BY-NC 4.0 | needed (instrumental adapter) |
 | Gemma 4 12B, a GGUF ([the writer](#the-writer-gemma-4-12b)) | `LLM` | 9.8 or 6.7 GB | Apache-2.0 | needed: one already on your computer, else fetched by Plenio for your graphics card |
-| Qwen3-ASR 1.7B and Qwen3-ForcedAligner 0.6B (Plenio assets, below) | `plenio/asr/qwen3-asr-1.7b-hf`, `plenio/asr/qwen3-forcedaligner-0.6b-hf` | 4.1 + 1.8 GB | Apache-2.0 | fetched by Plenio when *original lyrics*, *Check sung lyrics* or the subtitles first need them |
+| Cohere Transcribe 2 (a Plenio asset, below) | `plenio/asr/cohere-transcribe-2.0` | 4.3 GB | Apache-2.0 | fetched by Plenio when *original lyrics*, *Check sung lyrics* or the subtitles first need it |
 | FLUX.2 Klein files (below) | | 16.1 GB | Apache-2.0 | Cover Art (on; the *Cover Art* card switches it off) |
 
 ### 3 · MiniMax · Song
@@ -44,7 +44,7 @@ The list below is the model catalogue Plenio's templates are built from (`resour
 | `ace_music_v1_flash_int8_convrot.safetensors` | `checkpoints` | 6.9 GB | ACE Music v1 Flash Community License ([ACE Music](https://acemusic.ai)) | needed: plan, score and music in one file |
 | Gemma 4 12B, a GGUF ([the writer](#the-writer-gemma-4-12b)) | `LLM` | 9.8 or 6.7 GB | Apache-2.0 | needed: one already on your computer, else fetched by Plenio for your graphics card |
 | `sheetsage2_bf16.safetensors` | `audio_encoders` | 1.4 GB | CC BY-NC 4.0 | Cover only (score transcription) |
-| Qwen3-ASR 1.7B and Qwen3-ForcedAligner 0.6B (Plenio assets, below) | `plenio/asr/qwen3-asr-1.7b-hf`, `plenio/asr/qwen3-forcedaligner-0.6b-hf` | 4.1 + 1.8 GB | Apache-2.0 | fetched by Plenio when *original lyrics*, *Check sung lyrics* or the subtitles first need them |
+| Cohere Transcribe 2 (a Plenio asset, below) | `plenio/asr/cohere-transcribe-2.0` | 4.3 GB | Apache-2.0 | fetched by Plenio when *original lyrics*, *Check sung lyrics* or the subtitles first need it |
 | FLUX.2 Klein files (below) | | 16.1 GB | Apache-2.0 | Cover Art (on; the *Cover Art* card switches it off) |
 
 The ACE templates are optional: without the checkpoint, every other template works as before. A ComfyUI
@@ -99,6 +99,7 @@ With the *Cover Art* card off, a template runs without these files.
 | BS-RoFormer 4-stem (Stems) | [ZFTurbo/Music-Source-Separation-Training](https://github.com/ZFTurbo/Music-Source-Separation-Training) release v1.0.12 - `model_bs_roformer_ep_17_sdr_9.6568.ckpt` (MIT training code; the inference code is MIT and vendored) |
 | FLUX.2 Klein 4B, its text encoder | [Comfy-Org/flux2-klein](https://huggingface.co/Comfy-Org/flux2-klein) |
 | FLUX.2 VAE | [Comfy-Org/flux2-dev](https://huggingface.co/Comfy-Org/flux2-dev) |
+| Cohere Transcribe 2 | [CohereLabs/cohere-transcribe-2.0](https://huggingface.co/CohereLabs/cohere-transcribe-2.0) (pinned revision; the inference code is Apache-2.0 and vendored from transformers 5.27.1) |
 | Qwen3-ASR 1.7B, Qwen3-ForcedAligner 0.6B | [Qwen/Qwen3-ASR-1.7B-hf](https://huggingface.co/Qwen/Qwen3-ASR-1.7B-hf), [Qwen/Qwen3-ForcedAligner-0.6B-hf](https://huggingface.co/Qwen/Qwen3-ForcedAligner-0.6B-hf) (pinned revisions; the inference code is Apache-2.0 and vendored from transformers 5.17) |
 | faster-whisper large-v3 | [Systran/faster-whisper-large-v3](https://huggingface.co/Systran/faster-whisper-large-v3) (pinned revision) |
 
@@ -186,11 +187,14 @@ Some models are not ComfyUI model files but run in a separate Plenio worker ([th
 
 | Asset | Used by | Size | Where |
 |---|---|---|---|
-| Qwen3-ASR 1.7B | the lyrics ASR: *Transcribe Lyrics* (covers with the original lyrics, *Check sung lyrics*) and the lyrics subtitles of *Export Release* (every song template) | 4.1 GB | `ComfyUI/models/plenio/asr/qwen3-asr-1.7b-hf` |
-| Qwen3-ForcedAligner 0.6B | the word times of the lyrics ASR (with Qwen3-ASR) | 1.8 GB | `ComfyUI/models/plenio/asr/qwen3-forcedaligner-0.6b-hf` |
-| faster-whisper large-v3 | the lyrics ASR for a language the aligner cannot time (Dutch, Swedish, Polish, Turkish ...), and *Transcribe Lyrics* set to it; needs the optional `faster-whisper` package | 3.1 GB | `ComfyUI/models/plenio/asr/faster-whisper-large-v3` |
+| Cohere Transcribe 2 | the lyrics ASR: *Transcribe Lyrics* (covers with the original lyrics, *Check sung lyrics*), *Best Take* and the lyrics subtitles of *Export Release* (every song template). It hears and times English, German, French, Spanish, Italian, Portuguese, Dutch, Polish, Greek, Arabic, Japanese, Korean and Vietnamese | 4.3 GB | `ComfyUI/models/plenio/asr/cohere-transcribe-2.0` |
+| Qwen3-ASR 1.7B | the lyrics ASR for Chinese and the languages Cohere does not know (Russian, Cantonese ...), and *Transcribe Lyrics* set to it | 4.1 GB | `ComfyUI/models/plenio/asr/qwen3-asr-1.7b-hf` |
+| Qwen3-ForcedAligner 0.6B | the word times of Qwen3-ASR | 1.8 GB | `ComfyUI/models/plenio/asr/qwen3-forcedaligner-0.6b-hf` |
+| faster-whisper large-v3 | the lyrics ASR for a language neither of them times (Swedish, Danish, Turkish, Hindi ...), and *Transcribe Lyrics* set to it; needs the optional `faster-whisper` package | 3.1 GB | `ComfyUI/models/plenio/asr/faster-whisper-large-v3` |
 
-Qwen3-ASR runs on ComfyUI's own `transformers` (5.5 or newer): Plenio ships the model's inference code (from transformers 5.17, Apache-2.0) and installs nothing.
+Cohere Transcribe 2 and Qwen3-ASR run on ComfyUI's own `transformers` (5.5 or newer): Plenio ships the models' inference code (from transformers 5.27.1 and 5.17, Apache-2.0) and installs nothing.
+
+Updating from 2.5.0 or older: Cohere Transcribe 2 (4.3 GB) is fetched when the lyrics ASR is next needed. Where it cannot be fetched - offline - and Qwen3-ASR is on the computer, Qwen3-ASR goes on hearing the lyrics, and the summary says so. Qwen3-ASR's two folders may be deleted if you make no Chinese songs; Plenio fetches them again when a song needs them.
 
 - `PLENIO_OFFLINE=1` or `PLENIO_AUTO_DOWNLOAD=0` turn this off; the node then names the files to place.
 - An existing copy elsewhere: point `[asset_paths]` in the Plenio `config.toml` at it (see [Configuration](configuration.md)).

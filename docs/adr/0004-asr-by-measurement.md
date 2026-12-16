@@ -40,5 +40,17 @@ The models published since were compared again, for sung lyrics only. **Qwen3-AS
 
 A new default needs a measurement on the same songs as before (this ADR's decision), which needs the model's files.
 
+## Revision (2026-12-16)
+
+**Cohere Transcribe 2 is the default engine**, Qwen3-ASR 1.7B with its aligner the fallback, faster-whisper large-v3 the last one. Measured on 67 sung YuE2 songs with the product's own worker ([report](../test-reports/2026-12-16-lyrics-asr.md)):
+
+- **English** (40 songs, the language that counts most here): 10.7 % of the words wrong, Whisper 14.5 %, Qwen3-ASR 16.2 %; better than Qwen3 in 38 songs and worse in none. German, Spanish, Japanese, French, Italian, Portuguese and Arabic: the lowest error too, on one to four songs each.
+- **Chinese stays with Qwen3-ASR** (25 against 44 %): the host sends it there, also when the language is only found by listening.
+- It times the words itself, in one pass: none where nobody sings, none without a length. One model of 4.3 GB instead of two of 5.9 GB.
+- **Its code is vendored** like Qwen3's (`plenio/third_party/cohere_asr`, `tools/vendor_cohere_asr.py`, from transformers 5.27.1), since ComfyUI's transformers does not know the model yet. Nothing is installed.
+- **Each engine hands a song on** - a language it is not asked for, its model neither here nor to be had, a package missing - to the next, and the result says so. After an update without a connection Qwen3-ASR goes on hearing the lyrics.
+
+Not measured: singers recorded in a studio (the songs are YuE2's), Dutch, Polish, Greek and Vietnamese.
+
 [1]: https://www.diva-portal.org/smash/get/diva2:2090114/FULLTEXT01.pdf "E. Edgren, Adapting ASR Models for Automatic Lyric Transcription, 2026, tables 4.4 and 4.6"
 [2]: https://arxiv.org/abs/2601.10547 "HeartMuLa, table 20"

@@ -27,7 +27,7 @@ Both install the same nodes, templates, editor, Song API and player. They differ
 
 The Registry package starts nothing but ComfyUI's own Python with Plenio's own modules ([SECURITY.md](../../SECURITY.md#programs-plenio-starts)). **0 · System Check** says which of the two you have (*Studio add-on: ...*).
 
-Plenio installs no Python packages. Optional: `python -m pip install faster-whisper` (the lyrics ASR's fallback for languages Qwen3's aligner cannot time), in the Python that runs ComfyUI. Cover art is embedded in FLAC and MP3 without any extra package.
+Plenio installs no Python packages. Optional: `python -m pip install faster-whisper` (the lyrics ASR's last fallback, for languages neither Cohere Transcribe 2 nor Qwen3's aligner times), in the Python that runs ComfyUI. Cover art is embedded in FLAC and MP3 without any extra package.
 
 ## First run
 

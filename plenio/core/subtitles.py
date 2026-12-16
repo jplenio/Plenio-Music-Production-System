@@ -4,12 +4,13 @@
 A YuE2 render is shifted against its score (1.7 s in the median song, up to 15 s), so the score's note
 times alone are no subtitles. The times are **heard**: the lyrics ASR transcribes the song, its words are
 matched to the lyrics, and - with a score - the score is fitted to the heard words and gives every syllable
-its note. Since 2026-10-22 the ASR is Qwen3-ASR and **Qwen3-ForcedAligner** times the heard words - the
-aligner was the reference of the measurement below, so its times are used as they are (``ALIGNED``) - in
-pieces of at most 20 s: over a whole song it loses its place (``workers.asr.PIECE_S``, 2026-10-23).
-faster-whisper, the fallback for languages the aligner does not know, starts its words early; its times
-get the corrections measured against the aligner on 48 YuE2 songs no choice was made on (``WHISPER``):
-median error 0.16 s per word, 82 % within 0.5 s (Whisper alone: 0.34 s, 66 %).
+its note. The ASR is **Cohere Transcribe 2** (since 2026-12-16), which times the words it hears; its fallback
+is Qwen3-ASR, whose words **Qwen3-ForcedAligner** times, in pieces of at most 20 s: over a whole song it loses
+its place (``workers.asr.PIECE_S``, 2026-10-23). The aligner was the reference of the measurement below, so its
+times are used as they are (``ALIGNED``), and so are Cohere's: their word starts differ by 0.02 s in the median.
+faster-whisper, the last fallback, starts its words early; its times get the corrections measured against the
+aligner on 48 YuE2 songs no choice was made on (``WHISPER``): median error 0.16 s per word, 82 % within 0.5 s
+(Whisper alone: 0.34 s, 66 %).
 
 Two files: whole lines (``lines_srt``), and the lines painted on note by note (``notes_srt``: a cue per
 syllable or word, showing the line up to what is being sung). SRT styling is not portable (YouTube reads no
@@ -80,7 +81,8 @@ start (an export of 2026-10-23: the song's first "I" from 0.0 to 12.0 s, its not
 96.9 %, line time on voice 87.6 -> 90.3 %; within a point the same from 1.5 to 4 s."""
 WHISPER = HeardTiming(LEAD_S, FIRST_WORD_MAX_S)
 ALIGNED = HeardTiming(0.0, None, STRETCHED_S)
-"""A forced aligner's times are the measurement's reference: used as they are - but a stretched first word."""
+"""Cohere's and the forced aligner's times (the measurement's reference): used as they are - but a stretched first
+word."""
 
 
 def _stretched(word: AsrWord, after: AsrWord | None, timing: HeardTiming) -> bool:

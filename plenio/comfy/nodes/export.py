@@ -118,7 +118,7 @@ PAGE_TOOLTIP = (
 )
 SRT_TOOLTIP = (
     "Write the lyrics as subtitles: '(lines).srt' whole lines, '(notes).srt' note by note, '(sung).srt' what the "
-    "take really sings. Timed by listening (Qwen3-ASR and its aligner, 5.9 GB, fetched on first use)."
+    "take really sings. Timed by listening (Cohere Transcribe 2, 4.3 GB, fetched on first use)."
 )
 BRIEF_TOOLTIP = (
     "Optional: the brief, so that tags and the file name can use its fields ({genre}, {mood} ...)."

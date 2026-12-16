@@ -7,13 +7,31 @@
 schema = "plenio.assets/1"
 
 [[asset]]
+id = "cohere-transcribe-2.0"
+kind = "asr"
+repo = "CohereLabs/cohere-transcribe-2.0"
+revision = "e7a14c47621a0b2f905fe22e42f601ac0e218201"
+licence = "Apache-2.0"
+description = "Cohere Transcribe 2 (2B), lyrics ASR with word times"
+role = "lyrics ASR: Transcribe Lyrics (2 · YuE2 · Cover: original lyrics, the sung-lyrics check), Best Take and the lyrics subtitles of Export Release (every song template)"
+files = [
+  { path = "alignment_tokenizer/tokenizer.json", size = 1639617 },
+  { path = "config.json", size = 1938 },
+  { path = "generation_config.json", size = 250 },
+  { path = "model.safetensors", size = 4294823566, sha256 = "fa297096a0ca09110b7d21c89a8987ed5e8bfbd377809221dd45f0da11319e30" },
+  { path = "processor_config.json", size = 1187 },
+  { path = "tokenizer.json", size = 1816684 },
+  { path = "tokenizer_config.json", size = 4238 },
+]
+
+[[asset]]
 id = "qwen3-asr-1.7b-hf"
 kind = "asr"
 repo = "Qwen/Qwen3-ASR-1.7B-hf"
 revision = "bcd2b5b7f32b480ab5790554cfa8347f246a14f3"
 licence = "Apache-2.0"
 description = "Qwen3-ASR 1.7B (transformers-native checkpoint), lyrics ASR"
-role = "lyrics ASR: Transcribe Lyrics (2 · YuE2 · Cover: original lyrics, the sung-lyrics check) and the lyrics subtitles of Export Release (every song template)"
+role = "fallback of the lyrics ASR: Chinese, and the languages Cohere Transcribe 2 does not know"
 files = [
   { path = "chat_template.jinja", size = 1434 },
   { path = "config.json", size = 2399 },
@@ -31,7 +49,7 @@ repo = "Qwen/Qwen3-ForcedAligner-0.6B-hf"
 revision = "c07281df297b9905d24a508279258cccf987a064"
 licence = "Apache-2.0"
 description = "Qwen3-ForcedAligner 0.6B (transformers-native checkpoint), word times of the lyrics ASR"
-role = "word times of the lyrics ASR (with Qwen3-ASR; 11 languages)"
+role = "word times of the fallback Qwen3-ASR (11 languages)"
 files = [
   { path = "chat_template.jinja", size = 551 },
   { path = "config.json", size = 248029 },
@@ -48,7 +66,7 @@ repo = "Systran/faster-whisper-large-v3"
 revision = "edaa852ec7e145841d8ffdb056a99866b5f0a478"
 licence = "MIT"
 description = "Whisper large-v3 converted for CTranslate2 (faster-whisper), lyrics ASR"
-role = "fallback of the lyrics ASR for the languages Qwen3's aligner cannot time (needs the faster-whisper package)"
+role = "last fallback of the lyrics ASR, for the languages neither Cohere nor Qwen3's aligner times (needs the faster-whisper package)"
 files = [
   { path = "config.json", size = 2394 },
   { path = "model.bin", size = 3087284237, sha256 = "69f74147e3334731bc3a76048724833325d2ec74642fb52620eda87352e3d4f1" },

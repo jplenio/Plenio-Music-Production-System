@@ -16,13 +16,19 @@ from ..core.asr import (
     AsrResult,
     AsrSettings,
     cache_key,
-    can_time,
     engine_for,
     fallback_note,
     result_from_dict,
+    takes,
 )
-from ..core.assets import ensure_asset, missing_files
-from ..core.errors import PlenioDependencyError, PlenioError, PlenioUserError, PlenioWorkerError
+from ..core.assets import asset_folder, ensure_asset, missing_files
+from ..core.errors import (
+    PlenioAssetError,
+    PlenioDependencyError,
+    PlenioError,
+    PlenioUserError,
+    PlenioWorkerError,
+)
 from ..core.workers import WorkerEnv, WorkerLimits, run_worker
 from . import host
 from .shared import asset_catalogue
@@ -94,6 +100,17 @@ def model_folder(asset_id: str, progress: host.Progress) -> tuple[Path, str]:
     return folder, asset.revision
 
 
+def installed(engine: AsrEngine) -> bool:
+    """Whether every model file of ``engine`` is on this computer."""
+    config, assets = host.load_config(), asset_catalogue()
+    for asset_id in filter(None, (engine.asset_id, engine.aligner_asset_id)):
+        asset = assets[asset_id]
+        folder = config.asset_paths.get(asset_id) or asset_folder(host.asset_root(config), asset)
+        if missing_files(asset, folder):
+            return False
+    return True
+
+
 def asr_notes() -> AsrNotes:
     return AsrNotes(host.user_directory() / "plenio" / "cache" / "asr-notes")
 
@@ -113,36 +130,58 @@ def run_asr(audio: Any, settings: AsrSettings, source_sha256: str, progress: hos
     """The ASR of ``audio`` (a ComfyUI AUDIO), from the cache when the same audio was transcribed with the same
     settings before - also after a restart.
 
-    Qwen3-ASR hands a language its aligner cannot time to its fallback (faster-whisper): before the run when
-    the language is given, after it when Qwen3 detected it - and the whole song when Qwen3 cannot run here (a
-    package too old or missing) while the fallback can. The result says so (``settings.engine_note``).
+    An engine hands the song to its fallback (``core.asr.ENGINES``; the fallback may hand it on)
+
+    - for a language it is not asked for: before the run when the language is given, after it when it was heard;
+    - when its model is not here and cannot be fetched, and the fallback's is;
+    - when it cannot run here (a package too old or missing) while the fallback can.
+
+    The result says so (``settings.engine_note``).
     """
     engine = engine_for(settings.engine)
-    if engine.fallback and not can_time(engine, settings.language):
-        return _with_note(
-            _run(audio, replace(settings, engine=engine.fallback), source_sha256, progress),
-            fallback_note(engine, settings.language),
-        )
+
+    def hand_on(label: str, language: str, note: str) -> AsrResult:
+        other = replace(settings, engine=label, language=language)
+        return _with_note(run_asr(audio, other, source_sha256, progress), note)
+
+    if not engine.fallback:
+        return _run(audio, settings, source_sha256, progress)
+    if not takes(engine, settings.language):
+        return hand_on(engine.fallback, settings.language, fallback_note(engine, settings.language))
     try:
         result = _run(audio, settings, source_sha256, progress)
-    except PlenioWorkerError as error:
-        if not engine.fallback or error.details.get("type") != PlenioDependencyError.__name__:
+    except PlenioAssetError as error:
+        here = _installed_fallback(engine)
+        if not here:
             raise
+        return hand_on(here, settings.language, f"{error.message} Heard by {here}")
+    except PlenioWorkerError as error:
+        if error.details.get("type") != PlenioDependencyError.__name__:
+            raise
+        note = f"{engine.label} could not run ({error.message}): heard by {engine.fallback}"
         try:
-            heard = _run(audio, replace(settings, engine=engine.fallback), source_sha256, progress)
+            return hand_on(engine.fallback, settings.language, note)
         except PlenioError:
-            raise error from None  # neither can run: what Qwen3 needs is the fix to name
-        return _with_note(
-            heard, f"{engine.label} could not run ({error.message}): heard by {engine.fallback}"
-        )
-    if engine.fallback and result.settings.get("timed") is False:
-        again = replace(settings, engine=engine.fallback, language=settings.language or result.language)
-        return _with_note(_run(audio, again, source_sha256, progress), fallback_note(engine, result.language))
+            raise error from None  # none can run: what the chosen engine needs is the fix to name
+    if result.settings.get("timed") is False:
+        language = settings.language or result.language
+        return hand_on(engine.fallback, language, fallback_note(engine, language))
     return result
 
 
+def _installed_fallback(engine: AsrEngine) -> str:
+    """The first engine down the fallbacks whose model is on this computer (empty: none)."""
+    while engine.fallback:
+        engine = engine_for(engine.fallback)
+        if installed(engine):
+            return engine.label
+    return ""
+
+
 def _with_note(result: AsrResult, note: str) -> AsrResult:
-    return replace(result, settings={**result.settings, "engine_note": note})
+    """``result`` with ``note`` before the notes it has (a fallback that handed the song on)."""
+    later = result.settings.get("engine_note")
+    return replace(result, settings={**result.settings, "engine_note": f"{note}; {later}" if later else note})
 
 
 def _run(audio: Any, settings: AsrSettings, source_sha256: str, progress: host.Progress) -> AsrResult:

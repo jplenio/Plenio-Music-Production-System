@@ -2557,7 +2557,7 @@ def _models_tree(models: list[ModelFile], needed: set[str], *, asr: bool) -> lis
     for index, folder in enumerate(names):
         last = index == len(names) - 1
         if folder == "plenio/asr":
-            why, files = " (Plenio fetches these)", ["qwen3-asr-1.7b-hf/", "qwen3-forcedaligner-0.6b-hf/"]
+            why, files = " (Plenio fetches these)", ["cohere-transcribe-2.0/"]
         else:
             optional = folder in MODELS_WHY and not needed.intersection(folders[folder])
             why, files = (f" ({MODELS_WHY[folder]})" if optional else ""), sorted(folders[folder])
@@ -2641,9 +2641,10 @@ def models_note_text(template: str) -> str:
     if not enhance:
         lines += [
             "",
-            "The lyrics ASR (Qwen3-ASR 1.7B, 4.1 GB, and its aligner, 1.8 GB) times the lyrics subtitles and hears a "
-            "cover's words: Plenio downloads it into `models/plenio/asr` the first time it is needed. Offline "
-            "(`PLENIO_OFFLINE=1`) it names the files to place.",
+            "The lyrics ASR (Cohere Transcribe 2, 4.3 GB) times the lyrics subtitles and hears a cover's words: "
+            "Plenio downloads it into `models/plenio/asr` the first time it is needed. Chinese is heard by Qwen3-ASR "
+            "(4.1 GB, and 1.8 GB for its aligner), fetched for such a song. Offline (`PLENIO_OFFLINE=1`) it names the "
+            "files to place.",
         ]
     if not enhance:
         lines += ["", *writer_note_lines()]
@@ -3102,9 +3103,9 @@ file name: `{{artist}} - {{title}}`. A name that is no variable stops the run wh
 anything renders.
 
 **Subtitles:** *lyrics subtitles (SRT)* (on) writes `<name> (lines).srt` - whole lines - and
-`<name> (notes).srt` - the lines painted on note by note - next to the song, timed by listening: Qwen3-ASR
-hears the words and Qwen3-ForcedAligner times them (4.1 + 1.8 GB, fetched on first use; faster-whisper for a
-language the aligner does not know).
+`<name> (notes).srt` - the lines painted on note by note - next to the song, timed by listening: Cohere
+Transcribe 2 hears the words and times them (4.3 GB, fetched on first use; Qwen3-ASR and faster-whisper for the
+languages it does not know).
 """
 TAGS_NOTE_SIZE = (460, 760)
 
@@ -3471,7 +3472,7 @@ ABOUT_COVER = f"""# 2 · YuE2 · Cover
 5. Run again: the lyrics are drafted (ASR of the original, the writer's new lyrics, or the section tags) and the run **stops at Song Sheet · Text**. Correct or replace the lyrics - your text always wins - and *Approve*.
 6. Run again to render. Each further run is a new take (the take seed changes).
 
-**Original lyrics** are what *Transcribe Lyrics* hears in the source (Qwen3-ASR), placed into the score's sections. It hears the recording and the vocal stem *Sung Pitch* separates, and keeps the hearing it is more confident of - the stem only where it hears better (a separation also leaves artefacts that get misheard). **Fix Misheard Words** then has the writer model read them, with the words the ASR was unsure of marked, and correct the words it is sure were misheard - each with a word that sounds alike, fits the line and has as many syllables. Song Sheet · Text lists every correction beside the word heard; your text always wins. Only original lyrics are checked: new lyrics, an instrumental and lyrics you write yourself are never changed.
+**Original lyrics** are what *Transcribe Lyrics* hears in the source (Cohere Transcribe 2), placed into the score's sections. It hears the recording and the vocal stem *Sung Pitch* separates, and keeps the hearing it is more confident of - the stem only where it hears better (a separation also leaves artefacts that get misheard). **Fix Misheard Words** then has the writer model read them, with the words the ASR was unsure of marked, and correct the words it is sure were misheard - each with a word that sounds alike, fits the line and has as many syllables. Song Sheet · Text lists every correction beside the word heard; your text always wins. Only original lyrics are checked: new lyrics, an instrumental and lyrics you write yourself are never changed.
 
 **New lyrics** are understood only when they fit the melody - about one syllable per note - and the voice fits its range; Song Sheet · Text warns about both.
 
@@ -3499,7 +3500,7 @@ ABOUT_COVER = f"""# 2 · YuE2 · Cover
 
 **App mode:** switch *Graph / App* at the top left for a simple form: the source file, the mode, the cover style, the creative mode with both closeness sliders, the creativity, the writer model, the seeds, the two Song Sheet buttons (the review stops work in the app; their status line says where the run stands) and the results. The other options of *original lyrics* and *new lyrics* are set in the graph.
 
-**Models:** every file, its folder and the files for a smaller or larger graphics card are in the note *Models · what goes where* on the left; ComfyUI offers the downloads when you open the template. The lyrics ASR (Qwen3-ASR 1.7B with Qwen3-ForcedAligner 0.6B, 4.1 + 1.8 GB; faster-whisper large-v3, 3.1 GB, only for a language the aligner does not know) is fetched by Plenio when first needed. YuE2, SheetSage2 and the adapter are **CC BY-NC 4.0 (non-commercial)**.
+**Models:** every file, its folder and the files for a smaller or larger graphics card are in the note *Models · what goes where* on the left; ComfyUI offers the downloads when you open the template. The lyrics ASR (Cohere Transcribe 2, 4.3 GB; Qwen3-ASR with its aligner, 5.9 GB, for Chinese, and faster-whisper large-v3, 3.1 GB, for a language neither times) is fetched by Plenio when first needed. YuE2, SheetSage2 and the adapter are **CC BY-NC 4.0 (non-commercial)**.
 """
 
 
@@ -3759,7 +3760,7 @@ ABOUT_ACE_COVER = f"""# 7 · ACE Flash · Cover
 4. With *one cover, stop to review* the run **stops at Song Sheet · Score** (check the score, *Approve*), then at **Song Sheet · Text** (check the lyrics and the caption, *Approve*).
 5. Run again to render: **ACE Music v1 Flash** performs the approved score. Its **plan** (tempo, metre, key, caption, duration) is written from the approved score's header, the approved caption and the score's length - nothing ACE reads is planned anew.
 
-**Original lyrics** are what *Transcribe Lyrics* hears in the source (Qwen3-ASR), placed into the score's sections and checked by **Fix Misheard Words**; your text always wins.
+**Original lyrics** are what *Transcribe Lyrics* hears in the source (Cohere Transcribe 2), placed into the score's sections and checked by **Fix Misheard Words**; your text always wins.
 
 {CREATIVE_COVER_TEXT}
 
@@ -4706,7 +4707,7 @@ Press **Run**. The node lists:
 - ComfyUI, frontend and Plenio versions, Python and torch
 - GPUs, VRAM and system RAM
 - which model files of each template are installed, what is still missing, and the folder each one goes into (with its download link)
-- the Plenio assets - the lyrics ASR Qwen3-ASR, its aligner and the Whisper fallback - with the folder Plenio keeps them in and whether they are there
+- the Plenio assets - the lyrics ASR Cohere Transcribe 2 and its fallbacks, Qwen3-ASR with its aligner and Whisper - with the folder Plenio keeps them in and whether they are there
 - optional Python packages
 - the offline and download policy (`PLENIO_OFFLINE`, `PLENIO_AUTO_DOWNLOAD`)
 - the hardware table (what auto takes on each card), with the row for this machine marked

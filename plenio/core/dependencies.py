@@ -32,13 +32,13 @@ KNOWN_PACKAGES: tuple[OptionalPackage, ...] = (
     OptionalPackage(
         "transformers",
         "transformers",
-        "Lyrics ASR with Qwen3-ASR and its aligner (Transcribe Lyrics, lyrics subtitles; transformers 5.5 or newer)",
+        "Lyrics ASR: Cohere Transcribe 2 and Qwen3-ASR (Transcribe Lyrics, lyrics subtitles; transformers 5.5 or newer)",
         'python -m pip install "transformers>=5.5"',
     ),
     OptionalPackage(
         "faster_whisper",
         "faster-whisper",
-        "Lyrics ASR fallback for languages Qwen3's aligner cannot time (faster-whisper; optional)",
+        "Lyrics ASR fallback for languages neither Cohere nor Qwen3 times (faster-whisper; optional)",
         "python -m pip install faster-whisper",
     ),
 )

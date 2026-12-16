@@ -37,7 +37,7 @@ Measured on an RTX 5060 Ti 16 GB for an 83-second source: transcription under 20
 | Mode | Lyrics come from | What you check in Song Sheet · Text |
 |---|---|---|
 | *instrumental* | the score's section tags (`[Verse]`, `[Chorus]` ...) | nothing to write; the style has no voice or language |
-| *original lyrics* | **Transcribe Lyrics** (Qwen3-ASR with Qwen3-ForcedAligner; faster-whisper for a language the aligner cannot time) on the sung parts of the source, placed into the score's sections; sentences an ASR invents in music ("Untertitelung des ZDF ...") are left out; then **Fix Misheard Words** (below) | the corrections beside the words heard, the unsure words highlighted; line breaks |
+| *original lyrics* | **Transcribe Lyrics** (Cohere Transcribe 2; Qwen3-ASR for Chinese, faster-whisper for a language neither times) on the sung parts of the source, placed into the score's sections; sentences an ASR invents in music ("Untertitelung des ZDF ...") are left out; then **Fix Misheard Words** (below) | the corrections beside the words heard, the unsure words highlighted; line breaks |
 | *new lyrics* | the writer model, written against the score's sections and phrasing | the syllable check: each section needs about one syllable per melody note |
 
 **Which lyrics are used - the order of precedence:**
@@ -116,4 +116,4 @@ Switch **Graph / App** at the top left for a simple form: the source file, the m
 
 ## Licence
 
-YuE2, SheetSage2 (Comfy-Org repackaging) and the instrumental adapter are **CC BY-NC 4.0 (non-commercial)**. Qwen3-ASR and its aligner are Apache-2.0, faster-whisper and the Whisper weights MIT. The release record lists the licences. Covering a song also touches the rights in the original composition and lyrics - see [Licensing](../licensing.md).
+YuE2, SheetSage2 (Comfy-Org repackaging) and the instrumental adapter are **CC BY-NC 4.0 (non-commercial)**. Cohere Transcribe 2, Qwen3-ASR and its aligner are Apache-2.0, faster-whisper and the Whisper weights MIT. The release record lists the licences. Covering a song also touches the rights in the original composition and lyrics - see [Licensing](../licensing.md).

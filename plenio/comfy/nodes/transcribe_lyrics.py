@@ -61,9 +61,9 @@ class PlenioTranscribeLyrics(io.ComfyNode):
             display_name="Transcribe Lyrics",
             category="Plenio/Audio analysis",
             description=(
-                "Transcribes the sung words of a recording (Qwen3-ASR 1.7B; Qwen3-ForcedAligner times every word, "
-                "faster-whisper large-v3 steps in for languages the aligner does not know; only where the "
-                "transcription found singing) and places them into the final score's sections on the beat grid. "
+                "Transcribes the sung words of a recording (Cohere Transcribe 2; Qwen3-ASR and faster-whisper step "
+                "in for languages it does not know; only where the transcription found singing) and places them "
+                "into the final score's sections on the beat grid. "
                 "With expected_lyrics connected it checks a take: were these lyrics sung, section by section?"
             ),
             inputs=[
@@ -103,8 +103,9 @@ class PlenioTranscribeLyrics(io.ComfyNode):
                     "engine",
                     options=list(ENGINES),
                     default=DEFAULT_ENGINE,
-                    tooltip="Qwen3-ASR 1.7B: its aligner times the words; faster-whisper takes over a language it "
-                    "cannot time (the summary says so). faster-whisper large-v3: always Whisper. Separate process.",
+                    tooltip="Cohere Transcribe 2: the most exact on sung lyrics. Each engine hands the languages it "
+                    "does not know to the next, and the summary says so: Cohere, Qwen3-ASR, faster-whisper. Separate "
+                    "process.",
                 ),
                 io.String.Input(
                     "language",
@@ -117,8 +118,8 @@ class PlenioTranscribeLyrics(io.ComfyNode):
                     options=["auto", "cuda", "cpu"],
                     default="auto",
                     advanced=True,
-                    tooltip="auto: the GPU, else the CPU with a warning (Qwen3 there takes several times the audio "
-                    "length, Whisper about 0.6 x).",
+                    tooltip="auto: the GPU, else the CPU with a warning. Time on the CPU, in lengths of the audio: "
+                    "Cohere about 0.2, Whisper about 0.6, Qwen3 several.",
                 ),
             ],
             outputs=[

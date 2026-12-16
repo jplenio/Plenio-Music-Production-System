@@ -162,7 +162,7 @@ def definition(source: Path, name: str) -> str:
     raise KeyError(f"{name} not found in {source}")
 
 
-def absolute_imports(text: str) -> tuple[str, list[str]]:
+def absolute_imports(text: str, missing: dict[str, str] = MISSING) -> tuple[str, list[str]]:
     changes: list[str] = []
 
     def fix(match: re.Match[str]) -> str:
@@ -175,7 +175,7 @@ def absolute_imports(text: str) -> tuple[str, list[str]]:
         return new
 
     text = re.sub(r"^from (\.{1,3})([\w.]*) import (\([^)]*\)|[^\n]*)", fix, text, flags=re.M)
-    for name, module in MISSING.items():
+    for name, module in missing.items():
         pattern = re.compile(
             rf"^from transformers\.(?:models\.)?{re.escape(module)} import (\([^)]*\)|[^\n]*)", re.M
         )

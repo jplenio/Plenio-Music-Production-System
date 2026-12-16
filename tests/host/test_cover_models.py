@@ -1,12 +1,12 @@
 """The Cover analysis nodes with the real models on local hardware (V3).
 
 A GPU ComfyUI server runs the native SheetSage2 node and Plenio's Transcribe Score on the same
-excerpt, then Transcribe Lyrics in its worker process - with Qwen3-ASR and its forced aligner (the default)
-and with faster-whisper large-v3 (the fallback).
+excerpt, then Transcribe Lyrics in its worker process - with Cohere Transcribe 2 (the default), with Qwen3-ASR and
+its forced aligner and with faster-whisper large-v3 (the fallbacks).
 
 Needs ``PLENIO_SMOKE=1``, ``PLENIO_COMFYUI_ROOT``, ``PLENIO_MODELS_DIR`` (with
-``audio_encoders/sheetsage2_bf16.safetensors``, the Plenio assets in ``plenio/asr/`` - ``qwen3-asr-1.7b-hf``,
-``qwen3-forcedaligner-0.6b-hf``, ``faster-whisper-large-v3`` - or ``PLENIO_WHISPER_DIR``) and the MiniMax
+``audio_encoders/sheetsage2_bf16.safetensors``, the Plenio assets in ``plenio/asr/`` - ``cohere-transcribe-2.0``,
+``qwen3-asr-1.7b-hf``, ``qwen3-forcedaligner-0.6b-hf``, ``faster-whisper-large-v3`` - or ``PLENIO_WHISPER_DIR``) and the MiniMax
 sample in ``assets/sound-samples`` (or ``PLENIO_LEGACY_SAMPLE``). About 3 minutes on an RTX 5060 Ti 16 GB.
 """
 
@@ -24,7 +24,7 @@ import pytest
 from harness import PACKAGE_NAME, PROJECT, ComfyServer, Log, copy_package
 from plenio.core import score as score_rules
 from plenio.core.alignment import AsrWord, check_sung_lyrics
-from plenio.core.asr import QWEN3
+from plenio.core.asr import COHERE, ENGINES, QWEN3
 from plenio.core.asr import WHISPER as WHISPER_ENGINE
 
 pytestmark = [pytest.mark.host, pytest.mark.smoke]
@@ -33,9 +33,9 @@ MODELS = Path(os.environ.get("PLENIO_MODELS_DIR", "") or "missing-models-dir")
 WHISPER = Path(
     os.environ.get("PLENIO_WHISPER_DIR", "") or MODELS / "plenio" / "asr" / "faster-whisper-large-v3"
 )
-QWEN3_DIRS = (
-    MODELS / "plenio" / "asr" / "qwen3-asr-1.7b-hf",
-    MODELS / "plenio" / "asr" / "qwen3-forcedaligner-0.6b-hf",
+ASR_DIRS = tuple(
+    MODELS / "plenio" / "asr" / name
+    for name in ("cohere-transcribe-2.0", "qwen3-asr-1.7b-hf", "qwen3-forcedaligner-0.6b-hf")
 )
 SHEETSAGE = MODELS / "audio_encoders" / "sheetsage2_bf16.safetensors"
 LEGACY_SAMPLE = Path(
@@ -56,7 +56,7 @@ def gpu_server(tmp_path_factory: pytest.TempPathFactory, comfy_path: Path) -> It
         for p in (
             SHEETSAGE,
             WHISPER / "model.bin",
-            *(d / "model.safetensors" for d in QWEN3_DIRS),
+            *(d / "model.safetensors" for d in ASR_DIRS),
             LEGACY_SAMPLE,
         )
         if not p.exists()
@@ -128,7 +128,7 @@ def analysis_prompt(engine: str) -> dict[str, Any]:
     }
 
 
-@pytest.mark.parametrize("engine", [QWEN3, WHISPER_ENGINE])
+@pytest.mark.parametrize("engine", [COHERE, QWEN3, WHISPER_ENGINE])
 def test_transcribe_score_and_lyrics_with_the_real_models(gpu_server: ComfyServer, engine: str) -> None:
     log = Log(gpu_server.output_dir / "plenio_test_log.jsonl")
     log.clear()
@@ -157,7 +157,7 @@ def test_transcribe_score_and_lyrics_with_the_real_models(gpu_server: ComfyServe
     assert check.wer is not None and check.wer <= 0.05, check.to_dict()
     assert sinks["language"] == "English"
     summary = entry["outputs"]["9"]["plenio_summary"][0]["markdown"]
-    assert "beat grid" in summary and ("qwen3-asr-1.7b" if engine == QWEN3 else "faster-whisper") in summary
+    assert "beat grid" in summary and ENGINES[engine].id in summary
     # resources: the result is cached on disk (one per engine), the worker's audio file is gone
     assert list((gpu_server.base / "user" / "plenio" / "cache" / "asr").glob("*.json"))
     assert not list((gpu_server.base / "temp").rglob("asr-*.npy"))
