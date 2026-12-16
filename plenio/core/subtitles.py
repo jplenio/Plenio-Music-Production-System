@@ -4,7 +4,11 @@
 A YuE2 render is shifted against its score (1.7 s in the median song, up to 15 s), so the score's note
 times alone are no subtitles. The times are **heard**: the lyrics ASR transcribes the song, its words are
 matched to the lyrics, and - with a score - the score is fitted to the heard words and gives every syllable
-its note. The ASR is **Cohere Transcribe 2** (since 2026-12-16), which times the words it hears; its fallback
+its note. Where the engine times its words well (``HeardTiming.exact``) the heard start wins: the score's notes are
+where the syllables lie, not where the planned word does - a take sings its words a note earlier or later, and a
+line that followed the plan until it was too far off ran behind and then hurried (2026-12-16, measured on the vocal
+stems of 25 songs: lines that begin within 0.1 s of a sung onset 78 -> 85 %, syllables that come up in one step with
+the one before 7 -> 3 %). The ASR is **Cohere Transcribe 2** (since 2026-12-16), which times the words it hears; its fallback
 is Qwen3-ASR, whose words **Qwen3-ForcedAligner** times, in pieces of at most 20 s: over a whole song it loses
 its place (``workers.asr.PIECE_S``, 2026-10-23). The aligner was the reference of the measurement below, so its
 times are used as they are (``ALIGNED``), and so are Cohere's: their word starts differ by 0.02 s in the median.
@@ -23,6 +27,7 @@ from __future__ import annotations
 
 import bisect
 import difflib
+import functools
 import re
 import statistics
 import unicodedata
@@ -54,6 +59,16 @@ GAP_S = 0.04
 """The least time between two cues."""
 WORD_S = 0.3
 """The time a word not heard is given at the edge of a line (between heard words: by letters)."""
+ON_NOTE_S = 0.05
+"""A heard word this near to a sung note begins with it."""
+NO_NOTE_S = 0.5
+"""A syllable not heard on its own takes a note up to this far from where it is expected."""
+ONE_MOMENT_S = 0.06
+"""Words heard closer together than this were not told apart: the first has the time, the others are placed."""
+SYLLABLE_S = 0.1
+"""Syllables without a note of their own come at least this far apart, where there is room."""
+NOTE_ROOM_S = 0.05
+"""A note this near to a heard word is that word's."""
 WRAP = 42
 """Characters per subtitle row (the common limit); a longer line takes two rows."""
 MIN_HEARD_WORDS = 5
@@ -72,6 +87,9 @@ class HeardTiming:
     """A line's first word heard more than this before the line's next word (or this long, when the next is not
     heard) took the music before it: its start is not used - the score's time, else the next word's (``None``:
     as heard)."""
+    exact: bool = False
+    """The heard starts are where the words are sung, to a few hundredths of a second: they win over the score's
+    times (which lie nearer to the truth than Whisper's)."""
 
 
 STRETCHED_S = 2.0
@@ -80,9 +98,11 @@ start (an export of 2026-10-23: the song's first "I" from 0.0 to 12.0 s, its not
 45.2 s, the rest of its line from 57.9 s). Measured on 20 of the owner's songs: lines starting on voice 95.0 ->
 96.9 %, line time on voice 87.6 -> 90.3 %; within a point the same from 1.5 to 4 s."""
 WHISPER = HeardTiming(LEAD_S, FIRST_WORD_MAX_S)
-ALIGNED = HeardTiming(0.0, None, STRETCHED_S)
+ALIGNED = HeardTiming(0.0, None, STRETCHED_S, exact=True)
 """Cohere's and the forced aligner's times (the measurement's reference): used as they are - but a stretched first
 word."""
+RECORDED = HeardTiming(0.0, None, None, exact=True)
+"""The words a release record keeps as heard (``SungLyrics``, ``heard_words``): corrected when they were heard."""
 
 
 def _stretched(word: AsrWord, after: AsrWord | None, timing: HeardTiming) -> bool:
@@ -328,16 +348,31 @@ def plain_lyrics(text: str) -> str:
 def match_words(lyric: Sequence[str], heard: Sequence[str]) -> dict[int, int]:
     """Lyrics word index -> heard word index for the words that pair up (Needleman-Wunsch on words: a
     match scores its likeness, a skipped word -0.6)."""
+    return dict(_matched(tuple(lyric), tuple(heard)))
+
+
+def _likeness(lyric: Iterable[str], heard: Iterable[str]) -> dict[str, dict[str, float]]:
+    """How alike each lyrics word and each heard word are (``difflib``'s ratio)."""
+    found: dict[str, dict[str, float]] = {a: {} for a in lyric}
+    for b in set(heard):
+        matcher = difflib.SequenceMatcher(b=b)  # it works ``b`` out once for all it is compared with
+        for a, row in found.items():
+            if a == b:
+                row[b] = 1.0
+            elif a and b:
+                matcher.set_seq1(a)
+                row[b] = matcher.ratio()
+            else:
+                row[b] = 0.0
+    return found
+
+
+@functools.lru_cache(maxsize=8)
+def _matched(lyric: tuple[str, ...], heard: tuple[str, ...]) -> Mapping[int, int]:
+    """``match_words``, kept for the songs asked for last (the Plenio Player's page asks twice)."""
     n, m = len(lyric), len(heard)
     gap = -0.6
-    likeness: dict[tuple[str, str], float] = {}
-
-    def like(a: str, b: str) -> float:
-        key = (a, b)
-        if key not in likeness:
-            likeness[key] = 1.0 if a == b else difflib.SequenceMatcher(a=a, b=b).ratio() if a and b else 0.0
-        return likeness[key]
-
+    alike = _likeness(lyric, heard)
     score = [[0.0] * (m + 1) for _ in range(n + 1)]
     back = [[0] * (m + 1) for _ in range(n + 1)]
     for i in range(1, n + 1):
@@ -345,9 +380,9 @@ def match_words(lyric: Sequence[str], heard: Sequence[str]) -> dict[int, int]:
     for j in range(1, m + 1):
         score[0][j], back[0][j] = j * gap, 2
     for i in range(1, n + 1):
-        row, above = score[i], score[i - 1]
+        row, above, like = score[i], score[i - 1], alike[lyric[i - 1]]
         for j in range(1, m + 1):
-            diagonal = above[j - 1] + 2 * like(lyric[i - 1], heard[j - 1]) - 1
+            diagonal = above[j - 1] + 2 * like[heard[j - 1]] - 1
             up, left = above[j] + gap, row[j - 1] + gap
             if diagonal >= up and diagonal >= left:
                 row[j], back[i][j] = diagonal, 0
@@ -360,7 +395,7 @@ def match_words(lyric: Sequence[str], heard: Sequence[str]) -> dict[int, int]:
     while i > 0 and j > 0:
         move = back[i][j]
         if move == 0:
-            if like(lyric[i - 1], heard[j - 1]) >= MATCH_SIMILARITY:
+            if alike[lyric[i - 1]][heard[j - 1]] >= MATCH_SIMILARITY:
                 pairs[i - 1] = j - 1
             i, j = i - 1, j - 1
         elif move == 1:
@@ -512,6 +547,22 @@ def _heard_starts(
     return starts
 
 
+@dataclass
+class _Syllable:
+    """A cue of the notes file while it is placed: a syllable per note where the score sings the line, else a word."""
+
+    line: int
+    word: int
+    """Counted through the whole song."""
+    begin: int
+    cut: int
+    planned: float | None
+    """The note the layout gives it (seconds of the score)."""
+    at: float | None = None
+    note: float | None = None
+    """The note it lies on."""
+
+
 def time_lyrics(
     lyrics: str,
     heard: Sequence[AsrWord],
@@ -521,11 +572,13 @@ def time_lyrics(
     layout: Any = None,
     timing: HeardTiming = WHISPER,
     romanized: bool = False,
+    to_audio: Callable[[float], float] | None = None,
 ) -> Subtitles:
     """The lyrics' lines with their times, measured from the heard words (and the score's notes when given:
     a ``canonical.Score`` with the ``LyricLayout`` of these lyrics); ``timing`` corrects the heard starts
     (``timing_for`` the engine that heard them); ``romanized``: the heard words were written in the lyrics'
-    Latin letters (``romanize.in_lyrics_script``)."""
+    Latin letters (``romanize.in_lyrics_script``); ``to_audio``: where the recording plays a place of the score
+    (score seconds -> song seconds) when that is known better than from the heard words (``fit_warp``)."""
     lines = sung_lines(lyrics)
     if not lines:
         return Subtitles((), "measured")
@@ -535,144 +588,288 @@ def time_lyrics(
     pairs = pair_words(lyric_words, [normalize(w.word) for w in usable], romanized=romanized)
     pairs = {i: j for i, j in pairs.items() if lyric_words[i]}
     heard_at = _heard_starts(lines, usable, pairs, timing)
-    times: dict[int, float] = {}
     notes: dict[tuple[int, int], ScoreNotes] = {}
-    warp = (1.0, 0.0)
-    shifts: dict[int, float] = {}
+    warp: tuple[float, float] | None = None
+    carry = to_audio or float
+    sung: list[tuple[float, float]] = []
     if score is not None and layout is not None and score.vocal:
         notes = score_notes(score, layout, lines)
-        onsets = [score.seconds(note.onset) for note in score.vocal]
-        warp = fit_warp([usable[j].start for j in pairs.values()], onsets)
-    a, b = warp
+        onsets = sorted({score.seconds(note.onset) for note in score.vocal})
+        if to_audio is None:
+            a, b = warp = fit_warp([usable[j].start for j in pairs.values()], onsets)
+            carry = lambda at: a * at + b  # noqa: E731 - one line, used here only
+        if timing.exact:
+            sung = [(carry(onset), onset) for onset in onsets]
+    times = heard_at if timing.exact else _on_score(lines, heard_at, notes, carry)
+    # a time that goes backwards is a word paired with another repetition: it is placed between its neighbours
+    kept = _increasing(times)
+    times = {i: t for i, t in times.items() if i in kept and 0 <= t <= duration}
+    if timing.exact:
+        times = _told_apart(times)
+    ends = {i: usable[j].end + timing.lead_s for i, j in pairs.items()}
+    left_out = _no_room(lines, times, ends, notes, carry, duration)
+    syllables = _syllables(lines, notes, left_out)
+    _place(syllables, times, sung, carry, duration)
+    timed: list[TimedLine] = []
     index = 0
     for n, line in enumerate(lines):
+        last = index + len(line.tokens) - 1
+        index = last + 1
+        own = [x for x in syllables if x.line == n]
+        if not own:
+            continue
+        units = tuple(Unit(x.at or 0.0, x.cut, x.note if timing.exact else x.planned) for x in own)
+        begins = next((x.at for x in own if x.word == last), None) or units[-1].start
+        end = _line_end(
+            begins, len(line.tokens) - 1, notes.get((line.block, line.line)), carry, ends.get(last)
+        )
+        timed.append(TimedLine(line.text, units[0].start, max(end, units[-1].start + 0.2), units))
+    finished = _finish(timed, duration)
+    matched = len(pairs) / max(1, sum(1 for w in lyric_words if w))
+    untimed = tuple(line.text for n, line in enumerate(lines) if n in left_out)
+    return Subtitles(tuple(finished), "measured", untimed, matched, warp=warp)
+
+
+def _on_score(
+    lines: Sequence[LyricLine],
+    heard_at: Mapping[int, float],
+    notes: Mapping[tuple[int, int], ScoreNotes],
+    carry: Callable[[float], float],
+) -> dict[int, float]:
+    """Every word's time where the heard starts are rough (Whisper's): the score's, shifted per line by what was
+    heard, where it is near the heard one (``AGREE_S``) or nothing was heard."""
+    times: dict[int, float] = {}
+    index = 0
+    for line in lines:
         placed = notes.get((line.block, line.line))
-        warped = {index + k: a * t + b for k, t in placed.words.items()} if placed else {}
+        warped = {index + k: carry(t) for k, t in placed.words.items()} if placed else {}
         offsets = [heard_at[i] - warped[i] for i in warped if i in heard_at and i != index]
+        shift = 0.0
         if len(offsets) >= 2:
             middle = statistics.median(offsets)
             if (
                 statistics.median(abs(x - middle) for x in offsets) <= SHIFT_SPREAD_S
                 and abs(middle) <= MAX_SHIFT_S
             ):
-                shifts[n] = middle
-        for k in range(len(line.tokens)):
-            i = index + k
-            on_score = warped[i] + shifts.get(n, 0.0) if i in warped else None
+                shift = middle
+        for i in range(index, index + len(line.tokens)):
+            on_score = warped[i] + shift if i in warped else None
             on_ear = heard_at.get(i)
             if on_score is not None and (on_ear is None or abs(on_score - on_ear) <= AGREE_S):
                 times[i] = on_score
             elif on_ear is not None:
                 times[i] = on_ear
         index += len(line.tokens)
-    # a time that goes backwards is a word paired with another repetition: it is placed between its neighbours
-    kept = _increasing(times)
-    times = {i: t for i, t in times.items() if i in kept and 0 <= t <= duration}
-    timed: list[TimedLine] = []
-    untimed: list[str] = []
-    index = 0
-    starts = _line_starts(lines, times)
-    for n, line in enumerate(lines):
-        count = len(line.tokens)
-        own = {k: times[index + k] for k in range(count) if index + k in times}
-        before = timed[-1].end if timed else 0.0
-        after = next((s for s in starts[n + 1 :] if s is not None), duration)
-        if not own:
-            room = after - before - 2 * GAP_S
-            if room < max(MIN_CUE_S, 0.2 * count):
-                untimed.append(line.text)
-                index += count
-                continue
-            step = min(WORD_S, room / (count + 1))
-            own = {k: before + GAP_S + step * (k + 0.5) for k in range(count)}
-        word_times = _fill(line, own, before, after)
-        placed = notes.get((line.block, line.line))
-        units = _units(line, word_times, placed, a)
-        start = units[0].start
-        end = _line_end(line, word_times, placed, a, b + shifts.get(n, 0.0), usable, pairs, index, timing)
-        timed.append(TimedLine(line.text, start, max(end, units[-1].start + 0.2), tuple(units)))
-        index += count
-    finished = _finish(timed, duration)
-    matched = len(pairs) / max(1, sum(1 for w in lyric_words if w))
-    return Subtitles(tuple(finished), "measured", tuple(untimed), matched, warp=warp if notes else None)
+    return times
 
 
-def _line_starts(lines: Sequence[LyricLine], times: Mapping[int, float]) -> list[float | None]:
-    starts: list[float | None] = []
-    index = 0
+def _told_apart(times: Mapping[int, float]) -> dict[int, float]:
+    """Without the words heard at one moment with the word before them (``ONE_MOMENT_S``)."""
+    kept: dict[int, float] = {}
+    before: float | None = None
+    for i, t in sorted(times.items()):
+        if before is None or t - before >= ONE_MOMENT_S:
+            kept[i] = t
+        before = t
+    return kept
+
+
+def _no_room(
+    lines: Sequence[LyricLine],
+    times: Mapping[int, float],
+    ends: Mapping[int, float],
+    notes: Mapping[tuple[int, int], ScoreNotes],
+    carry: Callable[[float], float],
+    duration: float,
+) -> set[int]:
+    """The lines of which nothing was heard and for which there is no room between the lines around them - or which
+    the score sings after the recording's end."""
+    found: set[int] = set()
+    words = sorted(times)
+    firsts = [0]
     for line in lines:
-        own = [times[index + k] for k in range(len(line.tokens)) if index + k in times]
-        starts.append(min(own) if own else None)
-        index += len(line.tokens)
-    return starts
-
-
-def _fill(line: LyricLine, own: Mapping[int, float], before: float, after: float) -> list[float]:
-    """Every word's time: the heard or scored ones, the others between their neighbours by letters (at the
-    edges ``WORD_S`` per word, kept inside the room between the lines)."""
-    count = len(line.tokens)
-    known = sorted(own)
-    result: list[float] = [0.0] * count
-    for k in range(count):
-        if k in own:
-            result[k] = own[k]
+        firsts.append(firsts[-1] + len(line.tokens))
+    before = 0.0
+    for n, line in enumerate(lines):
+        own = [i for i in range(firsts[n], firsts[n + 1]) if i in times]
+        if own:
+            unheard = firsts[n + 1] - 1 - own[-1]
+            before = max(times[own[-1]], ends.get(own[-1], 0.0)) + WORD_S * unheard
             continue
-        lower = max((q for q in known if q < k), default=None)
-        upper = min((q for q in known if q > k), default=None)
-        if lower is not None and upper is not None:
-            span = line.tokens[upper][0] - line.tokens[lower][0]
-            share = (line.tokens[k][0] - line.tokens[lower][0]) / span if span else 0.5
-            result[k] = own[lower] + share * (own[upper] - own[lower])
-        elif upper is not None:
-            result[k] = max(before + GAP_S, own[upper] - WORD_S * (upper - k))
-        elif lower is not None:
-            result[k] = min(after - GAP_S, own[lower] + WORD_S * (k - lower))
-    for k in range(1, count):
-        result[k] = max(result[k], result[k - 1])
+        after = duration
+        following = bisect.bisect_left(words, firsts[n + 1])
+        if following < len(words):
+            word = words[following]
+            after = times[word] - WORD_S * (word - firsts[bisect.bisect_right(firsts, word) - 1])
+        needed = max(MIN_CUE_S, 0.2 * len(line.tokens)) + 2 * GAP_S
+        placed = notes.get((line.block, line.line))
+        begins = carry(min(placed.words.values())) if placed and placed.words else 0.0
+        if after - before < needed or begins >= duration:
+            found.add(n)
+        else:
+            before += needed
+    return found
+
+
+def _syllables(
+    lines: Sequence[LyricLine], notes: Mapping[tuple[int, int], ScoreNotes], left_out: Iterable[int]
+) -> list[_Syllable]:
+    """The song's cues in one row: a syllable per note where the score sings the line, otherwise a word each."""
+    row: list[_Syllable] = []
+    index = 0
+    skipped = set(left_out)
+    for n, line in enumerate(lines):
+        if n not in skipped:
+            placed = notes.get((line.block, line.line))
+            starts = [start for start, _end in line.tokens]
+            begin = 0
+            cuts: list[tuple[int, float | None]] = [(end, None) for _start, end in line.tokens]
+            if placed is not None and placed.syllables:
+                cuts = [(cut, when) for when, cut in placed.syllables]
+                # words the layout put on no note (a short phrase) are shown with the word before them
+                if cuts[-1][0] < len(line.text.rstrip()):
+                    cuts[-1] = (len(line.text), cuts[-1][1])
+            for cut, when in cuts:
+                word = max(0, bisect.bisect_right(starts, max(0, cut - 1)) - 1)
+                row.append(_Syllable(n, index + word, begin, cut, when))
+                begin = cut
+        index += len(line.tokens)
+    return row
+
+
+def _place(
+    row: Sequence[_Syllable],
+    times: Mapping[int, float],
+    sung: Sequence[tuple[float, float]],
+    carry: Callable[[float], float],
+    duration: float,
+) -> None:
+    """Every syllable's time (and note): a word's first from ``times`` - on the note it was heard on, where one
+    begins there -, the others on the notes between, in order (``_on_notes``). ``sung``: the notes' starts in the
+    recording and in the score."""
+    marks = [at for at, _ in sung]
+    known: list[int] = []
+    for q, x in enumerate(row):
+        if x.word not in times or (q and row[q - 1].word == x.word):
+            continue
+        x.at = times[x.word]
+        k = bisect.bisect_left(marks, x.at)
+        beside = [(abs(marks[m] - x.at), m) for m in (k - 1, k) if 0 <= m < len(marks)]
+        away, near = min(beside, default=(duration, 0))
+        earlier = row[known[-1]].at if known else None
+        if away <= ON_NOTE_S and (earlier is None or marks[near] > earlier + GAP_S):
+            x.at, x.note = sung[near]
+        known.append(q)
+    for left, right in zip([None, *known], [*known, None], strict=True):
+        first = left + 1 if left is not None else 0
+        run = row[first : right if right is not None else len(row)]
+        if not run:
+            continue
+        before = row[left] if left is not None else None
+        after = row[right] if right is not None else None
+        low = before.at if before is not None and before.at is not None else 0.0
+        high = max(low, after.at if after is not None and after.at is not None else duration)
+        expected = _expected(run, before, after, low, high, carry)
+        between = sung[
+            bisect.bisect_left(marks, low + NOTE_ROOM_S) : bisect.bisect_right(marks, high - NOTE_ROOM_S)
+        ]
+        for x, (at, note) in zip(run, _on_notes(expected, between, low, high), strict=True):
+            x.at, x.note = at, note
+
+
+def _expected(
+    run: Sequence[_Syllable],
+    before: _Syllable | None,
+    after: _Syllable | None,
+    low: float,
+    high: float,
+    carry: Callable[[float], float],
+) -> list[float]:
+    """Where syllables between two heard words (``before`` at ``low``, ``after`` at ``high``) belong: inside their
+    line by the score's rhythm, or by letters; after the line's last heard word and before its first at the score's
+    pace; a line of which nothing was heard where the score has it."""
+    step = min(WORD_S, (high - low) / (len(run) + 1))
+    found: list[float] = []
+    for z, x in enumerate(run):
+        left = before if before is not None and before.line == x.line else None
+        right = after if after is not None and after.line == x.line else None
+        planned = x.planned
+        s0, s1 = left.planned if left else None, right.planned if right else None
+        if left and right:
+            share = (x.begin - left.begin) / max(1, right.begin - left.begin)
+            if planned is not None and s0 is not None and s1 is not None and s0 < planned < s1:
+                share = (planned - s0) / (s1 - s0)
+            at = low + share * (high - low)
+        elif left:
+            at = low + step * (z + 1)
+            if planned is not None and s0 is not None and planned > s0:
+                at = low + carry(planned) - carry(s0)
+        elif right:
+            at = high - step * (len(run) - z)
+            if planned is not None and s1 is not None and planned < s1:
+                at = high - carry(s1) + carry(planned)
+        else:
+            at = carry(planned) if planned is not None else low + step * (z + 1)
+        found.append(max(min(at, high), found[-1] if found else low))
+    return found
+
+
+def _on_notes(
+    expected: Sequence[float], notes: Sequence[tuple[float, float]], low: float, high: float
+) -> list[tuple[float, float | None]]:
+    """Each expected time on a note of its own, in order, so that they move the least altogether; one without a note
+    near (``NO_NOTE_S``) lies between its neighbours as it was expected to, ``SYLLABLE_S`` from them."""
+    count, many = len(expected), len(notes)
+    cost = [[0.0] * (many + 1) for _ in range(count + 1)]
+    # 0: the note stays free, 1: the syllable has none, 2: they meet
+    move = [[1] * (many + 1) for _ in range(count + 1)]
+    for i in range(1, count + 1):
+        cost[i][0] = i * NO_NOTE_S
+        for j in range(1, many + 1):
+            cost[i][j], move[i][j] = min(
+                (cost[i][j - 1], 0),
+                (cost[i - 1][j] + NO_NOTE_S, 1),
+                (cost[i - 1][j - 1] + abs(expected[i - 1] - notes[j - 1][0]), 2),
+            )
+    placed: list[tuple[float, float | None] | None] = [None] * count
+    i, j = count, many
+    while i > 0:
+        way = move[i][j] if j else 1
+        if way == 2:
+            placed[i - 1] = notes[j - 1]
+        i, j = i - (way > 0), j - (way != 1)
+    result: list[tuple[float, float | None]] = []
+    left, e0, start = low, low, 0
+    for k in [*(k for k, at in enumerate(placed) if at), count]:
+        at = placed[k] if k < count else None
+        right, e1 = (at[0], expected[k]) if at else (high, high)
+        gap = min(SYLLABLE_S, (right - left) / (k - start + 1))
+        for q in range(start, k):
+            share = (expected[q] - e0) / (e1 - e0) if e1 > e0 else 0.0
+            first, latest = left + gap * (q - start + 1), right - gap * (k - q)
+            result.append((min(max(left + share * (right - left), first), latest), None))
+        if at:
+            result.append(at)
+        left, e0, start = right, e1, k + 1
     return result
 
 
-def _units(line: LyricLine, word_times: Sequence[float], placed: ScoreNotes | None, a: float) -> list[Unit]:
-    """The cues of the notes file: a syllable per note where the score sings the line (the syllables after a
-    word's first keep the score's rhythm), otherwise a word each."""
-    if placed is None or not placed.syllables:
-        return [Unit(word_times[k], end) for k, (_start, end) in enumerate(line.tokens)]
-    units: list[Unit] = []
-    starts = [start for start, _end in line.tokens]
-    first_score: dict[int, float] = {}
-    for when, cut in placed.syllables:
-        word = max(0, bisect.bisect_right(starts, max(0, cut - 1)) - 1)
-        first_score.setdefault(word, when)
-        start = word_times[word] + a * (when - first_score[word])
-        if units:
-            start = max(start, units[-1].start)
-        units.append(Unit(start, cut, when))
-    # words the layout put on no note (a short phrase) are shown with the word before them
-    if units and units[-1].cut < len(line.text.rstrip()):
-        units[-1] = Unit(units[-1].start, len(line.text), units[-1].score)
-    return units
-
-
 def _line_end(
-    line: LyricLine,
-    word_times: Sequence[float],
+    begins: float,
+    last: int,
     placed: ScoreNotes | None,
-    a: float,
-    b: float,
-    heard: Sequence[AsrWord],
-    pairs: Mapping[int, int],
-    index: int,
-    timing: HeardTiming,
+    carry: Callable[[float], float],
+    heard_end: float | None,
 ) -> float:
-    last = len(line.tokens) - 1
+    """Where a line ends whose last word begins at ``begins``: with that word's note, where it is sung near the
+    planned one; else as heard."""
     if placed is not None and placed.end is not None and last in placed.words:
-        on_score = a * placed.words[last] + b
-        if abs(on_score - word_times[last]) <= AGREE_S:
-            return a * placed.end + b
-    h = pairs.get(index + last)
-    if h is not None and heard[h].end + timing.lead_s > word_times[last]:
-        return heard[h].end + timing.lead_s
-    return word_times[last] + 2 * WORD_S
+        offset = begins - carry(placed.words[last])
+        if abs(offset) <= AGREE_S:
+            return carry(placed.end) + offset
+    if heard_end is not None and heard_end > begins:
+        return heard_end
+    return begins + 2 * WORD_S
 
 
 def _finish(lines: Sequence[TimedLine], duration: float) -> list[TimedLine]:
@@ -703,18 +900,18 @@ def time_by_score(
     if not lines or score is None or layout is None or not score.vocal:
         return Subtitles((), "estimated")
     notes = score_notes(score, layout, lines)
+    unsung = {
+        n for n, line in enumerate(lines) if not getattr(notes.get((line.block, line.line)), "words", None)
+    }
+    row = _syllables(lines, notes, unsung)
     timed: list[TimedLine] = []
-    for line in lines:
-        placed = notes.get((line.block, line.line))
-        if placed is None or not placed.words:
-            continue
-        own = {k: to_audio(t) for k, t in placed.words.items()}
-        before = timed[-1].end if timed else 0.0
-        word_times = _fill(line, own, before, duration)
-        units = [Unit(u.start, u.cut) for u in _units(line, word_times, placed, 1.0)]
-        last = len(line.tokens) - 1
-        end = to_audio(placed.end) if placed.end is not None else word_times[last] + 2 * WORD_S
-        timed.append(TimedLine(line.text, units[0].start, max(end, units[-1].start + 0.2), tuple(units)))
+    for n, line in enumerate(lines):
+        units = tuple(Unit(to_audio(x.planned), x.cut) for x in row if x.line == n and x.planned is not None)
+        if units:
+            placed = notes[(line.block, line.line)]
+            last = units[-1].start
+            end = to_audio(placed.end) if placed.end is not None else last + 2 * WORD_S
+            timed.append(TimedLine(line.text, units[0].start, max(end, last + 0.2), units))
     inside = [line for line in timed if 0.0 <= line.start < duration]
     return Subtitles(tuple(_finish(inside, duration)), "estimated")
 
@@ -768,6 +965,8 @@ class SungLyrics:
     """Lyrics lines of which no word was heard."""
     sections: tuple[dict[str, Any], ...]
     """Per lyrics section: ``{"tag", "words", "heard"}``."""
+    exact: bool = False
+    """The words' times are good enough to time the lyrics by them again (``HeardTiming.exact``)."""
 
     def findings(self) -> list[str]:
         """The sections the take did not sing as written."""
@@ -785,7 +984,45 @@ class SungLyrics:
             "extra_words": self.extra_words,
             "not_sung": list(self.not_sung),
             "sections": [dict(s) for s in self.sections],
+            "exact": self.exact,
         }
+
+
+def heard_words(lines: Iterable[Mapping[str, Any]]) -> list[AsrWord]:
+    """The words a release record keeps as heard (``SungLyrics.to_record``): the Plenio Player times a song's lyrics by
+    them again (``time_lyrics`` with ``RECORDED``), with what it knows of the music by then."""
+    words: list[AsrWord] = []
+    for k, line in enumerate(lines):
+        text, units = str(line["text"]), line["units"]
+        begin = 0
+        for q, unit in enumerate(units):
+            start, cut = float(unit[0]), int(unit[1])
+            until = float(units[q + 1][0] if q + 1 < len(units) else line["end"] - LINE_TAIL_S)
+            word = text[begin:cut].strip()
+            begin = cut
+            if word:
+                words.append(AsrWord(start, max(until, start + 0.02), word, 1.0, k))
+    return words
+
+
+def spread_lines(lines: Iterable[Mapping[str, Any]]) -> list[dict[str, Any]]:
+    """A record's timed lines (``Subtitles.to_timing``) with the units that begin at one moment (``ONE_MOMENT_S``)
+    spread out until the next one, by letters: they came up in one step, and the line stood still around them."""
+    found: list[dict[str, Any]] = []
+    for line in lines:
+        units = [list(unit) for unit in line.get("units") or []]
+        apart = sorted(_told_apart({k: float(unit[0]) for k, unit in enumerate(units)}))
+        for left, right in zip(apart, [*apart[1:], len(units)], strict=True):
+            start = float(units[left][0])
+            until = float(units[right][0] if right < len(units) else line["end"])
+            until = min(until, start + 2 * WORD_S * (right - left))
+            begin = int(units[left - 1][1]) if left else 0
+            letters = max(1, int(units[right - 1][1]) - begin)
+            for k in range(left + 1, right):
+                share = (int(units[k - 1][1]) - begin) / letters
+                units[k] = [round(start + share * max(0.0, until - start), 3), units[k][1]]
+        found.append({**line, "units": units})
+    return found
 
 
 SUNG_MAX_CHARS = 64
@@ -913,4 +1150,5 @@ def time_sung(
         len(kept) - len(pairs),
         tuple(line.text for n, line in enumerate(lines) if n not in heard_lines),
         tuple(sections[b] for b in sorted(sections)),
+        timing.exact,
     )

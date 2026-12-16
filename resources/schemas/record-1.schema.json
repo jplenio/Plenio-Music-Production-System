@@ -97,6 +97,10 @@
               "extra_words": { "type": "integer", "minimum": 0 },
               "not_sung": { "type": "array", "items": { "type": "string" } },
               "sections": { "type": "array", "items": { "type": "object" } },
+              "exact": {
+                "description": "Since 2.5.1: whether the words' times are good enough to time the lyrics by them again (the Plenio Player does); the last fallback's, faster-whisper's, are not.",
+                "type": "boolean"
+              },
               "corrected": {
                 "description": "Songs exported with Plenio 1.2.0's Check Sung Words (retired since): the words the writer model found misheard, each with the word heard. The lines and the text carry the corrections.",
                 "type": "array",

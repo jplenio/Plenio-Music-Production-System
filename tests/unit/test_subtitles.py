@@ -251,3 +251,161 @@ def test_a_first_word_that_took_the_music_before_it_is_placed_by_its_line() -> N
     # a word as long as the aligner times it, and Whisper's times, are left alone
     plain = heard([("I", 11.6, 12.0), ("was", 12.1, 12.5), ("tracing", 12.6, 13.2), ("lines", 13.3, 14.0)])
     assert s.time_lyrics(lyrics, plain, duration=40.0, timing=s.ALIGNED).lines[0].start == 11.6
+
+
+# --- as exactly as the take was heard (2.5.1) -------------------------------------------------------------------------
+
+
+def sung_words(*words: tuple[str, float]) -> list[AsrWord]:
+    """Words as the aligned engines time them: their own starts."""
+    return heard([(word, start, start + 0.2) for word, start in words])
+
+
+def scored(
+    words: list[AsrWord], shift: float = 1.0, lyrics: str = LYRICS
+) -> tuple[s.Subtitles, dict[str, list[float]]]:
+    """The lyrics timed with the score, every note of which the take plays ``shift`` seconds later; and the starts of
+    each line's syllables."""
+    score = canonical.from_abc(SCORE)
+    timed = s.time_lyrics(
+        lyrics,
+        words,
+        duration=20.0,
+        score=score,
+        layout=lyric_layout.layout(score, lyrics),
+        timing=s.ALIGNED,
+        to_audio=lambda at: at + shift,
+    )
+    return timed, {line.text: [round(u.start, 3) for u in line.units] for line in timed.lines}
+
+
+# the score sings the first line on eighths from 2.0 s, the second from 6.0 s: 0.25 s apart, "wal-king" on two
+FIRST, SECOND = "walking down the river side", "singing songs of yesterday"
+
+
+def test_a_heard_word_keeps_its_time_and_lies_on_the_note_it_is_sung_on() -> None:
+    words = sung_words(("walking", 3.03), ("down", 3.46), ("the", 3.9), ("river", 4.02), ("side", 4.52))
+    _, starts = scored(words)
+    walking, king, down, the, river, _er, side = starts[FIRST]
+    assert walking == 3.0  # 30 ms beside its note: on it
+    assert king == 3.25  # its second syllable on the note after it
+    assert down == 3.5
+    assert the == 3.9  # no note near: as heard, and not where the score has the word (3.75 s)
+    assert (river, side) == (4.0, 4.5)
+
+
+def test_syllables_not_heard_on_their_own_take_the_notes_between() -> None:
+    # the take sings the line two notes later than planned: its words lie on other notes
+    words = sung_words(("walking", 3.5), ("side", 5.0))
+    score = SCORE.replace("CDEF GABc|z8|", "CDEF GABc|dedc BAGF|")
+    parsed = canonical.from_abc(score)
+    timed = s.time_lyrics(
+        LYRICS,
+        words,
+        duration=20.0,
+        score=parsed,
+        layout=lyric_layout.layout(parsed, "[Verse]\n" + FIRST),
+        timing=s.ALIGNED,
+        to_audio=lambda at: at + 1.0,
+    )
+    starts = [round(u.start, 3) for u in timed.lines[0].units]
+    assert starts[0] == 3.5 and starts[-1] == 5.0
+    assert starts[1] == 3.75  # "wal-king"
+    assert all(abs(x / 0.25 - round(x / 0.25)) < 1e-6 for x in starts)  # each on a note
+    assert starts == sorted(set(starts))  # and no two on the same
+
+
+def test_words_heard_at_one_moment_do_not_appear_at_once() -> None:
+    """The aligner gives words it cannot tell apart the same time: four of them came up in one step, and the line
+    stood still before and after."""
+    words = sung_words(("walking", 3.0), ("down", 3.5), ("the", 3.5), ("river", 3.51), ("side", 4.5))
+    _, starts = scored(words)
+    gaps = [b - a for a, b in zip(starts[FIRST], starts[FIRST][1:], strict=False)]
+    assert min(gaps) >= 0.2, starts[FIRST]
+    # without a score as well
+    plain = s.time_lyrics(LYRICS, words, duration=20.0, timing=s.ALIGNED).lines[0]
+    gaps = [b.start - a.start for a, b in zip(plain.units, plain.units[1:], strict=False)]
+    assert min(gaps) >= 0.2, plain.units
+
+
+def test_a_line_that_was_not_heard_lies_where_its_notes_are_played() -> None:
+    timed, starts = scored(sung_words(("walking", 3.0), ("down", 3.5), ("river", 4.0), ("side", 4.5)))
+    assert starts[SECOND] == [7.0, 7.25, 7.5, 7.75, 8.0, 8.25, 8.5]
+    assert timed.untimed == ()
+    # and one sung nowhere near its notes keeps to the room it has
+    late = sung_words(("singing", 4.9), ("songs", 5.1), ("of", 5.3), ("yesterday", 5.4))
+    _, starts = scored(late)
+    assert starts[SECOND][0] == 4.9 and starts[FIRST][0] < starts[FIRST][-1] < 4.9
+
+
+def test_a_unit_names_the_note_it_lies_on() -> None:
+    timed, _ = scored(
+        sung_words(("walking", 3.0), ("down", 3.5), ("the", 3.9), ("river", 4.0), ("side", 4.5))
+    )
+    units = timed.to_timing()["lines"][0]["units"]
+    for unit in units:
+        if len(unit) == 3:
+            assert unit[0] - unit[2] == 1.0  # (song, score) pairs the notation can follow
+    assert sum(len(unit) == 3 for unit in units) >= 5
+
+
+def test_without_a_map_of_the_take_the_heard_words_place_the_notes() -> None:
+    score = canonical.from_abc(SCORE)
+    words = sung_words(("walking", 3.0), ("down", 3.5), ("the", 3.75), ("river", 4.0), ("side", 4.5))
+    words += sung_words(("singing", 7.1), ("songs", 7.6), ("of", 7.85), ("yesterday", 8.1))
+    timed = s.time_lyrics(
+        LYRICS,
+        words,
+        duration=20.0,
+        score=score,
+        layout=lyric_layout.layout(score, LYRICS),
+        timing=s.ALIGNED,
+    )
+    first, second = ([round(u.start, 2) for u in line.units] for line in timed.lines)
+    assert abs(first[1] - 3.25) < 0.08 and abs(second[1] - 7.35) < 0.08
+
+
+def test_a_line_the_score_sings_after_the_recording_ends_is_left_out() -> None:
+    score = canonical.from_abc(SCORE)
+    timed = s.time_lyrics(
+        LYRICS,
+        sung_words(("walking", 3.0), ("side", 4.5)),
+        duration=6.5,  # its first note would begin at 7.0 s
+        score=score,
+        layout=lyric_layout.layout(score, LYRICS),
+        timing=s.ALIGNED,
+        to_audio=lambda at: at + 1.0,
+    )
+    assert [line.text for line in timed.lines] == [FIRST] and timed.untimed == (SECOND,)
+
+
+def test_a_records_lines_do_not_stand_still_and_jump() -> None:
+    """A song exported before keeps its times as they were written: the words at one moment are spread out."""
+    line = {
+        "text": "down by the sea",
+        "start": 1.0,
+        "end": 3.0,
+        "units": [[1.0, 4, 0.5], [1.0, 7, 0.75], [1.0, 11, 1.0], [2.0, 15, 1.5]],
+    }
+    (spread,) = s.spread_lines([line])
+    starts = [unit[0] for unit in spread["units"]]
+    assert starts[0] == 1.0 and starts[3] == 2.0
+    assert starts[0] + 0.2 < starts[1] < starts[2] - 0.2 < starts[3] - 0.4
+    # a syllable that was moved is no measurement of its note's place any more
+    assert [len(unit) for unit in spread["units"]] == [3, 2, 2, 3]
+    assert {k: spread[k] for k in ("text", "start", "end")} == {k: line[k] for k in ("text", "start", "end")}
+    even = {"text": "la la", "start": 1.0, "end": 2.0, "units": [[1.0, 2], [1.5, 5]]}
+    assert s.spread_lines([even]) == [even]
+
+
+def test_the_words_a_record_keeps_as_heard_time_its_lyrics_again() -> None:
+    words = sung_words(("walking", 3.0), ("down", 3.5), ("the", 3.9), ("rivers", 4.0), ("side", 4.5))
+    sung = s.time_sung(LYRICS, words, duration=20.0, timing=s.ALIGNED)
+    assert sung is not None
+    record = sung.to_record()
+    assert record["exact"] is True
+    again = s.heard_words(record["lines"])
+    assert [(w.word, w.start) for w in again] == [(w.word, w.start) for w in words]
+    assert all(w.end > w.start for w in again)
+    rough = s.time_sung(LYRICS, words, duration=20.0, timing=s.WHISPER)
+    assert rough is not None and rough.to_record()["exact"] is False

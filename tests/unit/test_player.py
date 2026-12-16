@@ -250,8 +250,57 @@ def test_a_song_brings_what_its_take_sings(tmp_path: Path) -> None:
     assert found["River"]["has"]["sung"] and not found["Old"]["has"]["sung"]
     river = song_detail(library.song(found["River"]["id"]))  # type: ignore[arg-type]
     assert river["sung"]["lines"] == sung["lines"] and river["sung"]["written_heard"] == 0.8
-    assert river["sung"]["text"].startswith("[Verse]") and river["lines"] == TIMING[0]["lines"]
+    assert river["sung"]["text"].startswith("[Verse]") and river["lines"][0]["start"] == 1.8
     assert song_detail(library.song(found["Old"]["id"]))["sung"] == {}  # type: ignore[arg-type]
+
+
+def sung_river(tmp_path: Path, sung: dict[str, object]) -> dict[str, object]:
+    """The page of a song whose lyrics were timed by the score where the take sings them elsewhere."""
+    folder = tmp_path / "plenio"
+    folder.mkdir()
+    planned = [
+        [1.8, 3, 2.0],
+        [2.05, 7, 2.25],
+        [2.3, 12, 2.5],
+        [2.55, 16, 2.75],
+        [2.8, 22, 3.0],
+        [3.3, 27, 3.5],
+    ]
+    timing = [{**TIMING[0], "lines": [{**TIMING[0]["lines"][0], "units": planned}], "sung": sung}]  # type: ignore[index,dict-item]
+    (folder / "River.plenio.json").write_text(json.dumps(record("River", timing=timing)), encoding="utf-8")
+    library = Library([folder])
+    return song_detail(library.song(library.songs()[0]["id"]))  # type: ignore[arg-type]
+
+
+AS_HEARD = {
+    "text": "[Verse]\nwalking down the river side",
+    "lines": [
+        {
+            "text": "walking down the river side",
+            "start": 2.1,
+            "end": 4.4,
+            "units": [[2.1, 7], [2.6, 12], [2.6, 16], [3.1, 22], [3.6, 27]],
+        }
+    ],
+    "written_heard": 1.0,
+}
+
+
+def test_a_songs_lyrics_come_up_where_the_take_sings_them(tmp_path: Path) -> None:
+    """A song exported before 2.5.1 has its words where the score plans them, up to a third of a second from where they
+    are sung: its page times them again by the words its record keeps as heard. The record stays as it is."""
+    river = sung_river(tmp_path, AS_HEARD)
+    starts = {unit[1]: unit[0] for unit in river["lines"][0]["units"]}  # type: ignore[index]
+    assert (starts[12], starts[27]) == (2.6, 3.6)  # "down" and "side" as heard, not at 2.3 and 3.3 s
+    assert river["lines"][0]["start"] == 2.1 and river["timing_source"] == "measured"  # type: ignore[index]
+    assert 2.6 < starts[16] < 3.1  # "the", heard in one moment with "down"
+    sung = [unit[0] for unit in river["sung"]["lines"][0]["units"]]  # type: ignore[index]
+    assert sung[1] == 2.6 and 2.75 < sung[2] < 3.1  # the lyrics as sung do not jump either
+
+
+def test_lyrics_heard_roughly_keep_the_scores_times(tmp_path: Path) -> None:
+    river = sung_river(tmp_path, {**AS_HEARD, "exact": False})
+    assert [unit[0] for unit in river["lines"][0]["units"]] == [1.8, 2.05, 2.3, 2.55, 2.8, 3.3]  # type: ignore[index]
 
 
 def test_without_times_in_the_record_the_subtitle_files_give_them(songs: Path) -> None:

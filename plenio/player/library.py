@@ -642,7 +642,7 @@ def sung_detail(found: Any) -> dict[str, Any]:
     if not isinstance(found, Mapping) or not found.get("lines"):
         return {}
     return {
-        "lines": list(found.get("lines") or []),
+        "lines": subtitle_rules.spread_lines(found.get("lines") or []),
         "text": str(found.get("text") or ""),
         "written_heard": found.get("written_heard"),
         "extra_words": found.get("extra_words"),
@@ -673,17 +673,64 @@ def timing_note(record: Mapping[str, Any]) -> str:
     )
 
 
+def _score_of(record: Mapping[str, Any], score: str, lyrics: str) -> tuple[Any, Any]:
+    """The song's score and where its lyrics lie on it; ``None`` where they do not."""
+    from ..core.score import canonical, lyric_layout
+
+    if not score.strip():
+        return None, None
+    try:
+        parsed = canonical.from_abc(score)
+        return parsed, lyric_layout.layout(parsed, lyrics, _spans(record) or None)
+    except (PlenioError, ValueError, KeyError, TypeError):
+        return None, None
+
+
+def _lines_again(
+    record: Mapping[str, Any], score: str, lyrics: str, notation: Mapping[str, Any]
+) -> list[dict[str, Any]]:
+    """The lyrics lines timed again by the words the record keeps as heard (``core.subtitles.time_lyrics``): a song
+    exported before 2.5.1 has its words where the score plans them, and the place of the score's notes in the music is
+    known better here (``notation``'s ``anchors``) than it was at the export. None for a song whose record keeps no
+    such words, or whose words were timed roughly (``HeardTiming.exact``)."""
+    from .align import score_to_audio
+
+    first = (record.get("timing") or [{}])[0]
+    sung = first.get("sung")
+    if not lyrics.strip() or not isinstance(sung, Mapping) or sung.get("exact") is False:
+        return []
+    try:
+        heard = subtitle_rules.heard_words(sung.get("lines") or [])
+        if not heard:
+            return []
+        parsed, layout = _score_of(record, score, lyrics)
+        seconds = float((record.get("audio") or {}).get("seconds") or 0.0)
+        place = {"warp": notation.get("warp"), "anchors": notation.get("anchors")}
+        timed = subtitle_rules.time_lyrics(
+            lyrics,
+            heard,
+            duration=seconds or heard[-1].end + 1.0,
+            score=parsed,
+            layout=layout,
+            timing=subtitle_rules.RECORDED,
+            to_audio=(lambda at: score_to_audio(at, place)) if place["warp"] else None,
+        )
+    except (PlenioError, ValueError, KeyError, TypeError, IndexError):
+        return []
+    return list(timed.to_timing()["lines"])
+
+
 def _estimated_lines(
     record: Mapping[str, Any], score: str, lyrics: str, found: Mapping[str, Any]
 ) -> list[Any]:
     """The lyrics lines at the score's times, carried into the recording by the estimate ``found``
     (``core.subtitles.time_by_score``); none when the lyrics do not lie on the score."""
-    from ..core.score import canonical, lyric_layout
     from .align import score_to_audio
 
+    parsed, layout = _score_of(record, score, lyrics)
+    if layout is None:
+        return []
     try:
-        parsed = canonical.from_abc(score)
-        layout = lyric_layout.layout(parsed, lyrics, _spans(record) or None)
         seconds = float((record.get("audio") or {}).get("seconds") or 0.0)
         timed = subtitle_rules.time_by_score(
             lyrics,
@@ -817,6 +864,9 @@ def song_detail(song: Song, cache: Path | None = None, *, wait: bool = True) -> 
             if not lines and lyrics.strip():
                 lines = _estimated_lines(record, score, lyrics, found)
                 source = "estimated" if lines else source
+    if timing:
+        # the lyrics come up where the take sings them, as exactly as it was heard and the music is known
+        lines = _lines_again(record, score, lyrics, notation) or subtitle_rules.spread_lines(lines)
     return {
         **song.summary,
         "documents": {kind: doc(kind) for kind in ("title", "style", "lyrics", "artwork_prompt")},
