@@ -46,7 +46,7 @@ Frontend: `cd frontend && npm ci`.
 | browser | `browser` | `tools/browser_check.mjs` headless in Playwright's Chromium against a dev server with empty model files | 6 min | pushes to `main`, and weekly |
 | smoke | - | real models (`PLENIO_SMOKE=1`) | - | the owner's machine before a release |
 
-`.github/workflows/weekly.yml` calls the same workflow every Tuesday against ComfyUI `master`, with 300 examples per property test and the browser check; a failure opens an issue (or comments on the open one).
+`.github/workflows/weekly.yml` calls the same workflow every Tuesday against ComfyUI `master`, with 300 examples per property test and the browser check; a failure opens an issue (or comments on the open one) that names the tests that failed, and the next run that passes closes it.
 
 **Property tests** run by profile (`tests/conftest.py`): `push` (25 examples, the default here and on every push) and `weekly` (300, `HYPOTHESIS_PROFILE=weekly`). A test sets its deadline and health checks, never its own number of examples (`tests/unit/test_test_profiles.py`).
 

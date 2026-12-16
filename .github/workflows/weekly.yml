@@ -1,8 +1,8 @@
 name: Weekly
 
 # Once a week: every tier against ComfyUI master (what the next ComfyUI release will be), 300 examples per property
-# test, the browser check too. A failure opens an issue (or comments on the open one), so a change in ComfyUI is
-# known before users meet it.
+# test, the browser check too. A failure opens an issue (or comments on the open one) that names the tests that failed,
+# so a change in ComfyUI is known before users meet it; the next run that passes closes it.
 on:
   schedule:
     - cron: "41 4 * * 2"
@@ -25,17 +25,57 @@ jobs:
     if: failure()
     runs-on: ubuntu-latest
     permissions:
+      actions: read
+      issues: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.run_id }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          # a job's log; a newer gh hands out the colours in it only on request, an older one does not know the option
+          log() {
+            gh api --allow-escape-sequences "repos/$GITHUB_REPOSITORY/actions/jobs/$1/logs" 2>/dev/null ||
+              gh api "repos/$GITHUB_REPOSITORY/actions/jobs/$1/logs"
+          }
+          failed=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/jobs?per_page=100" \
+            --jq '.jobs[] | select(.conclusion == "failure") | "\(.id) \(.name)"' |
+            while read -r id name; do
+              echo "- $name"
+              log "$id" | grep -oE 'FAILED [^ ]+' | sort -u | head -20 | sed -E 's/^FAILED (.*)$/  - `\1`/' || true
+            done) || true
+          title="Weekly check against ComfyUI master failed"
+          body=$(printf '%s\n' \
+            "An automatic check, not a user's report: once a week Plenio's tests run against ComfyUI \`master\`, the development version that becomes the next ComfyUI release. This time some failed, so something in ComfyUI changed - or a test expects the older ComfyUI. The ComfyUI versions Plenio names as tested are checked on every push." \
+            "" \
+            "Run: $RUN" \
+            "" \
+            "What failed:" \
+            "${failed:-- see the run}" \
+            "" \
+            "The next weekly run that passes closes this issue.")
+          open=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "in:title \"$title\"" --json number --jq '.[0].number')
+          if [ -n "$open" ]; then
+            gh issue comment "$open" --repo "$GITHUB_REPOSITORY" --body "$body"
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body "$body"
+          fi
+
+  passed:
+    name: Close the issue of an earlier failure
+    needs: tiers
+    runs-on: ubuntu-latest
+    permissions:
       issues: write
     steps:
       - env:
           GH_TOKEN: ${{ github.token }}
           RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
+          # only the issue this workflow opened itself
           title="Weekly check against ComfyUI master failed"
-          open=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "in:title \"$title\"" --json number --jq '.[0].number')
-          body="The weekly run of every tier against ComfyUI \`master\` failed: $RUN"
-          if [ -n "$open" ]; then
-            gh issue comment "$open" --repo "$GITHUB_REPOSITORY" --body "$body"
-          else
-            gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body "$body"
-          fi
+          gh issue list --repo "$GITHUB_REPOSITORY" --state open --author "app/github-actions" \
+            --search "in:title \"$title\"" --json number --jq '.[].number' |
+            while read -r number; do
+              gh issue close "$number" --repo "$GITHUB_REPOSITORY" --comment "The weekly check passes again: $RUN"
+            done
