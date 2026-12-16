@@ -1,6 +1,6 @@
 # Plenio Music Production System - notes for a coding agent
 
-A ComfyUI custom-node pack: song writing with local LLMs, YuE2 and MiniMax Music 3, an editable Song Sheet, covers, stems, mastering, release export, a Song API, and the Plenio Player (a program of its own). Music models: YuE2, MiniMax Music 3, ACE Music v1 Flash. Published version: **2.5.0** (2026-12-14, tag `v2.5.0`); the CHANGELOG's *unreleased* section collects the next one.
+A ComfyUI custom-node pack: song writing with local LLMs, YuE2 and MiniMax Music 3, an editable Song Sheet, covers, stems, mastering, release export, a Song API, and the Plenio Player (a program of its own). Music models: YuE2, MiniMax Music 3, ACE Music v1 Flash. Published version: **2.5.0** (2026-12-14, tag `v2.5.0`); **2.5.1 is prepared** (2026-12-16, not tagged: the owner pushes and tags); after it the CHANGELOG's *unreleased* section collects the next one.
 
 ## Rules that always hold
 
@@ -92,7 +92,7 @@ A session that takes over reads `.claude/handover.md` first if it exists (local,
 - Waiting for the owner: the cover brief's recording (0.2). Decided 2026-11-11: the Q6_K GGUF from 20 GiB only; `coverage` in `.devdeps` (0.6 done).
 - The plan's boxes are the record of what is done; tick a box in the commit that makes its acceptance line hold.
 - Published: 2.0.0 to 2.0.4 and 2.5.0 (*prepared, not tagged* in the lines above is history).
-- After 2.5.0 (2026-12-15, *2.5.1 - unreleased*): Hugging Face's shared blob store (`core/llm/catalog.py`), Export Release without any FLAC (`unmastered_take`), the creativity slider for ACE (`core/creativity.py: ACE_STAGES`, 50 is ACE's own, 100 and 200 a little below YuE2's steps; the scores' form measured, nothing heard), and the lyrics ASR: **Cohere Transcribe 2 is the default** since 2026-12-16 (owner's decision; ADR-0004, `docs/test-reports/2026-12-16-lyrics-asr.md`, vendored in `plenio/third_party/cohere_asr`), Qwen3-ASR then faster-whisper its fallbacks (`core/asr.py: ENGINES`), Chinese to Qwen3; its language is read from the words (`core/heard_language.py`); measure engines with `tools/studies/asr_songs.py`. Owed: the owner's listening of the creativity's ends.
+- 2.5.1 (prepared 2026-12-16; bench `docs/test-reports/2026-12-16-bench-2.5.1.md`): Hugging Face's shared blob store (`core/llm/catalog.py`), Export Release without any FLAC (`unmastered_take`), the creativity slider for ACE (`core/creativity.py: ACE_STAGES`, 50 is ACE's own, 100 and 200 a little below YuE2's steps; the scores' form measured, nothing heard), and the lyrics ASR: **Cohere Transcribe 2 is the default** since 2026-12-16 (owner's decision; ADR-0004, `docs/test-reports/2026-12-16-lyrics-asr.md`, vendored in `plenio/third_party/cohere_asr`), Qwen3-ASR then faster-whisper its fallbacks (`core/asr.py: ENGINES`), Chinese to Qwen3; its language is read from the words (`core/heard_language.py`); measure engines with `tools/studies/asr_songs.py`. Owed: the owner's listening of the creativity's ends.
 
 ## graphify
 
