@@ -465,8 +465,6 @@ def measure(
 ) -> dict[str, Any]:
     """The bars of the take at ``path``, or ``None`` for them when the score and the music do not meet. ``align`` and
     ``canonical`` default to Plenio's modules (``plenio.player.align``, ``plenio.core.score.canonical``)."""
-    import numpy as np
-
     if align is None:
         from ..player import align
     if canonical is None:
@@ -478,6 +476,19 @@ def measure(
         warp = found["warp"] if found else None
     if warp is None:
         return {"warp": None, "bars": None}
+    return measure_samples(_load_mono(path), score, warp, anchors, align)
+
+
+def measure_samples(
+    samples: Any,
+    score: Any,
+    warp: Sequence[float],
+    anchors: Sequence[Sequence[float]] | None,
+    align: Any,
+) -> dict[str, Any]:
+    """:func:`measure` of a take read already (one channel at ``SAMPLE_RATE``), its score parsed, its place known."""
+    import numpy as np
+
     answer: dict[str, Any] = {"warp": [float(warp[0]), float(warp[1])], "bars": None}
     meters = [tuple(m) for m in score.meters]
     if len(meters) < 2:
@@ -485,10 +496,10 @@ def measure(
     bpm = float(score.tempo)
     pulses, firsts = pulses_of(meters)
     seconds = pulses * 60.0 / bpm
-    envelope = onset_envelope(_load_mono(path))
+    envelope = onset_envelope(samples)
     if not len(envelope):
         return answer
-    chroma = align._audio_chroma(path)
+    chroma = align.chroma_of(samples)
     notes = align._score_chroma(score, int(seconds[-1] * align.RATE) + 1)
     marks = np.array([[float(x[0]), float(x[1])] for x in anchors or []]).reshape(-1, 2)
     bars = find_bars(

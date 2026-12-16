@@ -265,7 +265,7 @@ class Measure(unittest.TestCase):
                 return estimate
 
             @staticmethod
-            def _audio_chroma(_path):
+            def chroma_of(_samples):
                 return np.ones((4000, 12)) / np.sqrt(12)
 
             @staticmethod

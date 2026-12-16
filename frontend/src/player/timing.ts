@@ -77,8 +77,14 @@ export function anchorsOf(lines: TimedLine[]): [number, number][] {
   return pairs
 }
 
-/** The song's ``(audio, score)`` pairs, both rising: the score's path through the music the player found
- * (plenio/player/align.py) - it follows the instrumental parts, where sung syllables are few and uncertain
+/** The beats a minute the drawn notes are timed with. abcjs counts beats of the metre (``beatLength`` of a whole note:
+ * three eighths in 6/8) and cuts their number to a whole one, where a score's tempo is in quarter notes and need not
+ * come out even: so its times are taken at this one and stretched by ``drawnScale``. */
+export const DRAWN_AT = 60
+export const drawnScale = (tempo: number, beatLength: number): number => (DRAWN_AT * 4 * beatLength) / tempo
+
+/** The song's ``(audio, score)`` pairs, both rising: every bar's place in the music, which the player found
+ * (plenio/player/scoremap.py) - in the instrumental parts too, where sung syllables are few and uncertain
  * (owner's report 2026-10-23) - else the measured syllables. */
 export function songAnchors(lines: TimedLine[], notation?: { anchors?: [number, number][] } | null): [number, number][] {
   if (!notation?.anchors?.length) return anchorsOf(lines)

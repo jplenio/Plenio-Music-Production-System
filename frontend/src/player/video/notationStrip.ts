@@ -6,7 +6,7 @@
 import abcjs from 'abcjs'
 
 import type { Notation, TimedLine } from '../api'
-import { audioToScore, songAnchors } from '../timing'
+import { audioToScore, DRAWN_AT, drawnScale, songAnchors } from '../timing'
 
 interface Box {
   x: number
@@ -85,14 +85,15 @@ export class NotationStrip {
           this.systems.set(line, { x: Math.min(known.x, b.x), y: top, w: Math.max(known.w, b.w), h: bottom - top })
         }
       }
-      const timer = new abcjs.TimingCallbacks(tunes[0], { qpm: this.notation.tempo ?? 100 })
+      const timer = new abcjs.TimingCallbacks(tunes[0], { qpm: DRAWN_AT })
+      const scale = drawnScale(this.notation.tempo ?? 100, tunes[0].getBeatLength())
       const events = timer.noteTimings.filter((e) => e.type === 'event' && e.elements?.length)
       const byMs = new Map<number, Moment>()
       for (const event of events) {
         const elements = (event.elements ?? []).flat() as Element[]
         const notes = elements.filter((el) => el.classList.contains('abcjs-note'))
         const line = lineOf(elements[0])
-        const ms = Math.round(event.milliseconds)
+        const ms = Math.round(event.milliseconds * scale)
         const moment = byMs.get(ms) ?? { ms, line, bar: barOf(elements[0]), notes: [] }
         for (const note of notes) {
           // the note heads and stems, without the lyrics under them and the chord above

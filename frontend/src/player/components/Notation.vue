@@ -14,7 +14,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { Notation, TimedLine } from '../api'
 import { engine } from '../engine'
 import { settings } from '../store'
-import { audioToScore, scoreToAudio, songAnchors } from '../timing'
+import { audioToScore, DRAWN_AT, drawnScale, scoreToAudio, songAnchors } from '../timing'
 
 const props = defineProps<{ notation: Notation; lines: TimedLine[]; time: number; following: boolean; songId?: string }>()
 
@@ -77,12 +77,13 @@ function render(): void {
         if (hit) engine.seek(Math.max(0, scoreToAudio(hit.ms / 1000 - shift.value, anchors.value, props.notation.warp)))
       },
     })
-    const timer = new abcjs.TimingCallbacks(tunes[0], { qpm: props.notation.tempo ?? 100 })
+    const timer = new abcjs.TimingCallbacks(tunes[0], { qpm: DRAWN_AT })
+    const scale = drawnScale(props.notation.tempo ?? 100, tunes[0].getBeatLength())
     events = timer.noteTimings
       .filter((e) => e.type === 'event' && e.elements?.length)
       .map((e) => {
         const elements = (e.elements ?? []).flat() as Element[]
-        return { ms: e.milliseconds, elements, start: e.startChar, bar: barOf(elements[0]), notes: elements.filter((el) => el.classList.contains('abcjs-note')) }
+        return { ms: e.milliseconds * scale, elements, start: e.startChar, bar: barOf(elements[0]), notes: elements.filter((el) => el.classList.contains('abcjs-note')) }
       })
     bars = new Map()
     for (const note of el.querySelectorAll('g.abcjs-note')) {

@@ -742,11 +742,12 @@ def model_files(record: Mapping[str, Any]) -> list[dict[str, str]]:
     return found
 
 
-def song_detail(song: Song, cache: Path | None = None) -> dict[str, Any]:
-    """Everything the song's page needs: the documents, the notation, the times, the files. With ``cache``,
-    a song without measured times gets the score's place in its recording estimated (``plenio.player.align``),
-    so that its notation follows the music - and its lyrics lines, where they lie on the score, follow it too
-    (``timing_source`` ``estimated``)."""
+def song_detail(song: Song, cache: Path | None = None, *, wait: bool = True) -> dict[str, Any]:
+    """Everything the song's page needs: the documents, the notation, the times, the files. With ``cache``, the
+    notation gets the place of every bar in the recording (``plenio.player.scoremap``) - and the lyrics lines of a
+    song without measured times, where they lie on the score, follow it too (``timing_source`` ``estimated``). That
+    takes a second or two the first time: without ``wait`` the answer comes at once, ``pending`` where the place is
+    still to be worked out."""
     if song.other:
         return other_detail(song)
     record = json.loads(song.record.read_text(encoding="utf-8"))
@@ -796,16 +797,18 @@ def song_detail(song: Song, cache: Path | None = None) -> dict[str, Any]:
         )
         lines = [_line_from_cues(cue, notes) for cue in cues]
         source = "subtitles"
+    pending = False
     if notation.get("abc") and cache is not None and "audio" in song.files:
-        from .align import cached_estimate, cached_follow
+        from ..core.bars import record_anchors, record_warp
+        from .scoremap import cached_map
 
-        # the notation follows the music: its path through the recording, near the measured warp (or, without
-        # measured times, near the whole song's shift)
-        measured = notation.get("warp") if timing else None
-        found = cached_follow(song.files["audio"], score, cache, measured)
+        # the notation follows the music: every bar's place in the recording
+        measured = record_warp(record)
+        known, found = cached_map(
+            song.files["audio"], score, cache, measured, record_anchors(record), compute=wait
+        )
+        pending = not known
         notation["followed"] = found is not None
-        if found is None and not timing:
-            found = cached_estimate(song.files["audio"], score, cache)
         if found:
             notation["warp"] = measured or found["warp"]
             notation["anchors"] = found["anchors"]
@@ -823,6 +826,7 @@ def song_detail(song: Song, cache: Path | None = None) -> dict[str, Any]:
         "sung": sung,
         "timing_source": source,
         "timing_note": timing_note(record) if source in ("", "estimated") else "",
+        "pending": pending,
         "files": {kind: path.name for kind, path in song.files.items() if kind != "stems"},
         "owned_files": [
             path.relative_to(song.record.parent.resolve()).as_posix() for path in owned_files(song)
