@@ -1702,9 +1702,12 @@
            "model": [
             "COMBO",
             {
-             "tooltip": "A model file in models/audio_sr.",
+             "tooltip": "auto: the file of Plenio's catalogue - Plenio Setup downloads it. Or a file of your own in models/audio_sr.",
+             "default": "auto",
              "multiselect": false,
-             "options": []
+             "options": [
+              "auto"
+             ]
             }
            ]
           }
@@ -1717,9 +1720,12 @@
            "model": [
             "COMBO",
             {
-             "tooltip": "A model file in models/audio_separation.",
+             "tooltip": "auto: the file of Plenio's catalogue - Plenio Setup downloads it. Or a file of your own in models/audio_separation.",
+             "default": "auto",
              "multiselect": false,
-             "options": []
+             "options": [
+              "auto"
+             ]
             }
            ]
           }
@@ -6343,9 +6349,11 @@
      "separation": [
       "COMBO",
       {
-       "tooltip": "A separation model in models/audio_separation (the one of Separate Stems) for the vocal stem; 'whole mix' tracks the loudest pitch of the mix, which is often an instrument.",
+       "tooltip": "The separation model for the vocal stem. auto: Plenio's, the one of Separate Stems (Plenio Setup downloads it); or a file in models/audio_separation. 'whole mix' tracks the loudest pitch of the mix, often an instrument.",
+       "default": "auto",
        "multiselect": false,
        "options": [
+        "auto",
         "whole mix (no separation - less reliable)"
        ]
       }

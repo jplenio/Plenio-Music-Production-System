@@ -48,7 +48,7 @@ The model engine is **mono** inside: every channel is enhanced on its own - the 
 |---|---|---|---|
 | `pytorch_model.bin` (UniverSR audio) | `models/audio_sr` | 229 MB | **CC BY 4.0** (weights), MIT (inference code) |
 
-ComfyUI's missing-model dialog offers the download when you open *3 · MiniMax · Song*; you can also put the file there yourself. The inference code is vendored in `plenio/third_party/universr` (pinned commit and per-file hashes in its `NOTICE.md`), so nothing is installed and nothing is downloaded by Plenio itself.
+Plenio Setup downloads it (*HQ mastering*); you can also put the file there yourself. The inference code is vendored in `plenio/third_party/universr` (pinned commit and per-file hashes in its `NOTICE.md`), so nothing is installed.
 
 ## Presets and parameters
 

@@ -125,7 +125,7 @@ def test_a_broken_checkpoint_is_refused_with_a_hint(tmp_path: Path) -> None:
     with pytest.raises(PlenioModelError) as error:
         msst.load(broken)
     assert "could not be read" in error.value.message
-    assert "missing-model dialog" in (error.value.hint or "")
+    assert "Plenio Setup" in (error.value.hint or "")
 
 
 class _Payload:

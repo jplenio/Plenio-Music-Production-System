@@ -476,8 +476,8 @@ def master() -> Blueprint:
         size=(340, 110),
         collapsed=True,
         title="Super-resolution model (HQ mastering)",
-        widgets={"kind": "super-resolution", "kind.model": SR_MODEL},
-        properties=model(SR_MODEL),
+        # auto: HQ 2 is off, and ComfyUI reports every file name in a field as a missing model
+        widgets={"kind": "super-resolution", "kind.model": "auto"},
     )
     highs = g.add(
         "PlenioHQRegenerateHighs", (440, 80), size=(380, 200 + SUMMARY_ROOM), widgets={"preset": hq.AUTO}
@@ -510,8 +510,7 @@ def master() -> Blueprint:
         size=(340, 130),
         collapsed=True,
         title="Separation model (stems)",
-        widgets={"kind": "separation", "kind.model": SEPARATION_MODEL},
-        properties=model(SEPARATION_MODEL),
+        widgets={"kind": "separation", "kind.model": "auto"},
     )
     separate = g.add("PlenioSeparateStems", (-1380, 80), size=(340, 170))
     mixer = g.add(
@@ -2605,7 +2604,7 @@ def models_note_text(template: str) -> str:
             "computer's graphics card - the one listed below or a lighter or larger variant of it (the field shows "
             "which) -, and a file that is not there stops the "
             "run with its folder and download link. Put each file into its folder below - or into a folder of your "
-            "`extra_model_paths.yaml`. The optional files ComfyUI offers when the template opens (*Missing models*). "
+            "`extra_model_paths.yaml`. **Plenio Setup** downloads them, the optional ones with their tick. "
             "**0 · System Check** lists what is there and what is missing."
         )
 
@@ -3270,7 +3269,7 @@ ABOUT_YUE2 = f"""# 1 · YuE2 · Song
 
 **Composition by [ACE Music](https://acemusic.ai) · Audio generation by YuE2** - the *ABC composer* in group 1: ACE Music v1 Flash writes the score (YuE2 where ACE is not set up), YuE2 sings and plays it.
 
-**Models:** every file, its folder and the files for a smaller or larger graphics card are in the note *Models · what goes where* on the left; ComfyUI offers the downloads when you open the template. YuE2 weights are **CC BY-NC 4.0 (non-commercial)**; ACE Music v1 Flash: **ACE Music v1 Flash Community License**. In the model block below, *checkpoint* chooses the YuE2 file - the original or a finetune in ComfyUI's format (models/checkpoints; the model guide says which files load).
+**Models:** every file, its folder and the files for a smaller or larger graphics card are in the note *Models · what goes where* on the left; **Plenio Setup** (the *Plenio* menu) downloads them. YuE2 weights are **CC BY-NC 4.0 (non-commercial)**; ACE Music v1 Flash: **ACE Music v1 Flash Community License**. In the model block below, *checkpoint* chooses the YuE2 file - the original or a finetune in ComfyUI's format (models/checkpoints; the model guide says which files load).
 """
 
 
@@ -3506,7 +3505,7 @@ ABOUT_COVER = f"""# 2 · YuE2 · Cover
 
 **App mode:** switch *Graph / App* at the top left for a simple form: the source file, the mode, the cover style, the creative mode with both closeness sliders, the creativity, the writer model, the seeds, the two Song Sheet buttons (the review stops work in the app; their status line says where the run stands) and the results. The other options of *original lyrics* and *new lyrics* are set in the graph.
 
-**Models:** every file, its folder and the files for a smaller or larger graphics card are in the note *Models · what goes where* on the left; ComfyUI offers the downloads when you open the template. The lyrics ASR (Cohere Transcribe 2, 4.3 GB; Qwen3-ASR with its aligner, 5.9 GB, for Chinese, and faster-whisper large-v3, 3.1 GB, for a language neither times) is fetched by Plenio when first needed. YuE2, SheetSage2 and the adapter are **CC BY-NC 4.0 (non-commercial)**.
+**Models:** every file, its folder and the files for a smaller or larger graphics card are in the note *Models · what goes where* on the left; **Plenio Setup** (the *Plenio* menu) downloads them. The lyrics ASR (Cohere Transcribe 2, 4.3 GB; Qwen3-ASR with its aligner, 5.9 GB, for Chinese, and faster-whisper large-v3, 3.1 GB, for a language neither times) is fetched by Plenio when first needed. YuE2, SheetSage2 and the adapter are **CC BY-NC 4.0 (non-commercial)**.
 """
 
 
@@ -3715,8 +3714,7 @@ def yue2_cover(bp: dict[str, Blueprint]) -> tuple[Graph, App]:
         (460 + dx, 480),
         size=(WRITER_WIDTH, 106),
         title="Sung Pitch (for the editor)",
-        widgets={"separation": SEPARATION_MODEL},
-        properties=model(SEPARATION_MODEL),
+        widgets={"separation": "auto"},
     )
     g.link(excerpt, "AUDIO", text_sheet, "reference_audio")
     g.link(excerpt, "AUDIO", sung_pitch, "audio")
@@ -3954,8 +3952,7 @@ def ace_cover(bp: dict[str, Blueprint]) -> tuple[Graph, App]:
         (460 + dx, 480),
         size=(WRITER_WIDTH, 106),
         title="Sung Pitch (for the editor)",
-        widgets={"separation": SEPARATION_MODEL},
-        properties=model(SEPARATION_MODEL),
+        widgets={"separation": "auto"},
     )
     g.link(excerpt, "AUDIO", text_sheet, "reference_audio")
     g.link(excerpt, "AUDIO", sung_pitch, "audio")
@@ -4022,7 +4019,7 @@ ABOUT_MINIMAX = f"""# 3 · MiniMax · Song
 
 {APP_TEXT}
 
-**Models:** every file, its folder and the files for a smaller or larger graphics card are in the note *Models · what goes where* on the left; ComfyUI offers the downloads when you open the template. MiniMax Music 3 weights: **MiniMax-Music3 Community License**. If decoding runs out of memory, turn on *tiled decode* in MiniMax Render.
+**Models:** every file, its folder and the files for a smaller or larger graphics card are in the note *Models · what goes where* on the left; **Plenio Setup** (the *Plenio* menu) downloads them. MiniMax Music 3 weights: **MiniMax-Music3 Community License**. If decoding runs out of memory, turn on *tiled decode* in MiniMax Render.
 """
 
 
@@ -4128,7 +4125,7 @@ ABOUT_ACE = f"""# 6 · ACE Flash · Song
 
 {APP_TEXT}
 
-**Models:** every file, its folder and the files for a smaller or larger graphics card are in the note *Models · what goes where* on the left; ComfyUI offers the downloads when you open the template. ACE Music v1 Flash needs a ComfyUI newer than 0.48.2 (the System Check says whether this one has it). Weights: **ACE Music v1 Flash Community License**; [ACE Music](https://acemusic.ai).
+**Models:** every file, its folder and the files for a smaller or larger graphics card are in the note *Models · what goes where* on the left; **Plenio Setup** (the *Plenio* menu) downloads them. ACE Music v1 Flash needs a ComfyUI newer than 0.48.2 (the System Check says whether this one has it). Weights: **ACE Music v1 Flash Community License**; [ACE Music](https://acemusic.ai).
 """
 
 
@@ -4276,7 +4273,7 @@ How to work:
 
 **App mode:** the mode, the brief (with key and meter - the empty score follows them), the writer model, the seeds, both Song Sheet buttons with their status line and the results - the app is usable for a first run, but the score is drawn in the graph's sheet editor.
 
-**Models:** every file, its folder and the files for a smaller or larger graphics card are in the note *Models · what goes where* on the left; ComfyUI offers the downloads when you open the template. YuE2 weights are **CC BY-NC 4.0 (non-commercial)**. In the model block below, *checkpoint* chooses the YuE2 file - the original or a finetune in ComfyUI's format (models/checkpoints; the model guide says which files load).
+**Models:** every file, its folder and the files for a smaller or larger graphics card are in the note *Models · what goes where* on the left; **Plenio Setup** (the *Plenio* menu) downloads them. YuE2 weights are **CC BY-NC 4.0 (non-commercial)**. In the model block below, *checkpoint* chooses the YuE2 file - the original or a finetune in ComfyUI's format (models/checkpoints; the model guide says which files load).
 """
 
 

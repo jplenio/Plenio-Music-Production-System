@@ -140,8 +140,8 @@ strips show the documented stems and an empty waveform, and the node says so.
 | `model_bs_roformer_ep_17_sdr_9.6568.ckpt` | `models/audio_separation` | 527 MB | MIT (the trainer and the vendored inference code); the checkpoint was trained on MUSDB18-HQ, whose dataset terms are research-oriented |
 
 The inference code is vendored in `plenio/third_party/msst` (pinned commit and per-file hashes in its `NOTICE.md`).
-The checkpoint carries its own config, so a second file is not needed. `ComfyUI`'s missing-model dialog offers the
-file (its loader names the download); Plenio itself downloads nothing.
+The checkpoint carries its own config, so a second file is not needed. Plenio Setup downloads it (*Stems*); with the
+stems switched on and no file, the run stops and Plenio Setup opens at it.
 
 The **0.3** release ships BS-RoFormer as the only separation model. An alternative checkpoint with the same
 architecture can be dropped into `models/audio_separation` and chosen in *Load Audio Model*; other architectures are

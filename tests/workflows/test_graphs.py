@@ -184,7 +184,7 @@ def model_files(template: dict[str, Any]) -> tuple[dict[str, dict[str, Any]], se
     hq_on = any(n["type"] == "PlenioHQMastering" and n["widgets_values"] == [True] for n in template["nodes"])
     lazy_off = {"separation"} | (set() if hq_on else {"super-resolution"})
 
-    from plenio.core.models import load_components
+    from plenio.core.models import AUDIO_MODEL_COMPONENTS, load_components
 
     components = load_components(PROJECT / "resources" / "models.toml")
 
@@ -222,6 +222,12 @@ def model_files(template: dict[str, Any]) -> tuple[dict[str, dict[str, Any]], se
                     assert "models" not in (node.get("properties") or {}), node
                     (optional if off else required).add(components[component].default.file)
                     continue
+                if node["type"] == "PlenioAudioModelLoader" and node["widgets_values"][1] == "auto":
+                    # a part that is off until its switch is on: the catalogue's file, when the run needs it
+                    kind = node["widgets_values"][0]
+                    assert kind in lazy_off and "models" not in (node.get("properties") or {}), node
+                    optional.add(components[AUDIO_MODEL_COMPONENTS[kind]].default.file)
+                    continue
                 if "models" not in (node.get("properties") or {}):
                     # the Generate Text branch's loader stays on Gemma 4 E4B, an alternative since 1.5.1 (the default
                     # writer is a GGUF): loaded only when that writer is chosen, so no download is offered for it
@@ -254,6 +260,37 @@ def test_loaders_match_the_model_catalogue(name: str) -> None:
     # no download entry for ComfyUI's dialog (a ComfyUI without ACE's nodes would offer it for nothing)
     by_composer = {"ace_music_v1_flash_int8_convrot.safetensors"} if name == "1 · YuE2 · Song" else set()
     assert optional == {m.file for m in catalogue.values() if name in m.optional_templates} - by_composer
+
+
+@pytest.mark.parametrize("name", sorted(TEMPLATES))
+def test_comfyui_reports_no_missing_model_for_a_part_that_is_off(name: str) -> None:
+    """ComfyUI names every model file in a field of a node that is not bypassed, when it is not installed: "issues
+    found - resolve these issues before running the workflow". It does not know that HQ 2, the stems and Sung Pitch
+    are optional, so their fields hold *auto* - a name stands only where the template needs the file."""
+    from plenio.core.models import load_catalogue
+
+    template = TEMPLATES[name]
+    catalogue = load_catalogue(PROJECT / "resources" / "models.toml").values()
+    needed = {m.file for m in catalogue if name in m.templates}
+    definitions = {d["id"]: d for d in template["definitions"]["subgraphs"]}
+    suffixes = (".safetensors", ".ckpt", ".pt", ".pth", ".bin", ".sft", ".onnx", ".gguf")
+
+    def reported(nodes: list[dict[str, Any]]) -> set[str]:
+        out: set[str] = set()
+        for node in nodes:
+            if node.get("mode") in (2, 4) or node["type"] in ("MarkdownNote", "Note"):
+                continue
+            if node["type"] in definitions:
+                out |= reported(definitions[node["type"]]["nodes"])
+                continue
+            values = node.get("widgets_values") or []
+            widget = LOADER_WIDGETS.get(node["type"])
+            slot = next((s for s in node.get("inputs") or [] if s.get("name") == widget), {})
+            if slot.get("link") is None:  # a connected field is not looked at
+                out |= {v for v in values if isinstance(v, str) and v.endswith(suffixes)}
+        return out
+
+    assert reported(template["nodes"]) - needed == set()
 
 
 def test_no_app_control_is_an_advanced_widget() -> None:
@@ -499,8 +536,8 @@ def test_audio_hq_runs_in_the_master_block_before_the_eq() -> None:
         assert switch["pos"] == [0, 0] and switch["id"] == max(real), name
         assert [link[3] for link in template["links"] if link[1] == switch["id"]] == [wrapper["id"]], name
         loader = next(n for n in nodes if n["type"] == "PlenioAudioModelLoader")
-        assert loader["widgets_values"][:2] == ["super-resolution", "pytorch_model.bin"]
-        assert loader["properties"]["models"][0]["directory"] == "audio_sr"
+        assert loader["widgets_values"][:2] == ["super-resolution", "auto"]
+        assert "models" not in loader["properties"]  # off in the songs: ComfyUI must not ask for its file
         inner = audio_chain(nodes, master_def["links"], loader)  # the loader feeds no AUDIO
         assert inner == [loader]
         assert any(
@@ -546,12 +583,12 @@ def test_enhance_runs_audio_hq_as_plain_nodes_with_standard_presets() -> None:
     assert shown[1] == ("PlenioHQMastering", "hq_mastering")
 
 
-def _stems_parts(stems: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
+def _stems_parts(stems: dict[str, Any], file: str = "auto") -> tuple[dict[str, Any], dict[str, Any]]:
     loader = next(
         n for n in stems["nodes"] if n["type"] == "PlenioAudioModelLoader" and "Separation" in n["title"]
     )
-    assert loader["widgets_values"][:2] == ["separation", "model_bs_roformer_ep_17_sdr_9.6568.ckpt"]
-    assert loader["properties"]["models"][0]["directory"] == "audio_separation"
+    assert loader["widgets_values"][:2] == ["separation", file]
+    assert ("models" in loader["properties"]) == (file != "auto")
     mixer = next(n for n in stems["nodes"] if n["type"] == "PlenioStemMixer")
     assert mixer["widgets_values"] == [""]  # neutral by default: the input comes back unchanged
     return loader, mixer
@@ -613,7 +650,9 @@ def test_enhance_keeps_its_stems_block_bypassed_in_the_source_section() -> None:
     assert "(optional)" in str(wrapper["title"])
     definition = next(d for d in template["definitions"]["subgraphs"] if d["id"] == wrapper["type"])
     assert definition["name"] == "Plenio · Stems"
-    _stems_parts(definition)
+    _stems_parts(
+        definition, "model_bs_roformer_ep_17_sdr_9.6568.ckpt"
+    )  # a block of the library too: it needs it
     source = next(n for n in template["nodes"] if n["type"] == "LoadAudio")
     assert next(link for link in template["links"] if link[3] == wrapper["id"])[1] == source["id"]
     stereo = next(n for n in template["nodes"] if n["type"] == "PlenioHQStereoCleanup")

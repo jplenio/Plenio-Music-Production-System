@@ -18,9 +18,11 @@ from typing import Any
 from comfy_api.latest import io
 
 from ...core.audio.pitch import SungPitch, missing, track
-from ...core.models import AUDIO_MODEL_FOLDERS
+from ...core.errors import PlenioUserError
+from ...core.modelplan import AUTO
+from ...core.models import AUDIO_MODEL_COMPONENTS, AUDIO_MODEL_FOLDERS
 from ...core.problem_report import public_reason
-from .. import audio_models, host
+from .. import audio_models, host, setup
 from ..types import PitchType
 
 LOG = logging.getLogger(__name__)
@@ -29,7 +31,16 @@ FOLDER = AUDIO_MODEL_FOLDERS["separation"]
 
 
 def _separation_choices() -> list[str]:
-    return [*host.model_files(FOLDER), WHOLE_MIX]
+    return [AUTO, *host.model_files(FOLDER), WHOLE_MIX]
+
+
+def _catalogued() -> str:
+    """What *auto* takes: the catalogue's separation model (a pin of ``config.toml`` first)."""
+    try:
+        return setup.choose(AUDIO_MODEL_COMPONENTS["separation"], AUTO).pick.file
+    except PlenioUserError as error:  # a broken catalogue must not stop a cover
+        LOG.warning("Sung Pitch: no separation model is known: %s", error)
+        return ""
 
 
 def _summary(pitch: SungPitch) -> str:
@@ -57,8 +68,10 @@ class PlenioSungPitch(io.ComfyNode):
                 io.Combo.Input(
                     "separation",
                     options=_separation_choices(),
-                    tooltip=f"A separation model in models/{FOLDER} (the one of Separate Stems) for the vocal stem; "
-                    "'whole mix' tracks the loudest pitch of the mix, which is often an instrument.",
+                    default=AUTO,
+                    tooltip="The separation model for the vocal stem. auto: Plenio's, the one of Separate Stems "
+                    f"(Plenio Setup downloads it); or a file in models/{FOLDER}. 'whole mix' tracks the loudest "
+                    "pitch of the mix, often an instrument.",
                 ),
             ],
             outputs=[
@@ -95,11 +108,13 @@ class PlenioSungPitch(io.ComfyNode):
         samples = items[0]
         if separation == WHOLE_MIX:
             return track(samples, rate, source="the whole mix (no separation)"), None
+        if separation == AUTO:
+            separation = _catalogued()
         path = host.locate_model(FOLDER, separation) if separation else None
         if path is None:
             return missing(
-                f"The separation model {separation or '(none)'} is not in models/{FOLDER}; put it there "
-                "(Separate Stems uses the same file) or choose 'whole mix'."
+                f"The separation model {separation or '(none)'} is not in models/{FOLDER}. It is optional: Plenio "
+                "Setup downloads it with 'Stems'; 'whole mix' tracks the mix without it."
             ), None
         host.raise_if_interrupted()
         try:

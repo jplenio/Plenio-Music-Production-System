@@ -3,7 +3,7 @@
 The sung melody of a recording as a **pitch curve** for the score editor: a separation model takes out the vocals and a pitch tracker follows them, every 20 ms, with the intonation (a note sung a little sharp shows as such). Connect it to **Song Sheet** (*sung_pitch*): the piano roll draws the curve over the transcribed notes, bar by bar where the transcription's timeline puts it, so you see at a glance where a note was transcribed wrong - a wrong pitch, an octave off, a note that is not sung.
 
 - **audio** - the source recording (the cover template connects its *Source recording*, after the optional excerpt).
-- **separation** - a separation model in `models/audio_separation`, the same file as the *Stems* block (`model_bs_roformer_ep_17_sdr_9.6568.ckpt`); *whole mix* tracks the loudest pitch of the mix without separating - often an instrument, so only a fallback.
+- **separation** - *auto* (the default): the separation model of the *Stems* block (`model_bs_roformer_ep_17_sdr_9.6568.ckpt`), an optional download of Plenio Setup (*Stems*); or a file of your own in `models/audio_separation`; *whole mix* tracks the loudest pitch of the mix without separating - often an instrument, so only a fallback.
 
 Output: **sung_pitch** (`PLENIO_PITCH`), for Song Sheet. It is **display only**: it never reaches the music model, and nothing changes because of it.
 

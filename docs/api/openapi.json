@@ -5900,8 +5900,11 @@
        },
        "audio_model_loader.kind.model": {
         "type": "string",
+        "enum": [
+         "auto"
+        ],
         "title": "model",
-        "description": "A model file in models/audio_sr. Only when audio_model_loader.kind is super-resolution, separation.",
+        "description": "auto: the file of Plenio's catalogue - Plenio Setup downloads it. Or a file of your own in models/audio_sr. Only when audio_model_loader.kind is super-resolution, separation.",
         "default": "pytorch_model.bin"
        },
        "h_q_regenerate_highs.preset": {

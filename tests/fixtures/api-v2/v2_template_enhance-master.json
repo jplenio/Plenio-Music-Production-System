@@ -154,7 +154,7 @@
     "label": "model",
     "type": "choice",
     "default": "pytorch_model.bin",
-    "description": "A model file in models/audio_sr.",
+    "description": "auto: the file of Plenio's catalogue - Plenio Setup downloads it. Or a file of your own in models/audio_sr.",
     "node": {
      "id": 5,
      "type": "PlenioAudioModelLoader",
@@ -171,8 +171,8 @@
      ]
     },
     "defaults": {
-     "super-resolution": "",
-     "separation": ""
+     "super-resolution": "auto",
+     "separation": "auto"
     }
    },
    {

@@ -30,6 +30,8 @@ from .files import read_toml
 SCHEMA = "plenio.models/2"
 AUDIO_MODEL_FOLDERS = {"super-resolution": "audio_sr", "separation": "audio_separation"}
 """Plenio's own model folders (registered with ComfyUI) for Load Audio Model, by model kind."""
+AUDIO_MODEL_COMPONENTS = {"super-resolution": "audio-sr", "separation": "stems"}
+"""The catalogue's component of each kind: what *auto* loads."""
 FILE_SUFFIXES = (".safetensors", ".bin", ".ckpt")
 """Allowed catalogued file names. ``.bin``/``.ckpt`` cover released PyTorch state dicts (UniverSR,
 BS-RoFormer); the adapters read them with ``weights_only=True`` only (``comfy.audio_models.read_weights``)."""

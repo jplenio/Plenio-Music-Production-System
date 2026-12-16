@@ -156,6 +156,14 @@ def test_with_hq_mastering_off_hq2_passes_the_song_and_its_model_never_loads(
     with pytest.raises(ExecutionFailedError) as refused:
         server.run(missing)
     assert "pytorch_model.bin" in str(refused.value) and "models/audio_sr" in str(refused.value)
+    # on auto, as in the song templates, the same: nothing is asked for while HQ mastering is off
+    missing["3"]["inputs"]["kind.model"] = "auto"
+    missing["4"]["inputs"]["hq_mastering"] = False
+    server.run(missing)
+    missing["4"]["inputs"]["hq_mastering"] = True
+    with pytest.raises(ExecutionFailedError) as refused:
+        server.run(missing)
+    assert "pytorch_model.bin" in str(refused.value) and "Plenio Setup" in str(refused.value)
     # the switch node gives its value on (off by default; Enhance & Master sets it on); the page draws it as a
     # card (PLENIO_FINISH_SWITCH)
     info = server.get("/object_info/PlenioHQMastering")["PlenioHQMastering"]

@@ -683,8 +683,7 @@ def to_markdown(report: Report) -> str:
             lines.append(f"| {row['template']} | {_cell(state)} |")
         lines += [
             "",
-            "Missing files: open the template - ComfyUI offers the downloads - or place them into the folders "
-            "below (see the model guide).",
+            "Missing files: Plenio Setup downloads them - or place them into the folders below (see the model guide).",
         ]
     models = report.data.get("models")
     if models:

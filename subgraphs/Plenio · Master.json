@@ -453,18 +453,11 @@
       ],
       "title": "Super-resolution model (HQ mastering)",
       "properties": {
-       "Node name for S&R": "PlenioAudioModelLoader",
-       "models": [
-        {
-         "name": "pytorch_model.bin",
-         "url": "https://huggingface.co/woongzip1/universr-audio/resolve/1c3294844285af851b6ffa56cbde4e43cd41fc2b/pytorch_model.bin",
-         "directory": "audio_sr"
-        }
-       ]
+       "Node name for S&R": "PlenioAudioModelLoader"
       },
       "widgets_values": [
        "super-resolution",
-       "pytorch_model.bin"
+       "auto"
       ]
      },
      {
@@ -828,18 +821,11 @@
       ],
       "title": "Separation model (stems)",
       "properties": {
-       "Node name for S&R": "PlenioAudioModelLoader",
-       "models": [
-        {
-         "name": "model_bs_roformer_ep_17_sdr_9.6568.ckpt",
-         "url": "https://github.com/ZFTurbo/Music-Source-Separation-Training/releases/download/v1.0.12/model_bs_roformer_ep_17_sdr_9.6568.ckpt",
-         "directory": "audio_separation"
-        }
-       ]
+       "Node name for S&R": "PlenioAudioModelLoader"
       },
       "widgets_values": [
        "separation",
-       "model_bs_roformer_ep_17_sdr_9.6568.ckpt"
+       "auto"
       ]
      },
      {

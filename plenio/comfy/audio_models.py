@@ -76,7 +76,7 @@ def read_weights(path: Path, torch: Any, name: str) -> Any:
                 "because unpickling them can run code. Use the released weights, or save the model's "
                 "state_dict (or a .safetensors file)."
                 if pickled
-                else "Download the checkpoint again (the missing-model dialog), or choose another file."
+                else "Delete the file and download it again in Plenio Setup, or choose another file."
             ),
         ) from error
 

@@ -78,7 +78,7 @@ def test_a_file_that_is_not_a_checkpoint_is_refused_with_a_hint(tmp_path: Path) 
     with pytest.raises(PlenioModelError) as error:
         universr.load(broken)
     assert "could not be read" in error.value.message
-    assert "missing-model dialog" in (error.value.hint or "")
+    assert "Plenio Setup" in (error.value.hint or "")
 
 
 def test_a_checkpoint_without_a_config_uses_the_released_architecture(tmp_path: Path) -> None:

@@ -62,7 +62,7 @@ Each music model has its own template, so every workflow shows only the controls
 
 A YuE2 song's score is written by ACE Music v1 Flash by default, and YuE2 sings it - the [ABC composer](concepts/abc-composer.md); templates 6-8 need a ComfyUI newer than 0.48.2.
 
-When you open a template, ComfyUI offers to download the model files it is missing ([Models and downloads](models.md)). The writer, Gemma 4 12B, is a GGUF file run by llama.cpp: install llama.cpp first (`winget install llama.cpp`, `brew install llama.cpp`); the first song then downloads the file for your graphics card, unless you have one ([The writer](models.md#the-writer-gemma-4-12b)).
+**Plenio Setup** downloads the model files a template needs ([Models and downloads](models.md)). The writer, Gemma 4 12B, is a GGUF file run by llama.cpp: install llama.cpp first (`winget install llama.cpp`, `brew install llama.cpp`); the first song then downloads the file for your graphics card, unless you have one ([The writer](models.md#the-writer-gemma-4-12b)).
 
 ## How a template is laid out
 
