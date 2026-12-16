@@ -10,7 +10,7 @@ places, each with its command written as a list in the same function:
 
 - `plenio/core/llm/runtime.py:139`
 - `plenio/core/workers/protocol.py:122`
-- `plenio/player/launch.py:116`
+- `plenio/player/launch.py:147`
 
 Everything else that starts a program - the Plenio Player starting ComfyUI, a `llama-server` for a GGUF writer, the
 file manager - is the **Studio add-on** (`plenio/addons/`), which `.comfyignore` leaves out of this package; the full
