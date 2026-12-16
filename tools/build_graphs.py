@@ -12,6 +12,7 @@ blueprints' inputs and outputs to ``locales/en/nodeDefs.json``.
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -2731,7 +2732,8 @@ def models_note(g: Graph, template: str) -> Node:
     """The *Models* note left of *About this template* - added last, so that the template's other node ids stay as
     they were (continuing an older song maps its values by id)."""
     text = models_note_text(template)
-    height = min(1500, 140 + 21 * sum(1 + len(line) // 62 for line in text.splitlines()))
+    shown = re.sub(r"\]\([^)]*\)", "]", text)  # a link shows its text alone
+    height = min(1500, 140 + 21 * sum(1 + len(line) // 62 for line in shown.splitlines()))
     return g.add_frontend(
         "MarkdownNote",
         (MODELS_NOTE_X, 0),
@@ -4928,6 +4930,7 @@ def below(top: Graph, other: Graph, gap: float, prefix: str) -> Graph:
             title=f"{prefix}{group['title']}",
             bounding=[x, y + gap, width, height],
         )
+    top._rows += [[index + len(top.groups) for index in row] for row in other._rows]
     top.nodes += other.nodes
     top.links += other.links
     top.groups += other.groups

@@ -155,7 +155,7 @@ class Graph:
         self.groups: list[dict[str, Any]] = []
         self._members: list[list[Node]] = []
         self._min_heights: list[float] = []
-        self._row: list[int] = []
+        self._rows: list[list[int]] = []
         """The groups standing in one row (``align``): their tops and their bottoms line up."""
         self._next_node = first_id
         self._next_link = 1
@@ -392,13 +392,14 @@ class Graph:
         """The groups named (all numbered sections without ``titles``) stand in one row: their tops line up
         with the highest and their bottoms with the lowest, so the sections read as columns of one height
         (owner's request 2026-10-24). Their nodes stay where they are."""
-        self._row = [
+        row = [
             index
             for index, group in enumerate(self.groups)
             if (group["title"] in titles if titles is not None else group["title"].split(" ", 1)[0].isdigit())
         ]
-        if self._row:
-            self._fit(self._row[0])
+        self._rows = [row] if row else []
+        if row:
+            self._fit(row[0])
 
     def _index(self, title: str) -> int:
         return next(i for i, group in enumerate(self.groups) if group["title"] == title)
@@ -440,9 +441,10 @@ class Graph:
         return left, top, right, bottom
 
     def _fit(self, index: int) -> None:
-        if index in self._row:
+        row = next((row for row in self._rows if index in row), None)
+        if row is not None:
             # one group of the row moved or grew: the whole row lines up again
-            extents = {i: self._extent(i) for i in self._row}
+            extents = {i: self._extent(i) for i in row}
             top = min(e[1] for e in extents.values())
             bottom = max(e[3] for e in extents.values())
             for i, (left, _top, right, _bottom) in extents.items():
@@ -463,7 +465,7 @@ class Graph:
             for node in nodes:
                 node.pos = (node.pos[0] + dx, node.pos[1] + dy)
 
-        row = sorted(self._row, key=lambda i: self.groups[i]["bounding"][0])
+        row = sorted(self._rows[0], key=lambda i: self.groups[i]["bounding"][0])
         for place, index in enumerate(row[1:], start=1):
             before = self.groups[row[place - 1]]["bounding"]
             left = self.groups[index]["bounding"][0]
