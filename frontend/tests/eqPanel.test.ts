@@ -140,6 +140,21 @@ describe('the EQ panel', () => {
     expect(field('dB').disabled).toBe(true)
   })
 
+  it('offers the bands as text only where the node has them, and says when they show', async () => {
+    const button = (node: Host): HTMLButtonElement | undefined =>
+      [...node.root.querySelectorAll<HTMLButtonElement>('.plenio-eq-tools button')].find((b) => b.textContent === 'bands as text')
+    const manual = await mount()
+    expect(button(manual)?.hidden).toBe(false)
+    expect(button(manual)?.classList.contains('active')).toBe(false)
+    button(manual)?.click()
+    expect(button(manual)?.classList.contains('active')).toBe(true)
+
+    const matching = host({ mode: 'match preset' })
+    addEqCurve(matching.node, fetcher())
+    await vi.waitFor(() => expect(button(matching)?.hidden).toBe(true))
+    expect(button(matching)?.classList.contains('active')).toBe(false)
+  })
+
   it('keeps a chosen preset visible until the bands are edited by hand', async () => {
     const node = await mount()
     const select = node.root.querySelector('select[aria-label="EQ preset"]') as HTMLSelectElement

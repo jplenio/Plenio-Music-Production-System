@@ -59,7 +59,7 @@ const CSS = `
 .plenio-eq-plot .spectrum.before { fill: rgba(160, 170, 185, 0.25); }
 .plenio-eq-plot .spectrum.after { fill: rgba(76, 163, 255, 0.28); }
 .plenio-eq-plot .curve.flat { stroke: var(--descrip-text, #999); stroke-dasharray: 4 3; }
-.plenio-eq-tools button { padding: 1px 6px; border-radius: 5px; border: 1px solid var(--border-color, #555);
+.plenio-eq-tools button { white-space: nowrap; padding: 1px 6px; border-radius: 5px; border: 1px solid var(--border-color, #555);
   background: var(--comfy-input-bg, #333); color: var(--input-text, #ddd); cursor: pointer; font: inherit; }
 .plenio-eq-tools button:disabled { opacity: 0.45; cursor: default; }
 .plenio-eq-tools button.active { background: #2d5d9f; color: #fff; }

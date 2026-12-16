@@ -349,6 +349,7 @@ export function addEqCurve(node: ComfyNode, fetcher: Fetcher): { showExecuted(ou
     rangeSelect.value = String(range)
     presetSelect.value = activePreset()
     compareButton.classList.toggle('active', compare)
+    textButton.hidden = !widget(node, BANDS_WIDGET) // only *manual* has bands to write down
     textButton.classList.toggle('active', isTextShown())
     node.setDirtyCanvas?.(true, true)
   }
@@ -537,7 +538,8 @@ export function addEqCurve(node: ComfyNode, fetcher: Fetcher): { showExecuted(ou
 
   /** Show or hide the raw ``mode.bands`` widget (the value itself is never touched). */
   function isTextShown(): boolean {
-    return !(widget(node, BANDS_WIDGET) as { plenioHidden?: boolean } | undefined)?.plenioHidden
+    const target = widget(node, BANDS_WIDGET) as { plenioHidden?: boolean } | undefined
+    return Boolean(target) && !target?.plenioHidden
   }
 
   function setTextShown(shown_: boolean): void {

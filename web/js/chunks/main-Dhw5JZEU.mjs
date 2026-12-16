@@ -503,7 +503,7 @@ function Pr(e, t) {
     }, Ar);
   }
   L();
-  const q = e.addDOMWidget(lo, lo, h, {
+  const B = e.addDOMWidget(lo, lo, h, {
     serialize: !1,
     getValue: () => "",
     setValue: () => {
@@ -511,14 +511,14 @@ function Pr(e, t) {
     getMinHeight: () => 64,
     getMaxHeight: () => 128
   });
-  q.serialize = !1, r = !0;
+  B.serialize = !1, r = !0;
   try {
     Ss(e);
   } finally {
     r = !1;
   }
   return v(), G(), {
-    widget: q,
+    widget: B,
     refresh: G,
     answer: () => n,
     dispose: () => clearTimeout(g)
@@ -545,7 +545,7 @@ function Nr(e, t) {
     i?.call(this, r), Ss(this), n.get(this)?.refresh();
   };
 }
-const fo = "plenio.record/1", Or = 2, Ir = "PLNO", at = new TextEncoder().encode(`${Ir}plenio.project/1\0`), po = 32 * 2 ** 20;
+const fo = "plenio.record/1", Or = 2, Ir = "PLNO", ct = new TextEncoder().encode(`${Ir}plenio.project/1\0`), po = 32 * 2 ** 20;
 class pe extends Error {
 }
 async function tn(e, t, n) {
@@ -578,12 +578,12 @@ async function _s(e) {
     if (n.length < 4) throw new pe("the file ends inside its metadata");
     const o = n[1] << 16 | n[2] << 8 | n[3];
     if ((n[0] & 127) === Or && o >= 4) {
-      const s = await tn(e, t + 4, Math.min(o, at.length));
-      if (nn(s, at.subarray(0, 4))) {
-        if (!nn(s, at)) throw new pe("it holds a Plenio project of an unknown layout (made by a newer Plenio)");
+      const s = await tn(e, t + 4, Math.min(o, ct.length));
+      if (nn(s, ct.subarray(0, 4))) {
+        if (!nn(s, ct)) throw new pe("it holds a Plenio project of an unknown layout (made by a newer Plenio)");
         let i;
         try {
-          i = await Rr(e.slice(t + 4 + at.length, t + 4 + o));
+          i = await Rr(e.slice(t + 4 + ct.length, t + 4 + o));
         } catch (a) {
           throw a instanceof pe ? a : new pe(`its Plenio project is damaged (${a instanceof Error ? a.message : String(a)})`);
         }
@@ -605,7 +605,7 @@ async function _s(e) {
 function Ms(e) {
   return /\.flac$/i.test(e.name ?? "") || e.type === "audio/flac" || e.type === "audio/x-flac";
 }
-const jn = "plenio.sheet_state/1", Ze = ["title", "style", "lyrics", "score", "artwork_prompt", "plan"];
+const jn = "plenio.sheet_state/1", et = ["title", "style", "lyrics", "score", "artwork_prompt", "plan"];
 function jt() {
   return { schema: jn, docs: {} };
 }
@@ -620,9 +620,9 @@ function $e(e) {
     return null;
   }
 }
-function Xe(e) {
+function Ke(e) {
   const t = {};
-  for (const o of Ze) {
+  for (const o of et) {
     const s = e.docs[o];
     s && (t[o] = s);
   }
@@ -632,9 +632,9 @@ function Xe(e) {
 function on(e, t) {
   return e.docs[t]?.state ?? "auto";
 }
-function qr(e) {
+function Br(e) {
   if (e === null) return "Song Sheet state is unreadable - open the editor to repair it.";
-  const t = Ze.filter((o) => on(e, o) !== "auto").map(
+  const t = et.filter((o) => on(e, o) !== "auto").map(
     (o) => o === "lyrics" && on(e, o) === "manual" ? "lyrics: yours (manual)" : `${o.replace("_", " ")} ${on(e, o)}`
   ), n = e.review?.approved_fingerprint ? " · approved" : "";
   return (t.length ? t.join(" · ") : "all documents automatic") + n;
@@ -680,12 +680,12 @@ function Ee(e) {
   return t.slice(n, o).join(`
 `);
 }
-function Br(e, t, n) {
+function qr(e, t, n) {
   const o = e.docs[n];
   return o ? o.text : t?.docs[n]?.upstream ?? "";
 }
 function Sd(e, t, n) {
-  return n.map((o) => ({ kind: o, text: Br(e, t, o), intent: "keep" }));
+  return n.map((o) => ({ kind: o, text: qr(e, t, o), intent: "keep" }));
 }
 function Es(e, t, n) {
   const o = { ...e.docs };
@@ -712,7 +712,7 @@ function Dr(e, t) {
   return t ? { ...e, review: { approved_fingerprint: t } } : { ...e, review: void 0 };
 }
 function $s(e, t) {
-  return Ze.filter((n) => e.includes(n) || t.docs[n]?.state === "manual");
+  return et.filter((n) => e.includes(n) || t.docs[n]?.state === "manual");
 }
 function zr(e) {
   const t = {};
@@ -774,11 +774,11 @@ function Gr(e, t) {
     if (o.type !== Hr) continue;
     const s = o.widgets?.find((f) => f.name === "sheet_state");
     if (!s) continue;
-    const i = $e(s.value) ?? { schema: "plenio.sheet_state/1", docs: {} }, r = (o.inputs ?? []).filter((f) => f.link != null).map((f) => f.name), a = $s(r, i), c = (a.length ? a : [...Ze]).filter((f) => !!t[f]);
+    const i = $e(s.value) ?? { schema: "plenio.sheet_state/1", docs: {} }, r = (o.inputs ?? []).filter((f) => f.link != null).map((f) => f.name), a = $s(r, i), c = (a.length ? a : [...et]).filter((f) => !!t[f]);
     if (!c.length) continue;
     const l = { ...i.docs };
     for (const f of c) l[f] = { state: "manual", text: t[f] };
-    const d = Xe({ ...i, docs: l, review: void 0 });
+    const d = Ke({ ...i, docs: l, review: void 0 });
     s.value = d, s.callback?.(d), n++;
   }
   return n;
@@ -890,7 +890,7 @@ function Jr(e, t = window) {
   return t.addEventListener("drop", n, !0), () => t.removeEventListener("drop", n, !0);
 }
 async function go(e) {
-  const t = () => Gn(import.meta.url, Vn), { openContinueDialog: n } = await Ce(() => import("./openContinue-BFKNXGYj.mjs"), t);
+  const t = () => Gn(import.meta.url, Vn), { openContinueDialog: n } = await Ce(() => import("./openContinue-DnjvuLOH.mjs"), t);
   n(e.fetcher, (o) => Ot(e, o));
 }
 const Zr = "COMFY_DYNAMICCOMBO_V3";
@@ -934,7 +934,7 @@ function ia(e) {
       Array.isArray(s) && s[0] === Zr && t.add(o);
   return t;
 }
-const Ts = "plenio.eq/1", kt = 8, ke = 20, ra = 2e4, Be = 12, Ps = 15, Oe = ["peak", "low_shelf", "high_shelf"], Ls = ["peak", "notch", "highpass", "lowpass"], wo = [0.2, 10], yo = [0.25, 1];
+const Ts = "plenio.eq/1", kt = 8, ke = 20, ra = 2e4, qe = 12, Ps = 15, Oe = ["peak", "low_shelf", "high_shelf"], Ls = ["peak", "notch", "highpass", "lowpass"], wo = [0.2, 10], yo = [0.25, 1];
 function Le() {
   return { schema: Ts, preamp_db: 0, bands: [] };
 }
@@ -1009,7 +1009,7 @@ function da(e, t, n = 0, o = 48e3) {
     enabled: !0,
     type: "peak",
     frequency_hz: oe(ee(t, ke, Un(o)), 1),
-    gain_db: oe(ee(n, -Be, Be), 1),
+    gain_db: oe(ee(n, -qe, qe), 1),
     q: 1,
     slope: 1
   };
@@ -1022,7 +1022,7 @@ function We(e, t, n, o, s = 48e3) {
       (i) => i.id !== t ? i : {
         ...i,
         frequency_hz: oe(ee(n, ke, Un(s)), 1),
-        gain_db: Oe.includes(i.type) ? oe(ee(o, -Be, Be), 1) : i.gain_db
+        gain_db: Oe.includes(i.type) ? oe(ee(o, -qe, qe), 1) : i.gain_db
       }
     )
   };
@@ -1058,7 +1058,7 @@ function un(e, { kilo: t = !1 } = {}) {
   const s = Number(n) * o;
   return Number.isFinite(s) ? s : null;
 }
-function ct(e, t) {
+function lt(e, t) {
   const n = Number(e);
   return Number.isFinite(n) ? n : t;
 }
@@ -1070,10 +1070,10 @@ function St(e, t, n, o = 48e3) {
       const i = { ...s, ...n };
       return {
         ...i,
-        frequency_hz: oe(ee(ct(i.frequency_hz, s.frequency_hz), ke, Un(o)), 1),
-        gain_db: oe(ee(ct(i.gain_db, s.gain_db), -Be, Be), 1),
-        q: oe(ee(ct(i.q, s.q), wo[0], wo[1]), 3),
-        slope: oe(ee(ct(i.slope, s.slope), yo[0], yo[1]), 2),
+        frequency_hz: oe(ee(lt(i.frequency_hz, s.frequency_hz), ke, Un(o)), 1),
+        gain_db: oe(ee(lt(i.gain_db, s.gain_db), -qe, qe), 1),
+        q: oe(ee(lt(i.q, s.q), wo[0], wo[1]), 3),
+        slope: oe(ee(lt(i.slope, s.slope), yo[0], yo[1]), 2),
         enabled: i.enabled !== !1
       };
     })
@@ -1122,9 +1122,9 @@ class pa {
     this.entries = [t], this.index = 0;
   }
 }
-const ha = "http://www.w3.org/2000/svg", Eo = "plenio_eq_panel", lt = "mode.bands", ge = { capture: !0 }, ae = { width: 560, height: 260 }, ut = ["#4aa3ff", "#f0a35e", "#6fbf73", "#d873c8", "#e0c65a", "#5ac8c8", "#b28df0", "#e08a8a"];
+const ha = "http://www.w3.org/2000/svg", Eo = "plenio_eq_panel", Ge = "mode.bands", ge = { capture: !0 }, ae = { width: 560, height: 260 }, ut = ["#4aa3ff", "#f0a35e", "#6fbf73", "#d873c8", "#e0c65a", "#5ac8c8", "#b28df0", "#e08a8a"];
 let dn = null;
-function de(e, t) {
+function fe(e, t) {
   const n = document.createElementNS(ha, e);
   for (const [o, s] of Object.entries(t)) n.setAttribute(o, String(s));
   return n;
@@ -1137,7 +1137,7 @@ function _e(e, t, n) {
   const o = document.createElement("button");
   return o.className = e, o.textContent = t, o.setAttribute("aria-label", n), o.title = n, o;
 }
-function fe(e, t) {
+function le(e, t) {
   return e.widgets?.find((n) => n.name === t);
 }
 function ma(e, t) {
@@ -1154,7 +1154,7 @@ function ga(e, t) {
   for (const p of bo) i.append(new Option(`±${p} dB`, String(p)));
   const r = _e("", "↶", "Undo the last band change"), a = _e("", "↷", "Redo the last band change"), c = _e("", "reset", "Remove every band"), l = _e("", "compare", "Show the curve without the EQ (bypass)"), d = _e("", "bands as text", "Show or hide the plenio.eq/1 JSON widget"), f = Q("span", "plenio-eq-info");
   f.setAttribute("aria-live", "polite"), f.title = "What the panel is showing right now (the selected band, a note, or a hint)", o.append(s, i, r, a, c, l, d, f);
-  const g = Q("div", "plenio-eq-mode"), h = de("svg", {
+  const g = Q("div", "plenio-eq-mode"), h = fe("svg", {
     viewBox: `0 0 ${ae.width} ${ae.height}`,
     class: "plenio-eq-plot",
     role: "img",
@@ -1172,10 +1172,10 @@ function ga(e, t) {
     getMaxHeight: () => 620
   });
   X.serialize = !1;
-  let u = { sampleRate: 48e3, frequencies: [], response: [], settings: Le(), readonly: !0, note: "" }, S = null, P = null, b = !1, v = 12, _ = null, M = [], L = 0, E, G, q = null, k = !1;
+  let u = { sampleRate: 48e3, frequencies: [], response: [], settings: Le(), readonly: !0, note: "" }, S = null, P = null, b = !1, v = 12, _ = null, M = [], L = 0, E, G, B = null, k = !1;
   const A = /* @__PURE__ */ new Map();
   let R = null;
-  const C = new pa(Le()), H = () => fe(e, lt), F = () => v, D = () => la({ ...ae, maxHz: Math.min(2e4, u.sampleRate / 2) }, F());
+  const C = new pa(Le()), H = () => le(e, Ge), F = () => v, D = () => la({ ...ae, maxHz: Math.min(2e4, u.sampleRate / 2) }, F());
   function z(p, { record: w = !0 } = {}) {
     const m = H();
     if (!m) return;
@@ -1184,7 +1184,7 @@ function ga(e, t) {
   }
   async function Y(p = 120) {
     clearTimeout(E), E = setTimeout(async () => {
-      const w = String(fe(e, "mode")?.value ?? "flat");
+      const w = String(le(e, "mode")?.value ?? "flat");
       if (w !== "manual") {
         w === "flat" ? u = {
           ...u,
@@ -1225,26 +1225,26 @@ function ga(e, t) {
       Z();
     }, p);
   }
-  const nt = (p) => ({
+  const ot = (p) => ({
     ...p.settings,
     bands: p.settings.bands.slice(0, kt)
   });
   function He() {
     if (!_) return "";
     const p = M.find((w) => w.name === _);
-    return p && ma(nt(p), u.settings) ? _ : "";
+    return p && ma(ot(p), u.settings) ? _ : "";
   }
   function Z() {
     h.replaceChildren(), A.clear(), R = null;
     const p = D();
     for (const m of [-p.db, -p.db / 2, 0, p.db / 2, p.db])
       h.append(
-        de("line", { x1: 0, x2: p.width, y1: be(p, m), y2: be(p, m), class: m ? "grid" : "grid zero" })
+        fe("line", { x1: 0, x2: p.width, y1: be(p, m), y2: be(p, m), class: m ? "grid" : "grid zero" })
       );
     for (const m of [100, 1e3, 1e4])
-      h.append(de("line", { x1: Me(p, m), x2: Me(p, m), y1: 0, y2: p.height, class: "grid" }));
-    u.beforeDb?.length === u.frequencies.length && h.append(de("path", { d: Mo(p, u.frequencies, u.beforeDb), class: "spectrum before" })), u.afterDb?.length === u.frequencies.length && h.append(de("path", { d: Mo(p, u.frequencies, u.afterDb), class: "spectrum after" })), b ? h.append(de("line", { x1: 0, x2: p.width, y1: be(p, 0), y2: be(p, 0), class: "curve flat" })) : u.frequencies.length && (R = de("path", { d: So(p, u.frequencies, u.response), class: "curve" }), h.append(R)), !u.readonly && !b && u.settings.bands.forEach((m, $) => {
-      const I = ut[$ % ut.length], W = Oe.includes(m.type) ? m.gain_db : 0, T = de("circle", {
+      h.append(fe("line", { x1: Me(p, m), x2: Me(p, m), y1: 0, y2: p.height, class: "grid" }));
+    u.beforeDb?.length === u.frequencies.length && h.append(fe("path", { d: Mo(p, u.frequencies, u.beforeDb), class: "spectrum before" })), u.afterDb?.length === u.frequencies.length && h.append(fe("path", { d: Mo(p, u.frequencies, u.afterDb), class: "spectrum after" })), b ? h.append(fe("line", { x1: 0, x2: p.width, y1: be(p, 0), y2: be(p, 0), class: "curve flat" })) : u.frequencies.length && (R = fe("path", { d: So(p, u.frequencies, u.response), class: "curve" }), h.append(R)), !u.readonly && !b && u.settings.bands.forEach((m, $) => {
+      const I = ut[$ % ut.length], W = Oe.includes(m.type) ? m.gain_db : 0, T = fe("circle", {
         cx: Me(p, m.frequency_hz),
         cy: be(p, W),
         r: m.id === P ? 9 : 7,
@@ -1253,7 +1253,7 @@ function ga(e, t) {
         tabindex: 0,
         "data-band": m.id
       });
-      T.setAttribute("aria-label", `Band ${$ + 1}: ${je(m)}`), m.enabled || T.classList.add("disabled"), T.append(de("title", {})), T.lastChild.textContent = `Band ${$ + 1}: ${je(m)}`, T.addEventListener("pointerdown", (U) => Ci(U, m.id)), T.addEventListener("dblclick", (U) => {
+      T.setAttribute("aria-label", `Band ${$ + 1}: ${je(m)}`), m.enabled || T.classList.add("disabled"), T.append(fe("title", {})), T.lastChild.textContent = `Band ${$ + 1}: ${je(m)}`, T.addEventListener("pointerdown", (U) => Ci(U, m.id)), T.addEventListener("dblclick", (U) => {
         U.stopPropagation(), z(_o(u.settings, m.id));
       }), T.addEventListener("focus", () => Xt(m.id)), T.addEventListener("keydown", (U) => Jn(U, m.id)), T.addEventListener("wheel", (U) => {
         U.preventDefault();
@@ -1262,11 +1262,11 @@ function ga(e, t) {
       }), T.addEventListener("contextmenu", (U) => {
         U.preventDefault(), z(ln(u.settings, m.id));
       }), h.append(T), A.set(m.id, T);
-    }), ot(), Te(), Yt();
+    }), st(), Te(), Yt();
     const w = u.settings.bands.find((m) => m.id === P);
-    f.textContent = u.note || (b ? "compare: the curve is off (the node still applies it)" : w ? je(w) : u.readonly ? `${u.settings.bands.length} band(s)` : `drag a handle, Shift = fine, wheel = Q, double-click = add · ${u.settings.bands.length}/${kt}`), s.disabled = u.readonly, r.disabled = !C.canUndo, a.disabled = !C.canRedo, c.disabled = u.readonly || !u.settings.bands.length, k && (k = !1, P && A.get(P)?.focus({ preventScroll: !0 })), i.value = String(v), s.value = He(), l.classList.toggle("active", b), d.classList.toggle("active", Kt()), e.setDirtyCanvas?.(!0, !0);
+    f.textContent = u.note || (b ? "compare: the curve is off (the node still applies it)" : w ? je(w) : u.readonly ? `${u.settings.bands.length} band(s)` : `drag a handle, Shift = fine, wheel = Q, double-click = add · ${u.settings.bands.length}/${kt}`), s.disabled = u.readonly, r.disabled = !C.canUndo, a.disabled = !C.canRedo, c.disabled = u.readonly || !u.settings.bands.length, k && (k = !1, P && A.get(P)?.focus({ preventScroll: !0 })), i.value = String(v), s.value = He(), l.classList.toggle("active", b), d.hidden = !le(e, Ge), d.classList.toggle("active", Kt()), e.setDirtyCanvas?.(!0, !0);
   }
-  function ot() {
+  function st() {
     if (y.replaceChildren(), u.readonly && !u.settings.bands.length) {
       y.append(Q("span", "plenio-eq-hint", u.note || "no bands"));
       return;
@@ -1305,15 +1305,15 @@ function ga(e, t) {
       ["Q", `${p.q}`, 60, (T) => Jt(p.id, "q", un(T))]
     ];
     N.append(w, m, $);
-    for (const [T, U, Se, st] of I) {
+    for (const [T, U, Se, it] of I) {
       const te = Q("input", "number");
       te.value = U, te.style.width = `${Se}px`, te.setAttribute("aria-label", `Band ${T}`), te.title = T === "Hz" ? "Frequency of the band in Hz (the centre of a bell, the corner of a shelf)" : T === "dB" ? "Gain in dB (bell and shelves; the cuts and the notch have none)" : "Q: how narrow the band is - higher Q, smaller range";
-      const it = () => {
-        st(te.value) || (te.value = U);
+      const rt = () => {
+        it(te.value) || (te.value = U);
       };
-      te.addEventListener("keydown", (ue) => {
-        ue.key === "Enter" && it();
-      }), te.addEventListener("blur", it), (T === "dB" && !Oe.includes(p.type) || T === "Q" && !Ls.includes(p.type)) && (te.disabled = !0), N.append(te);
+      te.addEventListener("keydown", (de) => {
+        de.key === "Enter" && rt();
+      }), te.addEventListener("blur", rt), (T === "dB" && !Oe.includes(p.type) || T === "Q" && !Ls.includes(p.type)) && (te.disabled = !0), N.append(te);
     }
     const W = _e("", "remove", "Remove this band");
     W.addEventListener("click", (T) => {
@@ -1322,7 +1322,7 @@ function ga(e, t) {
   }
   function Yt() {
     g.replaceChildren();
-    const p = String(fe(e, "mode")?.value ?? "flat");
+    const p = String(le(e, "mode")?.value ?? "flat");
     if (p === "manual" || p === "flat") {
       g.style.display = "none";
       return;
@@ -1337,7 +1337,7 @@ function ga(e, t) {
     const w = _e("", "Edit these bands", "Copy the proposal into manual bands and edit it");
     w.disabled = !u.settings.bands.length, w.addEventListener("click", (m) => {
       m.stopPropagation();
-      const $ = fe(e, "mode");
+      const $ = le(e, "mode");
       if (!$) return;
       $.value = "manual", $.callback?.("manual");
       const I = H();
@@ -1377,10 +1377,11 @@ function ga(e, t) {
     }, 60);
   }
   function Kt() {
-    return !fe(e, lt)?.plenioHidden;
+    const p = le(e, Ge);
+    return !!p && !p?.plenioHidden;
   }
   function Qt(p) {
-    const w = fe(e, lt);
+    const w = le(e, Ge);
     w && (w.plenioHidden = !p, p ? delete w.computeSize : w.computeSize = () => [0, -4], e.setDirtyCanvas?.(!0, !0));
   }
   function Jt(p, w, m) {
@@ -1392,35 +1393,35 @@ function ga(e, t) {
     p.preventDefault(), p.stopPropagation(), P !== w && me(w);
     const m = u.settings.bands.find((se) => se.id === w);
     if (!m) return;
-    q = { hz: m.frequency_hz, db: m.gain_db };
+    B = { hz: m.frequency_hz, db: m.gain_db };
     let $ = !1, I = !1;
     const W = p.currentTarget;
     try {
       W?.setPointerCapture?.(p.pointerId);
     } catch {
     }
-    const T = h.getBoundingClientRect(), U = T.width ? T.left : 0, Se = T.height ? T.top : 0, st = T.width || ae.width, te = T.height || ae.height, it = (se, rt) => se >= U - 1 && se <= U + st + 1 && rt >= Se - 1 && rt <= Se + te + 1;
-    function ue() {
+    const T = h.getBoundingClientRect(), U = T.width ? T.left : 0, Se = T.height ? T.top : 0, it = T.width || ae.width, te = T.height || ae.height, rt = (se, at) => se >= U - 1 && se <= U + it + 1 && at >= Se - 1 && at <= Se + te + 1;
+    function de() {
       if (!I) {
         I = !0;
         try {
           W?.releasePointerCapture?.(p.pointerId);
         } catch {
         }
-        window.removeEventListener("pointermove", to, ge), window.removeEventListener("pointerup", ue, ge), window.removeEventListener("pointercancel", ue, ge), window.removeEventListener("blur", ue, ge), q = null, $ && z(u.settings);
+        window.removeEventListener("pointermove", to, ge), window.removeEventListener("pointerup", de, ge), window.removeEventListener("pointercancel", de, ge), window.removeEventListener("blur", de, ge), B = null, $ && z(u.settings);
       }
     }
     const to = (se) => {
-      if (I || !q) return;
+      if (I || !B) return;
       if (se.buttons === 0) {
-        ue();
+        de();
         return;
       }
-      if (!it(se.clientX, se.clientY)) return;
-      const rt = ae.width / st, Oi = ae.height / te, Ii = (se.clientX - U) * rt, Ri = (se.clientY - Se) * Oi, qi = Me(D(), q.hz), Bi = be(D(), q.db), Di = vo(D(), ko(qi, Ii, se.shiftKey)), zi = xo(D(), ko(Bi, Ri, se.shiftKey));
+      if (!rt(se.clientX, se.clientY)) return;
+      const at = ae.width / it, Oi = ae.height / te, Ii = (se.clientX - U) * at, Ri = (se.clientY - Se) * Oi, Bi = Me(D(), B.hz), qi = be(D(), B.db), Di = vo(D(), ko(Bi, Ii, se.shiftKey)), zi = xo(D(), ko(qi, Ri, se.shiftKey));
       u = { ...u, settings: We(u.settings, w, Di, zi, u.sampleRate) }, $ = !0, Fe(), Li();
     };
-    window.addEventListener("pointermove", to, ge), window.addEventListener("pointerup", ue, ge), window.addEventListener("pointercancel", ue, ge), window.addEventListener("blur", ue, ge);
+    window.addEventListener("pointermove", to, ge), window.addEventListener("pointerup", de, ge), window.addEventListener("pointercancel", de, ge), window.addEventListener("blur", de, ge);
   }
   function Jn(p, w) {
     const m = u.settings.bands.find((T) => T.id === w);
@@ -1441,7 +1442,7 @@ function ga(e, t) {
     s.value = He();
   }), s.addEventListener("change", async () => {
     const p = (await dn)?.find((w) => w.name === s.value);
-    p && (_ = p.name, z(nt(p)));
+    p && (_ = p.name, z(ot(p)));
   }), i.addEventListener("change", () => {
     const p = Number(i.value);
     v = bo.find((w) => w === p) ?? 12, Z();
@@ -1459,8 +1460,8 @@ function ga(e, t) {
     Qt(!Kt()), Z();
   });
   function Zt() {
-    for (const p of ["mode", lt]) {
-      const w = fe(e, p);
+    for (const p of ["mode", Ge]) {
+      const w = le(e, p);
       if (!w || w.plenioWatched) continue;
       w.plenioWatched = !0;
       const m = w.callback;
@@ -1478,14 +1479,14 @@ function ga(e, t) {
       clearInterval(Ni);
       return;
     }
-    const p = String(fe(e, "mode")?.value ?? "flat"), w = String(H()?.value ?? "");
+    const p = String(le(e, "mode")?.value ?? "flat"), w = String(H()?.value ?? "");
     p === Zn && w === eo || (Zn = p, eo = w, Zt(), Y(0));
   }, 700);
   return {
     showExecuted(p) {
       const w = p?.plenio_eq, m = w?.[w.length - 1];
       if (!m) return;
-      const $ = String(fe(e, "mode")?.value ?? "flat"), I = $ === "manual";
+      const $ = String(le(e, "mode")?.value ?? "flat"), I = $ === "manual";
       S = I || $ === "flat" ? null : $, u = {
         sampleRate: m.sample_rate,
         frequencies: m.frequency_hz,
@@ -1662,10 +1663,10 @@ function Ra(e) {
   return Tn.add(e), () => Tn.delete(e);
 }
 const Rs = /* @__PURE__ */ new Map();
-function qa(e) {
+function Ba(e) {
   e?.draft_sha256 && Rs.set(e.draft_sha256, e);
 }
-function Ba(e) {
+function qa(e) {
   return e ? Rs.get(e) ?? null : null;
 }
 const Co = "Plenio.OpenPlayer", No = "plenio-player", Da = "▶ Open in the Plenio Player";
@@ -1806,9 +1807,9 @@ function Ka(e) {
 function Qa(e, t) {
   return e === "stop for review" ? !0 : e === "as the brief says" ? !!t && t.includes("stop to review") : !1;
 }
-let qs = !0;
-function Bs(e) {
-  qs = e;
+let Bs = !0;
+function qs(e) {
+  Bs = e;
 }
 function Ds(e, t, n) {
   return e === "waiting" && t && n !== !1;
@@ -1825,7 +1826,7 @@ function Ja(e) {
     case "stop":
       return "⏸ stops here for review";
     case "waiting":
-      return qs ? "⏸ waiting for your approval: Edit, Approve - the run goes on" : "⏸ waiting for your approval: Edit, Approve, run again";
+      return Bs ? "⏸ waiting for your approval: Edit, Approve - the run goes on" : "⏸ waiting for your approval: Edit, Approve, run again";
     case "approved":
       return "✓ approved";
     case "error":
@@ -1840,23 +1841,23 @@ function Ja(e) {
       return "▶ runs through, no review stop";
   }
 }
-const It = /* @__PURE__ */ new WeakMap(), Ke = /* @__PURE__ */ new Set();
+const It = /* @__PURE__ */ new WeakMap(), Qe = /* @__PURE__ */ new Set();
 function Ln(e) {
   return It.get(e) ?? null;
 }
 function Ie(e, t) {
   t ? It.set(e, t) : It.delete(e), e.setDirtyCanvas?.(!0, !0);
-  for (const n of Ke) n(e);
+  for (const n of Qe) n(e);
 }
 function Za(e) {
   for (const t of e) It.delete(t);
-  for (const t of Ke) t(null);
+  for (const t of Qe) t(null);
 }
 function ec() {
-  for (const e of Ke) e(null);
+  for (const e of Qe) e(null);
 }
 function tc(e) {
-  return Ke.add(e), () => Ke.delete(e);
+  return Qe.add(e), () => Qe.delete(e);
 }
 const Io = "600 12px sans-serif", dt = 20, hn = 7;
 function nc(e) {
@@ -2105,20 +2106,20 @@ function mn(e, t, n) {
   }
   return s;
 }
-const qo = /* @__PURE__ */ new WeakMap();
+const Bo = /* @__PURE__ */ new WeakMap();
 function Gs(e) {
-  let t = qo.get(e);
+  let t = Bo.get(e);
   if (!t) {
     t = e.createBuffer(1, e.sampleRate, e.sampleRate);
     const n = t.getChannelData(0);
     let o = 1;
     for (let s = 0; s < n.length; s++)
       o = o * 16807 % 2147483647, n[s] = o / 2147483647 * 2 - 1;
-    qo.set(e, t);
+    Bo.set(e, t);
   }
   return t;
 }
-function B(e, t, n, o = 0) {
+function q(e, t, n, o = 0) {
   const s = e.createOscillator();
   return typeof t == "string" ? s.type = t : s.setPeriodicWave(t), s.frequency.value = n, s.detune.value = o, s;
 }
@@ -2130,8 +2131,8 @@ function ce(e, t, n, o = 0.7) {
   const s = e.createBiquadFilter();
   return s.type = t, s.frequency.value = Math.min(n, e.sampleRate / 2 - 100), s.Q.value = o, s;
 }
-function Ge(e, t, n, o, s, i) {
-  const r = B(e, "sine", o), a = e.createGain();
+function Ve(e, t, n, o, s, i) {
+  const r = q(e, "sine", o), a = e.createGain();
   a.gain.setValueAtTime(0, n), a.gain.setValueAtTime(0, n + i), a.gain.linearRampToValueAtTime(s, n + i + 0.4), r.connect(a);
   for (const c of t) a.connect(c.detune);
   return r;
@@ -2142,20 +2143,20 @@ function gn(e, t, n, o, s, i) {
   const a = ce(e, "bandpass", o, 1.2), c = e.createGain();
   return c.gain.setValueAtTime(s, n), c.gain.setTargetAtTime(0, n, i), r.connect(a).connect(c).connect(t), r;
 }
-const Et = (e, t) => Math.min(t * 2.5, Math.max(t * 0.3, t * 2 ** ((60 - e) / 24))), Bo = {
+const Et = (e, t) => Math.min(t * 2.5, Math.max(t * 0.3, t * 2 ** ((60 - e) / 24))), qo = {
   plain: {
     attack: 0.012,
     sustain: 0.85,
     decay: 0.4,
     release: 0.015,
-    build: (e, t, n) => [Do(B(e, "sine", n), t)]
+    build: (e, t, n) => [Do(q(e, "sine", n), t)]
   },
   soft: {
     attack: 0.012,
     sustain: 0.85,
     decay: 0.4,
     release: 0.015,
-    build: (e, t, n) => [Do(B(e, "triangle", n), t)]
+    build: (e, t, n) => [Do(q(e, "triangle", n), t)]
   },
   piano: {
     attack: 3e-3,
@@ -2165,7 +2166,7 @@ const Et = (e, t) => Math.min(t * 2.5, Math.max(t * 0.3, t * 2 ** ((60 - e) / 24
     build(e, t, n, o, s, i) {
       const r = mn(e, "piano", [1, 0.62, 0.36, 0.27, 0.16, 0.12, 0.07, 0.06, 0.035, 0.02, 0.012, 8e-3]), a = ce(e, "lowpass", Math.min(n * (5 + 7 * s), 14e3), 0.5);
       a.frequency.setTargetAtTime(Math.max(n * 2.2, 400), o + 0.01, Et(i, 0.35)), a.connect(t);
-      const c = B(e, r, n, -1.5), l = B(e, r, n, 1.5), d = we(e, 0.5);
+      const c = q(e, r, n, -1.5), l = q(e, r, n, 1.5), d = we(e, 0.5);
       c.connect(d), l.connect(d), d.connect(a);
       const f = gn(e, t, o, Math.min(n * 6, 7e3), 0.12 * s, 8e-3);
       return [c, l, f];
@@ -2177,11 +2178,11 @@ const Et = (e, t) => Math.min(t * 2.5, Math.max(t * 0.3, t * 2 ** ((60 - e) / 24
     decay: 1.6,
     release: 0.12,
     build(e, t, n, o, s, i) {
-      const r = B(e, "sine", n), a = B(e, "sine", n), c = e.createGain(), l = n * (1.2 + 2.2 * s);
+      const r = q(e, "sine", n), a = q(e, "sine", n), c = e.createGain(), l = n * (1.2 + 2.2 * s);
       c.gain.setValueAtTime(l, o), c.gain.setTargetAtTime(n * 0.25, o, Et(i, 0.25)), a.connect(c).connect(r.frequency);
       const d = ce(e, "highpass", 25, 0.7);
       d.connect(t);
-      const f = B(e, "sine", n * 4), g = e.createGain();
+      const f = q(e, "sine", n * 4), g = e.createGain();
       return g.gain.setValueAtTime(0.18 * s, o), g.gain.setTargetAtTime(0, o, 0.06), f.connect(g).connect(d), r.connect(d), [r, a, f];
     }
   },
@@ -2193,9 +2194,9 @@ const Et = (e, t) => Math.min(t * 2.5, Math.max(t * 0.3, t * 2 ** ((60 - e) / 24
     build(e, t, n, o) {
       const s = ce(e, "lowpass", Math.min(n * 5 + 800, 6e3), 0.6);
       s.connect(t);
-      const i = [-9, 0, 8].map((a) => B(e, "sawtooth", n, a));
+      const i = [-9, 0, 8].map((a) => q(e, "sawtooth", n, a));
       for (const a of i) a.connect(s);
-      const r = Ge(e, i, o, 5.3, 7, 0.3);
+      const r = Ve(e, i, o, 5.3, 7, 0.3);
       return [...i, r];
     }
   },
@@ -2207,9 +2208,9 @@ const Et = (e, t) => Math.min(t * 2.5, Math.max(t * 0.3, t * 2 ** ((60 - e) / 24
     build(e, t, n, o) {
       const s = Math.min(n * 3 + 500, 4500), i = ce(e, "lowpass", s, 0.8);
       i.connect(t);
-      const r = B(e, "sine", 0.25), a = we(e, s * 0.3);
+      const r = q(e, "sine", 0.25), a = we(e, s * 0.3);
       r.connect(a).connect(i.frequency);
-      const c = [B(e, "sawtooth", n, -12), B(e, "sawtooth", n, 11), B(e, "triangle", n / 2)];
+      const c = [q(e, "sawtooth", n, -12), q(e, "sawtooth", n, 11), q(e, "triangle", n / 2)];
       for (const l of c) l.connect(i);
       return [...c, r];
     }
@@ -2220,9 +2221,9 @@ const Et = (e, t) => Math.min(t * 2.5, Math.max(t * 0.3, t * 2 ** ((60 - e) / 24
     decay: 1,
     release: 0.025,
     build(e, t, n, o) {
-      const s = mn(e, "organ", [1, 0.75, 0.55, 0.5, 0.18, 0.3, 0, 0.22, 0, 0.08, 0, 0.1]), i = B(e, s, n), r = B(e, "sine", n / 2), a = we(e, 0.35);
+      const s = mn(e, "organ", [1, 0.75, 0.55, 0.5, 0.18, 0.3, 0, 0.22, 0, 0.08, 0, 0.1]), i = q(e, s, n), r = q(e, "sine", n / 2), a = we(e, 0.35);
       r.connect(a).connect(t), i.connect(t);
-      const c = Ge(e, [i, r], o, 6.6, 4, 0), l = gn(e, t, o, 3e3, 0.05, 4e-3);
+      const c = Ve(e, [i, r], o, 6.6, 4, 0), l = gn(e, t, o, 3e3, 0.05, 4e-3);
       return [i, r, c, l];
     }
   },
@@ -2232,13 +2233,13 @@ const Et = (e, t) => Math.min(t * 2.5, Math.max(t * 0.3, t * 2 ** ((60 - e) / 24
     decay: 0.5,
     release: 0.06,
     build(e, t, n, o) {
-      const s = mn(e, "flute", [1, 0.13, 0.06, 0.02]), i = B(e, s, n);
+      const s = mn(e, "flute", [1, 0.13, 0.06, 0.02]), i = q(e, s, n);
       i.connect(t);
       const r = e.createBufferSource();
       r.buffer = Gs(e), r.loop = !0;
       const a = ce(e, "bandpass", Math.min(n * 2, 8e3), 1.5), c = we(e, 0.06);
       r.connect(a).connect(c).connect(t);
-      const l = Ge(e, [i], o, 4.9, 9, 0.25);
+      const l = Ve(e, [i], o, 4.9, 9, 0.25);
       return [i, r, l];
     }
   },
@@ -2248,7 +2249,7 @@ const Et = (e, t) => Math.min(t * 2.5, Math.max(t * 0.3, t * 2 ** ((60 - e) / 24
     decay: 0.5,
     release: 0.09,
     build(e, t, n, o) {
-      const s = B(e, "sawtooth", n), i = ce(e, "lowpass", 5e3, 0.5);
+      const s = q(e, "sawtooth", n), i = ce(e, "lowpass", 5e3, 0.5);
       s.connect(i);
       for (const [c, l, d] of [
         [800, 6, 1],
@@ -2260,7 +2261,7 @@ const Et = (e, t) => Math.min(t * 2.5, Math.max(t * 0.3, t * 2 ** ((60 - e) / 24
       }
       const r = we(e, 0.15);
       i.connect(r).connect(t);
-      const a = Ge(e, [s], o, 5.4, 18, 0.22);
+      const a = Ve(e, [s], o, 5.4, 18, 0.22);
       return [s, a];
     }
   },
@@ -2272,7 +2273,7 @@ const Et = (e, t) => Math.min(t * 2.5, Math.max(t * 0.3, t * 2 ** ((60 - e) / 24
     build(e, t, n, o, s, i) {
       const r = ce(e, "lowpass", Math.min(n * (6 + 6 * s), 9e3), 0.9);
       r.frequency.setTargetAtTime(Math.max(n * 1.5, 250), o + 5e-3, Et(i, 0.12)), r.connect(t);
-      const a = B(e, "sawtooth", n), c = B(e, "triangle", n, 4);
+      const a = q(e, "sawtooth", n), c = q(e, "triangle", n, 4);
       a.connect(r), c.connect(r);
       const l = gn(e, t, o, Math.min(n * 8, 8e3), 0.1 * s, 5e-3);
       return [a, c, l];
@@ -2286,9 +2287,9 @@ const Et = (e, t) => Math.min(t * 2.5, Math.max(t * 0.3, t * 2 ** ((60 - e) / 24
     build(e, t, n, o) {
       const s = ce(e, "lowpass", Math.min(n * 8, 7e3), 2);
       s.frequency.setTargetAtTime(Math.min(n * 4, 4e3), o + 0.02, 0.2), s.connect(t);
-      const i = B(e, "square", n), r = B(e, "sawtooth", n, 6);
+      const i = q(e, "square", n), r = q(e, "sawtooth", n, 6);
       i.connect(s), r.connect(s);
-      const a = Ge(e, [i, r], o, 5.6, 10, 0.3);
+      const a = Ve(e, [i, r], o, 5.6, 10, 0.3);
       return [i, r, a];
     }
   },
@@ -2298,9 +2299,9 @@ const Et = (e, t) => Math.min(t * 2.5, Math.max(t * 0.3, t * 2 ** ((60 - e) / 24
     decay: 0.5,
     release: 0.06,
     build(e, t, n, o) {
-      const s = B(e, "sine", n), i = B(e, "triangle", n), r = we(e, 0.5);
+      const s = q(e, "sine", n), i = q(e, "triangle", n), r = we(e, 0.5);
       s.connect(t), i.connect(r).connect(t);
-      const a = B(e, "sawtooth", n), c = ce(e, "lowpass", Math.min(n * 6, 2500), 1);
+      const a = q(e, "sawtooth", n), c = ce(e, "lowpass", Math.min(n * 6, 2500), 1);
       c.frequency.setTargetAtTime(n * 2, o + 0.01, 0.12);
       const l = we(e, 0.25);
       return a.connect(c).connect(l).connect(t), [s, i, a];
@@ -2312,7 +2313,7 @@ const Et = (e, t) => Math.min(t * 2.5, Math.max(t * 0.3, t * 2 ** ((60 - e) / 24
     decay: 0.8,
     release: 0.1,
     build(e, t, n, o, s, i) {
-      const r = B(e, "sine", n), a = B(e, "sine", n * 3.5), c = e.createGain();
+      const r = q(e, "sine", n), a = q(e, "sine", n * 3.5), c = e.createGain();
       return c.gain.setValueAtTime(n * (1 + 1.5 * s), o), c.gain.setTargetAtTime(0, o, 0.05), a.connect(c).connect(r.frequency), r.connect(t), [r, a];
     }
   }
@@ -2321,7 +2322,7 @@ function Do(e, t) {
   return e.connect(t), e;
 }
 function Cd(e, t, n, o, s, { velocity: i = 0.8, level: r = 1 } = {}) {
-  const a = Bo[n] ?? Bo.plain, c = pc(o), l = a.sustain === 0 ? Et(o, a.decay) : a.decay, d = r * gc[n] * (0.55 + 0.45 * Math.max(0, Math.min(1, i))), f = e.createGain();
+  const a = qo[n] ?? qo.plain, c = pc(o), l = a.sustain === 0 ? Et(o, a.decay) : a.decay, d = r * gc[n] * (0.55 + 0.45 * Math.max(0, Math.min(1, i))), f = e.createGain();
   f.gain.setValueAtTime(0, s), f.gain.linearRampToValueAtTime(d, s + a.attack), f.gain.setTargetAtTime(d * a.sustain, s + a.attack, l), f.connect(t);
   const g = a.build(e, f, c, s, i, o);
   for (const N of g) N.start(s);
@@ -2450,8 +2451,8 @@ function _c(e, t, n, o = 1) {
   if (t.kind !== "move") {
     const u = r[0], [S, P] = l(u.block);
     if (t.kind === "end") {
-      const L = a.filter((k) => k.start >= u.start).sort((k, A) => k.start - A.start)[0], E = Math.min(P, L ? L.start : n), G = u.end + t.delta, q = Math.max(u.start + 1, Math.min(G, E));
-      return { moves: [{ key: u.key, start: u.start, end: q }], free: q === G, stoppedAt: G > E && L && L.start === E ? L : null };
+      const L = a.filter((k) => k.start >= u.start).sort((k, A) => k.start - A.start)[0], E = Math.min(P, L ? L.start : n), G = u.end + t.delta, B = Math.max(u.start + 1, Math.min(G, E));
+      return { moves: [{ key: u.key, start: u.start, end: B }], free: B === G, stoppedAt: G > E && L && L.start === E ? L : null };
     }
     const b = a.filter((L) => L.end <= u.end).sort((L, E) => E.end - L.end)[0], v = Math.max(S, b ? b.end : 0), _ = u.start + t.delta, M = Math.min(u.end - 1, Math.max(_, v));
     return {
@@ -2552,7 +2553,7 @@ const Pc = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   sameSpans: vc,
   settle: kc,
   withBlockSpans: Ec
-}, Symbol.toStringTag, { value: "Module" })), Xs = 18, Lc = 24, qt = Xs + Lc, Cc = 22, Nc = 34, et = 36, Oc = 6, Nd = 3, Ic = 12, Rc = 6, qc = 28, Bc = 21, Dc = 108;
+}, Symbol.toStringTag, { value: "Module" })), Xs = 18, Lc = 24, Bt = Xs + Lc, Cc = 22, Nc = 34, tt = 36, Oc = 6, Nd = 3, Ic = 12, Rc = 6, Bc = 28, qc = 21, Dc = 108;
 function zc(e) {
   return [
     ...e.tracks.vocal.map((t) => ({ ...t, track: "vocal" })),
@@ -2575,11 +2576,11 @@ function Wc(e, t = 4, n = 24) {
   return o < 0 && ([o, s] = [0, Math.min(127, s - o)]), s > 127 && ([o, s] = [Math.max(0, o - (s - 127)), 127]), [o, s];
 }
 function jc(e) {
-  const t = e.map((s) => s.pitch), n = Math.max(0, Math.min(Bc, ...t.map((s) => s - 2))), o = Math.min(127, Math.max(Dc, ...t.map((s) => s + 2)));
+  const t = e.map((s) => s.pitch), n = Math.max(0, Math.min(qc, ...t.map((s) => s - 2))), o = Math.min(127, Math.max(Dc, ...t.map((s) => s + 2)));
   return [n, o];
 }
 function Od(e, t) {
-  const n = qt + (t.lyrics ? Cc : 0), o = n + (t.source ? Nc : 0), s = zc(e), [i, r] = jc(s), a = r - i + 1, c = t.pxPerQuarter / Math.max(e.grid.units_per_quarter, 1e-9), l = Math.max(Rc, Math.min(qc, Math.round(t.rowHeight ?? Ic))), d = Fc(e, t.snap), f = Math.max(1, Math.round(e.grid.units_per_quarter));
+  const n = Bt + (t.lyrics ? Cc : 0), o = n + (t.source ? Nc : 0), s = zc(e), [i, r] = jc(s), a = r - i + 1, c = t.pxPerQuarter / Math.max(e.grid.units_per_quarter, 1e-9), l = Math.max(Rc, Math.min(Bc, Math.round(t.rowHeight ?? Ic))), d = Fc(e, t.snap), f = Math.max(1, Math.round(e.grid.units_per_quarter));
   return {
     pxPerUnit: c,
     rowHeight: l,
@@ -2589,19 +2590,19 @@ function Od(e, t) {
     total: e.total,
     snap: d,
     drawLength: Math.max(d, Math.round(f / d) * d),
-    width: et + e.total * c + 40,
+    width: tt + e.total * c + 40,
     height: o + a * l,
     top: o,
     sourceTop: t.source ? n : null
   };
 }
-const Kn = (e, t) => et + e * t.pxPerUnit, Gc = (e, t) => (e - et) / t.pxPerUnit, Bt = (e, t) => t.top + (t.high - e) * t.rowHeight;
+const Kn = (e, t) => tt + e * t.pxPerUnit, Gc = (e, t) => (e - tt) / t.pxPerUnit, qt = (e, t) => t.top + (t.high - e) * t.rowHeight;
 function Vc(e, t, n, o) {
-  const s = (Bt(o, e) + Bt(n, e) + e.rowHeight) / 2, i = Math.max(0, t - e.top), r = s - e.top - i / 2;
+  const s = (qt(o, e) + qt(n, e) + e.rowHeight) / 2, i = Math.max(0, t - e.top), r = s - e.top - i / 2;
   return Math.round(Math.max(0, Math.min(Math.max(0, e.height - t), r)));
 }
 function Id(e, t, n, o) {
-  const s = Bt(o, e);
+  const s = qt(o, e);
   return s >= t + e.top && s + e.rowHeight <= t + n ? null : Vc(e, n, o, o);
 }
 function zo(e, t) {
@@ -2612,7 +2613,7 @@ const Uc = (e, t) => Math.floor(e / t) * t, pt = (e, t) => Math.round(e / t) * t
 function Nn(e, t) {
   return {
     x: Kn(e.onset, t),
-    y: Bt(e.pitch, t) + 0.5,
+    y: qt(e.pitch, t) + 0.5,
     width: Math.max(2, e.duration * t.pxPerUnit - 1),
     height: Math.max(2, t.rowHeight - 1)
   };
@@ -2622,10 +2623,10 @@ function Ks(e, t, n) {
   return Math.max(12, Math.min(o, s));
 }
 const Rd = (e) => [1, 3, 6, 8, 10].includes((e % 12 + 12) % 12);
-function qd(e) {
+function Bd(e) {
   return `C${Math.floor(e / 12) - 1}`;
 }
-function Bd(e) {
+function qd(e) {
   const t = [];
   for (const n of e.measures) {
     t.push({ unit: n.onset, kind: "bar", bar: n.n });
@@ -2638,15 +2639,15 @@ function Dd(e, t, n, o, s, i, r = 0, a = 0) {
   const c = Math.max(0, Math.min(s.total, Gc(e, s))), l = t - r;
   if (l < Xs) return { area: "header", unit: c };
   if (s.sourceTop !== null && l >= s.sourceTop && l < s.top) return { area: "source", unit: c };
-  if (l >= qt && l < s.top) return { area: "lyrics", unit: c };
-  if (l < qt) {
+  if (l >= Bt && l < s.top) return { area: "lyrics", unit: c };
+  if (l < Bt) {
     for (let g = o.length - 1; g >= 0; g--) {
       const h = o[g], y = Kn(h.onset, s);
       if (e >= y && e <= y + Ks(h, o[g + 1], s)) return { area: "chord", chord: h };
     }
     return { area: "lane", unit: c };
   }
-  if (e - a < et) return { area: "keys", pitch: zo(t, s) };
+  if (e - a < tt) return { area: "keys", pitch: zo(t, s) };
   const d = n.filter((g) => {
     const h = Nn(g, s);
     return e >= h.x && e <= h.x + h.width && t >= h.y - 0.5 && t <= h.y + h.height + 0.5;
@@ -2661,10 +2662,10 @@ function Qs(e, t, n) {
   return e.y0 < (e.from?.scrollTop ?? n) + t || e.y1 < n + t;
 }
 function Yc(e, t, n = 0, o = 0) {
-  const s = e.from?.scrollTop ?? n, i = e.from?.scrollLeft ?? o, r = (g, h) => Math.max(h + et, Math.min(t.width, g)), a = (g, h) => Math.max(h + t.top, Math.min(t.height, g)), c = [r(e.x0, i), r(e.x1, o)], l = [a(e.y0, s), a(e.y1, n)], d = Math.min(...c), f = Math.min(...l);
+  const s = e.from?.scrollTop ?? n, i = e.from?.scrollLeft ?? o, r = (g, h) => Math.max(h + tt, Math.min(t.width, g)), a = (g, h) => Math.max(h + t.top, Math.min(t.height, g)), c = [r(e.x0, i), r(e.x1, o)], l = [a(e.y0, s), a(e.y1, n)], d = Math.min(...c), f = Math.min(...l);
   return { x: d, y: f, width: Math.max(...c) - d, height: Math.max(...l) - f };
 }
-function zd(e, t = 0, n = qt) {
+function zd(e, t = 0, n = Bt) {
   return Qs(e, n, t);
 }
 function Hd(e, t, n) {
@@ -2695,15 +2696,15 @@ function Gd(e, t, n, o) {
 function Vd(e, t = e.onset) {
   return { kind: "chord", chord: e, fromUnit: t, to: e.onset };
 }
-const Ve = (e, t, n) => Math.max(t, Math.min(n, e));
+const Ue = (e, t, n) => Math.max(t, Math.min(n, e));
 function Ud(e, t, n, o, s) {
   switch (e.kind) {
     case "move": {
-      const i = e.anchor.onset + (t - e.fromUnit), r = Math.min(...e.notes.map((g) => g.onset)), a = Math.max(...e.notes.map((g) => g.onset + g.duration)), c = Ve(pt(i, o.snap) - e.anchor.onset, -r, o.total - a), l = Math.min(...e.notes.map((g) => g.pitch)), d = Math.max(...e.notes.map((g) => g.pitch)), f = Ve(n - e.fromPitch, -l, 127 - d);
+      const i = e.anchor.onset + (t - e.fromUnit), r = Math.min(...e.notes.map((g) => g.onset)), a = Math.max(...e.notes.map((g) => g.onset + g.duration)), c = Ue(pt(i, o.snap) - e.anchor.onset, -r, o.total - a), l = Math.min(...e.notes.map((g) => g.pitch)), d = Math.max(...e.notes.map((g) => g.pitch)), f = Ue(n - e.fromPitch, -l, 127 - d);
       return { ...e, delta: c, semitones: f, copy: s.alt };
     }
     case "resize": {
-      const i = Math.min(o.snap, o.total - e.note.onset), r = s.alt ? o.total : Math.max(e.note.onset + e.note.duration, Math.min(o.total, e.limit)), a = Ve(pt(t, o.snap), e.note.onset + Math.max(1, i), r);
+      const i = Math.min(o.snap, o.total - e.note.onset), r = s.alt ? o.total : Math.max(e.note.onset + e.note.duration, Math.min(o.total, e.limit)), a = Ue(pt(t, o.snap), e.note.onset + Math.max(1, i), r);
       return { ...e, end: Math.min(a, r), overwrite: s.alt };
     }
     case "draw": {
@@ -2711,7 +2712,7 @@ function Ud(e, t, n, o, s) {
       return { ...e, end: Math.min(o.total, i) };
     }
     case "chord":
-      return { ...e, to: Ve(pt(e.chord.onset + t - e.fromUnit, o.snap), 0, o.total - 1) };
+      return { ...e, to: Ue(pt(e.chord.onset + t - e.fromUnit, o.snap), 0, o.total - 1) };
   }
 }
 function Yd(e, t) {
@@ -2781,7 +2782,7 @@ function Qd(e, t, n, o, s, i) {
         const g = n[0], h = g.duration + a * s.snap;
         return h < 1 || g.onset + h > s.total ? null : { op: "resize_note", id: g.id, duration: h, mode: i };
       }
-      const c = t.shift ? s.drawLength : s.snap, l = Math.min(...n.map((g) => g.onset)), d = Math.max(...n.map((g) => g.onset + g.duration)), f = Ve(a * c, -l, s.total - d);
+      const c = t.shift ? s.drawLength : s.snap, l = Math.min(...n.map((g) => g.onset)), d = Math.max(...n.map((g) => g.onset + g.duration)), f = Ue(a * c, -l, s.total - d);
       return f ? { op: "move_notes", ids: r, delta: f } : null;
     }
     case "Delete":
@@ -2846,7 +2847,7 @@ function tl(e) {
   const t = typeof e == "object" && e !== null ? e : {};
   return { vocal: t.vocal === !0, ins: t.ins === !0 };
 }
-const Ue = (e) => `The ${Zc[e]} track is locked: unlock it to edit it.`;
+const Ye = (e) => `The ${Zc[e]} track is locked: unlock it to edit it.`;
 function Qn(e, t) {
   const n = /* @__PURE__ */ new Set();
   if (!t.vocal && !t.ins) return n;
@@ -2876,7 +2877,7 @@ function ve(e) {
 }
 function sf(e, t, n) {
   if (!n.vocal && !n.ins) return ve(e);
-  const o = e.op, s = (l) => ({ operation: null, note: Ue(l) }), i = n.vocal ? "vocal" : "ins";
+  const o = e.op, s = (l) => ({ operation: null, note: Ye(l) }), i = n.vocal ? "vocal" : "ins";
   if (il.has(o)) {
     const l = $t(e.track);
     if (l && n[l]) return s(l);
@@ -2887,7 +2888,7 @@ function sf(e, t, n) {
   }
   if (o === "move_vocal_to_ins") return s(i);
   if (o === "fit_notes")
-    return n.vocal ? s("vocal") : !n.ins || e.surplus === "omit" ? ve(e) : { operation: { ...e, surplus: "omit" }, note: `${Ue("ins")} Surplus notes were left out instead of moved there.` };
+    return n.vocal ? s("vocal") : !n.ins || e.surplus === "omit" ? ve(e) : { operation: { ...e, surplus: "omit" }, note: `${Ye("ins")} Surplus notes were left out instead of moved there.` };
   if (o === "paste") return rl(e, n);
   if (sl.has(o)) {
     const l = String(e.id ?? (Array.isArray(e.ids) ? e.ids[0] : ""));
@@ -2897,7 +2898,7 @@ function sf(e, t, n) {
   const r = $t(e.track);
   if (o === "move_notes" && r && n[r]) return s(r);
   const a = e.ids, c = nl(t, a, n);
-  return c.length === a.length ? ve(e) : c.length ? { operation: { ...e, ids: c }, note: `${Ue(i)} Its selected notes stayed as they are.` } : s(Ho(a[0], t, n));
+  return c.length === a.length ? ve(e) : c.length ? { operation: { ...e, ids: c }, note: `${Ye(i)} Its selected notes stayed as they are.` } : s(Ho(a[0], t, n));
 }
 function Ho(e, t, n) {
   return n.vocal && Qn(t, { vocal: !0, ins: !1 }).has(e) ? "vocal" : n.ins ? "ins" : "vocal";
@@ -2910,27 +2911,27 @@ function rl(e, t) {
   }, s = n.filter((l) => o(l.track)), i = Array.isArray(e.tracks) ? e.tracks.filter(o) : e.tracks, r = Array.isArray(e.chords) ? e.chords.length : 0;
   if (!(s.length !== n.length || Array.isArray(e.tracks) && i.length !== e.tracks.length)) return ve(e);
   const c = t.vocal ? "vocal" : "ins";
-  return !s.length && !r ? { operation: null, note: Ue(c) } : { operation: { ...e, notes: s, tracks: i }, note: `${Ue(c)} Only the other notes were pasted.` };
+  return !s.length && !r ? { operation: null, note: Ye(c) } : { operation: { ...e, notes: s, tracks: i }, note: `${Ye(c)} Only the other notes were pasted.` };
 }
 const rf = 12, ht = { width: 640, height: 420 }, al = { width: 1280, height: 900 }, Zs = 120, ei = 720, ti = 0.25, ni = 0.85, oi = 160, si = 460, ii = "plenio.sheet.dialog";
-function Qe(e, t, n) {
+function Je(e, t, n) {
   return Number.isFinite(e) ? Math.min(Math.max(e, t), Math.max(t, n)) : t;
 }
 function cl(e, t) {
-  const n = Qe(e.width, ht.width, Math.max(ht.width, t.width - 16)), o = Qe(e.height, ht.height, Math.max(ht.height, t.height - 16));
+  const n = Je(e.width, ht.width, Math.max(ht.width, t.width - 16)), o = Je(e.height, ht.height, Math.max(ht.height, t.height - 16));
   return { width: Math.round(n), height: Math.round(o) };
 }
 function af(e, t) {
-  return Math.round(Qe(e + t, Zs, ei));
+  return Math.round(Je(e + t, Zs, ei));
 }
 function cf(e, t, n) {
   return !Number.isFinite(n) || n <= 0 ? Fo(e) : Fo(e + t / n);
 }
 function Fo(e) {
-  return Math.round(Qe(e, ti, ni) * 1e3) / 1e3;
+  return Math.round(Je(e, ti, ni) * 1e3) / 1e3;
 }
 function lf(e, t) {
-  return Math.round(Qe(e + t, oi, si));
+  return Math.round(Je(e + t, oi, si));
 }
 function uf(e, t, n) {
   const o = e.clientX, s = e.clientY, i = e.currentTarget;
@@ -3456,7 +3457,7 @@ function Cl(e) {
     type: "custom",
     iconBadge: () => e.lacksFiles() ? "•" : null,
     render: (a) => {
-      import("./mount-tihDOf-3.mjs").then(({ mountSetup: c }) => {
+      import("./mount-CsWoJAZx.mjs").then(({ mountSetup: c }) => {
         t = c(a, s, n);
       });
     },
@@ -3488,7 +3489,7 @@ function Rl(e, t) {
   const n = `${t} seed${t === 1 ? "" : "s"}`;
   return gi.has(e) ? { summary: `${n} now 🎲 new seed`, detail: `"${e}": every run draws all its seeds anew - a new song each time. Switch a seed to 🔒 to keep that part.` } : { summary: `${n} now 🔒 same seed`, detail: `"${e}": the song's draft, plan, arrangement and cover stay while you review it; the take seed still draws anew.` };
 }
-function ql(e, t) {
+function Bl(e, t) {
   const n = e.widgets?.find((o) => o.name === "mode");
   n && (n.callback = K(n.callback, (o) => {
     const s = e.graph, i = String(o ?? n.value ?? ""), r = Il(s?.nodes ?? s?._nodes ?? [], i);
@@ -3498,8 +3499,8 @@ function ql(e, t) {
     }
   }));
 }
-const Bl = "PlenioSongSheet";
-function tt(e) {
+const ql = "PlenioSongSheet";
+function nt(e) {
   return e.widgets?.find((t) => t.name === "sheet_state") ?? null;
 }
 function wi(e, t) {
@@ -3518,7 +3519,7 @@ function yi(e, t) {
 }
 function bi(e, t) {
   const n = yi(e, t);
-  return n && (n.comfyClass ?? n.type) === Bl && tt(n) ? n : null;
+  return n && (n.comfyClass ?? n.type) === ql && nt(n) ? n : null;
 }
 function Dl(e) {
   return bi(e, "context_lyrics");
@@ -3545,20 +3546,20 @@ function Hl(e, t, n) {
 function Fl(e, t, n) {
   const o = Dl(e), s = t?.context?.lyrics;
   if (!o || !s) return null;
-  const i = o.title || "Song Sheet", r = $e(tt(o)?.value), a = r?.docs.lyrics?.text ?? n(String(o.id))?.docs.lyrics?.upstream ?? null;
+  const i = o.title || "Song Sheet", r = $e(nt(o)?.value), a = r?.docs.lyrics?.text ?? n(String(o.id))?.docs.lyrics?.upstream ?? null;
   let c = null;
   return r === null ? c = `The state of ${i} is unreadable - open that sheet and apply it first.` : a !== null && Ee(a) !== Ee(s) && (c = `The lyrics in ${i} changed after the last run. Run the workflow again; then they can follow the sections.`), { owner: o, target: { title: i, blocked: c, replans: Hl(o, e, "score") } };
 }
 function Wl(e, t, n) {
-  const o = tt(e);
+  const o = nt(e);
   if (!o) return;
   const s = $e(o.value) ?? jt();
-  o.value = Xe(Es(s, n, [{ kind: "lyrics", text: t, intent: "keep" }])), e.setDirtyCanvas?.(!0, !0);
+  o.value = Ke(Es(s, n, [{ kind: "lyrics", text: t, intent: "keep" }])), e.setDirtyCanvas?.(!0, !0);
 }
 function jl(e, t, n) {
   const o = zl(e), s = t?.context?.score;
   if (!o || !s) return null;
-  const i = o.title || "Song Sheet", r = $e(tt(o)?.value), a = r?.docs.score?.text ?? n(String(o.id))?.docs.score?.upstream ?? null;
+  const i = o.title || "Song Sheet", r = $e(nt(o)?.value), a = r?.docs.score?.text ?? n(String(o.id))?.docs.score?.upstream ?? null;
   let c = null;
   return r === null ? c = `The state of ${i} is unreadable - open that sheet and apply it first.` : a !== null && Ee(a) !== Ee(s) && (c = `The score in ${i} changed after the last run. Run the workflow again; then it can be edited here.`), { owner: o, target: { title: i, blocked: c } };
 }
@@ -3567,10 +3568,10 @@ function Gl(e, t) {
   return n === "as the brief says" ? t?.review ?? "continue" : n;
 }
 async function Vl(e, t, n, o = null) {
-  const s = tt(e);
+  const s = nt(e);
   if (!s) return null;
   const i = $e(s.value) ?? jt(), r = Es(i, n, [{ kind: "score", text: t, intent: "keep" }]);
-  if (s.value = Xe(r), e.setDirtyCanvas?.(!0, !0), !o || !n) return r;
+  if (s.value = Ke(r), e.setDirtyCanvas?.(!0, !0), !o || !n) return r;
   try {
     const a = await Fi(o.fetcher, {
       sheet_state: r,
@@ -3585,7 +3586,7 @@ async function Vl(e, t, n, o = null) {
     });
     if (!!a.findings.some((d) => d.severity === "error") || !a.fingerprint) return r;
     const l = Dr(r, a.fingerprint);
-    return s.value = Xe(l), e.setDirtyCanvas?.(!0, !0), l;
+    return s.value = Ke(l), e.setDirtyCanvas?.(!0, !0), l;
   } catch {
     return r;
   }
@@ -3630,7 +3631,7 @@ function Ql(e) {
 }
 const Jl = (e, t, n) => {
   let o = typeof n?.[1]?.default == "string" ? n[1].default : "";
-  Xl(() => import("./open-BsdYOwJ5.mjs"));
+  Xl(() => import("./open-B-vzAYOI.mjs"));
   const s = document.createElement("div");
   s.className = "plenio-sheet-state";
   const i = document.createElement("div");
@@ -3649,7 +3650,7 @@ const Jl = (e, t, n) => {
   }, f = () => {
     d();
     const u = Pe(String(e.id)), S = Cn(e);
-    i.textContent = qr($e(o)) + (u && S !== "approved" ? ` · ${u.status}` : ""), a.textContent = Ja(S), a.dataset.state = S ?? "";
+    i.textContent = Br($e(o)) + (u && S !== "approved" ? ` · ${u.status}` : ""), a.textContent = Ja(S), a.dataset.state = S ?? "";
     const P = c ? null : e.widgets?.find((b) => b.name === "review");
     if (P) {
       c = !0;
@@ -3676,7 +3677,7 @@ const Jl = (e, t, n) => {
   async function h() {
     const u = $e(o);
     u === null && (i.textContent = "The stored state is unreadable; it will be replaced when you apply.");
-    const S = Pe(String(e.id)), b = (e.inputs ?? []).filter((Y) => Y.link != null).map((Y) => Y.name), v = u ?? { schema: "plenio.sheet_state/1", docs: {} }, _ = S?.owned ?? $s(b, v), M = String(e.widgets?.find((Y) => Y.name === "review")?.value ?? "continue"), L = M === "as the brief says" ? S?.review ?? "continue" : M, E = () => Gn(import.meta.url, Vn), { openSheetDialog: G } = await Ce(() => import("./open-BsdYOwJ5.mjs"), E), { parseGuide: q, serializeGuide: k } = await Ce(() => import("./tracks-ClAVjvds.mjs"), E), { parseShift: A, parseSpans: R } = await Ce(() => Promise.resolve().then(() => Pc), E), { parseBarSources: C } = await Ce(() => import("./barSources-Cq3VGvmq.mjs"), E);
+    const S = Pe(String(e.id)), b = (e.inputs ?? []).filter((Y) => Y.link != null).map((Y) => Y.name), v = u ?? { schema: "plenio.sheet_state/1", docs: {} }, _ = S?.owned ?? $s(b, v), M = String(e.widgets?.find((Y) => Y.name === "review")?.value ?? "continue"), L = M === "as the brief says" ? S?.review ?? "continue" : M, E = () => Gn(import.meta.url, Vn), { openSheetDialog: G } = await Ce(() => import("./open-B-vzAYOI.mjs"), E), { parseGuide: B, serializeGuide: k } = await Ce(() => import("./tracks-ClAVjvds.mjs"), E), { parseShift: A, parseSpans: R } = await Ce(() => Promise.resolve().then(() => Pc), E), { parseBarSources: C } = await Ce(() => import("./barSources-Cq3VGvmq.mjs"), E);
     if (!Tt) throw new Error("Plenio: API not initialised");
     let H = null;
     try {
@@ -3695,14 +3696,14 @@ const Jl = (e, t, n) => {
       title: e.title || "Song Sheet",
       state: v,
       payload: S,
-      asrNote: Ba(S?.docs.lyrics?.upstream_sha256),
-      owned: _.length ? _ : [...Ze],
+      asrNote: qa(S?.docs.lyrics?.upstream_sha256),
+      owned: _.length ? _ : [...et],
       review: L,
       fetcher: Tt,
       // a template's choice of the score editor's layout (review, text; daw with the DAW template)
       layout: typeof e.properties?.plenio_editor_layout == "string" ? e.properties.plenio_editor_layout : null,
       // the Guide track (playback and MIDI only), kept in the node's properties with the workflow
-      guide: q(e.properties?.plenio_guide),
+      guide: B(e.properties?.plenio_guide),
       // the lyrics lines placed by hand in the lyrics lane, kept like the Guide notes
       lyricSpans: R(e.properties?.plenio_lyric_spans),
       // how far a cover's source recording is moved against the bars (the beat grid corrected by hand)
@@ -3710,14 +3711,14 @@ const Jl = (e, t, n) => {
       barSources: C(z.properties?.plenio_bar_sources),
       lyricsTarget: H?.target ?? null,
       scoreTarget: F?.target ?? null,
-      onApply: (Y, nt, He, Z, ot, Te) => {
+      onApply: (Y, ot, He, Z, st, Te) => {
         const Yt = String(g.value ?? ""), Xt = Ln(e);
-        if (g.value = Xe(Y), e.properties = {
+        if (g.value = Ke(Y), e.properties = {
           ...e.properties ?? {},
-          plenio_guide: k(nt),
+          plenio_guide: k(ot),
           plenio_lyric_spans: (Te?.lyricSpans ?? []).map((me) => [...me]),
           plenio_source_shift: Te?.sourceShift ?? 0
-        }, Te?.barSources && !F?.target.blocked && (z.properties = { ...z.properties ?? {}, plenio_bar_sources: Te.barSources }), ot ? Ie(e, "approved") : String(g.value) !== Yt && y(e), He !== null && H && !H.target.blocked && (Wl(H.owner, He, Pe(String(H.owner.id))), y(H.owner)), Z && F && !F.target.blocked) {
+        }, Te?.barSources && !F?.target.blocked && (z.properties = { ...z.properties ?? {}, plenio_bar_sources: Te.barSources }), st ? Ie(e, "approved") : String(g.value) !== Yt && y(e), He !== null && H && !H.target.blocked && (Wl(H.owner, He, Pe(String(H.owner.id))), y(H.owner)), Z && F && !F.target.blocked) {
           const me = F.owner;
           Vl(me, Z.text, Pe(String(me.id)), Z.approved ? { fetcher: D } : null).then(
             (Fe) => {
@@ -3725,7 +3726,7 @@ const Jl = (e, t, n) => {
             }
           );
         }
-        e.setDirtyCanvas?.(!0, !0), Ds(Xt, ot, !0) && xi?.(e);
+        e.setDirtyCanvas?.(!0, !0), Ds(Xt, st, !0) && xi?.(e);
       }
     });
   }
@@ -3865,11 +3866,11 @@ function $i(e, t) {
   let n = xn.get(t);
   return n || (n = e.fetchApi(`/plenio/presets?template=${encodeURIComponent(t)}`).then(async (o) => o.ok ? (await o.json()).changes ?? {} : {}).then((o) => (Ei.set(t, o), o)), xn.set(t, n), n.catch(() => xn.delete(t))), n;
 }
-const Je = "plenio.stem_mix/1", qe = "rest", fu = ["reverb", "delay"], Ai = -60, pu = 12;
+const Ze = "plenio.stem_mix/1", Be = "rest", fu = ["reverb", "delay"], Ai = -60, pu = 12;
 function hu() {
   return { gain_db: 0, mute: !1, solo: !1, compression: 0, muted: [], reverb: 0, delay: 0, save: !1 };
 }
-function le(e, t) {
+function ue(e, t) {
   const n = e?.strips?.[t] ?? {};
   return {
     gain_db: typeof n.gain_db == "number" ? n.gain_db : 0,
@@ -3888,13 +3889,13 @@ function Ti(e) {
 }
 const mu = ["vocals", "drums", "bass", "other"];
 function gu() {
-  return [...mu, qe];
+  return [...mu, Be];
 }
 function wu(e) {
-  if (typeof e != "string" || !e.trim()) return { schema: Je, strips: {} };
+  if (typeof e != "string" || !e.trim()) return { schema: Ze, strips: {} };
   try {
     const t = JSON.parse(e);
-    return t?.schema !== Je || typeof t.strips != "object" || t.strips === null ? null : t;
+    return t?.schema !== Ze || typeof t.strips != "object" || t.strips === null ? null : t;
   } catch {
     return null;
   }
@@ -3902,11 +3903,11 @@ function wu(e) {
 function yu(e) {
   const t = {};
   for (const o of Object.keys(e.strips)) {
-    if (!o || Ti(le(e, o))) continue;
-    const s = {}, i = le(e, o);
+    if (!o || Ti(ue(e, o))) continue;
+    const s = {}, i = ue(e, o);
     i.gain_db && (s.gain_db = i.gain_db), i.mute && (s.mute = !0), i.solo && (s.solo = !0), i.compression && (s.compression = i.compression), i.muted.length && (s.muted = i.muted), i.reverb && (s.reverb = i.reverb), i.delay && (s.delay = i.delay), i.save && (s.save = !0), t[o] = s;
   }
-  const n = { schema: Je, strips: t };
+  const n = { schema: Ze, strips: t };
   return e.reverb && Object.keys(e.reverb).length && (n.reverb = e.reverb), e.delay && Object.keys(e.delay).length && (n.delay = e.delay), JSON.stringify(n);
 }
 function Ht(e, t, n) {
@@ -3914,7 +3915,7 @@ function Ht(e, t, n) {
   return Ti(n) ? delete o[t] : o[t] = n, { ...e, strips: o };
 }
 function bu(e, t, n) {
-  const o = n.some((i) => le(e, i).solo), s = le(e, t);
+  const o = n.some((i) => ue(e, i).solo), s = ue(e, t);
   return o ? s.solo : !s.mute;
 }
 function es(e) {
@@ -3938,11 +3939,11 @@ function Su(e, t) {
   return t < 0 ? e : e.filter((n, o) => o !== t);
 }
 function _u(e, t, n, o) {
-  const s = le(e, t);
+  const s = ue(e, t);
   return Ht(e, t, { ...s, muted: xu(s.muted, n, o) });
 }
 function Mu(e, t, n) {
-  const o = le(e, t), s = ku(o.muted, n);
+  const o = ue(e, t), s = ku(o.muted, n);
   return s < 0 ? e : Ht(e, t, { ...o, muted: Su(o.muted, s) });
 }
 function Eu(e) {
@@ -3958,8 +3959,8 @@ function $u(e, t, n = 200) {
   return o?.length ? o.length === n ? o : Array.from({ length: n }, (s, i) => o[Math.floor(i * o.length / n)] ?? 0) : new Array(n).fill(0);
 }
 function ts(e, t) {
-  const o = (Array.isArray(t?.stems) && t.stems.length ? t.stems : gu()).filter((i) => i !== qe), s = Object.keys(e?.strips ?? {}).filter((i) => i !== qe && !o.includes(i));
-  return [...o, ...s, qe];
+  const o = (Array.isArray(t?.stems) && t.stems.length ? t.stems : gu()).filter((i) => i !== Be), s = Object.keys(e?.strips ?? {}).filter((i) => i !== Be && !o.includes(i));
+  return [...o, ...s, Be];
 }
 const ns = "plenio_stem_mixer", os = "mix", ye = 200, Au = ["room", "plate", "hall"];
 function j(e, t, n) {
@@ -3974,7 +3975,7 @@ function Tu(e) {
   const t = j("div", "plenio-mix"), n = j("div", "plenio-mix-strips"), o = j("div", "plenio-mix-buses"), s = j("div", "plenio-mix-info"), i = j("div", "plenio-mix-advanced");
   t.append(n, o, i, s);
   let r = {
-    mix: { schema: Je, strips: {} },
+    mix: { schema: Ze, strips: {} },
     // the documented stems are there before the first run (owner's request, 2026-09-28); a separation
     // replaces them with what the model actually produced
     names: ts(null, null),
@@ -3989,10 +3990,10 @@ function Tu(e) {
     _.value = M, _.callback?.(M), r = { ...r, mix: b }, v && h();
   }
   function d(b, v, _ = {}) {
-    l(Ht(r.mix, b, { ...le(r.mix, b), ...v }), _);
+    l(Ht(r.mix, b, { ...ue(r.mix, b), ...v }), _);
   }
   function f(b, v, _, M = {}) {
-    const L = le(r.mix, b);
+    const L = ue(r.mix, b);
     let E = Ht(r.mix, b, { ...L, [v]: _ });
     _ > 0 && !(E[v] && Object.keys(E[v]).length) && (E = v === "reverb" ? { ...E, reverb: { preset: "room" } } : { ...E, delay: { time_ms: 375, feedback: 0.35, lowpass_hz: 4e3 } }), l(E, M);
   }
@@ -4004,16 +4005,16 @@ function Tu(e) {
     n.replaceChildren();
     const b = r.names;
     for (const v of r.names) {
-      const _ = le(r.mix, v), M = j("div", "plenio-mix-strip");
+      const _ = ue(r.mix, v), M = j("div", "plenio-mix-strip");
       M.dataset.strip = v;
-      const L = j("span", "name", v === qe ? `${v} (missed)` : v);
-      L.title = v === qe ? "What the separator missed: keeps a neutral mix exact" : "";
+      const L = j("span", "name", v === Be ? `${v} (missed)` : v);
+      L.title = v === Be ? "What the separator missed: keeps a neutral mix exact" : "";
       const E = gt(Ai, pu, 0.5, _.gain_db, `${v} gain`), G = j("span", "gain", `${es(_.gain_db)} dB`);
       E.addEventListener("input", () => {
         G.textContent = `${es(Number(E.value))} dB`, d(v, { gain_db: Number(E.value) }, { draw: !1 });
       }), E.addEventListener("change", () => d(v, { gain_db: Number(E.value) }));
-      const q = j("button", _.mute ? "toggle active" : "toggle", "M");
-      q.setAttribute("aria-label", `${v} mute`), q.addEventListener("click", (D) => {
+      const B = j("button", _.mute ? "toggle active" : "toggle", "M");
+      B.setAttribute("aria-label", `${v} mute`), B.addEventListener("click", (D) => {
         D.stopPropagation(), d(v, { mute: !_.mute });
       });
       const k = j("button", _.solo ? "toggle active" : "toggle", "S");
@@ -4036,7 +4037,7 @@ function Tu(e) {
         L,
         E,
         G,
-        q,
+        B,
         k,
         j("span", "label", "comp"),
         A,
@@ -4062,22 +4063,22 @@ function Tu(e) {
     }
     M.stroke(), M.fillStyle = "rgba(224, 104, 94, 0.35)", M.strokeStyle = "rgba(224, 104, 94, 0.9)";
     for (const [E, G] of v.muted) {
-      const q = Math.max(0, Math.min(ye, E / Math.max(r.seconds, 1e-6) * ye)), k = Math.max(0, Math.min(ye, G / Math.max(r.seconds, 1e-6) * ye));
-      M.fillRect(q, 0, Math.max(1, k - q), b.height), M.strokeRect(q + 0.5, 0.5, Math.max(1, k - q) - 1, b.height - 1);
+      const B = Math.max(0, Math.min(ye, E / Math.max(r.seconds, 1e-6) * ye)), k = Math.max(0, Math.min(ye, G / Math.max(r.seconds, 1e-6) * ye));
+      M.fillRect(B, 0, Math.max(1, k - B), b.height), M.strokeRect(B + 0.5, 0.5, Math.max(1, k - B) - 1, b.height - 1);
     }
   }
   function x(b, v, _) {
     if (b.preventDefault(), b.stopPropagation(), !r.seconds) return;
     const M = v.getBoundingClientRect(), L = (R) => Math.max(0, Math.min(1, (R - M.left) / (M.width || ye))) * r.seconds, E = L(b.clientX);
-    if (le(r.mix, _).muted.some(([R, C]) => R <= E && E <= C)) {
+    if (ue(r.mix, _).muted.some(([R, C]) => R <= E && E <= C)) {
       l(Mu(r.mix, _, E));
       return;
     }
-    let q = E;
+    let B = E;
     const k = (R) => {
-      q = L(R.clientX);
+      B = L(R.clientX);
     }, A = () => {
-      window.removeEventListener("pointermove", k), window.removeEventListener("pointerup", A), l(_u(r.mix, _, Math.min(E, q), Math.max(E, q)));
+      window.removeEventListener("pointermove", k), window.removeEventListener("pointerup", A), l(_u(r.mix, _, Math.min(E, B), Math.max(E, B)));
     };
     window.addEventListener("pointermove", k), window.addEventListener("pointerup", A);
   }
@@ -4114,7 +4115,7 @@ function Tu(e) {
   }), i.append(j("span", "label", "Advanced"), S), u && (u.plenioHidden = !0, u.computeSize = () => [0, -4]);
   function P() {
     const b = wu(c()?.value);
-    r = { ...r, mix: b ?? { schema: Je, strips: {} } }, b || (s.textContent = "the mixer value is not readable; it will be replaced on the next edit"), h();
+    r = { ...r, mix: b ?? { schema: Ze, strips: {} } }, b || (s.textContent = "the mixer value is not readable; it will be replaced on the next edit"), h();
   }
   return P(), {
     showExecuted(b) {
@@ -4230,7 +4231,7 @@ body.${Rn} .node-tooltip { left: var(--plenio-tip-x) !important; top: var(--plen
 .plenio-eq-plot .spectrum.before { fill: rgba(160, 170, 185, 0.25); }
 .plenio-eq-plot .spectrum.after { fill: rgba(76, 163, 255, 0.28); }
 .plenio-eq-plot .curve.flat { stroke: var(--descrip-text, #999); stroke-dasharray: 4 3; }
-.plenio-eq-tools button { padding: 1px 6px; border-radius: 5px; border: 1px solid var(--border-color, #555);
+.plenio-eq-tools button { white-space: nowrap; padding: 1px 6px; border-radius: 5px; border: 1px solid var(--border-color, #555);
   background: var(--comfy-input-bg, #333); color: var(--input-text, #ddd); cursor: pointer; font: inherit; }
 .plenio-eq-tools button:disabled { opacity: 0.45; cursor: default; }
 .plenio-eq-tools button.active { background: #2d5d9f; color: #fff; }
@@ -4309,18 +4310,18 @@ body.${Rn} .node-tooltip { left: var(--plenio-tip-x) !important; top: var(--plen
 .plenio-seed-hint { font: 11px/1.35 var(--font-family, sans-serif); color: var(--descrip-text, #aaa); padding: 2px 6px; white-space: normal; overflow-wrap: anywhere;
   overflow: hidden; }
 ` + Iu;
-function qu() {
+function Bu() {
   if (document.getElementById("plenio-styles")) return;
   const e = document.createElement("style");
   e.id = "plenio-styles", e.textContent = Ru, document.head.append(e);
 }
-function qn(e) {
+function Bn(e) {
   return e.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
 function yt(e) {
-  return qn(e).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/\[([^\]]+)\]\((https:\/\/[^\s()]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+  return Bn(e).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/\[([^\]]+)\]\((https:\/\/[^\s()]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
 }
-function Bu(e) {
+function qu(e) {
   const t = e.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((n) => n.trim());
   return t.every((n) => /^:?-{3,}:?$/.test(n)) ? null : t;
 }
@@ -4339,13 +4340,13 @@ function Du(e) {
 `).split(`
 `)) {
     if (o !== null) {
-      a.startsWith("```") ? (t.push(`<pre><code>${qn(o.join(`
+      a.startsWith("```") ? (t.push(`<pre><code>${Bn(o.join(`
 `))}</code></pre>`), o = null) : o.push(a);
       continue;
     }
     if (a.trim().startsWith("|")) {
       i();
-      const d = Bu(a);
+      const d = qu(a);
       d && (s ??= []).push(d);
       continue;
     }
@@ -4367,10 +4368,10 @@ function Du(e) {
     }
     i(), a.trim() && t.push(`<p>${yt(a)}</p>`);
   }
-  return i(), r(), o !== null && t.push(`<pre><code>${qn(o.join(`
+  return i(), r(), o !== null && t.push(`<pre><code>${Bn(o.join(`
 `))}</code></pre>`), t.join("");
 }
-const Ye = "plenio_summary", is = "plenio_summary", rs = 84, zu = 18, Hu = 55, Fu = 16, as = 10;
+const Xe = "plenio_summary", is = "plenio_summary", rs = 84, zu = 18, Hu = 55, Fu = 16, as = 10;
 function Wu(e) {
   const t = e.split(`
 `).filter((n) => n.trim()).reduce((n, o) => n + Math.max(1, Math.ceil(o.length / Hu)), 0);
@@ -4399,7 +4400,7 @@ function Gu(e) {
   t && e.size && e.size[1] < t[1] && e.setSize?.([e.size[0], t[1]]);
 }
 const cs = /* @__PURE__ */ new WeakMap();
-function Bn(e, t) {
+function qn(e, t) {
   if (!t.markdown) return;
   const n = cs.get(e) ?? { markdown: "" };
   n.markdown = t.markdown, cs.set(e, n);
@@ -4407,20 +4408,20 @@ function Bn(e, t) {
   o.dataset.status = t.status ?? "", o.innerHTML = Du(t.markdown), Gu(e), e.setDirtyCanvas?.(!0, !0);
 }
 function ls(e, t, n, o) {
-  const s = e.properties?.[Ye], i = (s?.markdown ?? "").split(`
+  const s = e.properties?.[Xe], i = (s?.markdown ?? "").split(`
 `), r = i.findIndex((c) => c.startsWith(t));
   r >= 0 ? i[r] = n : i.push(n);
   const a = { markdown: i.join(`
 `).trim(), status: o ?? s?.status ?? "" };
-  e.properties = e.properties ?? {}, e.properties[Ye] = a, Bn(e, a);
+  e.properties = e.properties ?? {}, e.properties[Xe] = a, qn(e, a);
 }
 function Vu(e) {
   e.prototype.onExecuted = K(e.prototype.onExecuted, function(t) {
-    const n = t?.[Ye], o = n?.[n.length - 1];
-    o?.markdown && (this.properties = this.properties ?? {}, this.properties[Ye] = { markdown: o.markdown, status: o.status ?? "" }, Bn(this, o));
+    const n = t?.[Xe], o = n?.[n.length - 1];
+    o?.markdown && (this.properties = this.properties ?? {}, this.properties[Xe] = { markdown: o.markdown, status: o.status ?? "" }, qn(this, o));
   }), e.prototype.onConfigure = K(e.prototype.onConfigure, function() {
-    const t = this.properties?.[Ye];
-    t?.markdown && Bn(this, t);
+    const t = this.properties?.[Xe];
+    t?.markdown && qn(this, t);
   });
 }
 const Uu = "Plenio.Core", V = Hi;
@@ -4467,7 +4468,7 @@ let kn = null;
 const Dn = "Plenio.Sheet.ApproveContinues";
 function Qu() {
   const e = O.extensionManager?.setting?.get(Dn);
-  Bs(e !== !1), Ds("waiting", !0, e) && (O.queuePrompt?.(0, 1)?.catch((t) => console.error("Plenio: the run could not go on", t)), O.extensionManager?.toast?.add({ severity: "info", summary: "Approved", detail: "The run goes on.", life: 5e3 }));
+  qs(e !== !1), Ds("waiting", !0, e) && (O.queuePrompt?.(0, 1)?.catch((t) => console.error("Plenio: the run could not go on", t)), O.extensionManager?.toast?.add({ severity: "info", summary: "Approved", detail: "The run goes on.", life: 5e3 }));
 }
 async function Ju(e) {
   if (e === zt) return;
@@ -4630,7 +4631,7 @@ hs.registerExtension({
       };
     }
     if (t.name === "PlenioTranscribeLyrics" && (e.prototype.onExecuted = K(e.prototype.onExecuted, function(o) {
-      for (const s of o?.plenio_asr ?? []) qa(s);
+      for (const s of o?.plenio_asr ?? []) Ba(s);
     })), t.name === iu) {
       const o = e.prototype.onNodeCreated;
       e.prototype.onNodeCreated = function() {
@@ -4676,7 +4677,7 @@ hs.registerExtension({
       Nr(e, V);
       const o = e.prototype.onNodeCreated;
       e.prototype.onNodeCreated = function() {
-        o?.call(this), fs.watch(this), ql(
+        o?.call(this), fs.watch(this), Bl(
           this,
           (s, i) => O.extensionManager?.toast?.add({ severity: "info", summary: s, detail: i, life: 1e4 })
         );
@@ -4701,7 +4702,7 @@ hs.registerExtension({
     await he.refresh(), Pt();
   },
   setup() {
-    qu(), Kl(Qu), Bs(O.extensionManager?.setting?.get(Dn) !== !1), he.refresh().then(Pt), kn = Cl({
+    Bu(), Kl(Qu), qs(O.extensionManager?.setting?.get(Dn) !== !1), he.refresh().then(Pt), kn = Cl({
       app: O,
       fetcher: V,
       openPlayer: (n) => {
@@ -4755,19 +4756,19 @@ hs.registerExtension({
 export {
   Js as $,
   Id as A,
-  Bt as B,
+  qt as B,
   Rd as C,
   Kn as D,
   _l as E,
   Nn as F,
-  qd as G,
+  Bd as G,
   Sf as H,
   Xs as I,
   Nc as J,
-  et as K,
+  tt as K,
   Lc as L,
   Cc as M,
-  qt as N,
+  Bt as N,
   tf as O,
   J as P,
   Ks as Q,
@@ -4783,7 +4784,7 @@ export {
   nf as _,
   xf as a,
   Us as a$,
-  Bd as a0,
+  qd as a0,
   Dd as a1,
   Gc as a2,
   Zd as a3,
@@ -4826,7 +4827,7 @@ export {
   Qd as ad,
   Vc as ae,
   Rc as af,
-  qc as ag,
+  Bc as ag,
   Kd as ah,
   _c as ai,
   Mc as aj,
@@ -4862,7 +4863,7 @@ export {
   xd as bc,
   yd as bd,
   kd as be,
-  Xe as bf,
+  Ke as bf,
   vd as bg,
   Fi as bh,
   zr as bi,
