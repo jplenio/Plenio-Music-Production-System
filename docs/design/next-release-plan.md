@@ -6,7 +6,7 @@
 | Date | 2026-09-27 |
 | Baseline | Plenio 0.2.2 (`main` at `eaaa174`), ComfyUI 0.37.0, frontend 1.52.7 (cloud) / 1.53.6 (owner) |
 | Scope | audio refinement / super-resolution, EQ UX, optional stems before mastering, authoritative manual lyrics, Song Brief template precedence, a shared canonical score engine with a YuE2 · DAW workflow and graphical Review editing |
-| Related | [target-architecture.md](target-architecture.md) (rules R1–R12) · [score-editor-design.md](score-editor-design.md) (§15 = the editor this plan extends) · [yue2-design.md](yue2-design.md) · [testing-strategy.md](testing-strategy.md) · [CURRENT_STATUS.md](CURRENT_STATUS.md) |
+| Related | [target-architecture.md](target-architecture.md) (rules R1–R12) · [score-editor-design.md](score-editor-design.md) (§15 = the editor this plan extends) · [yue2-design.md](yue2-design.md) · [testing-strategy.md](testing-strategy.md) |
 
 ---
 
@@ -535,7 +535,7 @@ Rules for every milestone: run `ruff check`, `ruff format --check`, `mypy`, the 
 contract suites, the host suite (`PLENIO_COMFYUI_ROOT`), `npm run check` and, when a template or
 widget changed, `tools/browser_check.mjs`; regenerate `tools/data/node_types.json` after node
 schema changes and `subgraphs/`/`example_workflows/` with `tools/build_graphs.py` (+ thumbnails);
-update `CURRENT_STATUS.md` and §17; commit coherent checkpoints.
+update §17; commit coherent checkpoints.
 
 #### M1 - Graphical score editor in Review mode (D1, D2, D3) - 10 h
 

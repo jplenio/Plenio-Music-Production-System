@@ -51,7 +51,7 @@ jobs:
       - run: python -m pip install "pytest==8.4.*" "pytest-xdist==3.8.*" "hypothesis==6.*" "ruff==0.13.*" "mypy==1.18.*" "jsonschema==4.*" tomli numpy scipy av pillow pyyaml "aiohttp==3.*"
       - run: python -m ruff check .
       - run: python -m ruff format --check .
-      # numpy's stubs use Python 3.12 syntax (CURRENT_STATUS known issues): check with the CI interpreter's version
+      # numpy's stubs use Python 3.12 syntax: check with the CI interpreter's version
       - run: python -m mypy --python-version 3.12
       # the numbers and tables of the docs are the code's (docs/facts.json)
       - run: python tools/facts.py --check

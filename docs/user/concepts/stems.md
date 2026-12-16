@@ -156,7 +156,7 @@ refused with a message rather than guessed at.
   block is marked **experimental**. `tools/studies/stem_study.py` produces the numbers (speed, VRAM, the
   neutral-mix and muted-range contracts) and - with `--write-audio <dir>` - the material for the verdict: the
   neutral mix, the four stems, the residual and one example mix as 24-bit FLAC. The checklist is in
-  `CURRENT_STATUS.md` (L2) and the plan §6.
+  [the plan](https://github.com/jplenio/Plenio-Music-Production-System/blob/main/docs/design/next-release-plan.md) (§6 and §15, L2).
 
 ## Limits
 

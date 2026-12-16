@@ -85,7 +85,7 @@ defaults above.
 
 ## The study (local)
 
-`tools/studies/sr_study.py` measures the arms on your material, writes a JSON report and - with `--pack <dir>` - the **blind A/B material** (two level-matched files, `key.json`, `README.md` with the question). The commands and the decision rule are in [the plan §4.5](https://github.com/jplenio/Plenio-Music-Production-System/blob/main/docs/design/next-release-plan.md) and in `CURRENT_STATUS.md`'s local checklist (L1). Nothing becomes a default before that verdict.
+`tools/studies/sr_study.py` measures the arms on your material, writes a JSON report and - with `--pack <dir>` - the **blind A/B material** (two level-matched files, `key.json`, `README.md` with the question). The commands and the decision rule are in [the plan §4.5](https://github.com/jplenio/Plenio-Music-Production-System/blob/main/docs/design/next-release-plan.md) (§15, L1). Nothing becomes a default before that verdict.
 
 ## Limits
 
