@@ -315,7 +315,7 @@ onBeforeUnmount(() => observer?.disconnect())
 }
 .sheet :deep(.abcjs-note),
 .sheet :deep(.abcjs-rest) {
-  transition: fill 0.15s;
+  transition: fill 0.05s;
 }
 .sheet :deep(.sounding) {
   fill: var(--accent) !important;
@@ -333,7 +333,8 @@ onBeforeUnmount(() => observer?.disconnect())
   border-radius: 2px;
   background: linear-gradient(var(--accent), var(--accent2));
   box-shadow: 0 0 14px var(--accent);
-  transition: transform 0.12s linear;
+  /* short: the cursor is at a note when it sounds, not on its way there */
+  transition: transform 0.04s linear;
   pointer-events: none;
   opacity: 0.85;
 }
