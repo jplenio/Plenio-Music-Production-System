@@ -173,6 +173,10 @@ class ComfyServer:
     def output_dir(self) -> Path:
         return self.base / "output"
 
+    @property
+    def player_state(self) -> Path:
+        return self.base / "player-state"
+
     def start(self, timeout: float = 240.0) -> None:
         command = [
             str(comfy_python(self.root)),
@@ -203,7 +207,7 @@ class ComfyServer:
             **self.extra_env,
         )
         # a test server's own player state: Plenio keeps how ComfyUI was started there, never in the user's
-        env.setdefault("PLENIO_PLAYER_STATE", str(self.base / "player-state"))
+        env.setdefault("PLENIO_PLAYER_STATE", str(self.player_state))
         self.base.mkdir(parents=True, exist_ok=True)
         log = self.log_path.open("wb")
         self.process = subprocess.Popen(command, cwd=self.root, stdout=log, stderr=subprocess.STDOUT, env=env)  # noqa: S603
@@ -227,6 +231,20 @@ class ComfyServer:
             except subprocess.TimeoutExpired:
                 self.process.kill()
                 self.process.wait()
+        self._stop_player()
+
+    def _stop_player(self) -> None:
+        """Stop the Plenio Player this server opened (``/plenio/player/open``): it outlives its ComfyUI on purpose.
+        Only the one that keeps its state in this server's folder - never the player of this computer's user."""
+        if not (self.player_state / "player.log").is_file():  # none was started
+            return
+        if str(PROJECT) not in sys.path:
+            sys.path.insert(0, str(PROJECT))
+        from plenio.player import launch
+
+        found = launch.find_player(self.player_state)
+        if found:
+            launch.stop_player(found[0])
 
     def log_tail(self, size: int = 6000) -> str:
         if not self.log_path.exists():
