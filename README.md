@@ -87,6 +87,8 @@ Needs **ComfyUI <!--fact:comfyui.minimum-->0.41.0<!--/fact--> or newer** (tested
 
 The ACE score lands in the Song Sheet like any other: change a note, approve, render. Only ACE's text side is loaded for it, and it leaves the graphics card before YuE2 renders; the YuE2 path loads nothing of ACE. An approved score, a new take and a cover keep their notes. ACE Music v1 Flash is also a music model of its own (templates 6-8). More: [ABC composer](docs/user/concepts/abc-composer.md) · [CHANGELOG](CHANGELOG.md).
 
+**Since 2.5.1** the lyrics are heard by **Cohere Transcribe 2** - fewer wrong words in the subtitles, in covers and in the check of the sung lyrics - the **creativity slider** steers ACE Music v1 Flash as well, and a song can be released without any FLAC.
+
 ## 🆕 New in 2.0
 
 **Plenio 2.0 makes the first song easy - and opens Plenio to your household, your scripts and your AI assistant.**

@@ -1,0 +1,528 @@
+{
+ "schema": "plenio.bench/1",
+ "label": "2.5.1",
+ "plenio": "2.5.0",
+ "api": "1.4",
+ "comfyui": "0.48.0",
+ "card": "RTX 5060 Ti 16 GB",
+ "date": "2026-12-16",
+ "runs": 3,
+ "seeds": {
+  "draft": 1101,
+  "plan": 1102,
+  "arrangement": 1103,
+  "take": 1104,
+  "cover": 1105
+ },
+ "briefs": {
+  "instrumental-60": {
+   "what": "an instrumental of about a minute, no cover art",
+   "runs": [
+    {
+     "status": "succeeded",
+     "seconds": 59.0,
+     "job": "959a745c-a52f-4f92-a845-7c88d00cc93f",
+     "timings": {
+      "schema": "plenio.timings/1",
+      "total_seconds": 58.311,
+      "stages": [
+       {
+        "stage": "1 · SONG",
+        "seconds": 0.06
+       },
+       {
+        "stage": "3 · TEXT",
+        "seconds": 0.003
+       },
+       {
+        "stage": "6 · FINISH",
+        "seconds": 9.935
+       },
+       {
+        "stage": "2 · WRITE",
+        "seconds": 10.096
+       },
+       {
+        "stage": "5 · RENDER",
+        "seconds": 16.226,
+        "load_seconds": 0.039
+       },
+       {
+        "stage": "4 · SCORE",
+        "seconds": 21.922,
+        "load_seconds": 0.022
+       }
+      ],
+      "peak_vram_gib": 2.19
+     },
+     "song_seconds": 58.12
+    },
+    {
+     "status": "succeeded",
+     "seconds": 40.8,
+     "job": "62304f0d-a7af-40c3-bc8b-a2ba8bba573a",
+     "timings": {
+      "schema": "plenio.timings/1",
+      "total_seconds": 40.259,
+      "stages": [
+       {
+        "stage": "1 · SONG",
+        "seconds": 0.041
+       },
+       {
+        "stage": "3 · TEXT",
+        "seconds": 0.003
+       },
+       {
+        "stage": "6 · FINISH",
+        "seconds": 8.098
+       },
+       {
+        "stage": "2 · WRITE",
+        "seconds": 13.325
+       },
+       {
+        "stage": "5 · RENDER",
+        "seconds": 12.77,
+        "load_seconds": 0.048
+       },
+       {
+        "stage": "4 · SCORE",
+        "seconds": 5.955,
+        "load_seconds": 0.73
+       }
+      ],
+      "peak_vram_gib": 1.85
+     },
+     "song_seconds": 47.32
+    },
+    {
+     "status": "succeeded",
+     "seconds": 54.8,
+     "job": "59b067de-5361-4473-9186-d46f342cdca5",
+     "timings": {
+      "schema": "plenio.timings/1",
+      "total_seconds": 54.25,
+      "stages": [
+       {
+        "stage": "1 · SONG",
+        "seconds": 0.029
+       },
+       {
+        "stage": "3 · TEXT",
+        "seconds": 0.003
+       },
+       {
+        "stage": "6 · FINISH",
+        "seconds": 12.679
+       },
+       {
+        "stage": "2 · WRITE",
+        "seconds": 13.34
+       },
+       {
+        "stage": "5 · RENDER",
+        "seconds": 20.3,
+        "load_seconds": 0.04
+       },
+       {
+        "stage": "4 · SCORE",
+        "seconds": 7.83,
+        "load_seconds": 0.49
+       }
+      ],
+      "peak_vram_gib": 2.77
+     },
+     "song_seconds": 76.56
+    }
+   ],
+   "summary": {
+    "runs": 3,
+    "succeeded": 3,
+    "total_seconds": 54.25,
+    "first_run_seconds": 58.31,
+    "fastest_seconds": 40.26,
+    "stages": [
+     {
+      "stage": "1 · SONG",
+      "seconds": 0.04,
+      "load_seconds": 0.0
+     },
+     {
+      "stage": "2 · WRITE",
+      "seconds": 13.32,
+      "load_seconds": 0.0
+     },
+     {
+      "stage": "3 · TEXT",
+      "seconds": 0.0,
+      "load_seconds": 0.0
+     },
+     {
+      "stage": "4 · SCORE",
+      "seconds": 7.83,
+      "load_seconds": 0.49
+     },
+     {
+      "stage": "5 · RENDER",
+      "seconds": 16.23,
+      "load_seconds": 0.04
+     },
+     {
+      "stage": "6 · FINISH",
+      "seconds": 9.94,
+      "load_seconds": 0.0
+     }
+    ],
+    "peak_vram_gib": 2.77,
+    "seconds_per_song_second": 0.851
+   }
+  },
+  "sung-90": {
+   "what": "a sung song of about 1:30, no cover art",
+   "runs": [
+    {
+     "status": "succeeded",
+     "seconds": 103.8,
+     "job": "8381a0de-8c19-49bf-b2cc-5eea1f1fe1ac",
+     "timings": {
+      "schema": "plenio.timings/1",
+      "total_seconds": 103.165,
+      "stages": [
+       {
+        "stage": "1 · SONG",
+        "seconds": 0.043
+       },
+       {
+        "stage": "3 · TEXT",
+        "seconds": 0.002
+       },
+       {
+        "stage": "6 · FINISH",
+        "seconds": 47.238
+       },
+       {
+        "stage": "2 · WRITE",
+        "seconds": 16.674
+       },
+       {
+        "stage": "5 · RENDER",
+        "seconds": 32.502,
+        "load_seconds": 0.312
+       },
+       {
+        "stage": "4 · SCORE",
+        "seconds": 6.638,
+        "load_seconds": 0.47
+       }
+      ],
+      "peak_vram_gib": 3.87
+     },
+     "song_seconds": 114.64
+    },
+    {
+     "status": "succeeded",
+     "seconds": 124.0,
+     "job": "5c608fd5-a9ef-4bda-ac8f-a62f473f75e4",
+     "timings": {
+      "schema": "plenio.timings/1",
+      "total_seconds": 123.251,
+      "stages": [
+       {
+        "stage": "1 · SONG",
+        "seconds": 0.058
+       },
+       {
+        "stage": "3 · TEXT",
+        "seconds": 0.003
+       },
+       {
+        "stage": "6 · FINISH",
+        "seconds": 57.779
+       },
+       {
+        "stage": "2 · WRITE",
+        "seconds": 11.212
+       },
+       {
+        "stage": "5 · RENDER",
+        "seconds": 45.874,
+        "load_seconds": 0.225
+       },
+       {
+        "stage": "4 · SCORE",
+        "seconds": 8.253,
+        "load_seconds": 0.022
+       }
+      ],
+      "peak_vram_gib": 5.01
+     },
+     "song_seconds": 150.88
+    },
+    {
+     "status": "succeeded",
+     "seconds": 157.5,
+     "job": "c8909a72-8498-4a05-83f8-455f7784a520",
+     "timings": {
+      "schema": "plenio.timings/1",
+      "total_seconds": 156.66,
+      "stages": [
+       {
+        "stage": "1 · SONG",
+        "seconds": 0.071
+       },
+       {
+        "stage": "3 · TEXT",
+        "seconds": 0.003
+       },
+       {
+        "stage": "6 · FINISH",
+        "seconds": 69.988
+       },
+       {
+        "stage": "2 · WRITE",
+        "seconds": 11.436
+       },
+       {
+        "stage": "5 · RENDER",
+        "seconds": 62.06,
+        "load_seconds": 0.214
+       },
+       {
+        "stage": "4 · SCORE",
+        "seconds": 13.032,
+        "load_seconds": 0.041
+       }
+      ],
+      "peak_vram_gib": 6.16
+     },
+     "song_seconds": 187.24
+    }
+   ],
+   "summary": {
+    "runs": 3,
+    "succeeded": 3,
+    "total_seconds": 123.25,
+    "first_run_seconds": 103.17,
+    "fastest_seconds": 103.17,
+    "stages": [
+     {
+      "stage": "1 · SONG",
+      "seconds": 0.06,
+      "load_seconds": 0.0
+     },
+     {
+      "stage": "2 · WRITE",
+      "seconds": 11.44,
+      "load_seconds": 0.0
+     },
+     {
+      "stage": "3 · TEXT",
+      "seconds": 0.0,
+      "load_seconds": 0.0
+     },
+     {
+      "stage": "4 · SCORE",
+      "seconds": 8.25,
+      "load_seconds": 0.04
+     },
+     {
+      "stage": "5 · RENDER",
+      "seconds": 45.87,
+      "load_seconds": 0.23
+     },
+     {
+      "stage": "6 · FINISH",
+      "seconds": 57.78,
+      "load_seconds": 0.0
+     }
+    ],
+    "peak_vram_gib": 6.16,
+    "seconds_per_song_second": 0.837
+   }
+  },
+  "sung-180-hq-cover": {
+   "what": "a sung song of about 3:00 with HQ mastering and cover art",
+   "runs": [
+    {
+     "status": "succeeded",
+     "seconds": 514.8,
+     "job": "6bf55e98-f750-438d-9d6d-e8fff13b2d55",
+     "timings": {
+      "schema": "plenio.timings/1",
+      "total_seconds": 513.562,
+      "stages": [
+       {
+        "stage": "1 · SONG",
+        "seconds": 0.093
+       },
+       {
+        "stage": "3 · TEXT",
+        "seconds": 0.004
+       },
+       {
+        "stage": "6 · FINISH",
+        "seconds": 399.766
+       },
+       {
+        "stage": "2 · WRITE",
+        "seconds": 15.322
+       },
+       {
+        "stage": "COVER ART",
+        "seconds": 24.151,
+        "load_seconds": 0.151
+       },
+       {
+        "stage": "5 · RENDER",
+        "seconds": 61.444,
+        "load_seconds": 1.279
+       },
+       {
+        "stage": "4 · SCORE",
+        "seconds": 12.685,
+        "load_seconds": 0.019
+       }
+      ],
+      "peak_vram_gib": 6.01
+     },
+     "song_seconds": 182.48
+    },
+    {
+     "status": "succeeded",
+     "seconds": 567.2,
+     "job": "6904fecb-57a9-415f-b3d4-c020aa31817d",
+     "timings": {
+      "schema": "plenio.timings/1",
+      "total_seconds": 565.173,
+      "stages": [
+       {
+        "stage": "1 · SONG",
+        "seconds": 0.099
+       },
+       {
+        "stage": "3 · TEXT",
+        "seconds": 0.005
+       },
+       {
+        "stage": "6 · FINISH",
+        "seconds": 427.506
+       },
+       {
+        "stage": "2 · WRITE",
+        "seconds": 30.724
+       },
+       {
+        "stage": "5 · RENDER",
+        "seconds": 72.214,
+        "load_seconds": 1.49
+       },
+       {
+        "stage": "4 · SCORE",
+        "seconds": 17.915,
+        "load_seconds": 0.021
+       },
+       {
+        "stage": "COVER ART",
+        "seconds": 16.613,
+        "load_seconds": 0.061
+       }
+      ],
+      "peak_vram_gib": 6.81
+     },
+     "song_seconds": 201.16
+    },
+    {
+     "status": "succeeded",
+     "seconds": 514.7,
+     "job": "d7e0f9ba-ee51-4644-89d6-7a4461dd54ce",
+     "timings": {
+      "schema": "plenio.timings/1",
+      "total_seconds": 513.219,
+      "stages": [
+       {
+        "stage": "1 · SONG",
+        "seconds": 0.171
+       },
+       {
+        "stage": "3 · TEXT",
+        "seconds": 0.004
+       },
+       {
+        "stage": "6 · FINISH",
+        "seconds": 394.164
+       },
+       {
+        "stage": "2 · WRITE",
+        "seconds": 25.892
+       },
+       {
+        "stage": "5 · RENDER",
+        "seconds": 61.821,
+        "load_seconds": 1.308
+       },
+       {
+        "stage": "4 · SCORE",
+        "seconds": 13.808,
+        "load_seconds": 0.018
+       },
+       {
+        "stage": "COVER ART",
+        "seconds": 17.181,
+        "load_seconds": 0.053
+       }
+      ],
+      "peak_vram_gib": 6.18
+     },
+     "song_seconds": 181.12
+    }
+   ],
+   "summary": {
+    "runs": 3,
+    "succeeded": 3,
+    "total_seconds": 513.56,
+    "first_run_seconds": 513.56,
+    "fastest_seconds": 513.22,
+    "stages": [
+     {
+      "stage": "1 · SONG",
+      "seconds": 0.1,
+      "load_seconds": 0.0
+     },
+     {
+      "stage": "2 · WRITE",
+      "seconds": 25.89,
+      "load_seconds": 0.0
+     },
+     {
+      "stage": "3 · TEXT",
+      "seconds": 0.0,
+      "load_seconds": 0.0
+     },
+     {
+      "stage": "4 · SCORE",
+      "seconds": 13.81,
+      "load_seconds": 0.02
+     },
+     {
+      "stage": "5 · RENDER",
+      "seconds": 61.82,
+      "load_seconds": 1.31
+     },
+     {
+      "stage": "6 · FINISH",
+      "seconds": 399.77,
+      "load_seconds": 0.0
+     },
+     {
+      "stage": "COVER ART",
+      "seconds": 17.18,
+      "load_seconds": 0.06
+     }
+    ],
+    "peak_vram_gib": 6.81,
+    "seconds_per_song_second": 2.814
+   }
+  }
+ }
+}
