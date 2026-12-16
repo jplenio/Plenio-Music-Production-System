@@ -61,4 +61,4 @@ Switch **Graph / App** at the top left: the app asks for the file, HQ mastering,
 
 - The targets are **measured**, not estimated: integrated loudness per ITU-R BS.1770-4 and true peak with 4x oversampling, after the final sample-rate conversion. The export's record shows the numbers again, measured on the exported audio. Details and limits: [Mastering and audio formats](../concepts/mastering.md).
 - A song that is already loud and limited (most commercial masters) gains little from another pass; the *original* file lets you compare.
-- Cover art is embedded into FLAC and MP3 only when the optional package **mutagen** is installed (`<ComfyUI python> -m pip install mutagen`); without it the cover is saved as `<title>.jpg` next to the audio and the export notes this. WAV files carry basic tags (RIFF INFO) and no cover.
+- A picture connected to Export's *cover* is embedded into FLAC and MP3 and saved as `<title>.jpg` next to the audio. WAV files carry basic tags (RIFF INFO) and no cover.

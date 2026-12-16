@@ -17,7 +17,8 @@ songs; *within 0.05 s* is the share of those stretches where the player's place 
 | **2.5.1: pulse or path, the notes decide** | **82 %** | **89 %** | **134 of 143** |
 
 The map uses the same kind of evidence as the judge, so the numbers say how well the two ways are chosen between and
-not how a listener sees it. The work takes about a second of one processor core per song, once.
+not how a listener sees it. Followed by ear and eye afterwards, on songs of the same library, the notes kept to the
+music much better than before. The work takes about a second of one processor core per song, once.
 
 **6/8:** the library that draws the notes counts beats of the metre and cuts their number to a whole one. Two of the
 143 scores were in 6/8; their cursor ran 1.5 times too fast, 42 s off at the end of one. Now the drawn times of all 143
@@ -39,7 +40,7 @@ spectrum while somebody sings. *Moved by chance* is the same lyrics shifted by a
 The words as heard are fewer: they leave out what was not heard, and the syllables inside a word, which are the hard
 ones. The lyrics of all 798 songs whose records keep the heard words were timed again without an error: 20,937 lines
 before, 21,009 after - 136 more, and 64 fewer where nothing was heard and no time is left between the lines around.
-It takes about 0.1 s a song. How well the words are *heard* is measured in [the lyrics ASR's report](2026-12-16-lyrics-asr.md).
+It takes about 0.1 s a song. In listening, the lines came up much closer to the point where they are sung. How well the words are *heard* is measured in [the lyrics ASR's report](2026-12-16-lyrics-asr.md).
 
 ## How fast a song starts
 
