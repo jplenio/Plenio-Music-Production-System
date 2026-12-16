@@ -4583,7 +4583,13 @@ def enhance_master(bp: dict[str, Blueprint]) -> tuple[Graph, App]:
     audio, stems_node = stems_stage(g, bp, 0, audio=(source, "AUDIO"), y=500)
     standard = hq.PRESET_LABELS[hq.STANDARD]
     hq_size = (380, 120 + SUMMARY_ROOM)
-    stereo = g.add("PlenioHQStereoCleanup", (420, 0), size=hq_size, widgets={"preset": standard})
+    stereo = g.add(
+        "PlenioHQStereoCleanup",
+        (420, 0),
+        size=hq_size,
+        widgets={"preset": standard},
+        labels={"preset": "stereo cleanup (HQ 1)"},
+    )
     loader = g.add(
         "PlenioAudioModelLoader",
         (420, 290),
@@ -4594,7 +4600,11 @@ def enhance_master(bp: dict[str, Blueprint]) -> tuple[Graph, App]:
         properties=model(SR_MODEL),
     )
     highs = g.add(
-        "PlenioHQRegenerateHighs", (420, 360), size=(380, 200 + SUMMARY_ROOM), widgets={"preset": standard}
+        "PlenioHQRegenerateHighs",
+        (420, 360),
+        size=(380, 200 + SUMMARY_ROOM),
+        widgets={"preset": standard},
+        labels={"preset": "regenerate highs (HQ 2)"},
     )
     dereverb = g.add(
         "PlenioHQDeReverb",

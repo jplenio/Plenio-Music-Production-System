@@ -809,6 +809,21 @@ def test_a_templates_sections_stand_a_gap_apart(path: Path) -> None:
     assert all(30 <= gap <= 50 for gap in gaps), gaps
 
 
+@pytest.mark.parametrize(
+    "path", sorted((PROJECT / "example_workflows").rglob("*.json")), ids=lambda p: p.name
+)
+def test_app_mode_names_its_fields_apart(path: Path) -> None:
+    """App mode shows a field's label without its node: two fields named alike cannot be told apart (2.5.1:
+    *preset* stood there twice in 4 · Enhance & Master). A seed's switch stands right under its named seed."""
+    graph = json.loads(path.read_text(encoding="utf-8"))
+    slots = {
+        (n["id"], i["name"]): i.get("label") or i["name"] for n in graph["nodes"] for i in n.get("inputs", [])
+    }
+    fields = graph["extra"].get("linearData", {}).get("inputs", [])
+    names = [slots.get((node, name), name) for node, name, *_ in fields]
+    assert sorted({n for n in names if names.count(n) > 1 and n != "keep_seed"}) == []
+
+
 def test_every_blueprint_input_and_output_has_a_tooltip() -> None:
     locale = json.loads((PROJECT / "locales" / "en" / "nodeDefs.json").read_text(encoding="utf-8"))
     for path in sorted((PROJECT / "subgraphs").glob("*.json")):

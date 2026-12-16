@@ -158,6 +158,7 @@
     {
      "localized_name": "preset",
      "name": "preset",
+     "label": "stereo cleanup (HQ 1)",
      "type": "COMFY_DYNAMICCOMBO_V3",
      "widget": {
       "name": "preset"
@@ -289,6 +290,7 @@
     {
      "localized_name": "preset",
      "name": "preset",
+     "label": "regenerate highs (HQ 2)",
      "type": "COMFY_DYNAMICCOMBO_V3",
      "widget": {
       "name": "preset"
