@@ -99,6 +99,17 @@ def copy_registry_package(target: Path) -> Path:
     return destination
 
 
+ACE_TEMPLATES = frozenset({"ace-flash-song", "ace-flash-cover", "ace-flash-daw"})
+"""The templates Song API v2 offers only where ComfyUI has ACE Music's nodes (newer than 0.48.2)."""
+
+
+def has_ace(server: ComfyServer) -> bool:
+    """Whether this ComfyUI has ACE Music's nodes: the oldest supported one lacks them, its master has them."""
+    from plenio.core.system import ENGINE_NODES
+
+    return any(node in server.get("/object_info") for node in ENGINE_NODES.values())
+
+
 def link_folder(source: Path, destination: Path) -> None:
     """Directory junction on Windows, symlink elsewhere (for large read-only node packs)."""
     if os.name == "nt":

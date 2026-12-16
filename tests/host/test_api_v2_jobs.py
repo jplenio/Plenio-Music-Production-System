@@ -17,7 +17,7 @@ from typing import Any
 
 import pytest
 
-from harness import PACKAGE_NAME, PROJECT, ComfyServer, copy_package
+from harness import ACE_TEMPLATES, PACKAGE_NAME, PROJECT, ComfyServer, copy_package, has_ace
 
 pytestmark = pytest.mark.host
 
@@ -69,7 +69,7 @@ def ended(server: ComfyServer, job_id: str, timeout: float = 120.0) -> dict[str,
     raise TimeoutError(server.log_tail())
 
 
-def test_discovery_names_the_five_templates_and_the_presets(restartable: ComfyServer) -> None:
+def test_discovery_names_the_templates_this_comfyui_runs_and_the_presets(restartable: ComfyServer) -> None:
     index = restartable.get(BASE)
     assert index["version"] == "2.0"
     assert {t["id"] for t in index["templates"]} == {
@@ -78,7 +78,7 @@ def test_discovery_names_the_five_templates_and_the_presets(restartable: ComfySe
         "yue2-daw",
         "minimax-song",
         "enhance-master",
-    }
+    } | (ACE_TEMPLATES if has_ace(restartable) else set())
     assert [p["id"] for p in restartable.get(f"{BASE}/presets")["presets"]] == [
         "draft",
         "standard",

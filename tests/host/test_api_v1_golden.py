@@ -7,10 +7,11 @@ from __future__ import annotations
 import json
 import sys
 from pathlib import Path
+from typing import Any
 
 import pytest
 
-from harness import PROJECT, ComfyServer
+from harness import ACE_TEMPLATES, PROJECT, ComfyServer, has_ace
 
 pytestmark = pytest.mark.host
 
@@ -46,6 +47,18 @@ def stand_in_models(models: Path) -> list[Path]:
     return made
 
 
+def without_ace(value: Any) -> Any:
+    """An answer as a ComfyUI without ACE Music's nodes gives it, where the golden answers were recorded."""
+    if isinstance(value, dict):
+        return {name: without_ace(item) for name, item in value.items()}
+    if isinstance(value, list):
+        return [without_ace(i) for i in value if not (isinstance(i, dict) and i.get("id") in ACE_TEMPLATES)]
+    if isinstance(value, str) and value.startswith("The templates: "):
+        names = value.removeprefix("The templates: ").removesuffix(".").split(", ")
+        return f"The templates: {', '.join(n for n in names if n not in ACE_TEMPLATES)}."
+    return value
+
+
 def test_v1_answers_this_computer_as_1_6_0_did(server: ComfyServer) -> None:
     made = stand_in_models(server.base / "models")
     problems: list[str] = []
@@ -66,10 +79,12 @@ def test_v2_answers_as_recorded(server: ComfyServer) -> None:
     v2 is recorded anew on purpose, with its reason in the commit)."""
     made = stand_in_models(server.base / "models")
     problems: list[str] = []
+    newer = has_ace(server)
     try:
         for case, answer in series_v2(server.url):
             golden = json.loads((GOLDEN_V2 / f"{case}.json").read_text(encoding="utf-8"))
-            found = list(differences(golden, normalise(answer, str(server.base))))
+            now = normalise(answer, str(server.base))
+            found = list(differences(golden, without_ace(now) if newer else now))
             problems += [f"{case}{d}" for d in unexplained(case, found, TIMING_V2)]
     finally:
         for path in made:
