@@ -192,7 +192,7 @@ Also new: six **recipes**, *Approve* goes on with the run, the same **presets** 
   <img src="assets/branding/readme/bento-player.jpg" alt="The Plenio Player - your songs deserve a stage: the library with its covers, a song playing full screen with a Plenio Nova visual and the lyrics lit as they are sung, a song's page, the short Make a song form, People & access, and a guest's phone ordering a song" width="100%" />
 </p>
 
-A program of its own: it runs without ComfyUI, opens at `http://127.0.0.1:8765/`, and finds every song Export Release wrote. **Plenio Player** beside *Run* in ComfyUI opens it; or run `python plenio_player.py` in the Plenio folder - with Plenio from GitHub, double-click `Plenio Player.bat` (`./plenio_player.sh` on macOS and Linux). Five places - **Songs, Playlists, Live, Make, More** - the same on a desktop and in a phone's tab bar.
+A program of its own: it runs without ComfyUI, opens at `http://127.0.0.1:8765/`, and finds every song Export Release wrote. **Plenio Player** beside *Run* in ComfyUI opens it; or run `python plenio_player.py` in the Plenio folder - with Plenio from GitHub, double-click `Plenio Player.bat` (`./plenio_player.sh` on macOS and Linux), and `Plenio Player Stop.bat` (`./plenio_player_stop.sh`) to stop it. Five places - **Songs, Playlists, Live, Make, More** - the same on a desktop and in a phone's tab bar.
 
 <table>
 <tr>
@@ -258,7 +258,7 @@ curl "http://127.0.0.1:8188/plenio/api/v2/jobs/<id>?wait=30"      # answers the 
 - **Two packages, one boundary.** The Comfy Registry package starts nothing but ComfyUI's own Python with Plenio's own modules; what starts another program - the player starting ComfyUI, a `llama-server`, the file manager - lives in the Studio add-on of the GitHub download, and a gate in the CI fails the build if that line is crossed ([SECURITY.md](SECURITY.md#programs-plenio-starts)).
 - **LoRAs, joined exactly.** ComfyUI's YuE2 fuses q/k/v and gate/up into one projection each; a LoRA trained on the separate ones is joined block-diagonally - `down = [A_q; A_k; A_v]`, `up = diag(B_q, B_k, B_v)` - so that `up · down` is exactly the stacked deltas ([plenio/comfy/loras.py](plenio/comfy/loras.py)).
 - **The player is plain.** A Python standard-library HTTP server and a Vue page: it reads the records, serves only the files a record lists, renders the song's page, muxes the browser's video with PyAV and runs a separate, rate-limited server for the party's phones behind a random 96-bit path. What it starts, writes and opens is listed in [SECURITY.md](SECURITY.md).
-- **Checked.** <!--fact:tests.all-->2 718<!--/fact--> test functions - unit, contract tests against ComfyUI in-process, host tests with real ComfyUI servers, frontend tests - run in CI on Linux and Windows, with mypy strict and ruff. [Architecture](docs/dev/architecture.md) · [Extending Plenio](docs/dev/extending.md) · [Testing](docs/dev/testing.md)
+- **Checked.** <!--fact:tests.all-->2 727<!--/fact--> test functions - unit, contract tests against ComfyUI in-process, host tests with real ComfyUI servers, frontend tests - run in CI on Linux and Windows, with mypy strict and ruff. [Architecture](docs/dev/architecture.md) · [Extending Plenio](docs/dev/extending.md) · [Testing](docs/dev/testing.md)
 
 </details>
 

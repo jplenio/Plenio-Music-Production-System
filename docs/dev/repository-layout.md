@@ -20,7 +20,8 @@ docs/                    user/ (the guide), api/, dev/, design/, adr/, releases/
 assets/                  pictures of the README and the Registry
 vst3/                    Plenio VST3, the DAW plug-in: its own sources, docs, tools and tests
 graphify-out/            the code graph of plenio/ (for working on the repository)
-plenio_player.py         starts the player (Plenio Player.bat and plenio_player.sh call it)
+plenio_player.py         starts the player, and stops it with --stop (Plenio Player.bat, Plenio Player Stop.bat
+                         and the two .sh scripts call it)
 plenio_mcp.py            the MCP server for AI assistants
 tests/                   unit/, contract/, workflows/, host/, fixtures/
 tools/                   generators, validators, release tools, node-type snapshots, dev server

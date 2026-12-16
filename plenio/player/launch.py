@@ -1,7 +1,8 @@
 """Start the Plenio Player from ComfyUI with one click (owner's request 2026-10-16): find a player that runs on
-this computer, or start one - as a program of its own, which keeps running when ComfyUI stops.
+this computer, or start one - as a program of its own, which keeps running when ComfyUI stops - and stop one.
 
-Standard library only; ComfyUI's route (``plenio.comfy.routes``) calls :func:`ensure_player` in a thread.
+Standard library only; ComfyUI's route (``plenio.comfy.routes``) calls :func:`ensure_player` in a thread, and
+``python plenio_player.py --stop`` :func:`stop_player`.
 """
 
 from __future__ import annotations
@@ -13,6 +14,7 @@ import subprocess
 import sys
 import threading
 import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 from typing import Any
@@ -88,6 +90,35 @@ def find_player(state: Path | None = None) -> tuple[int, dict[str, Any]] | None:
     return None
 
 
+STOPPING_S = 30.0
+"""How long a player may take to stop: it ends the measuring of a song and the worker of the songs being made."""
+
+
+def stop_player(port: int, wait: float = STOPPING_S) -> None:
+    """Stop the player on ``127.0.0.1:port`` as its Settings page does (``POST /api/quit``), and wait until it has
+    left the port. Raises ``RuntimeError`` when it refuses or is still there after ``wait`` seconds."""
+    request = urllib.request.Request(  # noqa: S310 - loopback only
+        f"http://127.0.0.1:{port}/api/quit",
+        data=b"{}",
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=wait) as answer:  # noqa: S310 - loopback only
+            answer.read()
+    except urllib.error.HTTPError as error:
+        error.close()
+        raise RuntimeError(f"it answered {error.code}") from error
+    except OSError as error:
+        if not _port_free(port):
+            raise RuntimeError(str(error)) from error
+    deadline = time.monotonic() + wait
+    while not _port_free(port):
+        if time.monotonic() > deadline:
+            raise RuntimeError(f"it still runs after {wait:.0f} s")
+        time.sleep(0.1)
+
+
 def start_player(folder: Path, comfyui: str, port: int, state: Path) -> subprocess.Popen[bytes]:
     """Start a player in the background: this Python, the package's ``plenio_player.py`` (it puts the package
     on its own import path, also in the portable build's embedded Python), a fixed argument list, no shell,
@@ -157,7 +188,13 @@ def _ensure(folder: Path, comfyui: str, state: Path, wait: float, *, again: bool
     else:
         free = next((p for p in PORTS if _port_free(p)), None)
         if free is None:
-            raise RuntimeError(f"Ports {PORTS.start}-{PORTS.stop - 1} are all taken by other programs.")
+            others = sum(player_at(p) is not None for p in PORTS)
+            raise RuntimeError(
+                f"Ports {PORTS.start}-{PORTS.stop - 1} are all taken by other programs."
+                if not others
+                else f"Ports {PORTS.start}-{PORTS.stop - 1} are all taken, {others} of them by Plenio Players with "
+                "another state folder. Stop those with: python plenio_player.py --stop"
+            )
         port = free
         process = start_player(folder, comfyui, port, state)
         _started[(state, port)] = (process, time.monotonic())

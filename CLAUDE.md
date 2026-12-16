@@ -53,6 +53,7 @@ Run with ComfyUI's Python; dev tools live in `.devdeps` (`PYTHONPATH=.devdeps`).
 - **Host tests copy the package when a server fixture starts.** Do not edit files under `plenio/` while a host run is in progress - a half-edited tree fails unrelated tests.
 - **Host tests run the package without the add-on** (as the Registry ships it); `tests/host/test_registry_package.py` reads the tracked files, so `git add` new files before running it.
 - A stale dev server on a port still answers; check `<base>/server.log` and stop the old process.
+- `python plenio_player.py --stop` and the stop scripts without `--port` stop the owner's own player too: in tests and trials always pass the port of the player you started.
 - `comfy` (comfy-cli) needs `PYTHONUTF8=1 PYTHONIOENCODING=utf-8`, and packs only tracked files.
 - Machine paths (ComfyUI, models, the reference export) are in the session's memory notes, not in the repository: no local path, private address or personal text may be in a shipped file.
 

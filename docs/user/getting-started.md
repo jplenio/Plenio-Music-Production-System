@@ -23,7 +23,7 @@ Both install the same nodes, templates, editor, Song API and player. They differ
 | The Plenio Player starts ComfyUI for you (*Start the studio*) | no - start ComfyUI the way you usually do; the player finds it | yes |
 | A GGUF writer model runs through an installed `llama-server` | no - through a running app (LM Studio, Ollama, a `llama-server` you started), through `llama-cpp-python`, or ComfyUI's own Gemma writes | yes |
 | *Open the folder* in the player opens your file manager | no - the folder's path is shown with a *Copy* button | yes |
-| `Plenio Player.bat`, `plenio_player.sh` to start the player by double-click | no - open it from ComfyUI (*Plenio Player* beside *Run*) or with `python plenio_player.py` | yes |
+| `Plenio Player.bat`, `plenio_player.sh` to start the player by double-click, and `Plenio Player Stop.bat`, `plenio_player_stop.sh` to stop it | no - open it from ComfyUI (*Plenio Player* beside *Run*) or with `python plenio_player.py`; stop it on its Settings page or with `python plenio_player.py --stop` | yes |
 
 The Registry package starts nothing but ComfyUI's own Python with Plenio's own modules ([SECURITY.md](../../SECURITY.md#programs-plenio-starts)). **0 · System Check** says which of the two you have (*Studio add-on: ...*).
 

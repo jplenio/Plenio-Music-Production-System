@@ -2,7 +2,7 @@
 
 Without ``--folder`` it plays ComfyUI's output folder when Plenio sits in ``ComfyUI/custom_nodes``
 (``PLENIO_PLAYER_FOLDER`` overrides), else the current folder. It runs without ComfyUI; ComfyUI's
-*Plenio Player* button starts it this way too (``plenio.player.launch``).
+*Plenio Player* button starts it this way too (``plenio.player.launch``). ``--stop`` stops it again.
 """
 
 from __future__ import annotations
@@ -17,6 +17,7 @@ from pathlib import Path
 
 from .. import __version__
 from . import folders as folder_choice
+from . import launch
 from .accounts import Accounts
 from .guest import GuestHub
 from .library import Library
@@ -44,6 +45,27 @@ def make_library(started: list[Path], directory: Path) -> Library:
     return library
 
 
+def stop(port: int | None) -> int:
+    """``--stop``: stop the player on ``port`` - without one, every player on the ports ComfyUI's button uses (one
+    it started has no window to close). A ComfyUI the player started goes on running."""
+    ports = launch.PORTS if port is None else range(port, port + 1)
+    found = {p: info for p in ports if (info := launch.player_at(p, timeout=10.0))}
+    if not found:
+        looked = f"port {port}" if port is not None else f"ports {ports.start}-{ports.stop - 1}"
+        say(f"No Plenio Player is running on {looked}. One on another port: --stop --port <its port>")
+    failed = False
+    for at, info in found.items():
+        name = f"Plenio Player {info.get('version', '')} at http://127.0.0.1:{at}/"
+        try:
+            launch.stop_player(at)
+        except RuntimeError as error:
+            say(f"{name} did not stop: {error}")
+            failed = True
+        else:
+            say(f"{name} has stopped.")
+    return int(failed)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="plenio-player",
@@ -53,7 +75,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--folder", action="append", type=Path, help="a folder with Plenio songs (repeatable)"
     )
-    parser.add_argument("--port", type=int, default=8765)
+    parser.add_argument("--port", type=int, help="the port it answers on (default: 8765)")
+    parser.add_argument(
+        "--stop",
+        action="store_true",
+        help="stop the Plenio Player that runs on this computer instead of starting one (with --port: the one there)",
+    )
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--no-browser", action="store_true", help="do not open the browser")
     parser.add_argument("--comfyui", default="", help="the ComfyUI address that Open in ComfyUI goes to")
@@ -73,6 +100,10 @@ def main(argv: list[str] | None = None) -> int:
         "every network; PLENIO_NETWORK_HOST sets it too)",
     )
     args = parser.parse_args(argv)
+    if args.stop:
+        return stop(args.port)
+    if args.port is None:
+        args.port = launch.PORTS.start
     # what goes wrong while it runs: with the time, in its window (or player.log, started from ComfyUI)
     logging.basicConfig(level=logging.WARNING, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     started = args.folder or default_folders()

@@ -5,8 +5,8 @@
 Needs comfy-cli (`python -m pip install comfy-cli`) and git. Writes into ``dist/v<version>/``:
 
 - ``Plenio-Music-Production-System-v<version>.zip`` - the full download (ADR-0012): the Registry package
-  (`comfy node pack`, so the same files as in the ComfyUI Manager) and the Studio add-on with the two start
-  scripts, which ``.comfyignore`` leaves out of the Registry package, under one top folder, ready to unpack into
+  (`comfy node pack`, so the same files as in the ComfyUI Manager) and the Studio add-on with the player's
+  start and stop scripts, which ``.comfyignore`` leaves out of the Registry package, under one top folder, ready to unpack into
   ``ComfyUI/custom_nodes``;
 - ``Plenio <template> v<version>.json`` - every template;
 - ``SHA256SUMS.txt``.
@@ -26,6 +26,12 @@ from pathlib import Path
 
 PROJECT = Path(__file__).resolve().parents[1]
 TOP = "Plenio-Music-Production-System"
+PLAYER_SCRIPTS = (
+    "Plenio Player.bat",
+    "Plenio Player Stop.bat",
+    "plenio_player.sh",
+    "plenio_player_stop.sh",
+)
 
 
 def version() -> str:
@@ -75,7 +81,7 @@ def main() -> int:
             # the full download carries the Studio add-on (ADR-0012): the files git tracks of it
             tracked = (
                 subprocess.run(  # noqa: S603, S607 - git, fixed arguments
-                    ["git", "ls-files", "-z", "--", "plenio/addons", "Plenio Player.bat", "plenio_player.sh"],
+                    ["git", "ls-files", "-z", "--", "plenio/addons", *PLAYER_SCRIPTS],
                     cwd=PROJECT,
                     env=env,
                     capture_output=True,

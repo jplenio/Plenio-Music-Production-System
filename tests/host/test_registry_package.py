@@ -1,6 +1,6 @@
 """Host integration: Plenio exactly as the Comfy Registry ships it.
 
-The package is the tracked files without what ``.comfyignore`` leaves out - no Studio add-on, no start scripts. A
+The package is the tracked files without what ``.comfyignore`` leaves out - no Studio add-on, no scripts. A
 ComfyUI that loads it registers every node, answers its routes and says in the System Check what the package leaves
 out. (Every other host test runs without the add-on too; this one copies the packed file set itself.)
 """
@@ -37,7 +37,7 @@ def packed(tmp_path_factory: pytest.TempPathFactory, comfy_path: Path) -> Iterat
 def test_the_package_leaves_out_the_add_on_and_the_start_scripts(packed: tuple[ComfyServer, Path]) -> None:
     _, package = packed
     assert not (package / "plenio" / "addons").exists()
-    assert not (package / "Plenio Player.bat").exists() and not (package / "plenio_player.sh").exists()
+    assert [p.name for p in package.iterdir() if p.suffix in (".bat", ".sh")] == []
     assert not (package / "tests").exists() and not (package / "tools").exists()
     for kept in ("__init__.py", "plenio_player.py", "plenio/core/features.py", "plenio/player/studio.py"):
         assert (package / kept).is_file(), kept

@@ -27,21 +27,20 @@ For remote controls, stream decks and home automation, the player has an API of 
 The player opens in a browser tab of its own; the next click brings that tab back. If no player runs yet,
 ComfyUI starts one first (a few seconds): it plays ComfyUI's output folder and finds ComfyUI again for
 *Open in ComfyUI*. A player started this way keeps running when you close ComfyUI, and it has no window -
-stop it on its **Settings** page (*Stop the player*). Its messages go to `player.log` in the player's state
+stop it on its **Settings** page (*Stop the player*) or [with the stop script](#stop-the-player). Its messages go to `player.log` in the player's state
 folder (`~/.plenio/player`).
 
 ### Without ComfyUI: a double click
 
 In the Plenio folder (`ComfyUI/custom_nodes/Plenio-Music-Production-System`), with Plenio from GitHub (`git clone`
-or the release zip - the ComfyUI Manager's package leaves the two start scripts out, see
+or the release zip - the ComfyUI Manager's package leaves the start and stop scripts out, see
 [two ways to install](../getting-started.md#two-ways-to-install); there, use the command below):
 
 - **Windows:** double-click **`Plenio Player.bat`**. It finds the Python of your ComfyUI - the portable
   build's `python_embeded`, or the `.venv` of a manual or Desktop install.
 - **macOS and Linux:** run **`./plenio_player.sh`**.
 
-The browser opens at `http://127.0.0.1:8765/`. Stop the player with Ctrl+C in its window, or on its
-Settings page. The same by hand, with the Python that runs your ComfyUI (any Python 3.10 or newer works;
+The browser opens at `http://127.0.0.1:8765/`. The same by hand, with the Python that runs your ComfyUI (any Python 3.10 or newer works;
 the waveform needs PyAV and numpy):
 
 ```bash
@@ -61,6 +60,7 @@ However you start it, it is the same player with the same playlists and settings
 |---|---|
 | `--folder <folder>` | The folder to read songs from, with all its subfolders (repeatable). The default is ComfyUI's `output` folder when Plenio sits in `ComfyUI/custom_nodes`, else the current folder |
 | `--port 8765` | Another port, if 8765 is taken |
+| `--stop` | Stop the player that runs instead of starting one ([below](#stop-the-player)) |
 | `--no-browser` | Do not open the browser |
 | `--comfyui http://127.0.0.1:8188` | The ComfyUI that *Open in ComfyUI* goes to (the button in ComfyUI sets it) |
 | `--host 127.0.0.1` | Only this computer can open the player. `--host 0.0.0.0` opens it to your network: another device there is a guest until it logs in (the admin only on this computer itself, by `127.0.0.1` or one of its own addresses). Prefer *My devices* (People & access), whose link keeps strangers out; open the network this way only on one you trust |
@@ -77,6 +77,20 @@ not start; open the running one, or start it with `--port 8766`. (ComfyUI's butt
 8765-8769, and else starts one on the first free port.)
 
 New songs show up when you click **Look for new songs** in the sidebar, or reload the page.
+
+### Stop the player
+
+Closing the browser tab leaves the player running. Any of these stops it:
+
+- **Settings › Stop the player**, on this computer.
+- **Windows:** double-click **`Plenio Player Stop.bat`**, next to the start script. **macOS and Linux:** run
+  **`./plenio_player_stop.sh`**.
+- By hand, as above, with `--stop`: `python plenio_player.py --stop`.
+- Ctrl+C in its window, if it has one.
+
+The script and `--stop` stop every Plenio Player on this computer's ports 8765-8769, also one that ComfyUI started
+and that has no window; `--port 9000` names one on another port. The access for guests and for your devices in the
+network ends with the player. Your songs, playlists and settings stay as they are, and ComfyUI goes on running.
 
 ## On a phone, a tablet and a large screen
 <!-- media: player.listening.on-a-phone-a-tablet-and-a-large-screen -->

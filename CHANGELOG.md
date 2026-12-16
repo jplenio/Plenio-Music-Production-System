@@ -13,6 +13,7 @@ All notable changes of the current version and the one before. Versions follow s
 - **Creativity steers ACE Music v1 Flash.** The brief's slider (0 to 200) changed the writer and YuE2 only; a score by ACE and a song sung by ACE always used ACE's own sampling. It now sets temperature, top-p and top-k of all three of ACE's steps: its plan, its score (the ABC composer of template 1, and template 6) and its audio (templates 6 to 8). As with YuE2, **50 is ACE's own sampling and 100, the default, is clearly freer**; 200 goes on toward experimental, 0 is steadier. The values stay a little below YuE2's. ACE's scores stayed valid and on length in a check with ten invented songs at 50, 100 and 200, and grew more varied with the slider. Its loop, its penalties and YuE2's sampling are untouched. The sound of the songs at these values is not judged yet ([Creativity](docs/user/concepts/creativity.md)).
 - **The record and the song's details name ACE's sampling** next to YuE2's.
 - **Export Release: *unmastered take*.** The song as the model made it, before mastering, is saved as *<name> (original).flac*: *with the FLAC* (the default), *always* (as before) or *off*. Song API v2 has it as the release field `unmastered_take`; v1 saves it as before.
+- **Stop the Plenio Player with a double click.** `Plenio Player Stop.bat` (`./plenio_player_stop.sh` on macOS and Linux) lies next to the start script, and `python plenio_player.py --stop` does the same: it stops every player on this computer's ports 8765 to 8769, also one that ComfyUI started and that has no window, or the one on `--port`. Playlists and settings stay, and ComfyUI goes on running.
 
 ### Changed
 
@@ -30,6 +31,7 @@ All notable changes of the current version and the one before. Versions follow s
 - **The guide and the nodes' texts know all three music models.** HQ 2, stems and cover art are listed for the ACE templates, and the file list of templates 6 to 8 is complete.
 - **The EQ panel's *bands as text*** stands on one line, and only where the node has bands to write down.
 - **A request with an unknown name is answered as one.** The lists behind the *Template* and *Preset* fields answered an unknown name as an error in Plenio (500), and the Plenio Player did the same with an address no file can have. They say now what is wrong (400) or that there is nothing (404).
+- **All of the player's ports taken by other Plenio Players** is named as that. ComfyUI's *Plenio Player* button blamed "other programs"; it now counts the players with another state folder and gives the command that stops them.
 
 ## 2.5.0 - 2026-12-14
 

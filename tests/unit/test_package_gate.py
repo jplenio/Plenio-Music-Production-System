@@ -142,7 +142,9 @@ def test_comfyignore_patterns_are_read_as_comfy_cli_reads_them() -> None:
         "plenio/addons/__init__.py",
         "plenio/addons/studio_launcher.py",
         "Plenio Player.bat",
+        "Plenio Player Stop.bat",
         "plenio_player.sh",
+        "plenio_player_stop.sh",
         "tests/unit/test_llm.py",
         "tools/package_gate.py",
         "frontend/src/main.ts",
@@ -199,6 +201,14 @@ def test_this_checkout_as_it_would_be_packed_passes() -> None:
     sites = gate.launch_sites(files)
     assert sorted(site.rsplit(":", 1)[0] for site in sites) == sorted(gate.ACCEPTED)
     assert set(gate.BROWSER) <= set(files)
+
+
+def test_the_full_download_carries_every_script_the_package_leaves_out() -> None:
+    import build_release_assets
+
+    assert sorted(build_release_assets.PLAYER_SCRIPTS) == sorted(
+        path.name for path in ROOT.iterdir() if path.suffix in (".bat", ".sh")
+    )
 
 
 def test_the_last_version_before_the_boundary_fails_the_gate() -> None:
