@@ -195,6 +195,8 @@ jobs:
           node-version: "22"
       - run: python -m pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cpu
       - run: python -m pip install -r ComfyUI/requirements.txt
+      # the runner's own source for Microsoft's packages is not used here, and an answer 403 from it stopped apt
+      - run: sudo rm -f /etc/apt/sources.list.d/microsoft-prod.*
       - run: npm install --global playwright@1 && npx playwright install --with-deps chromium
       - name: Empty model files of the catalogue's names, two short recordings
         working-directory: plenio
@@ -202,11 +204,16 @@ jobs:
           python - <<'PY'
           from pathlib import Path
           from plenio.core.models import load_components
+          from plenio.core.song_api import SWITCH_COMPONENTS
+          cover = {name for names in SWITCH_COMPONENTS.values() for name in names}
           for component in load_components(Path("resources/models.toml")).values():
               for variant in component.variants:
                   target = Path("../check/models") / component.folder / variant.file
                   target.parent.mkdir(parents=True, exist_ok=True)
-                  target.write_bytes(b"")
+                  with target.open("wb") as file:
+                      # the cover's switch is locked unless its image model is installed, which is a file of the
+                      # catalogue's size: a sparse one, it takes no room on the disk
+                      file.truncate(variant.bytes if component.id in cover else 0)
           PY
           # two four-second recordings, written with PyAV (ComfyUI's requirement): no ffmpeg from apt, whose install
           # took 15 of the job's minutes on the Ubuntu 26.04 runners
