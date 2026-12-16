@@ -71,16 +71,25 @@ try {
   await page.screenshot({ path: path.join(OUT, '1-computer.png') })
   record('step 1 names the computer', /no graphics card|GB/.test(await panel.locator('.line').first().innerText()))
 
-  // 2. what the user wants: the first song with cover art
+  // 2. what the user wants: the first song - without the cover art's image model, until it is ticked
   await panel.getByRole('button', { name: 'Next' }).click()
-  await panel.locator('label.choice', { hasText: 'Cover art' }).locator('input').check()
+  const coverArt = panel.locator('label.choice', { hasText: 'Cover art' })
+  const cost = await coverArt.innerText()
+  record('an optional part says what it costs', /to download/.test(cost) && !(await coverArt.locator('input').isChecked()), cost.replace(/\s+/g, ' '))
+  await page.screenshot({ path: path.join(OUT, '2-wants.png') })
+  await panel.getByRole('button', { name: 'Next' }).click()
+  await panel.locator('.row').first().waitFor()
+  const bare = await panel.locator('.row').allInnerTexts()
+  record('a song alone plans no image model', bare.length > 0 && !bare.some((text) => /flux|qwen/i.test(text)), `${bare.length} rows`)
+  await panel.getByRole('button', { name: /2 What do you want/ }).click()
+  await coverArt.locator('input').check()
   await panel.getByRole('button', { name: 'Next' }).click()
 
   // 3. the plan: files, sizes, Download all
   await panel.locator('.row').first().waitFor()
   const rows = await panel.locator('.row').count()
   const total = await panel.locator('.line').first().innerText()
-  record('the plan lists files with their total', rows >= 4 && /to download/.test(total), `${rows} rows; ${total}`)
+  record('the plan lists files with their total', rows === bare.length + 3 && /to download/.test(total), `${rows} rows; ${total}`)
   await page.screenshot({ path: path.join(OUT, '3-plan.png') })
   await panel.getByRole('button', { name: /Download all/ }).click()
 
@@ -136,6 +145,26 @@ try {
     openedTemplates.push(`${template}: ${ok}`)
   }
   record('Home opens each template', openedTemplates.length >= 5 && openedTemplates.every((o) => o.endsWith('true')), openedTemplates.join(', '))
+  // 7. the Cover Art card while a file of its image model is missing (the gated one): off, locked, a click leads to Setup
+  if (args.gated) {
+    await panel.locator('.home .go:not(.two) button').first().click()
+    const card = page.locator('.plenio-switch[data-switch="cover"]:visible').first()
+    const locked = await page
+      .waitForFunction(() => document.querySelector('.plenio-switch[data-switch="cover"].locked'), null, { timeout: 30000 })
+      .then(() => true, () => false)
+    const modes = await page.evaluate(() =>
+      window.app.graph.nodes.filter((n) => n.properties?.plenio_switch === 'cover').map((n) => n.mode)
+    )
+    // nothing the open workflow runs is missing: the tab shows no dot
+    const dot = await page.locator('.side-bar-button', { hasText: '•' }).count()
+    record('no dot for files the workflow does not load', dot === 0)
+    record('the Cover Art card is locked without its model', locked && modes.length === 3 && modes.every((m) => m === 4), `modes ${modes.join(', ')}`)
+    await page.screenshot({ path: path.join(OUT, '7-locked.png') })
+    await card.click()
+    const led = await panel.locator('.row.focus').waitFor({ timeout: 15000 }).then(() => true, () => false)
+    record('a click on it opens Setup at the image model', led)
+    await page.screenshot({ path: path.join(OUT, '8-focus.png') })
+  }
   record('no Plenio error in the console', errors.length === 0, errors.slice(0, 3).join(' | '))
 } catch (error) {
   record('the check ran through', false, String(error?.message ?? error))

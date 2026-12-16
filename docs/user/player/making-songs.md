@@ -156,7 +156,8 @@ The times are estimates: from the song's length and how long the songs before to
 estimate is rough, then they get better. Songs wait in the player's own line until the studio takes them, one at a
 time; your own runs in ComfyUI come first. When ComfyUI does not run, songs wait until it does.
 
-Every song from the player: YuE2, **HQ mastering off** (twice as fast), **cover art on**. Only a song ordered on the
+Every song from the player: YuE2, **HQ mastering off** (twice as fast), **cover art on** where its image model is
+installed (an [optional download](../models.md#cover-art-optional-in-every-song-template) of 16 GB; without it the songs have no cover picture, and the switch says so). Only a song ordered on the
 **party's page** - a guest's, from the phone - is a **party song**: saved in `plenio/Party-Songs-<date>` of ComfyUI's
 output folder, album **Party-Song &lt;date&gt;**, artist **Guest**, named on the big screen while it plays. A song you or a
 user makes in the player is saved like a song made in ComfyUI - the template's folder and tags - and joins your songs

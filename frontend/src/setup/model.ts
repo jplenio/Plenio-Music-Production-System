@@ -116,11 +116,22 @@ export const STEP_TITLES: Record<Step, string> = {
 export const FIRST_TEMPLATE = '1 · YuE2 · Song'
 
 /** Optional blocks a user can want beside the templates, by the components they need. */
-export const EXTRAS: { id: string; label: string; components: string[] }[] = [
-  { id: 'cover-art', label: 'Cover art', components: ['flux2-klein', 'flux2-text-encoder', 'flux2-vae'] },
-  { id: 'hq', label: 'HQ mastering', components: ['audio-sr'] },
-  { id: 'stems', label: 'Stems', components: ['stems'] }
+export const EXTRAS: { id: string; label: string; about: string; components: string[] }[] = [
+  {
+    id: 'cover-art',
+    label: 'Cover art',
+    about: 'an image model paints a picture for every song; without it the songs have none',
+    components: ['flux2-klein', 'flux2-text-encoder', 'flux2-vae']
+  },
+  { id: 'hq', label: 'HQ mastering', about: 'new highs, less AI shimmer', components: ['audio-sr'] },
+  { id: 'stems', label: 'Stems', about: 'vocals, drums, bass and the rest as files of their own', components: ['stems'] }
 ]
+
+/** The optional parts to show files for: those the user ticked, and those the ``components`` belong to - the file a
+ * run stopped at, files whose download starts. */
+export function extrasShown(extras: string[], ...components: (string | null | undefined)[]): string[] {
+  return EXTRAS.filter((e) => extras.includes(e.id) || components.some((c) => !!c && e.components.includes(c))).map((e) => e.id)
+}
 
 /** Decimal gigabytes as on model cards (the backend's ``size_text``). */
 export function formatBytes(size: number): string {
@@ -200,6 +211,21 @@ export function planRows(
   return [...rows.values()]
 }
 
+export interface ExtraView {
+  /** ``unused``: none of the chosen templates has this part. */
+  state: 'installed' | 'missing' | 'unused'
+  line: string
+}
+
+/** What an optional part costs on this computer, said beside its tick: the download still to come, or *installed*. */
+export function extraView(plan: Pick<PlanView, 'templates'>, templates: string[], id: string): ExtraView {
+  const own = EXTRAS.find((e) => e.id === id)?.components ?? []
+  const rows = planRows(plan, templates, [id]).filter((row) => own.includes(row.component))
+  if (!rows.length) return { state: 'unused', line: '' }
+  const { files, bytes } = planTotals(rows)
+  return files ? { state: 'missing', line: `${formatBytes(bytes)} to download` } : { state: 'installed', line: 'installed' }
+}
+
 /** What the plan still has to fetch, and its licences. */
 export function planTotals(rows: PlanRow[]): { files: number; bytes: number; nonCommercial: string[] } {
   const missing = rows.filter((row) => !row.variant.installed)
@@ -263,9 +289,11 @@ function refusalText(refusal: Refusal | null): string {
   return refusal.fix ? `${refusal.message} ${refusal.fix}` : refusal.message
 }
 
-/** Setup opens by itself once per installed version, and only when a wanted template lacks files. */
+/** Setup opens by itself once per installed version, and only when a wanted template lacks files. While the user has
+ * chosen none, a template that runs - with files it needs - says that this computer makes songs already. */
 export function shouldOpen(state: SetupState, version: string, plan: Pick<PlanView, 'templates'>): boolean {
   if (state.opened_for === version) return false
+  if (!state.templates.length && plan.templates.some((t) => t.ready && t.picks.some((p) => !p.optional))) return false
   const wanted = wantedTemplates(state)
   return plan.templates.some((t) => wanted.includes(t.template) && !t.ready)
 }

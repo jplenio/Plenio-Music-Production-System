@@ -78,7 +78,6 @@ export function missingNotice(detail: MissingDetail): { summary: string; detail:
   return { summary: `Model missing: ${file}`, detail: where }
 }
 
-/** The component a Model Choice node is set to. */
 /** Whether a Model Choice set to ``value`` has no file to give: *auto* whose plan file is not installed, or a
  * file that is not in its folder. Unknown (nothing read yet): ``false``. */
 export function lacksFile(value: unknown, info: ComponentFiles | undefined): boolean {
@@ -88,8 +87,50 @@ export function lacksFile(value: unknown, info: ComponentFiles | undefined): boo
   return !(text in info.files)
 }
 
+/** The component a Model Choice node is set to. */
 export function componentOf(node: ComfyNode): string {
   return String(node.widgets?.find((w) => w.name === 'component')?.value ?? '')
+}
+
+type BlockNode = ComfyNode & { subgraph?: { nodes?: ComfyNode[] } }
+
+interface WiredNode {
+  outputs?: { links?: number[] | null }[]
+  graph?: {
+    getLink?(id: number): { target_id: number | string } | null | undefined
+    getNodeById?(id: number | string): { mode?: number } | null | undefined
+  } | null
+}
+
+/** Whether every loader the Model Choice feeds is bypassed or muted (the YuE2 block's instrumental adapter until it is
+ * switched on): its file is not loaded then. Not known - another graph library, no links - counts as loaded. */
+function feedsOnlyBypassed(choice: ComfyNode): boolean {
+  const { outputs, graph } = choice as WiredNode
+  const links = (Array.isArray(outputs) ? outputs : []).flatMap((output) => output.links ?? [])
+  return (
+    links.length > 0 &&
+    links.every((id) => {
+      const link = graph?.getLink?.(id)
+      const mode = link ? graph?.getNodeById?.(link.target_id)?.mode : undefined
+      return mode === 4 || mode === 2
+    })
+  )
+}
+
+/** Whether a Model Choice of ``nodes`` - themselves or inside these blocks - has no file to give to a loader that runs.
+ * ``null``: not known - no facts yet, or no Model Choice in them (a block of 1.x, a block of the user's own). */
+export function blocksLackFiles(nodes: BlockNode[], info: (component: string) => ComponentFiles | undefined): boolean | null {
+  let known = false
+  for (const node of nodes) {
+    for (const choice of [node, ...(node.subgraph?.nodes ?? [])]) {
+      if (choice.type !== MODEL_CHOICE || feedsOnlyBypassed(choice)) continue
+      const facts = info(componentOf(choice))
+      if (!facts) continue
+      known = true
+      if (lacksFile(choice.widgets?.find((w) => w.name === FILE_WIDGET)?.value, facts)) return true
+    }
+  }
+  return known ? false : null
 }
 
 function labelWidget(widget: ComfyWidget, info: () => ComponentFiles | undefined): void {

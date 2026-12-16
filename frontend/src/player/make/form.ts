@@ -30,6 +30,8 @@ export interface FormData {
   engines?: Engine[]
   /** Whether this ComfyUI has ACE Music, whose ABC composer writes a YuE2 song's score (2.5; for everybody). */
   ace_composer?: boolean
+  /** Whether a song gets a cover picture: its image model is an optional download (missing: ComfyUI did not say). */
+  cover_art?: boolean
 }
 
 /** A music model a song is made with; ``credit``: the attribution its licence asks for. */
@@ -56,6 +58,8 @@ export interface ApiField {
   fixed?: boolean
   required?: boolean
   advanced?: boolean
+  /** Why a switch cannot be on in this ComfyUI (the Cover Art's image model is not installed): it is off then. */
+  unavailable?: string
 }
 
 export interface StudioSpec {
@@ -433,8 +437,9 @@ export function studioGroups(spec: StudioSpec): StudioGroup[] {
   return groups.filter((g) => g.fields.length)
 }
 
-/** The value a field shows: as chosen, else the template's. */
+/** The value a field shows: as chosen, else the template's - a switch that cannot be on here is off. */
 export function studioValue(field: ApiField, values: Record<string, unknown>): unknown {
+  if (field.unavailable) return false
   return field.id in values ? values[field.id] : field.default
 }
 
@@ -457,13 +462,15 @@ export function studioApplies(field: ApiField, values: Record<string, unknown>, 
 }
 
 /** What the studio starts from: the template's values, the party's (``defaults``: HQ mastering off, Cover Art on,
- * the party's folder), and a song's own when it is made again. */
+ * the party's folder), and a song's own when it is made again. A switch that cannot be on here has no value: it is the
+ * template's again once its model is installed. */
 export function studioStart(spec: StudioSpec, defaults: StudioForm['defaults'] | undefined, song: StudioValues | null = null): StudioValues {
   const fields: Record<string, unknown> = {}
   const release: Record<string, unknown> = {}
   for (const g of studioGroups(spec)) for (const f of g.fields) (g.part === 'fields' ? fields : release)[f.id] = f.default
   Object.assign(fields, pick(defaults?.fields, fields), pick(song?.fields, fields))
   Object.assign(release, pick(defaults?.release, release), pick(song?.release, release))
+  for (const f of spec.fields) if (f.unavailable) delete fields[f.id]
   return { fields, release }
 }
 
@@ -484,14 +491,15 @@ export function studioRequest(spec: StudioSpec, values: StudioValues, draft: Dra
   const out: StudioValues = { fields: {}, release: {} }
   for (const g of studioGroups(spec)) {
     const own = values[g.part]
-    for (const f of g.fields) if (studioApplies(f, own, draft, g.part === 'release' ? spec.release : spec.fields)) out[g.part][f.id] = studioValue(f, own)
+    for (const f of g.fields) if (!f.unavailable && studioApplies(f, own, draft, g.part === 'release' ? spec.release : spec.fields)) out[g.part][f.id] = studioValue(f, own)
   }
   return out
 }
 
 /** One line that says how the studio makes it: HQ mastering, cover art, the writer, the folder, the formats. */
-export function studioSummary(values: StudioValues | undefined): string {
+export function studioSummary(values: StudioValues | undefined, spec?: StudioSpec): string {
   if (!values) return ''
+  const noCover = values.fields['finish.cover_art'] === false || !!spec?.fields.find((f) => f.id === 'finish.cover_art')?.unavailable
   const f = values.fields
   const r = values.release
   const formats = ['flac', 'mp3', 'wav'].filter((k) => r[k] === true).map((k) => k.toUpperCase())
@@ -499,7 +507,7 @@ export function studioSummary(values: StudioValues | undefined): string {
     typeof f.abc_loop === 'number' ? `ABC loop ${f.abc_loop}` : '',
     typeof f.yue2_steps === 'number' ? `YuE2 ${f.yue2_steps} steps` : '',
     f['finish.hq_mastering'] === true ? 'HQ mastering on' : 'HQ mastering off',
-    f['finish.cover_art'] === false ? 'no cover art' : 'cover art on',
+    noCover ? 'no cover art' : 'cover art on',
     typeof f['writer.model'] === 'string' ? String(f['writer.model']).replace(/\.(gguf|safetensors)$/i, '') : '',
     typeof r.folder === 'string' ? `output/${r.folder}` : '',
     formats.join(' + '),

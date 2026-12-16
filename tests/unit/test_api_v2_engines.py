@@ -37,7 +37,10 @@ def without_ace(monkeypatch: pytest.MonkeyPatch) -> None:
         "api_templates",
         lambda workflows: {"ace-flash-song": ("6 · ACE", ACE), "yue2-song": ("1 · YuE2", YUE2)},
     )
-    monkeypatch.setattr(song_api, "load_template", lambda name, workflow, info: name)
+    monkeypatch.setattr(song_api, "load_template", lambda name, workflow, info, unavailable: name)
+    monkeypatch.setattr(
+        v2.setup, "unavailable_switches", dict
+    )  # every model installed (asks ComfyUI otherwise)
 
 
 def test_a_template_without_its_engine_is_not_offered(without_ace: Any) -> None:

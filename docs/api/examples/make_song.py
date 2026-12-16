@@ -37,7 +37,9 @@ def main() -> int:
     )
     parser.add_argument("--vocals", default="sung", choices=["sung", "sparse vocals", "instrumental"])
     parser.add_argument("--language", default="")
-    parser.add_argument("--cover-art", action=argparse.BooleanOptionalAction, default=True)
+    parser.add_argument(
+        "--cover-art", action=argparse.BooleanOptionalAction, default=None
+    )  # the template's value
     parser.add_argument("--field", action="append", default=[], help="name=value, any field of the template")
     parser.add_argument("--album", default="")
     parser.add_argument("--artist", default="")
@@ -60,8 +62,11 @@ def make(plenio: Plenio, args: argparse.Namespace) -> int:
         "description": args.description,
         "length": args.length,
         "vocals": args.vocals,
-        "finish.cover_art": args.cover_art,
     }
+    if (
+        args.cover_art is not None
+    ):  # on is refused where the cover's image model, an optional download, is missing
+        fields["finish.cover_art"] = args.cover_art
     if args.genre:
         fields["genre"] = args.genre
     if args.language and args.vocals != "instrumental":

@@ -20,7 +20,10 @@ import {
   stateOf,
   studioApplies,
   studioGroups,
+  studioRequest,
   studioStart,
+  studioSummary,
+  studioValue,
   summary,
   surprise,
   timeOfDay,
@@ -303,6 +306,24 @@ describe('the whole studio', () => {
     expect(studioGroups(STUDIO).map((g) => g.title)).toEqual(['The studio', 'The Song Brief', 'An excerpt of the original', 'Export Release - folder, formats, tags'])
     // the ABC composer stands in the studio next to the writer model (a YuE2 template's choice, 2.5)
     expect(studioGroups(STUDIO)[0].fields.map((f) => f.id)).toEqual(['writer.model', 'score.composer', 'finish.hq_mastering', 'finish.cover_art'])
+  })
+
+  it('leaves the cover art to the studio while its image model is not installed', () => {
+    const why = 'The image model that paints it is not installed (16.1 GB, an optional part of Plenio Setup).'
+    const without: StudioSpec = {
+      ...STUDIO,
+      fields: STUDIO.fields.map((f) => (f.id === 'finish.cover_art' ? { ...f, default: false, unavailable: why } : f)),
+    }
+    const started = studioStart(without, { fields: { 'finish.cover_art': true }, release: {} }, { fields: { 'finish.cover_art': true }, release: {} })
+    expect(started.fields).not.toHaveProperty('finish.cover_art') // so it is on again once the files are there
+    const cover = without.fields.find((f) => f.id === 'finish.cover_art')!
+    expect(studioValue(cover, { 'finish.cover_art': true })).toBe(false)
+    const kept = { fields: { 'finish.cover_art': true }, release: {} } // a form kept from before
+    expect(studioSummary(kept, without)).toContain('no cover art')
+    expect(studioSummary(kept, STUDIO)).toContain('cover art on')
+    const draft: Draft = { kind: 'song', fields: { vocals: 'sung' }, source: null, studio: kept }
+    expect(studioRequest(without, kept, draft).fields).not.toHaveProperty('finish.cover_art')
+    expect(studioRequest(STUDIO, kept, draft).fields).toHaveProperty('finish.cover_art', true)
   })
 
   it('sends a new take’s documents as changed, the song it comes from and the studio’s values that apply', () => {

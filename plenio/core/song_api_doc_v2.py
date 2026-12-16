@@ -175,6 +175,11 @@ def _schemas(v1: dict[str, Any], templates: list[Template]) -> dict[str, Any]:
         for name in ("Bars", "Models", "TemplateSummary", "Field", "TemplateDetail", "Briefs", "Stage", "Progress",
                      "File", "Result", "Queue")
     }  # fmt: skip
+    kept["Field"]["properties"]["unavailable"] = {
+        "type": "string",
+        "description": "Why a switch cannot be on in this ComfyUI (the cover art's image model is an optional "
+        "download): it is off, and a job that names it as on is refused with models_missing",
+    }
     error = copy.deepcopy(v1["components"]["schemas"]["Error"])
     inner = error["properties"]["error"]["properties"]
     inner["code"]["examples"] = list(ERROR_CODES)

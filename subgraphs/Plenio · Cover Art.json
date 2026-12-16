@@ -1122,7 +1122,7 @@
     ],
     "extra": {},
     "category": "Plenio/Artwork",
-    "description": "Paints the cover from the Song Sheet's artwork prompt with FLUX.2 Klein 4B (distilled, 4 steps, native nodes; Apache-2.0). On in the song templates (about 16 GB of model files): the Cover Art card of HQ Mastering & Cover Art switches it off. The writer's artwork prompt is read from the song - its lyrics, its title, its genre and mood. The seed decides the picture; another seed, another cover. Replace the block with any text-to-image block that takes a prompt and gives an image."
+    "description": "Paints the cover from the Song Sheet's artwork prompt with FLUX.2 Klein 4B (distilled, 4 steps, native nodes; Apache-2.0). On in the song templates where its model files are installed (about 16 GB, an optional part of Plenio Setup): the Cover Art card of HQ Mastering & Cover Art switches it off. The writer's artwork prompt is read from the song - its lyrics, its title, its genre and mood. The seed decides the picture; another seed, another cover. Replace the block with any text-to-image block that takes a prompt and gives an image."
    }
   ]
  },

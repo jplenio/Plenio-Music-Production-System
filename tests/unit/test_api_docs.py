@@ -4,6 +4,7 @@ field tables are made from the shipped templates by tools/api_docs.py - and curr
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 import api_docs
@@ -94,3 +95,22 @@ def test_the_v1_reference_speaks_of_yue2_only() -> None:
     assert len(texts["v1"]) == len(texts["v2"]) == 1
     assert "how much the writer and YuE2 dare" in texts["v1"].pop()
     assert "how much the writer and the music model dare" in texts["v2"].pop()
+
+
+def test_no_example_of_v2_asks_for_the_cover_art() -> None:
+    """Its image model is an optional download: an example that names the cover as on would be refused without it."""
+    folder = ROOT / "docs" / "api"
+    asks = re.compile(r"finish\.cover_art[\"']?\s*:\s*true", re.IGNORECASE)
+    found = [folder / "README.md", folder / "openapi.json", *sorted((folder / "examples").iterdir())]
+    asking = [path.name for path in found if path.is_file() and asks.search(example_text(path))]
+    assert asking == []
+    # the Python example names the switch only when its option is given
+    assert re.search(
+        r'"--cover-art",[^\n]*default=None', (folder / "examples" / "make_song.py").read_text("utf-8")
+    )
+
+
+def example_text(path: Path) -> str:
+    """The file without the guide's sentence that explains the refusal."""
+    text = path.read_text(encoding="utf-8")
+    return text.replace('A request that names `"finish.cover_art": true` itself is refused', "")

@@ -4,6 +4,7 @@ import type { ComfyNode, ComfyWidget } from '../src/shared/comfy'
 import {
   type ComponentFiles,
   ModelChoiceLabels,
+  blocksLackFiles,
   missingNotice,
   optionLabel,
   shortReason,
@@ -52,6 +53,43 @@ describe('the Model Choice field', () => {
     expect(shortReason('your choice')).toBe('your choice')
     expect(stem('flux-2-klein-4b.safetensors')).toBe('flux-2-klein-4b')
     expect(stem('model_bs_roformer.ckpt')).toBe('model_bs_roformer')
+  })
+})
+
+describe('the files the blocks of a workflow take', () => {
+  const choice = (component: string, file: string) =>
+    ({
+      type: 'PlenioModelChoice',
+      widgets: [
+        { name: 'component', value: component },
+        { name: 'component.file', value: file }
+      ]
+    }) as unknown as ComfyNode
+  const block = (...inner: ComfyNode[]) => ({ type: 'a-block', subgraph: { nodes: inner } }) as unknown as ComfyNode
+  const facts = { yue2: YUE2, vae: { folder: 'vae', files: {}, pick: { ...YUE2.pick!, file: 'v.safetensors', installed: false } } }
+  const info = (component: string): ComponentFiles | undefined => (facts as Record<string, ComponentFiles>)[component]
+
+  it('are lacking when one of them is not there', () => {
+    expect(blocksLackFiles([block(choice('yue2', 'auto'))], info)).toBe(false)
+    expect(blocksLackFiles([block(choice('yue2', 'auto'), choice('vae', 'auto'))], info)).toBe(true)
+    expect(blocksLackFiles([block(choice('yue2', 'gone.safetensors'))], info)).toBe(true)
+  })
+
+  it('are not asked for by a loader that is bypassed (the instrumental adapter of the YuE2 block)', () => {
+    const wired = (mode: number) => {
+      const missing = choice('vae', 'auto') as ComfyNode & { outputs?: unknown; graph?: unknown }
+      missing.outputs = [{ links: [7] }]
+      missing.graph = { getLink: () => ({ target_id: 3 }), getNodeById: () => ({ mode }) }
+      return block(choice('yue2', 'auto'), missing)
+    }
+    expect(blocksLackFiles([wired(4)], info)).toBe(false)
+    expect(blocksLackFiles([wired(0)], info)).toBe(true)
+  })
+
+  it('are unknown without facts or without a Model Choice (a block of 1.x, one of the user)', () => {
+    expect(blocksLackFiles([block(choice('other', 'auto'))], info)).toBeNull()
+    expect(blocksLackFiles([block({ type: 'UNETLoader' } as ComfyNode)], info)).toBeNull()
+    expect(blocksLackFiles([], info)).toBeNull()
   })
 })
 

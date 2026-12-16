@@ -130,7 +130,13 @@ def test_template_inventory_and_optional_packages() -> None:
     assert not rows["3 · MiniMax · Song"]["ready"]
     # 14.1 GB of MiniMax files (the UniverSR weights of HQ 2 are installed here)
     assert rows["3 · MiniMax · Song"]["missing_size"] == "14.1 GB"  # the DiT and the text encoder
-    assert "flux-2-klein-4b.safetensors" not in rows["1 · YuE2 · Song"]["optional_missing"]  # required now
+    assert "flux-2-klein-4b.safetensors" not in rows["1 · YuE2 · Song"]["optional_missing"]  # installed here
+    without = check_system(
+        facts(models={f: size for f, size in installed.items() if "flux" not in f and "qwen" not in f}),
+        catalogue,
+    )
+    song = next(row for row in without.data["templates"] if row["template"] == "1 · YuE2 · Song")
+    assert song["ready"] and "flux-2-klein-4b.safetensors" in song["optional_missing"]
     status = {row["file"]: row["status"] for row in report.data["models"]}
     assert status["yue2_3b_int8_convrot.safetensors"] == "installed"
     assert status["sheetsage2_bf16.safetensors"] == "missing"

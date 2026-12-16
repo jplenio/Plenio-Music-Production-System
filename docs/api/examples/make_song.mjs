@@ -39,7 +39,7 @@ let job = await call(
   '/jobs',
   {
     template: 'yue2-song',
-    fields: { description, ...(genre ? { genre } : {}), vocals: 'sung', length: 'short (about 1:30)', 'finish.cover_art': true },
+    fields: { description, ...(genre ? { genre } : {}), vocals: 'sung', length: 'short (about 1:30)' },
     client: { name: 'make_song.mjs' },
     review: ['text'], // stop when the lyrics are written
   },

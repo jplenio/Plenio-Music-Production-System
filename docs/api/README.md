@@ -166,6 +166,11 @@ ABC composer (`score.composer`: `"ACE Music v1 Flash"`, the default, or `"YuE2"`
 mastering, cover art. The API reads them from the template and the node definitions of the running ComfyUI on every
 request, so a field a later Plenio adds is in the API at once.
 
+Cover art needs an image model that is an optional download. Where it is not installed, `finish.cover_art` has
+`"default": false` and says why in `"unavailable"`: a job is then made without a cover - also one whose `preset`, or the
+song it is made from, has the cover on. A request that names `"finish.cover_art": true` itself is refused with
+`models_missing`; with `"strict": false` the song is made without the cover, and `warnings` says so.
+
 A **job** is a song in the making: it has an id of its own (`job_` and 16 hex digits) and is **kept on disk**, so it
 is still there after ComfyUI restarts. It writes the lyrics, composes a score, sings and plays it, masters it, paints
 the cover and exports the song below ComfyUI's output folder.
@@ -239,7 +244,7 @@ All paths are below the base address `/plenio/api/v2`.
 {
   "template": "yue2-song",
   "preset": "standard",
-  "fields": {"genre": "art pop", "vocals": "sung", "theme": "dreams", "length": 200, "finish.cover_art": true},
+  "fields": {"genre": "art pop", "vocals": "sung", "theme": "dreams", "length": 200, "finish.cover_art": false},
   "release": {"folder": "plenio/My-App", "album": "Dreams", "artist": "Anna", "mp3": true},
   "seeds": {"take": 1234},
   "documents": {"lyrics": "[verse]\nPaper boats on the window glass…"},

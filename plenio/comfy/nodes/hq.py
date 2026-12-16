@@ -65,7 +65,8 @@ class PlenioHQMastering(io.ComfyNode):
                 "Two switches at the start of a template. HQ mastering: on, HQ 2 · Regenerate Highs (UniverSR) "
                 "runs in Plenio · Master - less AI shimmer and fewer artifacts, about twice the time; off (default; "
                 "on in Enhance & Master), UniverSR is neither run nor needed. "
-                "Cover Art (on by default): paints the song's cover - off, the template's cover nodes are bypassed."
+                "Cover Art (on where its image model, an optional download, is installed): paints the song's "
+                "cover - off, the template's cover nodes are bypassed."
             ),
             inputs=[
                 FinishSwitch.Input(

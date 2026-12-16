@@ -423,11 +423,9 @@ def model_choice_errors(prompt: dict[str, Any]) -> list[dict[str, Any]]:
         except PlenioUserError as error:
             message, details = "Value not in list", f"component: {error.message}"
         else:
-            found = chosen.pick
-            # as ComfyUI's own check of 1.6: a file of the name is there - its size is the loader's business
-            if found.installed or host.locate_model(chosen.component.folder, found.file) is not None:
+            if setup.is_here(chosen):
                 continue
-            message, details = "Value not in list", f"file: '{found.file}' not in the model folder"
+            message, details = "Value not in list", f"file: '{chosen.pick.file}' not in the model folder"
         out.append(
             {
                 "node": str(node_id),
@@ -1097,9 +1095,9 @@ async def models_info(request: web.Request) -> web.StreamResponse:
     from ..core.models import take_inventory
     from .shared import model_catalogue
 
-    # a v1 song's score is YuE2's (V1_PINNED): ACE Music v1 Flash is no file its templates need
+    # a v1 song's score is YuE2's (V1_PINNED): ACE Music v1 Flash is no file its templates need; the cover art's are
     catalogue = {
-        key: model
+        key: song_api.as_in_v1(model)
         for key, model in model_catalogue().items()
         if model.component not in song_api.V1_UNUSED_COMPONENTS
     }
@@ -1136,7 +1134,7 @@ def _plan_readiness(templates: Any, catalogue: Any) -> dict[str, dict[str, Any]]
         missing: list[str] = []
         incomplete: list[str] = []
         size = 0
-        for component in components.values():
+        for component in map(song_api.as_in_v1, components.values()):
             if template.name not in component.templates or component.id in song_api.V1_UNUSED_COMPONENTS:
                 continue
             if component.id in chosen:

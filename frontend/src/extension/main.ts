@@ -31,8 +31,7 @@ import {
   MODEL_CHOICE,
   type MissingDetail,
   ModelChoiceLabels,
-  componentOf,
-  lacksFile,
+  blocksLackFiles,
   missingNotice
 } from './modelChoice'
 import { setAsrNote, setPayload } from './payloads'
@@ -50,10 +49,10 @@ import {
 } from './runStatus'
 import { type SheetMusicHost, type SheetMusicOutcome, SheetMusicJobs, sheetMusicJobs } from './sheetMusic'
 import { SEED_NODE, installSeedNode } from './seedNode'
-import { SETUP_COMMAND, installSetupTab } from './setupTab'
+import { DOWNLOAD_EVENT, SETUP_COMMAND, installSetupTab } from './setupTab'
 import { installSeedsFollowMode } from './seedsFollowMode'
 import { SHEET_STATE_TYPE, onApprovedWhileWaiting, setFetcher, sheetStateWidget } from './sheetStateWidget'
-import { FINISH_SWITCH_TYPE, finishSwitchWidget, refreshFinishSwitches, setCover } from './finishSwitch'
+import { FINISH_SWITCH_TYPE, coverLocked, finishSwitchWidget, holdCover, setCover, useCoverModel } from './finishSwitch'
 import { NONE as NO_PRESET, PRESET_NODE, applyChanges, changesFor, changesKnown, presetModified, presetTitle } from './preset'
 import { RELOAD_HINT, codeIsStale, importOrReload, loadFresh } from './staleCode'
 import { addStemMixer } from './stemMixer'
@@ -108,7 +107,14 @@ let labelsTimer: number | undefined
 /** One reading of the facts after the Model Choices of a run have executed (each would ask on its own). */
 function refreshLabelsSoon(): void {
   window.clearTimeout(labelsTimer)
-  labelsTimer = window.setTimeout(() => void modelLabels.refresh().then(labelModelChoices), 1500)
+  labelsTimer = window.setTimeout(() => void readModelFacts(), 1500)
+}
+
+/** What is installed, read again: the labels say it, and the Cover Art switch follows its image model. */
+async function readModelFacts(): Promise<void> {
+  await modelLabels.refresh()
+  labelModelChoices()
+  holdCover(graph())
 }
 
 /** Labels on every Model Choice of the open graph, inside blocks too, and on the blocks' promoted fields. */
@@ -123,14 +129,9 @@ function labelModelChoices(): void {
 
 /** Whether a Model Choice of the open workflow has no file to give (Setup's dot). */
 function workflowLacksFiles(): boolean {
-  for (const node of (graph()?.nodes ?? []) as BlockNode[]) {
-    for (const choice of [node, ...(node.subgraph?.nodes ?? [])]) {
-      if (choice.type !== MODEL_CHOICE) continue
-      const value = choice.widgets?.find((w) => w.name === 'component.file')?.value
-      if (lacksFile(value, modelLabels.info(componentOf(choice)))) return true
-    }
-  }
-  return false
+  // a bypassed block (mode 4) or a muted one (2) loads nothing: its files are not asked for
+  const run = ((graph()?.nodes ?? []) as (BlockNode & { mode?: number })[]).filter((n) => n.mode !== 4 && n.mode !== 2)
+  return blocksLackFiles(run, (component) => modelLabels.info(component)) === true
 }
 
 let setupTab: { open(focus?: string | null): void } | null = null
@@ -159,9 +160,12 @@ async function applyPresetChoice(preset: string): Promise<void> {
   try {
     const changes = (await changesFor(comfyApi, template))[preset] ?? []
     const changed = applyChanges(graphNow, changes, (name, on) => {
-      if (name === 'cover') setCover(graphNow as Parameters<typeof setCover>[0], on)
+      if (name !== 'cover') return
+      const cover = graphNow as Parameters<typeof setCover>[0]
+      if (on && coverLocked(cover)) return false
+      setCover(cover, on)
     })
-    refreshFinishSwitches()
+    holdCover(graphNow as Parameters<typeof setCover>[0])
     ;(comfyApp.graph as { setDirtyCanvas?: (a: boolean, b: boolean) => void } | undefined)?.setDirtyCanvas?.(true, true)
     const workflow = comfyApp.extensionManager?.workflow?.activeWorkflow as { changeTracker?: { checkState?: () => void } } | undefined
     workflow?.changeTracker?.checkState?.()
@@ -336,8 +340,8 @@ const sheetJobs = new SheetMusicJobs(sheetHost, (outcome) => {
   afterConfigureGraph: () => {
     labelModelChoices()
     refreshRunStatus()
-    // the Cover Art switch shows what the loaded workflow's cover nodes do
-    refreshFinishSwitches()
+    // the Cover Art switch shows what the loaded workflow's cover nodes do - off where their image model is missing
+    holdCover(graph())
   },
   async beforeRegisterNodeDef(nodeType, nodeData) {
     if (!nodeData.name.startsWith('Plenio')) return
@@ -469,14 +473,22 @@ const sheetJobs = new SheetMusicJobs(sheetHost, (outcome) => {
   // R: the lists are read again - and the facts behind the labels (ComfyUI then copies the inner fields' options,
   // labels included, to the blocks' promoted fields)
   async refreshComboInNodes() {
-    await modelLabels.refresh()
-    labelModelChoices()
+    await readModelFacts()
   },
   setup() {
     installStyles()
     onApprovedWhileWaiting(approvedWhileWaiting)
     setApproveContinues(comfyApp.extensionManager?.setting?.get(APPROVE_SETTING) !== false)
-    void modelLabels.refresh().then(labelModelChoices)
+    useCoverModel({
+      lacks: (nodes) => blocksLackFiles(nodes, (component) => modelLabels.info(component)),
+      refresh: readModelFacts,
+      open: () => setupTab?.open('flux2-klein')
+    })
+    void readModelFacts()
+    // a file Setup has downloaded: the labels and the Cover Art switch know it without a run
+    comfyApi.addEventListener(DOWNLOAD_EVENT, (event: CustomEvent) => {
+      if ((event.detail as { state?: string } | null)?.state === 'installed') refreshLabelsSoon()
+    })
     // Plenio Setup in the sidebar: opens by itself once when a wanted template lacks files (setupTab.ts)
     setupTab = installSetupTab({
       app: comfyApp,

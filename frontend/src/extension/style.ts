@@ -135,6 +135,8 @@ const CSS = `
 .plenio-switch[data-switch="cover"].on { border-color: #4fa3d9; background: linear-gradient(135deg, rgba(79,163,217,.22), rgba(79,163,217,.06)); box-shadow: 0 0 0 1px rgba(79,163,217,.25) inset; }
 .plenio-switch[data-switch="cover"].on .icon { background: linear-gradient(135deg, #7cc4f0, #3b84c4); color: #071a2a; }
 .plenio-switch[data-switch="cover"].on .pill { background: #5bb0e6; color: #071a2a; }
+.plenio-switch.locked { border-style: dashed; }
+.plenio-switch.locked .icon, .plenio-switch.locked .name, .plenio-switch.locked .pill { opacity: .55; }
 .plenio-seed-hint { font: 11px/1.35 var(--font-family, sans-serif); color: var(--descrip-text, #aaa); padding: 2px 6px; white-space: normal; overflow-wrap: anywhere;
   overflow: hidden; }
 ` + TOOLTIP_CSS

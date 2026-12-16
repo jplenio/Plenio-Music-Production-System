@@ -31,17 +31,16 @@ export interface GraphLike {
 }
 
 /** Set the changes on the graph: widgets by node and input, switches through ``setSwitch``. Returns the fields that
- * changed (a node or widget the open workflow no longer has is left out). */
+ * changed (a node or widget the open workflow no longer has is left out, as a switch ``setSwitch`` says no to). */
 export function applyChanges(
   graph: GraphLike,
   changes: PresetChange[],
-  setSwitch: (name: string, on: boolean) => void
+  setSwitch: (name: string, on: boolean) => boolean | void
 ): string[] {
   const changed: string[] = []
   for (const change of changes) {
     if (change.switch) {
-      setSwitch(change.switch, Boolean(change.value))
-      changed.push(change.field)
+      if (setSwitch(change.switch, Boolean(change.value)) !== false) changed.push(change.field)
       continue
     }
     if (change.node === undefined || !change.input) continue

@@ -114,6 +114,15 @@
   gap: 6px;
   align-items: center;
 }
+.plenio-setup .choice {
+  align-items: baseline;
+}
+.plenio-setup .choice .about {
+  display: block;
+}
+.plenio-setup .choice .cost.installed {
+  color: #4ade80;
+}
 .plenio-setup select {
   max-width: 100%;
   background: var(--comfy-input-bg, #222);

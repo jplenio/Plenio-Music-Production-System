@@ -94,6 +94,11 @@ SWITCH_TEXT = {
         "image model.",
     )
 }
+SWITCH_COMPONENTS: Mapping[str, tuple[str, ...]] = {
+    "cover": ("flux2-klein", "flux2-text-encoder", "flux2-vae"),
+}
+"""The catalogue's components a switch's nodes load. They are optional files: the switch can be on only where they are
+installed (``Field.unavailable``)."""
 FIELD_ALIASES: dict[str, dict[str, str]] = {}
 """Old field names of a template that a later version renamed (template id -> old -> new): requests with the old
 name keep working (the field list's test asks for an entry when a name goes)."""
@@ -321,6 +326,8 @@ class Field:
     inputs: tuple[str, ...] = ()
     """The node inputs it sets (one input; a DynamicCombo's input of several choices may have several names)."""
     switch: str = ""
+    unavailable: str = ""
+    """Why a switch cannot be on here (its model is not installed); it is off then."""
     fixed: bool = False
     required: bool = False
     advanced: bool = False
@@ -350,6 +357,8 @@ class Field:
             out["required"] = True
         if self.advanced:
             out["advanced"] = True
+        if self.unavailable:
+            out["unavailable"] = self.unavailable
         return out
 
 
@@ -604,11 +613,13 @@ def load_template(
     hidden_fields: frozenset[str] = frozenset(),
     pinned: Mapping[str, Mapping[str, Any]] | None = None,
     texts: Mapping[str, str] | None = None,
+    unavailable: Mapping[str, str] | None = None,
 ) -> Template:
     """The API's view of a template (``extra.plenio_api`` must be there), with the node definitions of ``info``;
     the nodes of a type in ``hidden`` and the fields in ``hidden_fields`` give no field, and ``pinned`` (node type
     -> input -> value) sets widgets of the template before it runs; ``texts`` (field -> description) keeps the words
-    of an earlier version (API v1: ``V1_VIEW``)."""
+    of an earlier version (API v1: ``V1_VIEW``). ``unavailable`` (a switch's field -> why) names the switches whose
+    model is not installed: they are off."""
     if pinned:
         own: dict[str, Any] = copy.deepcopy(dict(workflow))
         for node in _top_nodes(own):
@@ -720,7 +731,13 @@ def load_template(
 
     def offered(found: Iterable[Field], left_out: Iterable[str]) -> tuple[Field, ...]:
         words, out = texts or {}, {*left_out}
-        return tuple(replace(f, description=words.get(f.id, f.description)) for f in found if f.id not in out)
+        shown = [replace(f, description=words.get(f.id, f.description)) for f in found if f.id not in out]
+        return tuple(
+            replace(f, default=False, unavailable=why)
+            if f.kind == "switch" and (why := (unavailable or {}).get(f.id))
+            else f
+            for f in shown
+        )
 
     return Template(
         id=template_id,
@@ -786,6 +803,18 @@ V1_PINNED: Mapping[str, Mapping[str, Any]] = {
 let ACE Music v1 Flash write it), and the unmastered take is saved whatever the formats, as it was."""
 V1_UNUSED_COMPONENTS = frozenset({"ace-music-flash"})
 """Catalogue components a v1 song never loads (its score is YuE2's): left out of v1's ``GET /models``."""
+V1_NEEDED_COMPONENTS = frozenset(SWITCH_COMPONENTS["cover"])
+"""Components v1 names as needed, as 1.6.0 did: its ``finish.cover_art`` is on unless the request says otherwise, and
+without their files it refuses such a song. The catalogue has them as optional since 2.5.1."""
+
+
+def as_in_v1(entry: Any) -> Any:
+    """A catalogue component or file as API v1 names it: what ``V1_NEEDED_COMPONENTS`` holds is needed."""
+    if getattr(entry, "component", entry.id) not in V1_NEEDED_COMPONENTS:
+        return entry
+    return replace(entry, templates=(*entry.templates, *entry.optional_templates), optional_templates=())
+
+
 V1_TEXTS: Mapping[str, str] = {
     "creativity": "0 steady ... 50 the reference (as before the slider) ... 100 experimental (the default) ... 200 "
     "adventurous: how much the writer and YuE2 dare. More surprises also means more misses - try a few seeds.",
@@ -1170,6 +1199,19 @@ def _effective(field: Field, given: Mapping[str, Any]) -> Any:
     return given[field.id] if field.id in given else field.default
 
 
+def without_wishes(
+    template: Template, request: Mapping[str, Any], *, asked: Mapping[str, Any]
+) -> dict[str, Any]:
+    """``request`` without the switches it turns on that cannot be on here (``Field.unavailable``), unless ``asked`` -
+    the fields the caller named - has them: a preset or the record of a song made elsewhere may have the cover on, which
+    is no order for it. One the caller named is left to :func:`prepare`, which refuses it."""
+    fields = request.get("fields")
+    if not isinstance(fields, Mapping):
+        return dict(request)
+    out = {f.id for f in template.fields if f.unavailable and f.id not in asked}
+    return {**request, "fields": {name: value for name, value in fields.items() if name not in out}}
+
+
 def prepare(
     template: Template,
     request: Mapping[str, Any],
@@ -1259,6 +1301,20 @@ def prepare(
             ):
                 release[parent] = choices[0]
                 warnings.append(f"release {parent!r} set to {choices[0]!r} for {field_id!r}")
+    # a switch whose model is not installed is off; asked for by name it is refused, as any missing model file
+    for found in template.fields:
+        if not found.unavailable:
+            continue
+        if given.get(found.id):
+            if strict:
+                raise SongApiError(
+                    "models_missing",
+                    f"{found.label} cannot be on. {found.unavailable}",
+                    hint=f"Leave {found.id!r} out to make the song without it.",
+                    field=found.id,
+                )
+            warnings.append(f"{found.id!r} is off. {found.unavailable}")
+        given[found.id] = False
     documents = _documents(template, raw_documents, strict, warnings)
     missing = [f.id for f in template.fields if f.required and not str(given.get(f.id) or "").strip()]
     if missing:

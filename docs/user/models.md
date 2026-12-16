@@ -13,7 +13,7 @@ The list below is the model catalogue Plenio's templates are built from (`resour
 | `yue2_3b_int8_convrot.safetensors` | `checkpoints` | 4.0 GB | CC BY-NC 4.0 | needed |
 | Gemma 4 12B, a GGUF ([the writer](#the-writer-gemma-4-12b)) | `LLM` | 9.8 or 6.7 GB | Apache-2.0 | needed: one already on your computer, else fetched by Plenio for your graphics card |
 | `ar_lora_inst_v3abc_comfyui.safetensors` | `loras` | (see the model card) | CC BY-NC 4.0 | optional: instrumental adapter inside the model block, bypassed |
-| FLUX.2 Klein files (below) | | 16.1 GB | Apache-2.0 | Cover Art (on; the *Cover Art* card switches it off) |
+| FLUX.2 Klein files (below) | | 16.1 GB | Apache-2.0 | **optional**: Cover Art - without them the songs have no cover picture |
 
 ### 2 · YuE2 · Cover
 
@@ -24,7 +24,7 @@ The list below is the model catalogue Plenio's templates are built from (`resour
 | `ar_lora_inst_v3abc_comfyui.safetensors` | `loras` | (see the model card) | CC BY-NC 4.0 | needed (instrumental adapter) |
 | Gemma 4 12B, a GGUF ([the writer](#the-writer-gemma-4-12b)) | `LLM` | 9.8 or 6.7 GB | Apache-2.0 | needed: one already on your computer, else fetched by Plenio for your graphics card |
 | Cohere Transcribe 2 (a Plenio asset, below) | `plenio/asr/cohere-transcribe-2.0` | 4.3 GB | Apache-2.0 | fetched by Plenio when *original lyrics*, *Check sung lyrics* or the subtitles first need it |
-| FLUX.2 Klein files (below) | | 16.1 GB | Apache-2.0 | Cover Art (on; the *Cover Art* card switches it off) |
+| FLUX.2 Klein files (below) | | 16.1 GB | Apache-2.0 | **optional**: Cover Art - without them the songs have no cover picture |
 
 ### 3 · MiniMax · Song
 
@@ -35,7 +35,7 @@ The list below is the model catalogue Plenio's templates are built from (`resour
 | `minimax_music3_dav.safetensors` | `vae` | 217 MB | MiniMax-Music3 Community License | needed |
 | Gemma 4 12B, a GGUF ([the writer](#the-writer-gemma-4-12b)) | `LLM` | 9.8 or 6.7 GB | Apache-2.0 | needed: one already on your computer, else fetched by Plenio for your graphics card |
 | `pytorch_model.bin` (UniverSR) | `audio_sr` | 229 MB | CC BY 4.0 (weights); MIT (code) | **optional**: HQ 2 · Regenerate Highs, with the HQ Mastering switch on |
-| FLUX.2 Klein files (below) | | 16.1 GB | Apache-2.0 | Cover Art (on; the *Cover Art* card switches it off) |
+| FLUX.2 Klein files (below) | | 16.1 GB | Apache-2.0 | **optional**: Cover Art - without them the songs have no cover picture |
 
 ### 6-8 · ACE Flash · Song, Cover and DAW
 
@@ -45,7 +45,7 @@ The list below is the model catalogue Plenio's templates are built from (`resour
 | Gemma 4 12B, a GGUF ([the writer](#the-writer-gemma-4-12b)) | `LLM` | 9.8 or 6.7 GB | Apache-2.0 | needed: one already on your computer, else fetched by Plenio for your graphics card |
 | `sheetsage2_bf16.safetensors` | `audio_encoders` | 1.4 GB | CC BY-NC 4.0 | Cover only (score transcription) |
 | Cohere Transcribe 2 (a Plenio asset, below) | `plenio/asr/cohere-transcribe-2.0` | 4.3 GB | Apache-2.0 | fetched by Plenio when *original lyrics*, *Check sung lyrics* or the subtitles first need it |
-| FLUX.2 Klein files (below) | | 16.1 GB | Apache-2.0 | Cover Art (on; the *Cover Art* card switches it off) |
+| FLUX.2 Klein files (below) | | 16.1 GB | Apache-2.0 | **optional**: Cover Art - without them the songs have no cover picture |
 
 The ACE templates are optional: without the checkpoint, every other template works as before. A ComfyUI
 without the ACE Music nodes (0.48.2 and older) shows these templates as not supported by this ComfyUI.
@@ -72,7 +72,7 @@ form for a new song; the choice shows only where ComfyUI serves the ACE template
 
 The block is **experimental** until its listening check (L2) is accepted: the separation itself is measured (MUSDB18-HQ SDR 9.66 reported by the authors), but how the stems are used here is not.
 
-### Cover Art (every song template: on, the *Cover Art* card switches it off)
+### Cover Art: optional in every song template
 
 | File | Folder | Size | Licence |
 |---|---|---|---|
@@ -80,7 +80,7 @@ The block is **experimental** until its listening check (L2) is accepted: the se
 | `qwen_3_4b.safetensors` | `text_encoders` | 8.0 GB | Apache-2.0 |
 | `flux2-vae.safetensors` | `vae` | 336 MB | Apache-2.0 |
 
-With the *Cover Art* card off, a template runs without these files.
+**No song needs these files.** Tick *Cover art* in Plenio Setup to download them (on a card below 15.5 GB the smaller files, 8.3 GB together), now or at any later time. While one of them is missing, the **Cover Art** card at the top of a template is off and locked, its nodes are bypassed, and the song is made without a cover picture; a click on the card opens Setup at the image model. Once they are there, the card is on again - in a workflow you saved in the meantime it is off, a click switches it on - and switches off with a click, for a song without a cover. The Plenio Player, Song API v2 and Plenio VST3 follow the same rule.
 
 ### 0 · System Check and 4 · Enhance & Master (the other files)
 

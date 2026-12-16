@@ -1338,6 +1338,23 @@ class AceStudio(FakeStudio):
         return {"briefs": [], "values": {}}
 
 
+@pytest.mark.parametrize("why", ["", "The image model that paints it is not installed."])
+def test_the_form_says_whether_songs_get_a_cover_picture(tmp_path: Path, why: str) -> None:
+    """The cover art's image model is an optional download (2.5.1): where it is missing, everybody's form says so."""
+
+    class CoverStudio(AceStudio):
+        def template(self, template_id: str) -> dict[str, Any]:
+            cover = {"id": "finish.cover_art", "type": "boolean", "default": not why}
+            found = super().template(template_id)
+            return {**found, "fields": [*found["fields"], {**cover, **({"unavailable": why} if why else {})}]}
+
+    songs = PartySongs(Library([tmp_path]), tmp_path / "state", CoverStudio(False))  # type: ignore[arg-type]
+    songs.configure({"on": True})
+    assert songs.form(GUEST)["cover_art"] is songs.form(ADMIN)["cover_art"] is (not why)
+    without_comfyui = PartySongs(Library([tmp_path]), tmp_path / "other", FakeStudio())  # type: ignore[arg-type]
+    assert "cover_art" not in without_comfyui.form(GUEST)  # not known until ComfyUI answers
+
+
 @pytest.mark.parametrize("with_ace", [True, False])
 def test_the_whole_studio_may_choose_ace_where_comfyui_offers_it(tmp_path: Path, with_ace: bool) -> None:
     """ACE Music v1 Flash (2.5): offered to the whole studio only, and only where ComfyUI serves its templates; the

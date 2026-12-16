@@ -2357,8 +2357,8 @@ def cover_art() -> Blueprint:
         "Plenio · Cover Art",
         "Plenio/Artwork",
         "Paints the cover from the Song Sheet's artwork prompt with FLUX.2 Klein 4B (distilled, 4 steps, "
-        "native nodes; Apache-2.0). On in the song templates (about 16 GB of model files): the Cover Art card of "
-        "HQ Mastering & Cover Art switches it off. The writer's artwork prompt is read from the song - its lyrics, "
+        "native nodes; Apache-2.0). On in the song templates where its model files are installed (about 16 GB, an "
+        "optional part of Plenio Setup): the Cover Art card of HQ Mastering & Cover Art switches it off. The writer's artwork prompt is read from the song - its lyrics, "
         "its title, its genre and mood. The seed decides the picture; another seed, another cover. Replace the "
         "block with any text-to-image block that takes a prompt and gives an image.",
         g,
@@ -2534,8 +2534,12 @@ MODELS_WHY = {
     "audio_sr": "HQ mastering",
     "audio_separation": "stems, the vocal stem for the lyrics times",
     "loras": "the instrumental adapter",
+    "diffusion_models": "Cover Art",
+    "text_encoders": "Cover Art",
+    "vae": "Cover Art",
 }
-"""What an optional file is for, by its folder (the note's tree)."""
+"""What an optional file is for, by its folder (the note's tree): beside the folder when all of its files are optional,
+beside the file when a needed one is in the folder too."""
 
 
 def _gb(size: int) -> str:
@@ -2558,8 +2562,10 @@ def _models_tree(models: list[ModelFile], needed: set[str]) -> list[str]:
             why, files = (f" ({MODELS_WHY[folder]})" if optional else ""), sorted(folders[folder])
         tree.append(f"    {'└──' if last else '├──'} 📂 {folder}/{why}")
         for number, file in enumerate(files):
+            beside = folder in MODELS_WHY and not why and file not in needed
             tree.append(
                 f"    {'    ' if last else '│   '}{'└──' if number == len(files) - 1 else '├──'} {file}"
+                + (f" ({MODELS_WHY[folder]})" if beside else "")
             )
     return ["```", *tree, "```"]
 
@@ -2679,7 +2685,9 @@ def models_note_text(template: str) -> str:
             "run on it.",
         ]
         alternatives = [
-            (m, CATALOGUE[MODELS_ALTERNATIVES[m.file]]) for m in needed if m.file in MODELS_ALTERNATIVES
+            (m, CATALOGUE[MODELS_ALTERNATIVES[m.file]])
+            for m in [*needed, *optional]
+            if m.file in MODELS_ALTERNATIVES
         ]
         if alternatives:
             lines += [
@@ -3125,11 +3133,12 @@ FINISH_TEXT = (
     "beside Export lists them all."
 )
 COVER_TEXT = (
-    "**Cover art (on):** *Cover Art* (the COVER ART group above the render) paints a cover from the sheet's "
+    "**Cover art (optional):** *Cover Art* (the COVER ART group above the render) paints a cover from the sheet's "
     "artwork prompt with FLUX.2 Klein 4B (about "
-    "16 GB of model files, Apache-2.0); Export embeds it in the FLAC and MP3 files and saves it as `.jpg`. The "
-    "**Cover Art** card in *HQ Mastering & Cover Art* at the top switches it off - its three nodes are then "
-    "bypassed and no image model loads."
+    "16 GB of model files, Apache-2.0: tick *Cover art* in **Plenio Setup**); Export embeds it in the FLAC and MP3 "
+    "files and saves it as `.jpg`. It is on where the files are installed; without them the "
+    "**Cover Art** card in *HQ Mastering & Cover Art* at the top is locked and the song is made without a cover. "
+    "The card switches it off too - its three nodes are then bypassed and no image model loads."
 )
 STEMS_TEXT = (
     "**Stems (in the Master block, off):** switch *stems* on the *Plenio · Master* node on: *Separate Stems* "
@@ -3142,7 +3151,7 @@ HQ_TEXT = (
     "**HQ Mastering & Cover Art** (the two cards at the top - click one to switch it): **HQ Mastering** (**off** "
     "by default) runs the mastering at its highest quality - it can clearly reduce AI shimmer and artifacts, but "
     "the song takes **about twice as long** (UniverSR, 229 MB in `models/audio_sr`, needed only then); **Cover "
-    "Art** (**on**) paints the song's cover.\n\n"
+    "Art** (**on** where its image model is installed) paints the song's cover.\n\n"
     "**Audio HQ (in the Master block, before the EQ):** *HQ 1 · Stereo Cleanup* calms the unsteady stereo shimmer "
     "in the render's highs (always); *HQ 2 · Regenerate Highs*, with HQ mastering on, lets the UniverSR model "
     "generate new highs above 8.2 kHz - in every preset - and blends them in at the original's level, about 1.5 s "

@@ -22,6 +22,8 @@ import {
   type SetupState,
   type Step,
   formatBytes,
+  extraView,
+  extrasShown,
   homeModels,
   planRows,
   planTotals,
@@ -173,10 +175,14 @@ function message(reason: unknown): string {
 }
 
 const templates = computed(() => (state.value ? wantedTemplates(state.value) : []))
-const rows = computed(() =>
-  plan.value && state.value ? planRows(plan.value, templates.value, state.value.extras, choices) : []
-)
+/** The optional parts whose files are shown: the ticked ones, and the one of the file a run stopped at. */
+const extras = computed(() => extrasShown(state.value?.extras ?? [], props.focus))
+const rows = computed(() => (plan.value && state.value ? planRows(plan.value, templates.value, extras.value, choices) : []))
 const totals = computed(() => planTotals(rows.value))
+/** The optional parts with what each costs here. */
+const optionalParts = computed(() =>
+  EXTRAS.map((extra) => ({ ...extra, view: plan.value ? extraView(plan.value, templates.value, extra.id) : { state: 'unused', line: '' } }))
+)
 const allTemplates = computed(() => (plan.value?.templates ?? []).map((t) => t.template))
 const blocked = computed(() => plan.value?.policy.offline || plan.value?.policy.downloads === 'off')
 
@@ -246,6 +252,10 @@ async function start(variants: string[]): Promise<void> {
     const answer = await setupApi.download(props.fetcher, variants, { ...target })
     for (const item of answer.downloads) downloads[item.id] = item
     error.value = null
+    // an optional part whose files are fetched is wanted from now on (Setup was opened at one of them)
+    const fetched = rows.value.filter((row) => variants.includes(row.variant.id)).map((row) => row.component)
+    const wanted = extrasShown(state.value?.extras ?? [], ...fetched)
+    if (wanted.length !== (state.value?.extras ?? []).length) await save({ extras: wanted })
     if (step.value === 'plan') go('downloads')
   } catch (reason) {
     error.value = message(reason)
@@ -366,10 +376,13 @@ onBeforeUnmount(() => {
         <input type="checkbox" :checked="templates.includes(title)" @change="toggleTemplate(title, ($event.target as HTMLInputElement).checked)" />
         {{ title }}
       </label>
-      <p class="hint">Optional parts of these templates:</p>
-      <label v-for="extra in EXTRAS" :key="extra.id" class="choice">
+      <p class="hint">Optional parts - the songs are made without them too, and each can be added later:</p>
+      <label v-for="extra in optionalParts" :key="extra.id" class="choice">
         <input type="checkbox" :checked="state.extras.includes(extra.id)" @change="toggleExtra(extra.id, ($event.target as HTMLInputElement).checked)" />
-        {{ extra.label }}
+        <span>
+          {{ extra.label }}<span v-if="extra.view.line" class="cost" :class="extra.view.state"> · {{ extra.view.line }}</span>
+          <span class="hint about">{{ extra.about }}</span>
+        </span>
       </label>
       <button class="primary" @click="go('plan')">Next</button>
     </section>

@@ -730,8 +730,9 @@ class PartySongs:
         return form
 
     def _studio_defaults(self, who: Mapping[str, Any]) -> dict[str, Any]:
-        """What the whole studio starts from: HQ mastering off, Cover Art on - and for a guest of the party the
-        party's release (the host and the users keep the template's folder and tags, as in ComfyUI)."""
+        """What the whole studio starts from: HQ mastering off, Cover Art on (the form leaves it out where its image
+        model is not installed) - and for a guest of the party the party's release (the host and the users keep the
+        template's folder and tags, as in ComfyUI)."""
         party = bool(who.get("party") or who.get("kind") == "guest")
         return {
             "fields": {"finish.hq_mastering": False, "finish.cover_art": True},
@@ -781,6 +782,8 @@ class PartySongs:
         return {
             "source": "studio",
             "engines": engines,
+            # the image model is an optional download: without it the songs are made without a cover picture
+            "cover_art": not field_of(song, "finish.cover_art").get("unavailable"),
             "studio_templates": {"song": described(song), "cover": described(cover)},
             "templates": [
                 {"id": b["id"], "name": b["name"], "group": b["group"], "fields": b.get("fields") or {}}

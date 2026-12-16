@@ -80,8 +80,9 @@ def unsupported_engine(workflow: Any) -> str:
 
 
 def _templates(info: Any) -> dict[str, song_api.Template]:
+    unavailable = setup.unavailable_switches()
     return {
-        template_id: song_api.load_template(name, workflow, info)
+        template_id: song_api.load_template(name, workflow, info, unavailable=unavailable)
         for template_id, (name, workflow) in song_api.api_templates(template_workflows()).items()
         if not unsupported_engine(workflow)
     }
@@ -103,7 +104,7 @@ def _template(template_id: str, info: Any) -> song_api.Template:
             hint=f"{engine} comes with {since}: update ComfyUI, or choose another template.",
             status=409,
         )
-    return song_api.load_template(found[0], found[1], info)
+    return song_api.load_template(found[0], found[1], info, unavailable=setup.unavailable_switches())
 
 
 # --- a job's state ----------------------------------------------------------------------------------------------
@@ -373,7 +374,9 @@ async def _create_job(data: dict[str, Any], key: str, owner: str) -> web.StreamR
     if not isinstance(client, dict):
         raise SongApiError("bad_request", "'client' is an object of texts.", field="client")
     client = {str(k)[:40]: str(v)[:200] for k, v in list(client.items())[:12]}
+    asked = data.get("fields")
     data = with_preset(data, v1._presets())
+    data = song_api.without_wishes(template, data, asked=asked if isinstance(asked, dict) else {})
     prepared = song_api.prepare(template, data, info, rng=random.Random(), styles=v1._style)
     unknown = review.unknown_stages(prepared.prompt, wanted)
     if unknown:
@@ -733,6 +736,8 @@ async def song_again(request: web.Request) -> web.StreamResponse:
         "fields": {**answer["fields"], **extra},
         "release": answer["release"],
     }
+    # the song's own cover art is no order for one where the image model is not installed
+    data = song_api.without_wishes(template, data, asked=extra)
     if mode == "again":
         data.update(seeds=answer["seeds"], documents=answer["documents"])
     elif mode == "take":

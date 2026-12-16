@@ -118,4 +118,39 @@ def test_models_says_whether_a_template_runs_by_the_files_auto_takes(
         "incomplete": [],
         "missing_bytes": 3_800,
     }
-    assert needed == {"yue2", "flux2-klein", "flux2-text-encoder", "flux2-vae"}  # all decided by Model Choice
+    assert needed == {
+        "yue2"
+    }  # the catalogue's view since 2.5.1; v1 still names the cover art's files as needed
+
+
+def test_v1_names_the_cover_arts_files_as_needed_as_1_6_0_did(comfy_path: Path) -> None:
+    from plenio.comfy import setup
+    from plenio.comfy.shared import model_catalogue
+    from plenio.core import song_api
+
+    files = {m.id: song_api.as_in_v1(m) for m in model_catalogue().values()}
+    for name in ("flux2-klein-4b", "flux2-text-encoder", "flux2-vae"):
+        assert "1 · YuE2 · Song" in files[name].templates and not files[name].optional_templates
+    assert (
+        "1 · YuE2 · Song" in files["bs-roformer-4stem"].optional_templates
+    )  # the stems were optional then too
+    klein = song_api.as_in_v1(setup.components()["flux2-klein"])
+    assert "2 · YuE2 · Cover" in klein.templates and not klein.optional_templates
+
+
+def test_the_cover_art_is_unavailable_until_every_file_of_it_is_here(
+    comfy_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from plenio.comfy import host, setup
+
+    monkeypatch.setattr(host, "active_vram_gib", lambda: 15.9)
+    on_disk: dict[str, Path] = {}
+    monkeypatch.setattr(host, "locate_model", lambda folder, file: on_disk.get(file))
+    why = setup.unavailable_switches()
+    assert list(why) == ["finish.cover_art"]
+    assert "16.1 GB" in why["finish.cover_art"] and "Plenio Setup" in why["finish.cover_art"]
+    for file in ("flux-2-klein-4b.safetensors", "qwen_3_4b.safetensors"):
+        on_disk[file] = Path(file)
+    assert "336 MB" in setup.unavailable_switches()["finish.cover_art"]  # the VAE is still to fetch
+    on_disk["flux2-vae.safetensors"] = Path("flux2-vae.safetensors")
+    assert setup.unavailable_switches() == {}

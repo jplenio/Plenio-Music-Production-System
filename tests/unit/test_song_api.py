@@ -284,6 +284,73 @@ def test_lenient_requests_leave_out_what_is_unknown_or_does_not_apply() -> None:
     assert "vocals.voice" not in brief and brief["vocals"] == "instrumental"
 
 
+NO_IMAGE_MODEL = {"finish.cover_art": "Its image model is not installed."}
+
+
+def without_image_model(template_id: str) -> song_api.Template:
+    name, workflow = api_templates(WORKFLOWS)[template_id]
+    return load_template(name, workflow, NODES.get, unavailable=NO_IMAGE_MODEL)
+
+
+def paints(prepared: song_api.Prepared) -> bool:
+    return any(node["class_type"] == "Flux2Scheduler" for node in prepared.prompt.values())
+
+
+SONG_REQUEST = {"fields": {"genre": "polka"}}
+
+
+def test_a_switch_whose_model_is_not_here_is_off_and_says_why() -> None:
+    found = without_image_model("yue2-song")
+    field = found.field("finish.cover_art")
+    assert field is not None and field.default is False
+    assert field.to_dict()["unavailable"] == "Its image model is not installed."
+    assert all("unavailable" not in f.to_dict() for f in found.fields if f.id != "finish.cover_art")
+    prepared = prepare(found, SONG_REQUEST, NODES.get)
+    assert not paints(prepared) and prepared.fields["finish.cover_art"] is False and prepared.warnings == []
+    # where the model is, the template's own: on
+    name, workflow = api_templates(WORKFLOWS)["yue2-song"]
+    assert paints(prepare(load_template(name, workflow, NODES.get), SONG_REQUEST, NODES.get))
+
+
+def test_a_switch_without_its_model_cannot_be_turned_on() -> None:
+    found = without_image_model("yue2-song")
+    asked = {"fields": {"genre": "polka", "finish.cover_art": True}}
+    with pytest.raises(SongApiError) as refused:
+        prepare(found, asked, NODES.get)
+    assert refused.value.code == "models_missing" and refused.value.field == "finish.cover_art"
+    assert "Its image model is not installed." in str(refused.value)
+    # a lenient request (the Plenio Player's): the song is made without it, and the answer says so
+    prepared = prepare(found, {**asked, "strict": False}, NODES.get)
+    assert not paints(prepared) and prepared.fields["finish.cover_art"] is False
+    assert prepared.warnings == ["'finish.cover_art' is off. Its image model is not installed."]
+    off = prepare(found, {"fields": {"genre": "polka", "finish.cover_art": False}}, NODES.get)
+    assert not paints(off) and off.warnings == []
+
+
+def test_a_wish_for_a_switch_without_its_model_is_left_out_unless_the_request_names_it() -> None:
+    """A preset or a song's own record may have the cover on: that is no order for it."""
+    wish = {"fields": {"genre": "polka", "finish.cover_art": True}}
+    found = without_image_model("yue2-song")
+    assert song_api.without_wishes(found, wish, asked={"genre": "polka"}) == {"fields": {"genre": "polka"}}
+    assert song_api.without_wishes(found, wish, asked=wish["fields"]) == wish
+    assert song_api.without_wishes(template("yue2-song"), wish, asked={}) == wish
+    assert wish["fields"]["finish.cover_art"] is True  # the request itself is not changed
+
+
+@pytest.mark.parametrize("template_id", sorted(api_templates(WORKFLOWS)))
+def test_the_switches_models_are_those_its_nodes_choose(template_id: str) -> None:
+    _name, workflow = api_templates(WORKFLOWS)[template_id]
+    definitions = {d["id"]: d for d in workflow["definitions"]["subgraphs"]}
+    for switch, components in song_api.SWITCH_COMPONENTS.items():
+        chosen = {
+            inner["widgets_values"][0]
+            for node in song_api.switch_nodes(workflow, switch)
+            for inner in definitions.get(node["type"], {}).get("nodes", [])
+            if inner["type"] == "PlenioModelChoice"
+        }
+        assert chosen in (set(), set(components)), template_id
+
+
 def test_a_cover_needs_its_source_recording() -> None:
     with pytest.raises(SongApiError) as error:
         prepare(template("yue2-cover"), {}, NODES.get)

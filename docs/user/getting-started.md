@@ -31,10 +31,10 @@ Plenio installs no Python packages. Optional: `python -m pip install faster-whis
 
 ## First run
 
-**Plenio Setup** opens in ComfyUI's sidebar the first time a template you want lacks files (later: the *Plenio* menu, or the box icon in the sidebar). It goes through six steps - each can be left and taken up again:
+**Plenio Setup** opens in ComfyUI's sidebar by itself once after an install or an update, and only when a template you want lacks a file it needs (at any other time: the *Plenio* menu, or the box icon in the sidebar). It goes through six steps - each can be left and taken up again:
 
 1. **This computer**: graphics card, memory, free space on the models drive, and anything that needs attention, with its fix.
-2. **What do you want?** The templates you will use, and the optional parts (cover art, HQ mastering, stems).
+2. **What do you want?** The templates you will use, and the optional parts - cover art, HQ mastering, stems -, each with what it costs to download. None of them is needed for a song, and each can be added later; without *Cover art* (16 GB) the songs have no cover picture.
 3. **Your plan**: the file for each model that suits your card, why, where it goes and its licence; you can choose another file, or another folder ComfyUI searches. Nothing is downloaded before you press *Download all*, which names the total size; a download that would not fit on its drive does not start.
 4. **Downloading**: progress, speed and time left per file; pause, resume, cancel. Each file is checked against the catalogue's size and SHA-256 before it is put in place. A model whose makers ask for an OK on Hugging Face shows *What to do*: the three steps to get it.
 5. **Test song**: a one-minute instrumental with *1 · YuE2 · Song* and your files (no cover art, no HQ; it goes into `output/plenio/Setup test`) - *It works ✓* with the take to listen to, or what failed and the way to fix it. About a minute on a 16 GB card.
@@ -81,7 +81,7 @@ The numbered sections stand in one row: they start at the same top and end at th
 
 - **About this template** (the note on the left) explains the path in a few steps.
 - **Song Sheets** show exactly what the music model receives; you can edit every document there ([Song Sheet](concepts/song-sheet.md)).
-- **HQ Mastering & Cover Art** (the two cards at the top): click a card to switch it - HQ mastering (off by default, on in Enhance & Master; on: fewer AI artifacts, about twice the time) and the song's cover (on; off needs no image model). Under them, the **Writer model** for every writing step.
+- **HQ Mastering & Cover Art** (the two cards at the top): click a card to switch it - HQ mastering (off by default, on in Enhance & Master; on: fewer AI artifacts, about twice the time) and the song's cover (on where its image model is installed, an optional part of Plenio Setup; locked without it). Under them, the **Writer model** for every writing step.
 - **Nodes and grey groups marked *(optional)*** are switched off (bypassed). Select the nodes and press **Ctrl+B** to switch them on.
 - **Seeds** follow the brief's mode: *new song every run* starts with every seed on 🎲 (something new every run), *one song, stop to review* keeps the song's seeds on 🔒 while you review it.
 - The **MUSIC MODEL** group: in the YuE2 templates *checkpoint* chooses the YuE2 file - the original or a [finetune](models.md#yue2-finetunes). In the MiniMax template the block is collapsed: expand it (the dot at its top left, or right-click > *Expand*), then open it with the icon at its top right to change the model files.

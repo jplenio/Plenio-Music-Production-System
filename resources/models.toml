@@ -5,7 +5,7 @@
 # the model plan (plenio/core/modelplan.py) chooses a variant per machine, and docs/user/models.md follows it.
 #
 #   templates           templates that need the component to run (they load its default variant)
-#   optional_templates  templates in which only an optional (bypassed) block uses it
+#   optional_templates  templates in which only an optional part uses it: a bypassed block, or a switch
 #   default             the variant the templates' loaders are set to (one per component)
 #   url                 pinned to a full commit; bytes and sha256 are the file's own
 #   quality, speed      ranks within the component (higher: better, faster)
@@ -327,7 +327,8 @@ title = "FLUX.2 Klein image model (cover art)"
 folder = "diffusion_models"
 loader = { node = "UNETLoader", input = "unet_name" }
 accepts = "flux2-klein-4b"
-templates = ["1 · YuE2 · Song", "2 · YuE2 · Cover", "3 · MiniMax · Song", "5 · YuE2 · DAW", "6 · ACE Flash · Song", "7 · ACE Flash · Cover", "8 · ACE Flash · DAW"]
+templates = []
+optional_templates = ["1 · YuE2 · Song", "2 · YuE2 · Cover", "3 · MiniMax · Song", "5 · YuE2 · DAW", "6 · ACE Flash · Song", "7 · ACE Flash · Cover", "8 · ACE Flash · DAW"]
 
   [[component.variant]]
   id = "flux2-klein-4b"
@@ -367,7 +368,8 @@ title = "FLUX.2 Klein text encoder (Qwen3 4B)"
 folder = "text_encoders"
 loader = { node = "CLIPLoader", input = "clip_name" }
 accepts = "qwen3-4b"
-templates = ["1 · YuE2 · Song", "2 · YuE2 · Cover", "3 · MiniMax · Song", "5 · YuE2 · DAW", "6 · ACE Flash · Song", "7 · ACE Flash · Cover", "8 · ACE Flash · DAW"]
+templates = []
+optional_templates = ["1 · YuE2 · Song", "2 · YuE2 · Cover", "3 · MiniMax · Song", "5 · YuE2 · DAW", "6 · ACE Flash · Song", "7 · ACE Flash · Cover", "8 · ACE Flash · DAW"]
 
   [[component.variant]]
   id = "flux2-text-encoder"
@@ -407,7 +409,8 @@ title = "FLUX.2 image VAE"
 folder = "vae"
 loader = { node = "VAELoader", input = "vae_name" }
 accepts = "flux2-vae"
-templates = ["1 · YuE2 · Song", "2 · YuE2 · Cover", "3 · MiniMax · Song", "5 · YuE2 · DAW", "6 · ACE Flash · Song", "7 · ACE Flash · Cover", "8 · ACE Flash · DAW"]
+templates = []
+optional_templates = ["1 · YuE2 · Song", "2 · YuE2 · Cover", "3 · MiniMax · Song", "5 · YuE2 · DAW", "6 · ACE Flash · Song", "7 · ACE Flash · Cover", "8 · ACE Flash · DAW"]
 
   [[component.variant]]
   id = "flux2-vae"

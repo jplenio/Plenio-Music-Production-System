@@ -27,7 +27,8 @@ def test_the_plan_for_a_page_says_file_reason_and_what_to_fetch() -> None:
     )
     assert (view["vram_gib"], view["prefer"], view["pins"]) == (15.9, "balanced", {})
     song = view["templates"][0]
-    assert song["template"] == "1 · YuE2 · Song" and not song["ready"] and song["download_bytes"] > 15e9
+    assert song["template"] == "1 · YuE2 · Song" and not song["ready"]
+    assert song["download_bytes"] == 3960938800  # YuE2 alone: the image model of the cover art is optional
     assert "CC BY-NC 4.0" in song["licences"]
     picks = {p["component"]: p for p in song["picks"]}
     yue2 = picks["yue2"]
@@ -38,7 +39,9 @@ def test_the_plan_for_a_page_says_file_reason_and_what_to_fetch() -> None:
     assert yue2["variants"][0]["non_commercial"] and not yue2["variants"][0]["measured"]
     vae = picks["flux2-vae"]
     assert vae["installed"] and vae["download_bytes"] == 0 and vae["variants"][0]["installed"]
-    assert picks["stems"]["optional"] and picks["audio-sr"]["optional"]
+    assert all(
+        picks[p]["optional"] for p in ("stems", "audio-sr", "flux2-klein", "flux2-text-encoder", "flux2-vae")
+    )
     # nothing of this computer's folders is in the answer
     assert "ComfyUI" not in str(view) and ":/" not in str(view).replace("://", "")
 

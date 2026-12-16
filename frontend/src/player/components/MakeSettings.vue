@@ -71,7 +71,7 @@ async function change(key: string, value: unknown): Promise<void> {
       {{ status.studio.reachable ? 'The studio answers: ComfyUI with Plenio’s Song API is running.' : `The studio does not answer - songs wait until ComfyUI runs.${status.studio.error ? ` (${status.studio.error})` : ''}` }}
     </p>
     <p class="hint">
-      Every song from the player: YuE2, <b>HQ mastering off</b> (twice as fast), <b>cover art on</b>. A <b>party song</b> (a guest's) is saved in <code>plenio/Party-Songs-&lt;date&gt;</code> of ComfyUI’s output folder,
+      Every song from the player: YuE2, <b>HQ mastering off</b> (twice as fast), <b>cover art on</b> (where its image model is installed: an optional part of Plenio Setup). A <b>party song</b> (a guest's) is saved in <code>plenio/Party-Songs-&lt;date&gt;</code> of ComfyUI’s output folder,
       album <i>Party-Song &lt;date&gt;</i> - the big screen names who made it and on which day. Yours and the users' are saved like a song made in ComfyUI (the template's folder and tags).
       You as the admin may make longer songs and as many as you like. The line, everybody’s songs: <a @click="go('/make')">Make a song</a>.
     </p>

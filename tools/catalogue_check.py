@@ -59,7 +59,7 @@ HEADER = """\
 # the model plan (plenio/core/modelplan.py) chooses a variant per machine, and docs/user/models.md follows it.
 #
 #   templates           templates that need the component to run (they load its default variant)
-#   optional_templates  templates in which only an optional (bypassed) block uses it
+#   optional_templates  templates in which only an optional part uses it: a bypassed block, or a switch
 #   default             the variant the templates' loaders are set to (one per component)
 #   url                 pinned to a full commit; bytes and sha256 are the file's own
 #   quality, speed      ranks within the component (higher: better, faster)

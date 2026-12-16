@@ -16,7 +16,7 @@ KEY="make-song-$(date +%s)-$$"
 
 REQUEST=$(jq -n --arg d "$DESCRIPTION" --arg g "$GENRE" '{
   template: "yue2-song",
-  fields: ({description: $d, vocals: "sung", length: "short (about 1:30)", "finish.cover_art": true}
+  fields: ({description: $d, vocals: "sung", length: "short (about 1:30)"}
            + (if $g == "" then {} else {genre: $g} end)),
   client: {name: "make_song.sh"}
 }')

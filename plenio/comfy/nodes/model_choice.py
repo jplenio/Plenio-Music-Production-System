@@ -15,6 +15,7 @@ from comfy_api.latest import io
 from ...core.errors import PlenioModelError
 from ...core.modelplan import AUTO, fingerprint
 from ...core.models import Component
+from ...core.song_api import SWITCH_COMPONENTS
 from .. import host, setup
 
 MISSING_EVENT = "plenio.models_missing"
@@ -146,6 +147,8 @@ class PlenioModelChoice(io.ComfyNode):
                 else f"Put it into models/{chosen.component.folder}, or choose another file (auto: the one "
                 "Plenio's catalogue has for this computer)."
             )
+            if name in SWITCH_COMPONENTS["cover"]:
+                fetch += " Or switch the Cover Art off: the song needs none."
             raise PlenioModelError(
                 f"{chosen.component.title}: {found.file} is not on this computer yet{fetched}.",
                 hint=fetch,

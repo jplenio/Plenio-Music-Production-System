@@ -89,6 +89,52 @@ def test_discovery_names_the_templates_this_comfyui_runs_and_the_presets(restart
     assert {t["id"] for t in v1} == {"yue2-song", "yue2-cover"}  # v1 as 1.6.0
 
 
+def test_the_cover_art_is_off_where_its_image_model_is_not_installed(restartable: ComfyServer) -> None:
+    from plenio.core.models import load_components
+    from plenio.core.song_api import SWITCH_COMPONENTS
+
+    def cover(template: dict[str, Any]) -> dict[str, Any]:
+        return next(f for f in template["fields"] if f["id"] == "finish.cover_art")
+
+    template = f"{BASE}/templates/yue2-song"
+    assert cover(restartable.get(template))["default"] is True
+    components = load_components(PROJECT / "resources" / "models.toml")
+    files = [
+        restartable.base / "models" / components[name].folder / variant.file
+        for name in SWITCH_COMPONENTS["cover"]
+        for variant in components[name].variants
+    ]
+    for file in files:
+        file.unlink()
+    try:
+        field = cover(restartable.get(template))
+        assert field["default"] is False and "Plenio Setup" in field["unavailable"]
+        # a song without a word about the cover is made without one; the preset's cover is no order for it
+        fields = {"genre": "polka", "description": "a calm beat", "vocals": "instrumental"}
+        for preset in ({}, {"preset": "full"}):
+            status, job = restartable.request(
+                "POST", f"{BASE}/jobs", {"template": "yue2-song", "fields": fields, **preset}
+            )
+            assert status == 201, job
+            stored = restartable.base / "user" / "plenio" / "api" / "jobs" / f"{job['id']}.json"
+            kept = json.loads(stored.read_text(encoding="utf-8"))["request"]["fields"]
+            assert kept["finish.cover_art"] is False
+            ended(restartable, job["id"])
+        status, refused = restartable.request(
+            "POST", f"{BASE}/jobs", {"template": "yue2-song", "fields": {**fields, "finish.cover_art": True}}
+        )
+        assert status == 400 and refused["error"]["code"] == "models_missing", refused
+        assert refused["error"]["field"] == "finish.cover_art"
+        # API v1 answers as 1.6.0 did: it names the missing files
+        status, old = restartable.request(
+            "POST", "/plenio/api/v1/jobs", {"template": "yue2-song", "fields": fields}
+        )
+        assert status == 400 and old["error"]["code"] == "comfyui_rejected", old
+    finally:
+        for file in files:
+            file.write_bytes(b"")
+
+
 def test_a_job_is_kept_with_its_own_id_and_followed_to_its_end(restartable: ComfyServer) -> None:
     status, job = restartable.request("POST", f"{BASE}/jobs", REQUEST, headers={"Idempotency-Key": "first"})
     assert status == 201 and job["id"].startswith("job_") and job["status"] in ("queued", "running"), job

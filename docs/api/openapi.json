@@ -2740,6 +2740,10 @@
      },
      "group": {
       "type": "string"
+     },
+     "unavailable": {
+      "type": "string",
+      "description": "Why a switch cannot be on in this ComfyUI (the cover art's image model is an optional download): it is off, and a job that names it as on is refused with models_missing"
      }
     }
    },

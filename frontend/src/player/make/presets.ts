@@ -73,7 +73,7 @@ export function presetModified(preset: MakePreset, draft: Draft, spec: StudioSpe
     const fields = part === 'fields' ? spec.fields : spec.release
     for (const [id, value] of Object.entries(preset.studio?.[part] ?? {})) {
       const field = fields.find((f) => f.id === id)
-      if (!field || field.fixed) continue
+      if (!field || field.fixed || field.unavailable) continue
       const now = id in draft.studio[part] ? draft.studio[part][id] : field.default
       if (now !== value) return true
     }
@@ -136,7 +136,7 @@ export function applyPreset(preset: MakePreset, draft: Draft, form: FormData, sp
       const fields = part === 'fields' ? spec.fields : spec.release
       for (const [id, value] of Object.entries(preset.studio?.[part] ?? {})) {
         const field = fields.find((f) => f.id === id)
-        if (!field || field.fixed) continue
+        if (!field || field.fixed || field.unavailable) continue
         if (field.choices && !field.choices.includes(String(value))) continue
         if (field.type === 'boolean' && typeof value !== 'boolean') continue
         draft.studio[part][id] = value

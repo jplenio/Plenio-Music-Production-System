@@ -8,7 +8,10 @@ import {
   type PlanView,
   type SetupState,
   type VariantView,
+  EXTRAS,
   accessSteps,
+  extraView,
+  extrasShown,
   formatBytes,
   formatSeconds,
   planRows,
@@ -117,6 +120,21 @@ describe('the plan of the templates the user wants', () => {
     expect(planRows(PLAN, [SONG, MINIMAX], ['stems']).map((r) => r.component)).toEqual(['yue2', 'stems', 'minimax-dit'])
   })
 
+  it('says what an optional part costs before it is ticked', () => {
+    expect(extraView(PLAN, [SONG], 'cover-art')).toEqual({ state: 'missing', line: '8.0 GB to download' })
+    expect(extraView(PLAN, [SONG], 'stems')).toEqual({ state: 'installed', line: 'installed' })
+    expect(extraView(PLAN, [MINIMAX], 'cover-art')).toEqual({ state: 'unused', line: '' })
+    expect(EXTRAS.every((e) => e.about)).toBe(true)
+  })
+
+  it('shows the optional part of a file it is opened at, and keeps it once its download starts', () => {
+    expect(extrasShown([], 'flux2-vae')).toEqual(['cover-art'])
+    expect(extrasShown(['stems'], 'flux2-klein')).toEqual(['cover-art', 'stems'])
+    expect(extrasShown(['stems'], 'yue2')).toEqual(['stems'])
+    expect(extrasShown(['stems'], null)).toEqual(['stems'])
+    expect(extrasShown([], 'yue2', 'stems')).toEqual(['stems'])
+  })
+
   it('follows the user choice of another file and says so', () => {
     const [row] = planRows(PLAN, [SONG], [], { yue2: 'yue2-b' })
     expect(row.variant.id).toBe('yue2-b')
@@ -158,9 +176,19 @@ describe('a download row', () => {
 
 describe('when Setup opens and where', () => {
   it('opens once per version and only when a wanted template lacks files', () => {
-    expect(shouldOpen(state(), '2.0.0', PLAN)).toBe(true)
-    expect(shouldOpen(state({ opened_for: '2.0.0' }), '2.0.0', PLAN)).toBe(false)
+    const wanted = state({ templates: [SONG] })
+    expect(shouldOpen(wanted, '2.0.0', PLAN)).toBe(true)
+    expect(shouldOpen({ ...wanted, opened_for: '2.0.0' }, '2.0.0', PLAN)).toBe(false)
     expect(shouldOpen(state({ templates: [MINIMAX] }), '2.0.0', PLAN)).toBe(false)
+  })
+
+  it('stays closed while nothing is chosen and one of the song templates runs', () => {
+    expect(shouldOpen(state(), '2.0.0', PLAN)).toBe(false) // MiniMax is installed: the user makes songs already
+    const none = { templates: PLAN.templates.map((t) => ({ ...t, ready: false })) }
+    expect(shouldOpen(state(), '2.0.0', none)).toBe(true)
+    // a template that needs no file at all says nothing about it
+    const bare = { template: '0 · System Check', ready: true, download_bytes: 0, licences: [], warnings: [], picks: [] }
+    expect(shouldOpen(state(), '2.0.0', { templates: [bare, ...none.templates] })).toBe(true)
   })
 
   it('starts where the user left, past the waiting steps when everything is there', () => {
@@ -259,9 +287,11 @@ describe('the Preset field', () => {
         { field: 'missing', node: 99, input: 'x', value: 1 },
         { field: 'finish.cover_art', switch: 'cover', value: false }
       ],
-      (name, on) => switches.push([name, on])
+      (name, on) => void switches.push([name, on])
     )
     expect(changed).toEqual(['length', 'finish.cover_art'])
+    // a switch that cannot be on here (its model is not installed) is not said to be set
+    expect(applyChanges(graph, [{ field: 'finish.cover_art', switch: 'cover', value: true }], () => false)).toEqual([])
     expect(length.value).toBe('very short (about 1:00)')
     expect(seen).toEqual(['very short (about 1:00)'])
     expect(other.value).toBe('pop')

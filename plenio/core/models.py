@@ -105,7 +105,7 @@ class Component:
     templates: tuple[str, ...] = ()
     """Templates that need the component to run."""
     optional_templates: tuple[str, ...] = ()
-    """Templates in which only an optional (bypassed) block uses it."""
+    """Templates in which only an optional part uses it: a bypassed block, or one behind a switch (Cover Art)."""
     loader_node: str = ""
     loader_input: str = ""
     """The ComfyUI node and input that take the file's name (empty: a Plenio node lists the folder itself)."""

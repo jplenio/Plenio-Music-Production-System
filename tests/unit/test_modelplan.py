@@ -168,7 +168,7 @@ EXPECTED = {
 @pytest.mark.parametrize("card", CARDS)
 def test_the_song_templates_files_for_the_usual_cards(card: float | None) -> None:
     found = plan(SONG, COMPONENTS, vram_gib=card, installed={})
-    files = {p.component: p.file.removesuffix(".safetensors") for p in found.needed}
+    files = {p.component: p.file.removesuffix(".safetensors") for p in (*found.needed, *found.optional)}
     assert (files["yue2"], files["flux2-klein"], files["flux2-text-encoder"]) == EXPECTED[card]
     assert files["flux2-vae"] == "flux2-vae"
     assert not found.ready and found.download_bytes == sum(p.variant.bytes for p in found.needed)  # type: ignore[union-attr]
@@ -202,14 +202,15 @@ def test_what_is_installed_on_a_16_gb_card_is_what_the_plan_names() -> None:
 def test_pins_and_preferences_reach_every_component_of_a_template() -> None:
     pins = {"yue2": "my-yue2-finetune.safetensors", "flux2-klein": "auto"}
     found = plan(SONG, COMPONENTS, vram_gib=15.9, installed={"my-yue2-finetune.safetensors": 5}, pins=pins)
-    by_component = {p.component: p for p in found.needed}
+    by_component = {p.component: p for p in (*found.needed, *found.optional)}
     assert by_component["yue2"].variant is None and by_component["yue2"].installed
     assert by_component["flux2-klein"].file == "flux-2-klein-4b.safetensors"
     small = plan(SONG, COMPONENTS, vram_gib=23.9, installed={}, prefer="small")
-    assert {p.component: p.file for p in small.needed}["flux2-klein"] == "flux-2-klein-4b-fp8.safetensors"
+    assert {p.component: p.file for p in small.optional}["flux2-klein"] == "flux-2-klein-4b-fp8.safetensors"
     assert small.download_bytes < plan(SONG, COMPONENTS, vram_gib=23.9, installed={}).download_bytes
     # the optional blocks' files are planned too, apart from what the template needs
-    assert {p.component for p in found.optional} >= {"audio-sr", "stems"}
+    assert {p.component for p in found.optional} >= {"audio-sr", "stems", "flux2-klein", "flux2-vae"}
+    assert not any(p.component.startswith("flux2") for p in found.needed)  # a song needs no image model
     assert plan("0 · System Check", COMPONENTS, vram_gib=8.0, installed={}).needed == ()
 
 
@@ -227,9 +228,9 @@ def test_the_writers_native_files_go_by_the_card() -> None:
 
 
 def test_the_fingerprint_changes_when_a_file_arrives_or_the_pick_changes() -> None:
-    before = plan(SONG, COMPONENTS, vram_gib=15.9, installed={}).needed
-    after = plan(SONG, COMPONENTS, vram_gib=15.9, installed={"flux2-vae.safetensors": 336213556}).needed
-    other = plan(SONG, COMPONENTS, vram_gib=8.0, installed={}).needed
+    before = plan(SONG, COMPONENTS, vram_gib=15.9, installed={}).optional
+    after = plan(SONG, COMPONENTS, vram_gib=15.9, installed={"flux2-vae.safetensors": 336213556}).optional
+    other = plan(SONG, COMPONENTS, vram_gib=8.0, installed={}).optional
     assert len({fingerprint(before), fingerprint(after), fingerprint(other)}) == 3
     assert fingerprint(before) == fingerprint(tuple(reversed(before))) and len(fingerprint(before)) == 16
 

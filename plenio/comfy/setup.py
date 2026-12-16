@@ -28,10 +28,17 @@ from ..core.assets import hub
 from ..core.assets.downloads import DownloadManager
 from ..core.errors import PlenioUserError
 from ..core.modelplan import AUTO, Pick, pick
-from ..core.models import Component, file_problem, load_components, take_inventory, yue2_file_depth_problem
+from ..core.models import (
+    Component,
+    file_problem,
+    load_components,
+    size_text,
+    take_inventory,
+    yue2_file_depth_problem,
+)
 from ..core.setup_plan import Wanted, download_request, find_variant, plan_view
 from ..core.setup_state import TEST_SONG, Drive, read_state, room_problem, update, write_state
-from ..core.song_api import SongApiError
+from ..core.song_api import SWITCH_COMPONENTS, SWITCH_FIELDS, SongApiError
 from . import host
 from .routes import guarded, read_json
 from .shared import RESOURCES, model_catalogue, system_report
@@ -228,6 +235,33 @@ def choose(component_id: str, file: str) -> Chosen:
     if problem:  # said, not refused: the header check may not know a new build that loads
         chosen = replace(chosen, warning=f"{chosen.file} is {problem} - its loader may refuse it.")
     return Chosen(chosen, component, source)
+
+
+def is_here(chosen: Chosen) -> bool:
+    """The chosen file is on this computer: installed, or a file of its name of another size - that is the loader's
+    business (as ComfyUI's own check of a loader's list)."""
+    return chosen.pick.installed or host.locate_model(chosen.component.folder, chosen.pick.file) is not None
+
+
+def unavailable_switches() -> dict[str, str]:
+    """The Song API's switches that cannot be on here - a model their nodes load is not installed - with the reason:
+    ``finish.cover_art`` without the image model, an optional download."""
+    out: dict[str, str] = {}
+    for switch, names in SWITCH_COMPONENTS.items():
+        missing = []
+        for name in names:
+            try:
+                chosen = choose(name, AUTO)
+            except PlenioUserError:
+                continue  # not in this catalogue: the run says what is wrong
+            if not is_here(chosen):
+                missing.append(chosen.pick)
+        if missing:
+            size = size_text(sum(p.variant.bytes for p in missing if p.variant is not None))
+            out[SWITCH_FIELDS[switch]] = (
+                f"The image model that paints it is not installed ({size}, an optional part of Plenio Setup)."
+            )
+    return out
 
 
 def _templates(components: Mapping[str, Component]) -> list[str]:

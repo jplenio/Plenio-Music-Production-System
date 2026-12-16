@@ -2,9 +2,9 @@
  * HQ Mastering & Cover Art (owner's request 2026-10-23): two cards - HQ mastering is the node's value, Cover Art
  * bypasses the template's cover nodes; the seeds follow the brief's mode when it is changed by hand.
  */
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { asBoolean, coverOn, finishSwitchWidget, setCover } from '../src/extension/finishSwitch'
+import { asBoolean, coverOn, finishSwitchWidget, holdCover, setCover, useCoverModel } from '../src/extension/finishSwitch'
 import { followMode, followNote, keepIn } from '../src/extension/seedsFollowMode'
 import type { ComfyNode, ComfyWidget } from '../src/shared/comfy'
 
@@ -66,6 +66,63 @@ describe('HQ Mastering & Cover Art', () => {
     widget.value = 'false' // a saved value from elsewhere
     expect(widget.value).toBe(false)
     expect(asBoolean('on')).toBe(true)
+  })
+})
+
+describe('the Cover Art card without its image model', () => {
+  afterEach(() => useCoverModel(null))
+
+  const modes = (graph: { nodes: ComfyNode[] }) => graph.nodes.map((n) => (n as { mode?: number }).mode)
+
+  function card(graph: { nodes: ComfyNode[] }) {
+    const { widget } = finishSwitchWidget(switchNode(graph), 'hq_mastering', ['PLENIO_FINISH_SWITCH', { default: false }], {} as never)
+    return widget.element!.querySelector<HTMLButtonElement>('[data-switch="cover"]')!
+  }
+
+  it('is off and locked, and a click leads to Setup', async () => {
+    const open = vi.fn()
+    useCoverModel({ lacks: () => true, refresh: async () => undefined, open })
+    const graph = { nodes: [cover(0), cover(0)] }
+    const art = card(graph)
+    holdCover(graph)
+    expect(modes(graph)).toEqual([4, 4])
+    expect(art.classList.contains('locked')).toBe(true)
+    expect(art.querySelector('.pill')?.textContent).toBe('OFF')
+    expect(art.textContent).toContain('not installed')
+    expect(art.title).toContain('Plenio Setup')
+    art.click()
+    await vi.waitFor(() => expect(open).toHaveBeenCalledTimes(1))
+    expect(modes(graph)).toEqual([4, 4])
+  })
+
+  it('goes on again when the files have arrived, but not a cover its user had switched off', () => {
+    let lacks: boolean | null = true
+    useCoverModel({ lacks: () => lacks, refresh: async () => undefined, open: () => undefined })
+    const held = { nodes: [cover(0)] }
+    const off = { nodes: [cover(4)] }
+    holdCover(held)
+    holdCover(off)
+    lacks = null // the server does not answer: nothing changes
+    holdCover(held)
+    expect(modes(held)).toEqual([4])
+    lacks = false
+    holdCover(held)
+    holdCover(off)
+    expect(modes(held)).toEqual([0])
+    expect(modes(off)).toEqual([4])
+  })
+
+  it('switches on with a click when the files are there by now', async () => {
+    let lacks = true
+    const open = vi.fn()
+    useCoverModel({ lacks: () => lacks, refresh: async () => { lacks = false }, open })
+    const graph = { nodes: [cover(4)] }
+    const art = card(graph)
+    expect(art.classList.contains('locked')).toBe(true)
+    art.click()
+    await vi.waitFor(() => expect(modes(graph)).toEqual([0]))
+    expect(open).not.toHaveBeenCalled()
+    expect(art.classList.contains('locked')).toBe(false)
   })
 })
 

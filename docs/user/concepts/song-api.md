@@ -73,7 +73,8 @@ node it came from.
   *1 · SOURCE* and *2 · COVER*). The brief's fields by their name: `template`, `description`, `genre`, `mood`, `tempo`,
   `length`, `vocals`, `language`, `voice`, `theme`, `melody`, `lead_instrument`, `key`, `meter`, `arrangement`,
   `creativity`, `lyrics_fidelity` …; the other nodes' as `<node>.<input>`: `writer.model`, `finish.hq_mastering`,
-  `finish.cover_art` (the Cover Art switch), for the cover `source.audio` and the optional excerpt `excerpt.enabled`,
+  `finish.cover_art` (the Cover Art switch; off, with the reason in `unavailable`, where its image model is not
+  installed), for the cover `source.audio` and the optional excerpt `excerpt.enabled`,
   `excerpt.start_index`, `excerpt.duration`. A field you leave out keeps the template's value. `length` also takes
   seconds (`200`) or a time (`"3:15"`): the nearest length.
 - **`release`** - the Export Release's fields: `folder` (below ComfyUI's output folder), `naming`, `artist`, `album`,

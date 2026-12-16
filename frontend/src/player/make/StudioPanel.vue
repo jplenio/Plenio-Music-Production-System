@@ -14,7 +14,7 @@ import type { ApiField, Draft, StudioGroup, StudioSpec, StudioValues } from './f
 const props = defineProps<{ spec: StudioSpec; values: StudioValues; draft: Draft; warnings?: string[] }>()
 const open = ref(false)
 const groups = computed(() => studioGroups(props.spec))
-const summary = computed(() => studioSummary(props.values))
+const summary = computed(() => studioSummary(props.values, props.spec))
 
 function set(group: StudioGroup, field: ApiField, value: unknown): void {
   props.values[group.part][field.id] = value
@@ -72,10 +72,10 @@ function hint(field: ApiField): string {
         <h4>{{ group.title }}</h4>
         <div class="grid">
           <template v-for="field in group.fields" :key="field.id">
-            <label v-if="shown(group, field)" class="field" :class="[field.type, { wide: field.type === 'text' || (field.type === 'string' && field.id.includes('comment')) }]" :title="field.description">
+            <label v-if="shown(group, field)" class="field" :class="[field.type, { off: !!field.unavailable, wide: field.type === 'text' || (field.type === 'string' && field.id.includes('comment')) }]" :title="field.description">
               <span class="name">{{ label(field) }}</span>
               <span v-if="field.type === 'boolean'" class="toggle">
-                <input type="checkbox" :checked="studioValue(field, values[group.part]) === true" @change="set(group, field, ($event.target as HTMLInputElement).checked)" />
+                <input type="checkbox" :checked="studioValue(field, values[group.part]) === true" :disabled="!!field.unavailable" @change="set(group, field, ($event.target as HTMLInputElement).checked)" />
                 <i />
                 <em>{{ studioValue(field, values[group.part]) === true ? 'on' : 'off' }}</em>
               </span>
@@ -90,7 +90,8 @@ function hint(field: ApiField): string {
               <input v-else-if="field.type === 'integer' || field.type === 'number'" type="number" :step="step(field)" :value="Number(studioValue(field, values[group.part]) ?? 0)" @change="number(group, field, ($event.target as HTMLInputElement).value)" />
               <textarea v-else-if="field.type === 'text'" rows="3" :value="String(studioValue(field, values[group.part]) ?? '')" @input="set(group, field, ($event.target as HTMLTextAreaElement).value)" />
               <input v-else type="text" :value="String(studioValue(field, values[group.part]) ?? '')" :placeholder="field.id === 'folder' ? 'plenio/My-Songs' : ''" @input="set(group, field, ($event.target as HTMLInputElement).value)" />
-              <small v-if="missingFile(field, studioValue(field, values[group.part]))" class="missing">
+              <small v-if="field.unavailable"><Icon name="info" :size="12" /> {{ field.unavailable }}</small>
+              <small v-else-if="missingFile(field, studioValue(field, values[group.part]))" class="missing">
                 <Icon name="info" :size="12" /> ComfyUI does not find this model file. Was it started without your models folder? Settings › The studio shows how it starts.
               </small>
               <small v-else-if="field.id === 'folder'">A folder in ComfyUI’s output folder - it is made when it is not there.</small>
@@ -273,6 +274,13 @@ textarea:focus {
 }
 .toggle input:focus-visible + i {
   box-shadow: 0 0 0 2px var(--accent);
+}
+.field.off .toggle,
+.field.off .toggle input {
+  cursor: not-allowed;
+}
+.field.off .toggle i {
+  opacity: 0.45;
 }
 .toggle em {
   font-style: normal;

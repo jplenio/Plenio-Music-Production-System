@@ -209,7 +209,8 @@ def model_files(template: dict[str, Any]) -> tuple[dict[str, dict[str, Any]], se
 
     def walk(nodes: list[dict[str, Any]], bypassed: bool, links: list[Any]) -> None:
         for node in nodes:
-            off = bypassed or node.get("mode") == 4
+            # bypassed, or behind a switch (the Cover Art card): off where its model is not installed
+            off = bypassed or node.get("mode") == 4 or "plenio_switch" in (node.get("properties") or {})
             if node["type"] in definitions:
                 definition = definitions[node["type"]]
                 walk(definition["nodes"], off, definition.get("links") or [])

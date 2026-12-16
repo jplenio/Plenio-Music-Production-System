@@ -7,7 +7,7 @@ import { embedUrl, searchHelp, searchTutorials, TOPICS, TUTORIALS } from '../src
 import { layoutOf, PHONE_MAX, TABLET_MAX } from '../src/player/layout'
 import { indexMarks } from '../src/player/listIndex'
 import type { Draft, FormData, StudioSpec } from '../src/player/make/form'
-import { applyPreset, BUILT_IN_PRESETS, formatOf, matchingPreset, PERFORMANCE_FIELDS, presetLine, presetMatters, presetModified, presetOf, presetsOf } from '../src/player/make/presets'
+import { applyPreset, BUILT_IN_PRESETS, formatOf, type MakePreset, matchingPreset, PERFORMANCE_FIELDS, presetLine, presetMatters, presetModified, presetOf, presetsOf } from '../src/player/make/presets'
 import { cheerLine, cheers, flight, floating, MAX_FLOATING, receive, REACTION_EMOJI, spread } from '../src/player/reactions'
 import { nextIdOf, playsToItsEnd } from '../src/player/store'
 
@@ -135,6 +135,17 @@ describe('performance presets for making a song', () => {
     expect(presetModified(preset('draft'), d, QUALITY)).toBe(true)
     expect(matchingPreset(BUILT_IN_PRESETS, d, QUALITY)).toBeNull()
     expect(matchingPreset(BUILT_IN_PRESETS, d, null)).toBeNull()
+  })
+
+  it('sets no switch that cannot be on here, and does not count it as modified', () => {
+    const spec: StudioSpec = { ...SPEC, fields: SPEC.fields.map((f) => (f.id === 'finish.cover_art' ? { ...f, unavailable: 'not installed' } : f)) }
+    const mine = { id: 'x', name: 'Mine', text: '', icon: 'save', fields: {}, studio: { fields: { 'finish.cover_art': true }, release: {} } } as MakePreset
+    const d = draft()
+    d.studio = { fields: {}, release: {} }
+    expect(applyPreset(mine, d, FORM, spec).set).toEqual([])
+    expect(d.studio.fields).toEqual({})
+    expect(presetModified(mine, d, spec)).toBe(false)
+    expect(applyPreset(mine, d, FORM, SPEC).set).toEqual(['finish.cover_art'])
   })
 
   it('of your own keep the quality settings under a name; one kept before 2.5 comes back checked', () => {

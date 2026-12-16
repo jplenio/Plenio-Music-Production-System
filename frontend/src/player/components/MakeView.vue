@@ -2,7 +2,7 @@
 /**
  * Make a song (owner's request 2026-10-25, docs/design/party-songs.md): the song form and one's songs in the
  * making, side by side; the admin sees everybody's songs too and finds the switches in Settings. The songs are made
- * by YuE2 in the ComfyUI on this computer - HQ mastering off, cover art on - and join Live Play when ready.
+ * by YuE2 in the ComfyUI on this computer - HQ mastering off, cover art on where its image model is installed - and join Live Play when ready.
  */
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 
@@ -31,6 +31,8 @@ const error = ref('')
 const now = ref(Date.now() / 1000)
 const tick = window.setInterval(() => (now.value = Date.now() / 1000), 1000)
 const status = computed(() => makeStatus.value)
+/** Without its image model - an optional download - the songs get no cover picture. */
+const coverArt = computed(() => (makeForm.value?.cover_art === false ? 'no cover art (its image model is not installed)' : 'cover art on'))
 const mine = computed(() => (status.value?.jobs ?? []).filter((j) => everybody.value || j.mine))
 const making = computed(() => mine.value.filter((j) => !['done', 'failed', 'cancelled'].includes(j.status)).length)
 const studio = computed(() => {
@@ -295,9 +297,9 @@ const cover = (job: MakeJob): string | null =>
           <Icon name="music" :size="34" />
           <p>No songs yet. The ones you order show here - in line, being made, ready - and you can move, change or take them out while they wait.</p>
         </div>
-        <p v-if="status?.me.full" class="foot">Made by YuE2 in this computer’s ComfyUI · you have the whole studio: the writer model, HQ mastering, cover art, the folder, the formats and the tags under <i>Every setting of the studio</i> · saved like a song made in ComfyUI (the template’s folder and tags) · a song ready joins your songs, and Live Play while it runs.</p>
-        <p v-else-if="status?.me.kind === 'guest'" class="foot">Made by YuE2 in this computer’s ComfyUI · HQ mastering off, cover art on · a party song: album “Party-Song {{ new Date().toISOString().slice(0, 10) }}”, saved in plenio/Party-Songs-… · a song ready joins the party’s playlist.</p>
-        <p v-else class="foot">Made by YuE2 in this computer’s ComfyUI · HQ mastering off, cover art on · saved like a song made in ComfyUI · a song ready joins your songs, and Live Play while it runs.</p>
+        <p v-if="status?.me.full" class="foot">Made by YuE2 in this computer’s ComfyUI · you have the whole studio: the writer model, HQ mastering, {{ makeForm?.cover_art === false ? '' : 'cover art, ' }}the folder, the formats and the tags under <i>Every setting of the studio</i> · saved like a song made in ComfyUI (the template’s folder and tags) · a song ready joins your songs, and Live Play while it runs.</p>
+        <p v-else-if="status?.me.kind === 'guest'" class="foot">Made by YuE2 in this computer’s ComfyUI · HQ mastering off, {{ coverArt }} · a party song: album “Party-Song {{ new Date().toISOString().slice(0, 10) }}”, saved in plenio/Party-Songs-… · a song ready joins the party’s playlist.</p>
+        <p v-else class="foot">Made by YuE2 in this computer’s ComfyUI · HQ mastering off, {{ coverArt }} · saved like a song made in ComfyUI · a song ready joins your songs, and Live Play while it runs.</p>
       </section>
     </div>
   </div>

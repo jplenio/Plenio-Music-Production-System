@@ -76,9 +76,9 @@ def test_shipped_catalogue() -> None:
         "7 · ACE Flash · Cover",
         "8 · ACE Flash · DAW",
     ]
-    # the FLUX.2 files serve the Cover Art, on in the song templates since 2026-10-23 (seven with ACE Flash's three)
+    # the FLUX.2 files serve the Cover Art of the seven song templates, and no song needs them (2.5.1)
     flux = [m for m in CATALOGUE.values() if m.file.startswith(("flux", "qwen_3_4b")) and m.default]
-    assert len(flux) == 3 and all(len(m.templates) == 7 and not m.optional_templates for m in flux)
+    assert len(flux) == 3 and all(not m.templates and len(m.optional_templates) == 7 for m in flux)
     # alternatives are never template defaults
     assert all(not m.templates and not m.optional_templates for m in CATALOGUE.values() if not m.default)
 

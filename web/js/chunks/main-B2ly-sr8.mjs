@@ -1,5 +1,5 @@
-import { api as Hi } from "../../../../scripts/api.js";
-import { app as hs } from "../../../../scripts/app.js";
+import { api as Ki } from "../../../../scripts/api.js";
+import { app as Ss } from "../../../../scripts/app.js";
 class J extends Error {
   constructor(t, n = null) {
     super(t), this.hint = n;
@@ -18,18 +18,18 @@ async function re(e, t, n) {
   }
   return s;
 }
-function Fi(e, t) {
+function Qi(e, t) {
   return re(e, "/plenio/sheet/resolve", t);
 }
-async function rd(e, t) {
+async function wd(e, t) {
   if (!/^[0-9a-f]{64}$/.test(t)) return null;
   const n = await e.fetchApi(`/plenio/asr/notes/${t}`);
   return n.ok ? (await n.json())?.note ?? null : null;
 }
-const ms = "Plenio.SectionTags";
-async function ad(e) {
+const _s = "Plenio.SectionTags";
+async function yd(e) {
   try {
-    const t = await e.fetchApi(`/settings/${ms}`);
+    const t = await e.fetchApi(`/settings/${_s}`);
     if (!t.ok) return [];
     const n = await t.json();
     return Array.isArray(n) ? n.filter((o) => typeof o == "string") : [];
@@ -37,56 +37,56 @@ async function ad(e) {
     return [];
   }
 }
-async function cd(e, t) {
-  const n = await e.fetchApi(`/settings/${ms}`, {
+async function bd(e, t) {
+  const n = await e.fetchApi(`/settings/${_s}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(t)
   });
   if (!n.ok) throw new J(`Your section tags could not be kept (HTTP ${n.status}).`);
 }
-function Fn(e, t, n) {
+function Yn(e, t, n) {
   return t ? n?.length ? { ...e, lyrics: t, lyric_spans: n } : { ...e, lyrics: t } : e;
 }
-function ld(e, t, n, o) {
-  return re(e, "/plenio/score/analyze", Fn({ abc: t }, n, o));
+function vd(e, t, n, o) {
+  return re(e, "/plenio/score/analyze", Yn({ abc: t }, n, o));
 }
-function ud(e, t, n, o, s) {
-  return re(e, "/plenio/score/transform", Fn({ abc: t, operation: n }, o, s));
+function xd(e, t, n, o, s) {
+  return re(e, "/plenio/score/transform", Yn({ abc: t, operation: n }, o, s));
 }
-function dd(e, t) {
+function kd(e, t) {
   const { lyrics: n, spans: o, ...s } = t;
-  return re(e, "/plenio/score/musicxml/export", Fn(s, n, o));
+  return re(e, "/plenio/score/musicxml/export", Yn(s, n, o));
 }
-function fd(e, t) {
+function Sd(e, t) {
   const { lyrics: n, ...o } = t;
   return re(e, "/plenio/score/musicxml/import", n ? { ...o, lyrics: n } : o);
 }
-function pd(e, t) {
+function _d(e, t) {
   return re(e, "/plenio/score/midi/export", t);
 }
-function hd(e, t) {
+function Md(e, t) {
   return re(e, "/plenio/score/midi/import", t);
 }
-function md(e, t) {
+function Ed(e, t) {
   return re(e, "/plenio/lyrics/analyze", t);
 }
-function gd(e, t) {
+function $d(e, t) {
   const o = `/view?${new URLSearchParams({ filename: t.filename, subfolder: t.subfolder, type: t.type }).toString()}`;
   return e.apiURL ? e.apiURL(o) : `/api${o}`;
 }
-function no(e, t, n, o = 200) {
+function uo(e, t, n, o = 200) {
   return re(e, "/plenio/eq/response", { settings: t, sample_rate: n, points: o });
 }
-function Wi(e, t) {
+function Ji(e, t) {
   return re(e, "/plenio/brief/fields", t);
 }
-async function ji(e) {
+async function Zi(e) {
   const t = await e.fetchApi("/plenio/presets/eq");
   if (!t.ok) throw new J(`Request failed (${t.status})`);
   return await t.json();
 }
-async function wd(e) {
+async function Ad(e) {
   const t = await e.fetchApi("/plenio/records"), n = await t.json();
   if (!t.ok) {
     const o = n?.error ?? {};
@@ -94,10 +94,10 @@ async function wd(e) {
   }
   return n?.records ?? [];
 }
-function Gi(e, t) {
+function er(e, t) {
   return re(e, "/plenio/records/continue", t);
 }
-function gs(e, t, n = !1) {
+function Ms(e, t, n = !1) {
   return re(e, "/plenio/workflow/blocks", n ? { workflow: t, models: !0 } : { workflow: t });
 }
 function K(e, t) {
@@ -105,28 +105,28 @@ function K(e, t) {
     e?.apply(this, n), t.apply(this, n);
   };
 }
-const Sn = "Plenio · ", Vi = /* @__PURE__ */ new Set([
+const An = "Plenio · ", tr = /* @__PURE__ */ new Set([
   "YuE2GenerateABC",
   "YuE2GenerateMusic",
   "AceMusicFlashGenerateABC",
   "TextEncodeAceMusicFlash",
   "PlenioComposePrompt",
   "PlenioComposeArrangement"
-]), Ui = "PlenioCreativity", Yi = "PlenioAbcComposer";
-function ws(e) {
+]), nr = "PlenioCreativity", or = "PlenioAbcComposer";
+function Es(e) {
   const t = e?.definitions?.subgraphs;
   return Array.isArray(t) ? t : [];
 }
-function Xi(e) {
-  return ws(e).some((t) => {
-    if (typeof t?.name != "string" || !t.name.startsWith(Sn)) return !1;
+function sr(e) {
+  return Es(e).some((t) => {
+    if (typeof t?.name != "string" || !t.name.startsWith(An)) return !1;
     const n = t.nodes ?? [], o = new Set(n.map((i) => i?.type));
-    return n.filter((i) => i?.type === Yi).some((i) => !i.inputs?.some((r) => r?.name === "creativity" && r.link != null)) ? !0 : !o.has(Ui) && [...o].some((i) => Vi.has(String(i)));
+    return n.filter((i) => i?.type === or).some((i) => !i.inputs?.some((r) => r?.name === "creativity" && r.link != null)) ? !0 : !o.has(nr) && [...o].some((i) => tr.has(String(i)));
   });
 }
-async function Ki(e, t) {
-  if (!e || typeof e != "object" || !Xi(e)) return null;
-  const n = await gs(t, e);
+async function ir(e, t) {
+  if (!e || typeof e != "object" || !sr(e)) return null;
+  const n = await Ms(t, e);
   if (n.workflow) {
     const o = e;
     for (const s of Object.keys(o)) delete o[s];
@@ -134,45 +134,45 @@ async function Ki(e, t) {
   }
   return n;
 }
-const Lt = (e) => e.startsWith(Sn) ? e.slice(Sn.length) : e, Ct = (e) => e.map(Lt).join(", "), Qi = /* @__PURE__ */ new Set(["Plenio · YuE2 Model", "Plenio · MiniMax Model", "Plenio · Cover Art"]), en = "Plenio.ModelBlocksUpToDate";
-function Ji(e) {
-  return ws(e).filter((t) => typeof t?.name == "string" && Qi.has(t.name)).filter((t) => !(t.nodes ?? []).some((n) => n?.type === "PlenioModelChoice")).map((t) => String(t.name));
+const Bt = (e) => e.startsWith(An) ? e.slice(An.length) : e, qt = (e) => e.map(Bt).join(", "), rr = /* @__PURE__ */ new Set(["Plenio · YuE2 Model", "Plenio · MiniMax Model", "Plenio · Cover Art"]), cn = "Plenio.ModelBlocksUpToDate";
+function ar(e) {
+  return Es(e).filter((t) => typeof t?.name == "string" && rr.has(t.name)).filter((t) => !(t.nodes ?? []).some((n) => n?.type === "PlenioModelChoice")).map((t) => String(t.name));
 }
-function Zi(e) {
-  const t = Ji(e);
+function cr(e) {
+  const t = ar(e);
   return t.length ? {
     severity: "info",
     summary: "Model blocks of Plenio 1.x",
-    detail: `${Ct(t)} load the files they name, as before. Plenio › Bring the model blocks up to date gives them Model Choice - the field shows what the file is and what auto would take - and keeps your files.`
+    detail: `${qt(t)} load the files they name, as before. Plenio › Bring the model blocks up to date gives them Model Choice - the field shows what the file is and what auto would take - and keeps your files.`
   } : null;
 }
-function er(e) {
+function lr(e) {
   if (!e) return [];
   const t = [];
   return e.updated.length && t.push({
     severity: "info",
     summary: "Model blocks brought up to date",
-    detail: `${Ct(e.updated)} choose their files with Model Choice now; each keeps the file it loaded. Set a field to auto to let Plenio choose for the computer that runs it. Save the workflow to keep it.`
+    detail: `${qt(e.updated)} choose their files with Model Choice now; each keeps the file it loaded. Set a field to auto to let Plenio choose for the computer that runs it. Save the workflow to keep it.`
   }), e.kept.length && t.push({
     severity: "warn",
     summary: "Some model blocks were kept as they were",
-    detail: `${e.kept.map(([n, o]) => `${Lt(n)} (${o})`).join("; ")}. They load the files they name.`
+    detail: `${e.kept.map(([n, o]) => `${Bt(n)} (${o})`).join("; ")}. They load the files they name.`
   }), !e.updated.length && !e.kept.length && t.push({ severity: "info", summary: "Nothing to bring up to date", detail: "The model blocks are the current ones." }), t;
 }
-function tr(e) {
+function ur(e) {
   if (!e) return [];
   const t = [];
   if (e.updated.length) {
-    const o = e.linked.length ? ` The creativity of ${Ct(e.linked)} now comes from the brief.` : "";
+    const o = e.linked.length ? ` The creativity of ${qt(e.linked)} now comes from the brief.` : "";
     t.push({
       severity: "info",
       summary: "Plenio blocks brought up to date",
-      detail: `This workflow was saved before its blocks followed the brief's creativity: ${Ct(e.updated)} are the current blocks now.${o} At creativity 50 (ACE Music: 100) they work exactly as before. Save the workflow to keep it.`
+      detail: `This workflow was saved before its blocks followed the brief's creativity: ${qt(e.updated)} are the current blocks now.${o} At creativity 50 (ACE Music: 100) they work exactly as before. Save the workflow to keep it.`
     });
   }
   const n = [
-    ...e.kept.map(([o, s]) => `${Lt(o)} was kept as it was (${s}) - its sampling stays fixed`),
-    ...e.unlinked.map(([o, s]) => `${Lt(o)} has its own creativity slider (${s})`)
+    ...e.kept.map(([o, s]) => `${Bt(o)} was kept as it was (${s}) - its sampling stays fixed`),
+    ...e.unlinked.map(([o, s]) => `${Bt(o)} has its own creativity slider (${s})`)
   ];
   return n.length && t.push({
     severity: "warn",
@@ -180,22 +180,22 @@ function tr(e) {
     detail: `${n.join("; ")}. The template, opened again from the template browser, has the current blocks.`
   }), t;
 }
-const nr = "Plenio · ", _n = 16384, or = 24576, oo = [1024, 2048, 6144], sr = [8192, 12288], ir = {
-  TextGenerate: [[1, oo, _n]],
+const dr = "Plenio · ", Tn = 16384, fr = 24576, fo = [1024, 2048, 6144], pr = [8192, 12288], hr = {
+  TextGenerate: [[1, fo, Tn]],
   PlenioLocalLLM: [
-    [4, oo, _n],
-    [7, sr, or]
+    [4, fo, Tn],
+    [7, pr, fr]
   ]
 };
-function rr(e) {
+function mr(e) {
   const t = e?.definitions?.subgraphs;
   if (!Array.isArray(t)) return [];
   const n = [];
   for (const o of t) {
-    if (typeof o?.name != "string" || !o.name.startsWith(nr)) continue;
+    if (typeof o?.name != "string" || !o.name.startsWith(dr)) continue;
     let s = !1;
     for (const i of o.nodes ?? []) {
-      const r = i?.widgets_values, a = ir[String(i?.type)];
+      const r = i?.widgets_values, a = hr[String(i?.type)];
       if (!(!a || !Array.isArray(r)))
         for (const [c, l, d] of a)
           typeof r[c] == "number" && l.includes(r[c]) && (r[c] = d, s = !0);
@@ -204,32 +204,32 @@ function rr(e) {
   }
   return n;
 }
-const Nt = "✎ type your own …", ys = ["genre", "mood", "tempo", "key", "meter", "language", "voice", "theme", "lead_instrument"], ar = ["C", "G", "D", "A", "E", "B", "F#", "F", "Bb", "Eb", "Ab", "Db"].flatMap((e) => [`${e} major`]), cr = ["A", "E", "B", "F#", "C#", "G#", "D", "G", "C", "F", "Bb", "Eb"].map((e) => `${e} minor`), lr = {
-  key: [...ar, ...cr],
+const Dt = "✎ type your own …", $s = ["genre", "mood", "tempo", "key", "meter", "language", "voice", "theme", "lead_instrument"], gr = ["C", "G", "D", "A", "E", "B", "F#", "F", "Bb", "Eb", "Ab", "Db"].flatMap((e) => [`${e} major`]), wr = ["A", "E", "B", "F#", "C#", "G#", "D", "G", "C", "F", "Bb", "Eb"].map((e) => `${e} minor`), yr = {
+  key: [...gr, ...wr],
   meter: ["4/4", "3/4", "6/8", "2/4", "12/8", "5/4", "7/8"],
   language: ["English", "German", "Spanish", "French", "Italian", "Portuguese", "Dutch", "Japanese", "Korean", "Chinese"],
   tempo: ["60 BPM", "80 BPM", "90 BPM", "100 BPM", "110 BPM", "120 BPM", "128 BPM", "140 BPM", "174 BPM"]
 };
-function ur(e, t) {
+function br(e, t) {
   const n = /* @__PURE__ */ new Map();
-  for (const s of [...t[e] ?? [], ...lr[e] ?? []]) {
+  for (const s of [...t[e] ?? [], ...yr[e] ?? []]) {
     const i = String(s).replace(/\s+/g, " ").trim();
     i && !n.has(i.toLowerCase()) && n.set(i.toLowerCase(), i);
   }
   const o = [...n.values()].sort((s, i) => s.localeCompare(i, void 0, { sensitivity: "base" }));
-  return ["", Nt, ...o];
+  return ["", Dt, ...o];
 }
-function dr(e, t) {
+function vr(e, t) {
   if (!Array.isArray(e) || e[0] !== "STRING") return e;
   const n = e[1] ?? {};
   return n.multiline ? e : ["COMBO", { ...n, options: t, default: typeof n.default == "string" ? n.default : "" }];
 }
-function fr(e, t) {
+function xr(e, t) {
   const n = [], o = (s, i) => {
     if (s)
       for (const [r, a] of Object.entries(s)) {
-        if (ys.includes(r)) {
-          const d = dr(a, ur(r, t));
+        if ($s.includes(r)) {
+          const d = vr(a, br(r, t));
           d !== a && (s[r] = d, n.push(i + r));
           continue;
         }
@@ -243,58 +243,58 @@ function fr(e, t) {
   };
   return o(e.input?.required, ""), o(e.input?.optional, ""), [...new Set(n)];
 }
-const bs = (e) => e.name.split(".").pop() ?? e.name;
-function pr(e) {
-  return ys.includes(bs(e)) && Array.isArray(e.options?.values);
+const As = (e) => e.name.split(".").pop() ?? e.name;
+function kr(e) {
+  return $s.includes(As(e)) && Array.isArray(e.options?.values);
 }
-function so(e) {
+function po(e) {
   const t = e.options.values, n = typeof e.value == "string" ? e.value : "";
-  n && n !== Nt && !t.includes(n) && t.splice(2, 0, n);
+  n && n !== Dt && !t.includes(n) && t.splice(2, 0, n);
 }
-function Mn(e, t) {
-  vs.set(e, t);
-  const n = io.get(e) ?? /* @__PURE__ */ new WeakSet();
-  io.set(e, n);
+function Ln(e, t) {
+  Ts.set(e, t);
+  const n = ho.get(e) ?? /* @__PURE__ */ new WeakSet();
+  ho.set(e, n);
   for (const o of e.widgets ?? []) {
-    if (!pr(o) || (so(o), n.has(o))) continue;
+    if (!kr(o) || (po(o), n.has(o))) continue;
     n.add(o);
-    let s = typeof o.value == "string" && o.value !== Nt ? o.value : "";
+    let s = typeof o.value == "string" && o.value !== Dt ? o.value : "";
     const i = o.callback;
     o.callback = function(r) {
-      if (r !== Nt) {
+      if (r !== Dt) {
         s = typeof r == "string" ? r : "", i?.call(this, r);
         return;
       }
-      o.value = s, t(bs(o), s).then((a) => {
+      o.value = s, t(As(o), s).then((a) => {
         const c = a?.replace(/\s+/g, " ").trim();
-        c && (o.value = c, so(o), o.callback?.(c), e.setDirtyCanvas?.(!0, !0));
+        c && (o.value = c, po(o), o.callback?.(c), e.setDirtyCanvas?.(!0, !0));
       });
     };
   }
 }
-const io = /* @__PURE__ */ new WeakMap(), vs = /* @__PURE__ */ new WeakMap();
-function hr(e) {
-  const t = vs.get(e);
-  t && Mn(e, t);
+const ho = /* @__PURE__ */ new WeakMap(), Ts = /* @__PURE__ */ new WeakMap();
+function Sr(e) {
+  const t = Ts.get(e);
+  t && Ln(e, t);
 }
-let ro = null;
-const mr = 8e3;
-function gr(e) {
+let mo = null;
+const _r = 8e3;
+function Mr(e) {
   const t = e.fetchApi("/plenio/brief/choices").then(async (n) => n.ok ? (await n.json()).values ?? {} : {}).catch(() => ({}));
-  return ro ??= Promise.race([t, new Promise((n) => setTimeout(() => n({}), mr))]), ro;
+  return mo ??= Promise.race([t, new Promise((n) => setTimeout(() => n({}), _r))]), mo;
 }
-async function wr(e, t, n, o) {
-  const s = await gr(n);
+async function Er(e, t, n, o) {
+  const s = await Mr(n);
   if (!Object.keys(s).length) return;
-  fr(t, s);
+  xr(t, s);
   const i = e.prototype;
   i.onNodeCreated = K(i.onNodeCreated, function() {
-    Mn(this, o);
+    Ln(this, o);
   }), i.onConfigure = K(i.onConfigure, function() {
-    Mn(this, o);
+    Ln(this, o);
   });
 }
-const Ft = [
+const Xt = [
   "description",
   "genre",
   "mood",
@@ -306,7 +306,7 @@ const Ft = [
   "theme",
   "lyrics",
   "lead_instrument"
-], xs = ["length", "vocals", "melody"], Wn = {
+], Ls = ["length", "vocals", "melody"], Xn = {
   description: "description",
   genre: "genre",
   mood: "mood",
@@ -322,188 +322,188 @@ const Ft = [
   lyrics_from: "vocals.lyrics_from",
   melody: "vocals.melody",
   lead_instrument: "vocals.lead_instrument"
-}, yr = "my own, sung as written below", br = "custom";
-function ks(e) {
-  return typeof e == "string" && e.trim().toLowerCase() === br;
+}, $r = "my own, sung as written below", Ar = "custom";
+function Cs(e) {
+  return typeof e == "string" && e.trim().toLowerCase() === Ar;
 }
 function ie(e, t) {
-  const n = Wn[t];
+  const n = Xn[t];
   if (n)
     return (e.widgets ?? []).find((o) => o.name === n);
 }
-function vr(e) {
+function Tr(e) {
   const t = {};
-  for (const n of [...Ft, ...xs, "lyrics_from"]) {
+  for (const n of [...Xt, ...Ls, "lyrics_from"]) {
     const o = ie(e, n);
     o && (t[n] = typeof o.value == "string" ? o.value : String(o.value ?? ""));
   }
   return t;
 }
-function ao(e) {
+function go(e) {
   return (e.comfyClass ?? e.type) === "PlenioCoverBrief" ? "cover" : "song";
 }
-const xe = (e) => typeof e == "string" ? e : String(e ?? "");
-function Wt(e) {
-  return Object.keys(e.sources).filter((t) => Ft.includes(t));
+const ve = (e) => typeof e == "string" ? e : String(e ?? "");
+function Kt(e) {
+  return Object.keys(e.sources).filter((t) => Xt.includes(t));
 }
-function xr(e, t, n = {}) {
+function Lr(e, t, n = {}) {
   const o = [];
-  for (const r of Wt(t)) {
+  for (const r of Kt(t)) {
     const a = ie(e, r);
     if (!a) continue;
-    const c = xe(a.value), l = t.fields[r] ?? "", d = (n[r] ?? []).includes(c);
+    const c = ve(a.value), l = t.fields[r] ?? "", d = (n[r] ?? []).includes(c);
     (!c.trim() || d) && c !== l && o.push({ field: r, value: l });
   }
   const s = ie(e, "lyrics"), i = [...n.lyrics ?? [], t.fields.lyrics ?? ""].filter(Boolean);
-  return s && xe(ie(e, "lyrics_from")?.value) === yr && i.includes(xe(s.value)) && o.push({ field: "lyrics", value: "" }), o;
+  return s && ve(ie(e, "lyrics_from")?.value) === $r && i.includes(ve(s.value)) && o.push({ field: "lyrics", value: "" }), o;
 }
-function co(e, t) {
+function wo(e, t) {
   const n = [];
-  for (const o of Wt(t)) {
+  for (const o of Kt(t)) {
     const s = ie(e, o), i = t.fields[o] ?? "";
-    s && xe(s.value) !== i && n.push({ field: o, value: i });
+    s && ve(s.value) !== i && n.push({ field: o, value: i });
   }
   return n;
 }
-function kr(e, t) {
+function Cr(e, t) {
   const n = { template: [], own: [] };
-  for (const o of Wt(t)) {
-    const s = xe(ie(e, o)?.value).trim();
+  for (const o of Kt(t)) {
+    const s = ve(ie(e, o)?.value).trim();
     s && n[s === (t.fields[o] ?? "").trim() ? "template" : "own"].push(o);
   }
   return n;
 }
-function xt(e) {
+function Et(e) {
   return e.choices.filter((t) => t.suggested && t.suggested !== t.current).map((t) => ({ field: t.field, value: t.suggested }));
 }
-function Sr(e, t, n) {
+function Pr(e, t, n) {
   if (!n || !t || t.template === "none") return null;
-  const { template: o, own: s } = kr(e, t), i = [
+  const { template: o, own: s } = Cr(e, t), i = [
     o.length ? `From the template: ${o.join(", ")}` : "",
     s.length ? `your own: ${s.join(", ")}` : ""
   ].filter(Boolean);
   return i.length ? i.join(" · ") : "The template has no text for these fields.";
 }
-function _r(e) {
-  const t = e ? xt(e) : [];
+function Nr(e) {
+  const t = e ? Et(e) : [];
   return t.length ? `The template suggests: ${t.map((n) => `${n.field} = ${n.value}`).join(", ")}` : null;
 }
-function Mr(e) {
+function Or(e) {
   return e?.notes.length ? e.notes.join("; ") : null;
 }
-function Er(e) {
+function Ir(e) {
   const t = e?.mode;
   return t?.description ? `Creative mode ${t.name} (experimental): ${t.description}` : null;
 }
-function $r(e, t) {
+function Rr(e, t) {
   for (const n of t) {
     const o = ie(e, n.field);
     o && (o.value = n.value, o.callback?.(n.value));
   }
   e.setDirtyCanvas?.(!0, !0);
 }
-function Ss(e) {
+function Ps(e) {
   const t = [];
-  for (const n of Ft) {
+  for (const n of Xt) {
     const o = ie(e, n);
-    !o || !ks(o.value) || (o.value = "", o.callback?.(""), t.push(n));
+    !o || !Cs(o.value) || (o.value = "", o.callback?.(""), t.push(n));
   }
   return t.length && e.setDirtyCanvas?.(!0, !0), t;
 }
-const lo = "plenio_brief_template", Ar = 400, Tr = 250;
-function Pr(e, t) {
+const yo = "plenio_brief_template", Br = 400, qr = 250;
+function Dr(e, t) {
   let n = null, o = null;
   const s = {}, i = /* @__PURE__ */ new Set();
   let r = !1;
-  const a = {}, c = (k) => {
+  const a = {}, c = (x) => {
     r = !0;
     try {
-      $r(e, k);
-      for (const A of k) a[A.field] = Date.now();
+      Rr(e, x);
+      for (const T of x) a[T.field] = Date.now();
     } finally {
       r = !1;
     }
-  }, l = () => Object.fromEntries(Object.entries(s).filter(([k]) => !i.has(k)));
-  let d = !1, f = null, g;
-  const h = document.createElement("div");
-  h.className = "plenio-brief-template";
-  const y = document.createElement("div");
-  y.className = "line";
-  const x = document.createElement("div");
-  x.className = "hint";
-  const N = document.createElement("div");
-  N.className = "mode";
-  const X = document.createElement("div");
-  X.className = "actions", h.append(y, x, N, X);
-  const u = (k, A, R) => {
-    const C = document.createElement("button");
-    return C.textContent = k, C.title = A, C.addEventListener("click", (H) => {
+  }, l = () => Object.fromEntries(Object.entries(s).filter(([x]) => !i.has(x)));
+  let d = !1, f = null, m;
+  const g = document.createElement("div");
+  g.className = "plenio-brief-template";
+  const v = document.createElement("div");
+  v.className = "line";
+  const S = document.createElement("div");
+  S.className = "hint";
+  const $ = document.createElement("div");
+  $.className = "mode";
+  const U = document.createElement("div");
+  U.className = "actions", g.append(v, S, $, U);
+  const u = (x, T, R) => {
+    const N = document.createElement("button");
+    return N.textContent = x, N.title = T, N.addEventListener("click", (H) => {
       H.stopPropagation(), R();
-    }), X.append(C), C;
-  }, S = u("Use template choices", "Set length, vocals and melody to the template’s choices", () => {
+    }), U.append(N), N;
+  }, k = u("Use template choices", "Set length, vocals and melody to the template’s choices", () => {
     if (!n) return;
-    const k = xt(n);
-    c(k);
-    for (const A of k) i.delete(A.field);
-    v();
-  }), P = u("Refill from template", "Put the template’s value back into every text field you changed", () => {
+    const x = Et(n);
+    c(x);
+    for (const T of x) i.delete(T.field);
+    b();
+  }), C = u("Refill from template", "Put the template’s value back into every text field you changed", () => {
     if (!n) return;
-    const k = co(e, n);
-    if (!k.length) return;
-    const A = k.map((R) => R.field).join(", ");
-    if (window.confirm(`Replace your values in ${A} with the template's?`)) {
-      c(k);
-      for (const R of k) i.delete(R.field);
-      v();
+    const x = wo(e, n);
+    if (!x.length) return;
+    const T = x.map((R) => R.field).join(", ");
+    if (window.confirm(`Replace your values in ${T} with the template's?`)) {
+      c(x);
+      for (const R of x) i.delete(R.field);
+      b();
     }
-  }), b = u("↻", "Ask again what the template fills", () => {
+  }), y = u("↻", "Ask again what the template fills", () => {
     G();
-  }), v = () => {
-    y.textContent = f ?? Sr(e, n, d) ?? "No template: the fields hold your values only.", y.dataset.state = f ? "error" : d && n ? "ok" : "empty";
-    const k = _r(n), A = Mr(n);
-    x.textContent = [k, A].filter(Boolean).join(" · "), x.style.display = x.textContent ? "" : "none", N.textContent = Er(n) ?? "", N.style.display = N.textContent ? "" : "none", X.style.display = d && n && n.template !== "none" ? "" : "none", S.disabled = !n || !xt(n).length, P.disabled = !n || !co(e, n).length, b.disabled = !1, e.setDirtyCanvas?.(!0, !0);
-  }, _ = (k) => {
-    const A = String(e.widgets?.find((C) => C.name === "template")?.value ?? "none");
-    if (k.template !== (A || "none")) return;
-    if (o !== null && o !== k.template) {
-      const C = ao(e) === "cover", H = (F) => !i.has(F) && (C || (s[F] ?? []).includes(xe(ie(e, F)?.value)));
-      c(xt(k).filter((F) => H(F.field)));
+  }), b = () => {
+    v.textContent = f ?? Pr(e, n, d) ?? "No template: the fields hold your values only.", v.dataset.state = f ? "error" : d && n ? "ok" : "empty";
+    const x = Nr(n), T = Or(n);
+    S.textContent = [x, T].filter(Boolean).join(" · "), S.style.display = S.textContent ? "" : "none", $.textContent = Ir(n) ?? "", $.style.display = $.textContent ? "" : "none", U.style.display = d && n && n.template !== "none" ? "" : "none", k.disabled = !n || !Et(n).length, C.disabled = !n || !wo(e, n).length, y.disabled = !1, e.setDirtyCanvas?.(!0, !0);
+  }, _ = (x) => {
+    const T = String(e.widgets?.find((N) => N.name === "template")?.value ?? "none");
+    if (x.template !== (T || "none")) return;
+    if (o !== null && o !== x.template) {
+      const N = go(e) === "cover", H = (F) => !i.has(F) && (N || (s[F] ?? []).includes(ve(ie(e, F)?.value)));
+      c(Et(x).filter((F) => H(F.field)));
     }
-    const R = xr(e, k, l()).filter((C) => !i.has(C.field) || !xe(ie(e, C.field)?.value).trim());
+    const R = Lr(e, x, l()).filter((N) => !i.has(N.field) || !ve(ie(e, N.field)?.value).trim());
     R.length && c(R);
-    for (const C of [...Wt(k), ...xs]) {
-      const H = xe(ie(e, C)?.value);
-      H && H === (k.fields[C] ?? "") && !(s[C] ??= []).includes(H) && s[C].push(H);
+    for (const N of [...Kt(x), ...Ls]) {
+      const H = ve(ie(e, N)?.value);
+      H && H === (x.fields[N] ?? "") && !(s[N] ??= []).includes(H) && s[N].push(H);
     }
-    o = k.template;
-  }, M = /* @__PURE__ */ new WeakSet(), L = () => {
-    Cr(e);
-    for (const k of ["template", "arrangement", ...Object.keys(Wn)]) {
-      const A = k === "template" || k === "arrangement" ? e.widgets?.find((R) => R.name === k) : ie(e, k);
-      !A || M.has(A) || (M.add(A), a[k] = Date.now(), A.callback = K(A.callback, () => {
-        const R = Date.now() - (a[k] ?? 0) < Tr;
-        !r && !R && k !== "template" && k !== "arrangement" && i.add(k), L(), G();
+    o = x.template;
+  }, M = /* @__PURE__ */ new WeakSet(), P = () => {
+    Hr(e);
+    for (const x of ["template", "arrangement", ...Object.keys(Xn)]) {
+      const T = x === "template" || x === "arrangement" ? e.widgets?.find((R) => R.name === x) : ie(e, x);
+      !T || M.has(T) || (M.add(T), a[x] = Date.now(), T.callback = K(T.callback, () => {
+        const R = Date.now() - (a[x] ?? 0) < qr;
+        !r && !R && x !== "template" && x !== "arrangement" && i.add(x), P(), G();
       }));
     }
-    hr(e);
+    Sr(e);
   }, E = async () => {
-    L();
-    const k = String(e.widgets?.find((A) => A.name === "template")?.value ?? "none");
+    P();
+    const x = String(e.widgets?.find((T) => T.name === "template")?.value ?? "none");
     try {
-      const A = String(e.widgets?.find((R) => R.name === "arrangement")?.value ?? "");
-      n = await Wi(t, { fields: vr(e), template: k, kind: ao(e), arrangement: A }), f = null, _(n);
-    } catch (A) {
-      n = null, f = `The template fields could not be read: ${A instanceof Error ? A.message : String(A)}`;
+      const T = String(e.widgets?.find((R) => R.name === "arrangement")?.value ?? "");
+      n = await Ji(t, { fields: Tr(e), template: x, kind: go(e), arrangement: T }), f = null, _(n);
+    } catch (T) {
+      n = null, f = `The template fields could not be read: ${T instanceof Error ? T.message : String(T)}`;
     }
-    d = !0, v();
+    d = !0, b();
   };
   function G() {
-    clearTimeout(g), g = setTimeout(() => {
+    clearTimeout(m), m = setTimeout(() => {
       E();
-    }, Ar);
+    }, Br);
   }
-  L();
-  const B = e.addDOMWidget(lo, lo, h, {
+  P();
+  const B = e.addDOMWidget(yo, yo, g, {
     serialize: !1,
     getValue: () => "",
     setValue: () => {
@@ -513,55 +513,55 @@ function Pr(e, t) {
   });
   B.serialize = !1, r = !0;
   try {
-    Ss(e);
+    Ps(e);
   } finally {
     r = !1;
   }
-  return v(), G(), {
+  return b(), G(), {
     widget: B,
     refresh: G,
     answer: () => n,
-    dispose: () => clearTimeout(g)
+    dispose: () => clearTimeout(m)
   };
 }
-const Lr = {
+const zr = {
   "vocals.lyrics_from": "lyrics",
   "vocals.lyrics": "lyrics idea or text"
 };
-function Cr(e) {
+function Hr(e) {
   for (const t of e.widgets ?? []) {
-    const n = Lr[t.name];
+    const n = zr[t.name];
     n && t.label !== n && (t.label = n);
   }
 }
-const uo = /* @__PURE__ */ new Set(["PlenioSongBrief", "PlenioCoverBrief"]);
-function Nr(e, t) {
+const bo = /* @__PURE__ */ new Set(["PlenioSongBrief", "PlenioCoverBrief"]);
+function Fr(e, t) {
   const n = /* @__PURE__ */ new WeakMap(), o = e.prototype, s = o.onNodeCreated;
   o.onNodeCreated = function() {
-    s?.call(this), n.set(this, Pr(this, t));
+    s?.call(this), n.set(this, Dr(this, t));
   };
   const i = o.onConfigure;
   o.onConfigure = function(r) {
-    i?.call(this, r), Ss(this), n.get(this)?.refresh();
+    i?.call(this, r), Ps(this), n.get(this)?.refresh();
   };
 }
-const fo = "plenio.record/1", Or = 2, Ir = "PLNO", ct = new TextEncoder().encode(`${Ir}plenio.project/1\0`), po = 32 * 2 ** 20;
+const vo = "plenio.record/1", Wr = 2, jr = "PLNO", ft = new TextEncoder().encode(`${jr}plenio.project/1\0`), xo = 32 * 2 ** 20;
 class pe extends Error {
 }
-async function tn(e, t, n) {
+async function ln(e, t, n) {
   return new Uint8Array(await e.slice(t, t + n).arrayBuffer());
 }
-function nn(e, t) {
+function un(e, t) {
   return e.length >= t.length && t.every((n, o) => e[o] === n);
 }
-async function Rr(e) {
+async function Gr(e) {
   const t = e.stream().pipeThrough(new DecompressionStream("gzip")).getReader(), n = [];
   let o = 0;
   for (; ; ) {
     const { done: r, value: a } = await t.read();
     if (r) break;
-    if (o += a.length, o > po)
-      throw await t.cancel(), new pe(`its Plenio project is larger than ${po / 2 ** 20} MB`);
+    if (o += a.length, o > xo)
+      throw await t.cancel(), new pe(`its Plenio project is larger than ${xo / 2 ** 20} MB`);
     n.push(a);
   }
   const s = new Uint8Array(o);
@@ -570,20 +570,20 @@ async function Rr(e) {
     s.set(r, i), i += r.length;
   return new TextDecoder().decode(s);
 }
-async function _s(e) {
-  if (!nn(await tn(e, 0, 4), new TextEncoder().encode("fLaC"))) throw new pe("it is not a FLAC file");
+async function Ns(e) {
+  if (!un(await ln(e, 0, 4), new TextEncoder().encode("fLaC"))) throw new pe("it is not a FLAC file");
   let t = 4;
   for (; ; ) {
-    const n = await tn(e, t, 4);
+    const n = await ln(e, t, 4);
     if (n.length < 4) throw new pe("the file ends inside its metadata");
     const o = n[1] << 16 | n[2] << 8 | n[3];
-    if ((n[0] & 127) === Or && o >= 4) {
-      const s = await tn(e, t + 4, Math.min(o, ct.length));
-      if (nn(s, ct.subarray(0, 4))) {
-        if (!nn(s, ct)) throw new pe("it holds a Plenio project of an unknown layout (made by a newer Plenio)");
+    if ((n[0] & 127) === Wr && o >= 4) {
+      const s = await ln(e, t + 4, Math.min(o, ft.length));
+      if (un(s, ft.subarray(0, 4))) {
+        if (!un(s, ft)) throw new pe("it holds a Plenio project of an unknown layout (made by a newer Plenio)");
         let i;
         try {
-          i = await Rr(e.slice(t + 4 + ct.length, t + 4 + o));
+          i = await Gr(e.slice(t + 4 + ft.length, t + 4 + o));
         } catch (a) {
           throw a instanceof pe ? a : new pe(`its Plenio project is damaged (${a instanceof Error ? a.message : String(a)})`);
         }
@@ -593,8 +593,8 @@ async function _s(e) {
         } catch {
           throw new pe("its Plenio project is damaged (no JSON)");
         }
-        if (r?.schema !== fo)
-          throw new pe(`its Plenio project is no release record (${fo})`);
+        if (r?.schema !== vo)
+          throw new pe(`its Plenio project is no release record (${vo})`);
         return r;
       }
     }
@@ -602,44 +602,44 @@ async function _s(e) {
     t += 4 + o;
   }
 }
-function Ms(e) {
+function Os(e) {
   return /\.flac$/i.test(e.name ?? "") || e.type === "audio/flac" || e.type === "audio/x-flac";
 }
-const jn = "plenio.sheet_state/1", et = ["title", "style", "lyrics", "score", "artwork_prompt", "plan"];
-function jt() {
-  return { schema: jn, docs: {} };
+const Kn = "plenio.sheet_state/1", ot = ["title", "style", "lyrics", "score", "artwork_prompt", "plan"];
+function Qt() {
+  return { schema: Kn, docs: {} };
 }
 function $e(e) {
   if (e == null || typeof e == "string" && e.trim() === "")
-    return jt();
+    return Qt();
   if (typeof e != "string") return null;
   try {
     const t = JSON.parse(e);
-    return t?.schema !== jn || typeof t.docs != "object" || t.docs === null ? null : t;
+    return t?.schema !== Kn || typeof t.docs != "object" || t.docs === null ? null : t;
   } catch {
     return null;
   }
 }
-function Ke(e) {
+function Je(e) {
   const t = {};
-  for (const o of et) {
+  for (const o of ot) {
     const s = e.docs[o];
     s && (t[o] = s);
   }
-  const n = { schema: jn, docs: t };
+  const n = { schema: Kn, docs: t };
   return e.review?.approved_fingerprint && (n.review = { approved_fingerprint: e.review.approved_fingerprint }), JSON.stringify(n);
 }
-function on(e, t) {
+function dn(e, t) {
   return e.docs[t]?.state ?? "auto";
 }
-function Br(e) {
+function Vr(e) {
   if (e === null) return "Song Sheet state is unreadable - open the editor to repair it.";
-  const t = et.filter((o) => on(e, o) !== "auto").map(
-    (o) => o === "lyrics" && on(e, o) === "manual" ? "lyrics: yours (manual)" : `${o.replace("_", " ")} ${on(e, o)}`
+  const t = ot.filter((o) => dn(e, o) !== "auto").map(
+    (o) => o === "lyrics" && dn(e, o) === "manual" ? "lyrics: yours (manual)" : `${o.replace("_", " ")} ${dn(e, o)}`
   ), n = e.review?.approved_fingerprint ? " · approved" : "";
   return (t.length ? t.join(" · ") : "all documents automatic") + n;
 }
-function yd(e) {
+function Td(e) {
   const t = e.harmony?.after;
   if (!t) return "";
   const n = (s) => `${Math.round(s * 100)} %`, o = [
@@ -650,24 +650,24 @@ function yd(e) {
   ];
   return `Harmony check (${e.harmony?.genre ?? "pop"}): ${o.join(" · ")}`;
 }
-const bd = "Creative modes are experimental: the writer’s plan can surprise - listen, change the score here, or run again with another arrangement seed; arrangement off keeps the music model’s own plan.";
-function vd(e) {
+const Ld = "Creative modes are experimental: the writer’s plan can surprise - listen, change the score here, or run again with another arrangement seed; arrangement off keeps the music model’s own plan.";
+function Cd(e) {
   const t = /* @__PURE__ */ new Map();
   for (const n of e) t.set(n, (t.get(n) ?? 0) + 1);
   return [...t].map(([n, o]) => o > 1 ? `${n} (${o} times)` : n);
 }
-function xd(e) {
+function Pd(e) {
   const t = e.kind === "cover" ? "song flow closeness" : "genre closeness";
   return `${e.mode} (${t} ${e.closeness})`;
 }
-function ho(e) {
+function ko(e) {
   const t = Math.max(0, e), n = Math.floor(t / 60), o = Math.round(t - n * 60);
   return `${n}:${String(o).padStart(2, "0")}`;
 }
-function kd(e) {
+function Nd(e) {
   return e?.bars?.length ? (e.sections ?? []).map(([t, n, o]) => {
     const s = e.bars[Math.max(0, n - 1)], i = e.bars[Math.min(e.bars.length - 1, n - 1 + o - 1)];
-    return { label: t, bars: o, start: ho(s?.[0] ?? 0), end: ho(i?.[1] ?? e.duration_s) };
+    return { label: t, bars: o, start: ko(s?.[0] ?? 0), end: ko(i?.[1] ?? e.duration_s) };
   }) : [];
 }
 function Ee(e) {
@@ -680,14 +680,14 @@ function Ee(e) {
   return t.slice(n, o).join(`
 `);
 }
-function qr(e, t, n) {
+function Ur(e, t, n) {
   const o = e.docs[n];
   return o ? o.text : t?.docs[n]?.upstream ?? "";
 }
-function Sd(e, t, n) {
-  return n.map((o) => ({ kind: o, text: qr(e, t, o), intent: "keep" }));
+function Od(e, t, n) {
+  return n.map((o) => ({ kind: o, text: Ur(e, t, o), intent: "keep" }));
 }
-function Es(e, t, n) {
+function Is(e, t, n) {
   const o = { ...e.docs };
   for (const i of n) {
     const r = e.docs[i.kind], a = t?.docs[i.kind], c = Ee(i.text);
@@ -705,36 +705,36 @@ function Es(e, t, n) {
       o[i.kind] = a?.upstream_sha256 ? { state: "edited", text: c, base_sha256: a.upstream_sha256 } : { state: "manual", text: c };
     }
   }
-  const s = { ...jt(), docs: o };
+  const s = { ...Qt(), docs: o };
   return e.review?.approved_fingerprint && (s.review = { approved_fingerprint: e.review.approved_fingerprint }), s;
 }
-function Dr(e, t) {
+function Yr(e, t) {
   return t ? { ...e, review: { approved_fingerprint: t } } : { ...e, review: void 0 };
 }
-function $s(e, t) {
-  return et.filter((n) => e.includes(n) || t.docs[n]?.state === "manual");
+function Rs(e, t) {
+  return ot.filter((n) => e.includes(n) || t.docs[n]?.state === "manual");
 }
-function zr(e) {
+function Xr(e) {
   const t = {};
   for (const n of e?.owned ?? []) t[n] = e?.docs[n]?.upstream ?? null;
   return t;
 }
-const Hr = "PlenioSongSheet";
-function As(e) {
+const Kr = "PlenioSongSheet";
+function Bs(e) {
   return e.nodes ?? e._nodes ?? [];
 }
-function Fr(e, t) {
-  return e.getNodeById?.(t) ?? e.getNodeById?.(Number(t)) ?? As(e).find((o) => String(o.id) === t) ?? null;
+function Qr(e, t) {
+  return e.getNodeById?.(t) ?? e.getNodeById?.(Number(t)) ?? Bs(e).find((o) => String(o.id) === t) ?? null;
 }
-function sn(e, t) {
+function fn(e, t) {
   let n = e, o = null;
   for (const s of t.split(":")) {
-    if (!n || (o = Fr(n, s), !o)) return null;
+    if (!n || (o = Qr(n, s), !o)) return null;
     n = o.subgraph;
   }
   return o;
 }
-function Wr(e, t) {
+function Jr(e, t) {
   const n = [], o = Object.keys(t).sort((s, i) => s.split(".").length - i.split(".").length);
   for (const s of o) {
     const i = e.widgets?.find((a) => a.name === s);
@@ -747,46 +747,46 @@ function Wr(e, t) {
   }
   return n;
 }
-function jr(e, t) {
+function Zr(e, t) {
   const n = { values: 0, missing: [], sheets: 0, activated: 0 };
   for (const o of t.activate) {
-    const s = sn(e, o);
+    const s = fn(e, o);
     s && s.mode !== 0 && (s.mode = 0, n.activated++);
   }
   for (const [o, s] of Object.entries(t.values)) {
-    const i = sn(e, o);
+    const i = fn(e, o);
     if (!i) {
       n.missing.push(...Object.keys(s).map((a) => `${o}: ${a}`));
       continue;
     }
-    const r = Wr(i, s);
+    const r = Jr(i, s);
     n.values += Object.keys(s).length - r.length, n.missing.push(...r.map((a) => `${i.type}: ${a}`));
   }
   for (const [o, s] of Object.entries(t.sheets)) {
-    const i = sn(e, o)?.widgets?.find((r) => r.name === "sheet_state");
+    const i = fn(e, o)?.widgets?.find((r) => r.name === "sheet_state");
     i && (i.value = s, i.callback?.(s), n.sheets++);
   }
   return n;
 }
-function Gr(e, t) {
+function ea(e, t) {
   let n = 0;
-  for (const o of As(e)) {
-    if (o.type !== Hr) continue;
+  for (const o of Bs(e)) {
+    if (o.type !== Kr) continue;
     const s = o.widgets?.find((f) => f.name === "sheet_state");
     if (!s) continue;
-    const i = $e(s.value) ?? { schema: "plenio.sheet_state/1", docs: {} }, r = (o.inputs ?? []).filter((f) => f.link != null).map((f) => f.name), a = $s(r, i), c = (a.length ? a : [...et]).filter((f) => !!t[f]);
+    const i = $e(s.value) ?? { schema: "plenio.sheet_state/1", docs: {} }, r = (o.inputs ?? []).filter((f) => f.link != null).map((f) => f.name), a = Rs(r, i), c = (a.length ? a : [...ot]).filter((f) => !!t[f]);
     if (!c.length) continue;
     const l = { ...i.docs };
     for (const f of c) l[f] = { state: "manual", text: t[f] };
-    const d = Ke({ ...i, docs: l, review: void 0 });
+    const d = Je({ ...i, docs: l, review: void 0 });
     s.value = d, s.callback?.(d), n++;
   }
   return n;
 }
-function Vr(e, t) {
+function ta(e, t) {
   return (e.split(/[\\/]/).pop() ?? "").replace(/\.plenio\.json$/i, "").replace(/\.(json|flac)$/i, "") || t || "Plenio song";
 }
-function rn(e, t) {
+function pn(e, t) {
   const n = [e.plenio && `Plenio ${e.plenio}`, e.created.slice(0, 10)].filter(Boolean).join(", "), o = t?.sheets ? " Its title, style, lyrics and score are kept in the Song Sheets (manual): a new take seed gives new takes of the same song, the editor changes the score, Back to auto lets the workflow write a document again." : "";
   if (e.from === "record") return `"${e.title}" opened in the workflow it was made with (${n}).${o}`;
   if (e.from === "template") {
@@ -795,121 +795,121 @@ function rn(e, t) {
   }
   return `The workflow "${e.title}" was made with cannot be rebuilt (a workflow of your own, from before records kept it).`;
 }
-const En = "Plenio was updated while this page was open: reload the page (F5).";
-function Ur(e) {
+const Cn = "Plenio was updated while this page was open: reload the page (F5).";
+function na(e) {
   const t = /\/chunks\/(main-[^/?#]+\.mjs)(?:[?#].*)?$/.exec(e);
   return t ? t[1] : null;
 }
-function Yr(e) {
+function oa(e) {
   return /chunks\/(main-[^"'?#\s]+\.mjs)/.exec(e)?.[1] ?? null;
 }
-async function Gn(e, t) {
-  const n = Ur(e);
+async function Qn(e, t) {
+  const n = na(e);
   if (!n) return !1;
   try {
-    const o = await t(new URL("../plenio.js", e).href), s = o ? Yr(o) : null;
+    const o = await t(new URL("../plenio.js", e).href), s = o ? oa(o) : null;
     return s !== null && s !== n;
   } catch {
     return !1;
   }
 }
-async function Vn(e) {
+async function Jn(e) {
   const t = await fetch(e, { cache: "no-store" });
   return t.ok ? await t.text() : null;
 }
-async function Ce(e, t, n = "") {
+async function Pe(e, t, n = "") {
   try {
     return await e();
   } catch (o) {
-    throw await t() ? new Error(n ? `${En} ${n}` : En) : o;
+    throw await t() ? new Error(n ? `${Cn} ${n}` : Cn) : o;
   }
 }
-const an = "Plenio.ContinueSong", Xr = "plenio.record/1";
-function $n(e, t, n, o, s = 2e4) {
+const hn = "Plenio.ContinueSong", sa = "plenio.record/1";
+function Pn(e, t, n, o, s = 2e4) {
   e.app.extensionManager?.toast?.add({ severity: t, summary: n, detail: o, life: s });
 }
-async function Ot(e, t) {
-  const n = await Gi(e.fetcher, t);
+async function zt(e, t) {
+  const n = await er(e.fetcher, t);
   if (n.workflow) {
     if (!e.app.loadGraphData) throw new Error("This ComfyUI frontend cannot load a workflow for Plenio.");
-    await e.app.loadGraphData(n.workflow, !0, !0, Vr("path" in t ? t.path : t.name, n.title));
+    await e.app.loadGraphData(n.workflow, !0, !0, ta("path" in t ? t.path : t.name, n.title));
     const i = e.app.graph;
     if (!i) throw new Error("The workflow did not load.");
-    const r = jr(i, n);
-    i.setDirtyCanvas?.(!0, !0), r.missing.length && console.warn("Plenio: settings of the song without a field in this workflow", r.missing), $n(e, "success", "Song opened", rn(n, r));
+    const r = Zr(i, n);
+    i.setDirtyCanvas?.(!0, !0), r.missing.length && console.warn("Plenio: settings of the song without a field in this workflow", r.missing), Pn(e, "success", "Song opened", pn(n, r));
     return;
   }
-  const o = e.app.graph, s = o ? Gr(o, n.documents) : 0;
+  const o = e.app.graph, s = o ? ea(o, n.documents) : 0;
   if (!s)
     throw new J(
-      rn(n, null),
+      pn(n, null),
       "Open a workflow with a Song Sheet (a Plenio template) and continue again: the song's texts and score then go into its Song Sheets."
     );
-  $n(e, "success", "Song texts taken", `${rn(n, null)} Its texts and score went into this workflow's Song Sheets (${s}, manual).`);
+  Pn(e, "success", "Song texts taken", `${pn(n, null)} Its texts and score went into this workflow's Song Sheets (${s}, manual).`);
 }
-async function Kr(e) {
-  if (Ms(e)) return _s(e);
+async function ia(e) {
+  if (Os(e)) return Ns(e);
   if (!/\.json$/i.test(e.name ?? "")) return null;
   try {
     const t = JSON.parse(await e.text());
-    return t?.schema === Xr ? t : null;
+    return t?.schema === sa ? t : null;
   } catch {
     return null;
   }
 }
-function mo(e) {
+function So(e) {
   const t = [...e.dataTransfer?.files ?? []];
   return t.length === 1 && /\.plenio\.json$/i.test(t[0].name) ? t[0] : null;
 }
-function Qr(e, t) {
+function ra(e, t) {
   const n = [...e.dataTransfer?.files ?? []];
-  if (n.length !== 1 || !Ms(n[0]) || e.shiftKey) return null;
+  if (n.length !== 1 || !Os(n[0]) || e.shiftKey) return null;
   const o = t.canvas, s = t.graph;
   if (!o?.canvas || e.target !== o.canvas || !o.convertEventToCanvasOffset || !s?.getNodeOnPos) return null;
   const [i, r] = o.convertEventToCanvasOffset(e);
   return s.getNodeOnPos(i, r) ? null : n[0];
 }
-function Jr(e, t = window) {
+function aa(e, t = window) {
   const n = (o) => {
-    const s = mo(o) ? null : Qr(o, e.app), i = s ?? mo(o);
+    const s = So(o) ? null : ra(o, e.app), i = s ?? So(o);
     i && (o.preventDefault(), o.stopImmediatePropagation(), (async () => {
       if (s) {
-        const a = await _s(s);
-        if (a) return Ot(e, { record: a, name: s.name });
+        const a = await Ns(s);
+        if (a) return zt(e, { record: a, name: s.name });
         if (!e.app.handleFile) throw new J(`${s.name} carries no Plenio project.`, "Drop it with Shift held to give it to ComfyUI.");
         return e.app.handleFile(s);
       }
-      const r = await Kr(i);
+      const r = await ia(i);
       if (!r) throw new J(`${i.name} is no Plenio release record.`, "Drop the <name>.plenio.json that Export Release wrote next to the song.");
-      await Ot(e, { record: r, name: i.name });
+      await zt(e, { record: r, name: i.name });
     })().catch((r) => {
       const a = r instanceof pe ? `${i.name}: ${r.message}.` : r instanceof J && r.hint ? `${r.message} ${r.hint}` : String(r instanceof Error ? r.message : r);
-      $n(e, "error", "Song not opened", a, 3e4);
+      Pn(e, "error", "Song not opened", a, 3e4);
     }));
   };
   return t.addEventListener("drop", n, !0), () => t.removeEventListener("drop", n, !0);
 }
-async function go(e) {
-  const t = () => Gn(import.meta.url, Vn), { openContinueDialog: n } = await Ce(() => import("./openContinue-DxaK0S9G.mjs"), t);
-  n(e.fetcher, (o) => Ot(e, o));
+async function _o(e) {
+  const t = () => Qn(import.meta.url, Jn), { openContinueDialog: n } = await Pe(() => import("./openContinue-D-jqQ5Nm.mjs"), t);
+  n(e.fetcher, (o) => zt(e, o));
 }
-const Zr = "COMFY_DYNAMICCOMBO_V3";
-function ea(e) {
+const ca = "COMFY_DYNAMICCOMBO_V3";
+function la(e) {
   const t = e?.widgets_values_named;
   return t && typeof t == "object" && !Array.isArray(t) ? { ...t } : Array.isArray(e?.widgets_values) ? [...e.widgets_values] : void 0;
 }
-function ta(e) {
+function ua(e) {
   return (e.widgets ?? []).filter((t) => t.serialize !== !1);
 }
-function na(e, t) {
-  const n = ta(e);
+function da(e, t) {
+  const n = ua(e);
   return Array.isArray(t) ? n.length === t.length && n.every((o, s) => o.value === t[s]) : n.every((o) => !(o.name in t) || o.value === t[o.name]);
 }
-function oa(e, t) {
+function fa(e, t) {
   return (e.options?.values ?? []).includes(t);
 }
-function sa(e, t, n) {
-  if (!t || !e.widgets || na(e, t)) return !1;
+function pa(e, t, n) {
+  if (!t || !e.widgets || da(e, t)) return !1;
   let o = 0;
   for (let s = 0; s < e.widgets.length; s++) {
     const i = e.widgets[s];
@@ -922,28 +922,28 @@ function sa(e, t, n) {
       r = t[i.name];
     else
       continue;
-    if (n.has(i.name) && !oa(i, r)) return !0;
+    if (n.has(i.name) && !fa(i, r)) return !0;
     i.value !== r && (i.value = r);
   }
   return !0;
 }
-function ia(e) {
+function ha(e) {
   const t = /* @__PURE__ */ new Set();
   for (const n of Object.values(e ?? {}))
     for (const [o, s] of Object.entries(n ?? {}))
-      Array.isArray(s) && s[0] === Zr && t.add(o);
+      Array.isArray(s) && s[0] === ca && t.add(o);
   return t;
 }
-const Ts = "plenio.eq/1", kt = 8, ke = 20, ra = 2e4, qe = 12, Ps = 15, Oe = ["peak", "low_shelf", "high_shelf"], Ls = ["peak", "notch", "highpass", "lowpass"], wo = [0.2, 10], yo = [0.25, 1];
-function Le() {
-  return { schema: Ts, preamp_db: 0, bands: [] };
+const qs = "plenio.eq/1", $t = 8, xe = 20, ma = 2e4, De = 12, Ds = 15, Oe = ["peak", "low_shelf", "high_shelf"], zs = ["peak", "notch", "highpass", "lowpass"], Mo = [0.2, 10], Eo = [0.25, 1];
+function Ce() {
+  return { schema: qs, preamp_db: 0, bands: [] };
 }
-function aa(e) {
-  if (typeof e != "string" || !e.trim()) return Le();
+function ga(e) {
+  if (typeof e != "string" || !e.trim()) return Ce();
   try {
     const t = JSON.parse(e);
     return typeof t != "object" || t === null || !Array.isArray(t.bands) ? null : {
-      schema: Ts,
+      schema: qs,
       preamp_db: typeof t.preamp_db == "number" ? t.preamp_db : 0,
       bands: t.bands.map((n, o) => ({
         id: typeof n.id == "string" && n.id ? n.id : `band-${o + 1}`,
@@ -966,85 +966,85 @@ const oe = (e, t) => Number(e.toFixed(t));
 function ee(e, t, n) {
   return Math.min(n, Math.max(t, e));
 }
-function Cs(e) {
-  return e.db ?? Ps;
+function Hs(e) {
+  return e.db ?? Ds;
 }
-const bo = [6, 12, 18], ca = { 6: 8, 12: 14, 18: 20 };
-function la(e, t) {
-  return { ...e, db: ca[t] ?? Ps };
+const $o = [6, 12, 18], wa = { 6: 8, 12: 14, 18: 20 };
+function ya(e, t) {
+  return { ...e, db: wa[t] ?? Ds };
 }
 function Me(e, t) {
-  return Math.log(ee(t, ke, e.maxHz) / ke) / Math.log(e.maxHz / ke) * e.width;
+  return Math.log(ee(t, xe, e.maxHz) / xe) / Math.log(e.maxHz / xe) * e.width;
 }
-function vo(e, t) {
-  return ke * (e.maxHz / ke) ** ee(t / e.width, 0, 1);
+function Ao(e, t) {
+  return xe * (e.maxHz / xe) ** ee(t / e.width, 0, 1);
 }
-function be(e, t) {
-  const n = Cs(e);
+function ye(e, t) {
+  const n = Hs(e);
   return (1 - (ee(t, -n, n) + n) / (2 * n)) * e.height;
 }
-function xo(e, t) {
-  const n = Cs(e);
+function To(e, t) {
+  const n = Hs(e);
   return (1 - ee(t / e.height, 0, 1)) * 2 * n - n;
 }
-function ko(e, t, n) {
+function Lo(e, t, n) {
   return n ? e + (t - e) * 0.2 : t;
 }
-function So(e, t, n) {
-  return t.map((o, s) => `${s ? "L" : "M"}${Me(e, o).toFixed(1)},${be(e, n[s] ?? 0).toFixed(1)}`).join(" ");
+function Co(e, t, n) {
+  return t.map((o, s) => `${s ? "L" : "M"}${Me(e, o).toFixed(1)},${ye(e, n[s] ?? 0).toFixed(1)}`).join(" ");
 }
-function Un(e) {
-  return Math.min(ra, 0.45 * e);
+function Zn(e) {
+  return Math.min(ma, 0.45 * e);
 }
-function ua(e) {
+function ba(e) {
   const t = new Set(e.bands.map((o) => o.id));
   let n = e.bands.length + 1;
   for (; t.has(`band-${n}`); ) n++;
   return `band-${n}`;
 }
-function da(e, t, n = 0, o = 48e3) {
-  if (e.bands.length >= kt) return null;
+function va(e, t, n = 0, o = 48e3) {
+  if (e.bands.length >= $t) return null;
   const s = {
-    id: ua(e),
+    id: ba(e),
     enabled: !0,
     type: "peak",
-    frequency_hz: oe(ee(t, ke, Un(o)), 1),
-    gain_db: oe(ee(n, -qe, qe), 1),
+    frequency_hz: oe(ee(t, xe, Zn(o)), 1),
+    gain_db: oe(ee(n, -De, De), 1),
     q: 1,
     slope: 1
   };
   return { ...e, bands: [...e.bands, s] };
 }
-function We(e, t, n, o, s = 48e3) {
+function Ge(e, t, n, o, s = 48e3) {
   return {
     ...e,
     bands: e.bands.map(
       (i) => i.id !== t ? i : {
         ...i,
-        frequency_hz: oe(ee(n, ke, Un(s)), 1),
-        gain_db: Oe.includes(i.type) ? oe(ee(o, -qe, qe), 1) : i.gain_db
+        frequency_hz: oe(ee(n, xe, Zn(s)), 1),
+        gain_db: Oe.includes(i.type) ? oe(ee(o, -De, De), 1) : i.gain_db
       }
     )
   };
 }
-function cn(e, t, n) {
+function mn(e, t, n) {
   return {
     ...e,
     bands: e.bands.map((o) => o.id === t ? { ...o, q: oe(ee(o.q * n, 0.2, 10), 3) } : o)
   };
 }
-function ln(e, t) {
+function gn(e, t) {
   return { ...e, bands: e.bands.filter((n) => n.id !== t) };
 }
-function je(e) {
+function Ve(e) {
   const t = e.frequency_hz >= 1e3 ? `${oe(e.frequency_hz / 1e3, 2)} kHz` : `${Math.round(e.frequency_hz)} Hz`, n = Oe.includes(e.type) ? ` ${e.gain_db > 0 ? "+" : ""}${oe(e.gain_db, 1)} dB` : "";
   return `${e.type.replace("_", " ")} ${t}${n}, Q ${oe(e.q, 2)}`;
 }
-function fa(e, t) {
-  const n = Ns[e.type] ?? e.type, o = e.frequency_hz >= 1e3 ? `${(e.frequency_hz / 1e3).toFixed(2)} kHz` : `${Math.round(e.frequency_hz)} Hz`, s = Oe.includes(e.type) ? ` ${e.gain_db > 0 ? "+" : ""}${e.gain_db.toFixed(1)} dB` : "", i = Ls.includes(e.type) ? ` Q ${oe(e.q, 2)}` : "";
+function xa(e, t) {
+  const n = Fs[e.type] ?? e.type, o = e.frequency_hz >= 1e3 ? `${(e.frequency_hz / 1e3).toFixed(2)} kHz` : `${Math.round(e.frequency_hz)} Hz`, s = Oe.includes(e.type) ? ` ${e.gain_db > 0 ? "+" : ""}${e.gain_db.toFixed(1)} dB` : "", i = zs.includes(e.type) ? ` Q ${oe(e.q, 2)}` : "";
   return `● ${t + 1} ${n} ${o}${s}${i}${e.enabled ? "" : " (off)"}`;
 }
-const Ns = {
+const Fs = {
   peak: "Bell",
   low_shelf: "Low shelf",
   high_shelf: "High shelf",
@@ -1052,17 +1052,17 @@ const Ns = {
   lowpass: "High cut",
   notch: "Notch"
 };
-function un(e, { kilo: t = !1 } = {}) {
+function wn(e, { kilo: t = !1 } = {}) {
   let n = e.trim().replace(",", ".").replace(/\s*(hz|db)$/i, ""), o = 1;
   if (t && /k$/i.test(n) && (o = 1e3, n = n.slice(0, -1).trim()), !/^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(n)) return null;
   const s = Number(n) * o;
   return Number.isFinite(s) ? s : null;
 }
-function lt(e, t) {
+function pt(e, t) {
   const n = Number(e);
   return Number.isFinite(n) ? n : t;
 }
-function St(e, t, n, o = 48e3) {
+function At(e, t, n, o = 48e3) {
   return {
     ...e,
     bands: e.bands.map((s) => {
@@ -1070,29 +1070,29 @@ function St(e, t, n, o = 48e3) {
       const i = { ...s, ...n };
       return {
         ...i,
-        frequency_hz: oe(ee(lt(i.frequency_hz, s.frequency_hz), ke, Un(o)), 1),
-        gain_db: oe(ee(lt(i.gain_db, s.gain_db), -qe, qe), 1),
-        q: oe(ee(lt(i.q, s.q), wo[0], wo[1]), 3),
-        slope: oe(ee(lt(i.slope, s.slope), yo[0], yo[1]), 2),
+        frequency_hz: oe(ee(pt(i.frequency_hz, s.frequency_hz), xe, Zn(o)), 1),
+        gain_db: oe(ee(pt(i.gain_db, s.gain_db), -De, De), 1),
+        q: oe(ee(pt(i.q, s.q), Mo[0], Mo[1]), 3),
+        slope: oe(ee(pt(i.slope, s.slope), Eo[0], Eo[1]), 2),
         enabled: i.enabled !== !1
       };
     })
   };
 }
-function _o(e, t) {
-  return St(e, t, { gain_db: 0 });
+function Po(e, t) {
+  return At(e, t, { gain_db: 0 });
 }
-function Mo(e, t, n, { heightFraction: o = 0.7 } = {}) {
+function No(e, t, n, { heightFraction: o = 0.7 } = {}) {
   if (!t.length || t.length !== n.length) return "";
   const s = n.filter((f) => Number.isFinite(f));
   if (!s.length) return "";
   const i = Math.max(...s), r = Math.min(...s), a = Math.max(i - r, 1e-6), c = e.height - 4, l = c - Math.max(12, e.height * ee(o, 0.1, 0.95));
-  return `M${t.map((f, g) => {
-    const h = n[g], y = Number.isFinite(h) ? (h - r) / a : 0;
-    return `${Me(e, f).toFixed(1)},${(c - y * (c - l)).toFixed(1)}`;
+  return `M${t.map((f, m) => {
+    const g = n[m], v = Number.isFinite(g) ? (g - r) / a : 0;
+    return `${Me(e, f).toFixed(1)},${(c - v * (c - l)).toFixed(1)}`;
   }).join(" L")} L${e.width.toFixed(1)},${c.toFixed(1)} L0,${c.toFixed(1)} Z`;
 }
-class pa {
+class ka {
   constructor(t, n = 50) {
     this.limit = n, this.entries = [t];
   }
@@ -1122,10 +1122,10 @@ class pa {
     this.entries = [t], this.index = 0;
   }
 }
-const ha = "http://www.w3.org/2000/svg", Eo = "plenio_eq_panel", Ge = "mode.bands", ge = { capture: !0 }, ae = { width: 560, height: 260 }, ut = ["#4aa3ff", "#f0a35e", "#6fbf73", "#d873c8", "#e0c65a", "#5ac8c8", "#b28df0", "#e08a8a"];
-let dn = null;
+const Sa = "http://www.w3.org/2000/svg", Oo = "plenio_eq_panel", Ue = "mode.bands", me = { capture: !0 }, ae = { width: 560, height: 260 }, ht = ["#4aa3ff", "#f0a35e", "#6fbf73", "#d873c8", "#e0c65a", "#5ac8c8", "#b28df0", "#e08a8a"];
+let yn = null;
 function fe(e, t) {
-  const n = document.createElementNS(ha, e);
+  const n = document.createElementNS(Sa, e);
   for (const [o, s] of Object.entries(t)) n.setAttribute(o, String(s));
   return n;
 }
@@ -1140,30 +1140,30 @@ function _e(e, t, n) {
 function le(e, t) {
   return e.widgets?.find((n) => n.name === t);
 }
-function ma(e, t) {
+function _a(e, t) {
   return e.bands.length === t.bands.length && e.bands.every((n, o) => {
     const s = t.bands[o];
     return s !== void 0 && n.type === s.type && n.enabled === s.enabled && Math.abs(n.frequency_hz - s.frequency_hz) < 0.5 && Math.abs(n.gain_db - s.gain_db) < 0.05 && Math.abs(n.q - s.q) < 0.01;
   });
 }
-function ga(e, t) {
+function Ma(e, t) {
   const n = Q("div", "plenio-eq"), o = Q("div", "plenio-eq-tools"), s = Q("select");
   s.setAttribute("aria-label", "EQ preset"), s.title = "EQ preset: sets every band at once (the list comes from resources/presets/eq.json)";
   const i = Q("select");
   i.setAttribute("aria-label", "Gain range"), i.title = "Gain range: the dB axis of the curve and how far a drag may go";
-  for (const p of bo) i.append(new Option(`±${p} dB`, String(p)));
+  for (const p of $o) i.append(new Option(`±${p} dB`, String(p)));
   const r = _e("", "↶", "Undo the last band change"), a = _e("", "↷", "Redo the last band change"), c = _e("", "reset", "Remove every band"), l = _e("", "compare", "Show the curve without the EQ (bypass)"), d = _e("", "bands as text", "Show or hide the plenio.eq/1 JSON widget"), f = Q("span", "plenio-eq-info");
   f.setAttribute("aria-live", "polite"), f.title = "What the panel is showing right now (the selected band, a note, or a hint)", o.append(s, i, r, a, c, l, d, f);
-  const g = Q("div", "plenio-eq-mode"), h = fe("svg", {
+  const m = Q("div", "plenio-eq-mode"), g = fe("svg", {
     viewBox: `0 0 ${ae.width} ${ae.height}`,
     class: "plenio-eq-plot",
     role: "img",
     preserveAspectRatio: "none"
   });
-  h.setAttribute("aria-label", "EQ response curve"), h.setAttribute("tabindex", "0"), h.setAttribute("title", "Drag a handle to move a band (Shift = fine), wheel = Q, double-click = new band, Delete = remove");
-  const y = Q("div", "plenio-eq-strip"), x = Q("div", "plenio-eq-editor"), N = Q("div", "plenio-eq-fields");
-  x.append(N), n.append(o, g, h, y, x);
-  const X = e.addDOMWidget(Eo, Eo, n, {
+  g.setAttribute("aria-label", "EQ response curve"), g.setAttribute("tabindex", "0"), g.setAttribute("title", "Drag a handle to move a band (Shift = fine), wheel = Q, double-click = new band, Delete = remove");
+  const v = Q("div", "plenio-eq-strip"), S = Q("div", "plenio-eq-editor"), $ = Q("div", "plenio-eq-fields");
+  S.append($), n.append(o, m, g, v, S);
+  const U = e.addDOMWidget(Oo, Oo, n, {
     serialize: !1,
     getValue: () => "",
     setValue: () => {
@@ -1171,46 +1171,46 @@ function ga(e, t) {
     getMinHeight: () => 420,
     getMaxHeight: () => 620
   });
-  X.serialize = !1;
-  let u = { sampleRate: 48e3, frequencies: [], response: [], settings: Le(), readonly: !0, note: "" }, S = null, P = null, b = !1, v = 12, _ = null, M = [], L = 0, E, G, B = null, k = !1;
-  const A = /* @__PURE__ */ new Map();
+  U.serialize = !1;
+  let u = { sampleRate: 48e3, frequencies: [], response: [], settings: Ce(), readonly: !0, note: "" }, k = null, C = null, y = !1, b = 12, _ = null, M = [], P = 0, E, G, B = null, x = !1;
+  const T = /* @__PURE__ */ new Map();
   let R = null;
-  const C = new pa(Le()), H = () => le(e, Ge), F = () => v, D = () => la({ ...ae, maxHz: Math.min(2e4, u.sampleRate / 2) }, F());
+  const N = new ka(Ce()), H = () => le(e, Ue), F = () => b, D = () => ya({ ...ae, maxHz: Math.min(2e4, u.sampleRate / 2) }, F());
   function z(p, { record: w = !0 } = {}) {
-    const m = H();
-    if (!m) return;
-    const $ = Ne(p);
-    m.value = $, m.callback?.($), w && C.push(p), u = { ...u, settings: p }, Z(), Y(0);
+    const h = H();
+    if (!h) return;
+    const A = Ne(p);
+    h.value = A, h.callback?.(A), w && N.push(p), u = { ...u, settings: p }, Z(), X(0);
   }
-  async function Y(p = 120) {
+  async function X(p = 120) {
     clearTimeout(E), E = setTimeout(async () => {
       const w = String(le(e, "mode")?.value ?? "flat");
       if (w !== "manual") {
         w === "flat" ? u = {
           ...u,
-          settings: Le(),
+          settings: Ce(),
           response: u.frequencies.map(() => 0),
           readonly: !0,
           note: "flat: no change"
-        } : S !== w ? u = {
+        } : k !== w ? u = {
           ...u,
-          settings: Le(),
+          settings: Ce(),
           response: u.frequencies.map(() => 0),
           readonly: !0,
           note: `${w}: the bands are fitted to your audio when the workflow runs - run once to see the proposal here`
         } : u = { ...u, readonly: !0 }, Z();
         return;
       }
-      const m = aa(H()?.value);
-      if (!m) {
+      const h = ga(H()?.value);
+      if (!h) {
         u = { ...u, readonly: !0, note: "the bands are not valid JSON" }, Z();
         return;
       }
-      Ne(m) !== Ne(C.current) && C.reset(m);
-      const $ = ++L;
+      Ne(h) !== Ne(N.current) && N.reset(h);
+      const A = ++P;
       try {
-        const I = await no(t, m, u.sampleRate);
-        if ($ !== L) return;
+        const I = await uo(t, h, u.sampleRate);
+        if (A !== P) return;
         u = {
           ...u,
           frequencies: I.frequency_hz,
@@ -1225,182 +1225,182 @@ function ga(e, t) {
       Z();
     }, p);
   }
-  const ot = (p) => ({
+  const at = (p) => ({
     ...p.settings,
-    bands: p.settings.bands.slice(0, kt)
+    bands: p.settings.bands.slice(0, $t)
   });
-  function He() {
+  function We() {
     if (!_) return "";
     const p = M.find((w) => w.name === _);
-    return p && ma(ot(p), u.settings) ? _ : "";
+    return p && _a(at(p), u.settings) ? _ : "";
   }
   function Z() {
-    h.replaceChildren(), A.clear(), R = null;
+    g.replaceChildren(), T.clear(), R = null;
     const p = D();
-    for (const m of [-p.db, -p.db / 2, 0, p.db / 2, p.db])
-      h.append(
-        fe("line", { x1: 0, x2: p.width, y1: be(p, m), y2: be(p, m), class: m ? "grid" : "grid zero" })
+    for (const h of [-p.db, -p.db / 2, 0, p.db / 2, p.db])
+      g.append(
+        fe("line", { x1: 0, x2: p.width, y1: ye(p, h), y2: ye(p, h), class: h ? "grid" : "grid zero" })
       );
-    for (const m of [100, 1e3, 1e4])
-      h.append(fe("line", { x1: Me(p, m), x2: Me(p, m), y1: 0, y2: p.height, class: "grid" }));
-    u.beforeDb?.length === u.frequencies.length && h.append(fe("path", { d: Mo(p, u.frequencies, u.beforeDb), class: "spectrum before" })), u.afterDb?.length === u.frequencies.length && h.append(fe("path", { d: Mo(p, u.frequencies, u.afterDb), class: "spectrum after" })), b ? h.append(fe("line", { x1: 0, x2: p.width, y1: be(p, 0), y2: be(p, 0), class: "curve flat" })) : u.frequencies.length && (R = fe("path", { d: So(p, u.frequencies, u.response), class: "curve" }), h.append(R)), !u.readonly && !b && u.settings.bands.forEach((m, $) => {
-      const I = ut[$ % ut.length], W = Oe.includes(m.type) ? m.gain_db : 0, T = fe("circle", {
-        cx: Me(p, m.frequency_hz),
-        cy: be(p, W),
-        r: m.id === P ? 9 : 7,
-        class: m.id === P ? "handle selected" : "handle",
+    for (const h of [100, 1e3, 1e4])
+      g.append(fe("line", { x1: Me(p, h), x2: Me(p, h), y1: 0, y2: p.height, class: "grid" }));
+    u.beforeDb?.length === u.frequencies.length && g.append(fe("path", { d: No(p, u.frequencies, u.beforeDb), class: "spectrum before" })), u.afterDb?.length === u.frequencies.length && g.append(fe("path", { d: No(p, u.frequencies, u.afterDb), class: "spectrum after" })), y ? g.append(fe("line", { x1: 0, x2: p.width, y1: ye(p, 0), y2: ye(p, 0), class: "curve flat" })) : u.frequencies.length && (R = fe("path", { d: Co(p, u.frequencies, u.response), class: "curve" }), g.append(R)), !u.readonly && !y && u.settings.bands.forEach((h, A) => {
+      const I = ht[A % ht.length], W = Oe.includes(h.type) ? h.gain_db : 0, L = fe("circle", {
+        cx: Me(p, h.frequency_hz),
+        cy: ye(p, W),
+        r: h.id === C ? 9 : 7,
+        class: h.id === C ? "handle selected" : "handle",
         style: `stroke: ${I}`,
         tabindex: 0,
-        "data-band": m.id
+        "data-band": h.id
       });
-      T.setAttribute("aria-label", `Band ${$ + 1}: ${je(m)}`), m.enabled || T.classList.add("disabled"), T.append(fe("title", {})), T.lastChild.textContent = `Band ${$ + 1}: ${je(m)}`, T.addEventListener("pointerdown", (U) => Ci(U, m.id)), T.addEventListener("dblclick", (U) => {
-        U.stopPropagation(), z(_o(u.settings, m.id));
-      }), T.addEventListener("focus", () => Xt(m.id)), T.addEventListener("keydown", (U) => Jn(U, m.id)), T.addEventListener("wheel", (U) => {
-        U.preventDefault();
-        const Se = U.deltaY < 0 ? 1.15 : 1 / 1.15;
-        z(cn(u.settings, m.id, Se));
-      }), T.addEventListener("contextmenu", (U) => {
-        U.preventDefault(), z(ln(u.settings, m.id));
-      }), h.append(T), A.set(m.id, T);
-    }), st(), Te(), Yt();
-    const w = u.settings.bands.find((m) => m.id === P);
-    f.textContent = u.note || (b ? "compare: the curve is off (the node still applies it)" : w ? je(w) : u.readonly ? `${u.settings.bands.length} band(s)` : `drag a handle, Shift = fine, wheel = Q, double-click = add · ${u.settings.bands.length}/${kt}`), s.disabled = u.readonly, r.disabled = !C.canUndo, a.disabled = !C.canRedo, c.disabled = u.readonly || !u.settings.bands.length, k && (k = !1, P && A.get(P)?.focus({ preventScroll: !0 })), i.value = String(v), s.value = He(), l.classList.toggle("active", b), d.hidden = !le(e, Ge), d.classList.toggle("active", Kt()), e.setDirtyCanvas?.(!0, !0);
+      L.setAttribute("aria-label", `Band ${A + 1}: ${Ve(h)}`), h.enabled || L.classList.add("disabled"), L.append(fe("title", {})), L.lastChild.textContent = `Band ${A + 1}: ${Ve(h)}`, L.addEventListener("pointerdown", (Y) => Hi(Y, h.id)), L.addEventListener("dblclick", (Y) => {
+        Y.stopPropagation(), z(Po(u.settings, h.id));
+      }), L.addEventListener("focus", () => nn(h.id)), L.addEventListener("keydown", (Y) => ro(Y, h.id)), L.addEventListener("wheel", (Y) => {
+        Y.preventDefault();
+        const Se = Y.deltaY < 0 ? 1.15 : 1 / 1.15;
+        z(mn(u.settings, h.id, Se));
+      }), L.addEventListener("contextmenu", (Y) => {
+        Y.preventDefault(), z(gn(u.settings, h.id));
+      }), g.append(L), T.set(h.id, L);
+    }), ct(), Te(), tn();
+    const w = u.settings.bands.find((h) => h.id === C);
+    f.textContent = u.note || (y ? "compare: the curve is off (the node still applies it)" : w ? Ve(w) : u.readonly ? `${u.settings.bands.length} band(s)` : `drag a handle, Shift = fine, wheel = Q, double-click = add · ${u.settings.bands.length}/${$t}`), s.disabled = u.readonly, r.disabled = !N.canUndo, a.disabled = !N.canRedo, c.disabled = u.readonly || !u.settings.bands.length, x && (x = !1, C && T.get(C)?.focus({ preventScroll: !0 })), i.value = String(b), s.value = We(), l.classList.toggle("active", y), d.hidden = !le(e, Ue), d.classList.toggle("active", on()), e.setDirtyCanvas?.(!0, !0);
   }
-  function st() {
-    if (y.replaceChildren(), u.readonly && !u.settings.bands.length) {
-      y.append(Q("span", "plenio-eq-hint", u.note || "no bands"));
+  function ct() {
+    if (v.replaceChildren(), u.readonly && !u.settings.bands.length) {
+      v.append(Q("span", "plenio-eq-hint", u.note || "no bands"));
       return;
     }
     u.settings.bands.forEach((p, w) => {
-      const m = Q("button", "plenio-eq-chip", fa(p, w));
-      m.style.borderLeftColor = ut[w % ut.length], m.classList.toggle("selected", p.id === P), m.classList.toggle("disabled", !p.enabled), m.setAttribute("aria-label", `Edit band ${w + 1}`), m.title = `Band ${w + 1}: ${je(p)} - click to open its fields`, m.addEventListener("click", ($) => {
-        $.stopPropagation(), P = P === p.id ? null : p.id, Z();
-      }), y.append(m);
+      const h = Q("button", "plenio-eq-chip", xa(p, w));
+      h.style.borderLeftColor = ht[w % ht.length], h.classList.toggle("selected", p.id === C), h.classList.toggle("disabled", !p.enabled), h.setAttribute("aria-label", `Edit band ${w + 1}`), h.title = `Band ${w + 1}: ${Ve(p)} - click to open its fields`, h.addEventListener("click", (A) => {
+        A.stopPropagation(), C = C === p.id ? null : p.id, Z();
+      }), v.append(h);
     });
   }
   function Te() {
-    N.replaceChildren();
-    const p = u.settings.bands.find((T) => T.id === P);
+    $.replaceChildren();
+    const p = u.settings.bands.find((L) => L.id === C);
     if (!p || u.readonly) {
-      x.style.display = "none";
+      S.style.display = "none";
       return;
     }
-    x.style.display = "";
+    S.style.display = "";
     const w = Q("span", "name", `Band ${u.settings.bands.indexOf(p) + 1}`);
     w.title = "The selected band";
-    const m = Q("select");
-    m.setAttribute("aria-label", "Band type"), m.title = "Band type: bell and shelves change the gain, the cuts and the notch do not";
-    for (const [T, U] of Object.entries(Ns)) m.append(new Option(U, T));
-    m.value = p.type, m.addEventListener("change", () => z(St(u.settings, p.id, { type: m.value })));
-    const $ = Q("input");
-    $.type = "checkbox", $.checked = p.enabled, $.setAttribute("aria-label", "Band enabled"), $.title = "Band enabled: off keeps the band in the list but out of the response", $.addEventListener("change", () => z(St(u.settings, p.id, { enabled: $.checked })));
+    const h = Q("select");
+    h.setAttribute("aria-label", "Band type"), h.title = "Band type: bell and shelves change the gain, the cuts and the notch do not";
+    for (const [L, Y] of Object.entries(Fs)) h.append(new Option(Y, L));
+    h.value = p.type, h.addEventListener("change", () => z(At(u.settings, p.id, { type: h.value })));
+    const A = Q("input");
+    A.type = "checkbox", A.checked = p.enabled, A.setAttribute("aria-label", "Band enabled"), A.title = "Band enabled: off keeps the band in the list but out of the response", A.addEventListener("change", () => z(At(u.settings, p.id, { enabled: A.checked })));
     const I = [
       [
         "Hz",
         `${p.frequency_hz}`,
         70,
-        (T) => Jt(p.id, "frequency_hz", un(T, { kilo: !0 }))
+        (L) => rn(p.id, "frequency_hz", wn(L, { kilo: !0 }))
       ],
-      ["dB", `${p.gain_db}`, 60, (T) => Jt(p.id, "gain_db", un(T))],
-      ["Q", `${p.q}`, 60, (T) => Jt(p.id, "q", un(T))]
+      ["dB", `${p.gain_db}`, 60, (L) => rn(p.id, "gain_db", wn(L))],
+      ["Q", `${p.q}`, 60, (L) => rn(p.id, "q", wn(L))]
     ];
-    N.append(w, m, $);
-    for (const [T, U, Se, it] of I) {
+    $.append(w, h, A);
+    for (const [L, Y, Se, lt] of I) {
       const te = Q("input", "number");
-      te.value = U, te.style.width = `${Se}px`, te.setAttribute("aria-label", `Band ${T}`), te.title = T === "Hz" ? "Frequency of the band in Hz (the centre of a bell, the corner of a shelf)" : T === "dB" ? "Gain in dB (bell and shelves; the cuts and the notch have none)" : "Q: how narrow the band is - higher Q, smaller range";
-      const rt = () => {
-        it(te.value) || (te.value = U);
+      te.value = Y, te.style.width = `${Se}px`, te.setAttribute("aria-label", `Band ${L}`), te.title = L === "Hz" ? "Frequency of the band in Hz (the centre of a bell, the corner of a shelf)" : L === "dB" ? "Gain in dB (bell and shelves; the cuts and the notch have none)" : "Q: how narrow the band is - higher Q, smaller range";
+      const ut = () => {
+        lt(te.value) || (te.value = Y);
       };
       te.addEventListener("keydown", (de) => {
-        de.key === "Enter" && rt();
-      }), te.addEventListener("blur", rt), (T === "dB" && !Oe.includes(p.type) || T === "Q" && !Ls.includes(p.type)) && (te.disabled = !0), N.append(te);
+        de.key === "Enter" && ut();
+      }), te.addEventListener("blur", ut), (L === "dB" && !Oe.includes(p.type) || L === "Q" && !zs.includes(p.type)) && (te.disabled = !0), $.append(te);
     }
     const W = _e("", "remove", "Remove this band");
-    W.addEventListener("click", (T) => {
-      T.stopPropagation(), P = null, z(ln(u.settings, p.id));
-    }), N.append(W);
+    W.addEventListener("click", (L) => {
+      L.stopPropagation(), C = null, z(gn(u.settings, p.id));
+    }), $.append(W);
   }
-  function Yt() {
-    g.replaceChildren();
+  function tn() {
+    m.replaceChildren();
     const p = String(le(e, "mode")?.value ?? "flat");
     if (p === "manual" || p === "flat") {
-      g.style.display = "none";
+      m.style.display = "none";
       return;
     }
-    g.style.display = "", g.append(
+    m.style.display = "", m.append(
       Q(
         "span",
         "plenio-eq-hint",
-        S === p ? `applied proposal (${u.settings.bands.length} band(s), ${p})` : `${p}: no proposal yet - it is computed on the next run`
+        k === p ? `applied proposal (${u.settings.bands.length} band(s), ${p})` : `${p}: no proposal yet - it is computed on the next run`
       )
     );
     const w = _e("", "Edit these bands", "Copy the proposal into manual bands and edit it");
-    w.disabled = !u.settings.bands.length, w.addEventListener("click", (m) => {
-      m.stopPropagation();
-      const $ = le(e, "mode");
-      if (!$) return;
-      $.value = "manual", $.callback?.("manual");
+    w.disabled = !u.settings.bands.length, w.addEventListener("click", (h) => {
+      h.stopPropagation();
+      const A = le(e, "mode");
+      if (!A) return;
+      A.value = "manual", A.callback?.("manual");
       const I = H();
       if (I) {
         const W = Ne(u.settings);
         I.value = W, I.callback?.(W);
       }
-      C.reset(u.settings), Zt(), Y(0);
-    }), g.append(w);
+      N.reset(u.settings), an(), X(0);
+    }), m.append(w);
   }
-  function Xt(p) {
-    P = p, k = !0, Z();
+  function nn(p) {
+    C = p, x = !0, Z();
   }
-  function me(p) {
-    P = p, Fe();
+  function he(p) {
+    C = p, je();
   }
-  function Fe() {
+  function je() {
     const p = D();
-    u.settings.bands.forEach((m) => {
-      const $ = A.get(m.id);
-      if (!$) return;
-      const I = Oe.includes(m.type) ? m.gain_db : 0;
-      $.setAttribute("cx", String(Me(p, m.frequency_hz))), $.setAttribute("cy", String(be(p, I))), $.classList.toggle("selected", m.id === P), $.setAttribute("r", m.id === P ? "9" : "7");
-    }), R && u.frequencies.length && R.setAttribute("d", So(p, u.frequencies, u.response));
-    const w = u.settings.bands.find((m) => m.id === P);
-    w && (f.textContent = je(w));
+    u.settings.bands.forEach((h) => {
+      const A = T.get(h.id);
+      if (!A) return;
+      const I = Oe.includes(h.type) ? h.gain_db : 0;
+      A.setAttribute("cx", String(Me(p, h.frequency_hz))), A.setAttribute("cy", String(ye(p, I))), A.classList.toggle("selected", h.id === C), A.setAttribute("r", h.id === C ? "9" : "7");
+    }), R && u.frequencies.length && R.setAttribute("d", Co(p, u.frequencies, u.response));
+    const w = u.settings.bands.find((h) => h.id === C);
+    w && (f.textContent = Ve(w));
   }
-  function Li() {
+  function zi() {
     clearTimeout(G), G = setTimeout(async () => {
-      const p = u.settings, w = ++L;
+      const p = u.settings, w = ++P;
       try {
-        const m = await no(t, p, u.sampleRate);
-        if (w !== L) return;
-        u = { ...u, frequencies: m.frequency_hz, response: m.response_db }, Fe();
+        const h = await uo(t, p, u.sampleRate);
+        if (w !== P) return;
+        u = { ...u, frequencies: h.frequency_hz, response: h.response_db }, je();
       } catch {
       }
     }, 60);
   }
-  function Kt() {
-    const p = le(e, Ge);
+  function on() {
+    const p = le(e, Ue);
     return !!p && !p?.plenioHidden;
   }
-  function Qt(p) {
-    const w = le(e, Ge);
+  function sn(p) {
+    const w = le(e, Ue);
     w && (w.plenioHidden = !p, p ? delete w.computeSize : w.computeSize = () => [0, -4], e.setDirtyCanvas?.(!0, !0));
   }
-  function Jt(p, w, m) {
-    if (m === null) return !1;
-    const $ = u.settings.bands.find((I) => I.id === p);
-    return $ && $[w] === m || z(St(u.settings, p, { [w]: m })), !0;
+  function rn(p, w, h) {
+    if (h === null) return !1;
+    const A = u.settings.bands.find((I) => I.id === p);
+    return A && A[w] === h || z(At(u.settings, p, { [w]: h })), !0;
   }
-  function Ci(p, w) {
-    p.preventDefault(), p.stopPropagation(), P !== w && me(w);
-    const m = u.settings.bands.find((se) => se.id === w);
-    if (!m) return;
-    B = { hz: m.frequency_hz, db: m.gain_db };
-    let $ = !1, I = !1;
+  function Hi(p, w) {
+    p.preventDefault(), p.stopPropagation(), C !== w && he(w);
+    const h = u.settings.bands.find((se) => se.id === w);
+    if (!h) return;
+    B = { hz: h.frequency_hz, db: h.gain_db };
+    let A = !1, I = !1;
     const W = p.currentTarget;
     try {
       W?.setPointerCapture?.(p.pointerId);
     } catch {
     }
-    const T = h.getBoundingClientRect(), U = T.width ? T.left : 0, Se = T.height ? T.top : 0, it = T.width || ae.width, te = T.height || ae.height, rt = (se, at) => se >= U - 1 && se <= U + it + 1 && at >= Se - 1 && at <= Se + te + 1;
+    const L = g.getBoundingClientRect(), Y = L.width ? L.left : 0, Se = L.height ? L.top : 0, lt = L.width || ae.width, te = L.height || ae.height, ut = (se, dt) => se >= Y - 1 && se <= Y + lt + 1 && dt >= Se - 1 && dt <= Se + te + 1;
     function de() {
       if (!I) {
         I = !0;
@@ -1408,110 +1408,110 @@ function ga(e, t) {
           W?.releasePointerCapture?.(p.pointerId);
         } catch {
         }
-        window.removeEventListener("pointermove", to, ge), window.removeEventListener("pointerup", de, ge), window.removeEventListener("pointercancel", de, ge), window.removeEventListener("blur", de, ge), B = null, $ && z(u.settings);
+        window.removeEventListener("pointermove", lo, me), window.removeEventListener("pointerup", de, me), window.removeEventListener("pointercancel", de, me), window.removeEventListener("blur", de, me), B = null, A && z(u.settings);
       }
     }
-    const to = (se) => {
+    const lo = (se) => {
       if (I || !B) return;
       if (se.buttons === 0) {
         de();
         return;
       }
-      if (!rt(se.clientX, se.clientY)) return;
-      const at = ae.width / it, Oi = ae.height / te, Ii = (se.clientX - U) * at, Ri = (se.clientY - Se) * Oi, Bi = Me(D(), B.hz), qi = be(D(), B.db), Di = vo(D(), ko(Bi, Ii, se.shiftKey)), zi = xo(D(), ko(qi, Ri, se.shiftKey));
-      u = { ...u, settings: We(u.settings, w, Di, zi, u.sampleRate) }, $ = !0, Fe(), Li();
+      if (!ut(se.clientX, se.clientY)) return;
+      const dt = ae.width / lt, Wi = ae.height / te, ji = (se.clientX - Y) * dt, Gi = (se.clientY - Se) * Wi, Vi = Me(D(), B.hz), Ui = ye(D(), B.db), Yi = Ao(D(), Lo(Vi, ji, se.shiftKey)), Xi = To(D(), Lo(Ui, Gi, se.shiftKey));
+      u = { ...u, settings: Ge(u.settings, w, Yi, Xi, u.sampleRate) }, A = !0, je(), zi();
     };
-    window.addEventListener("pointermove", to, ge), window.addEventListener("pointerup", de, ge), window.addEventListener("pointercancel", de, ge), window.addEventListener("blur", de, ge);
+    window.addEventListener("pointermove", lo, me), window.addEventListener("pointerup", de, me), window.addEventListener("pointercancel", de, me), window.addEventListener("blur", de, me);
   }
-  function Jn(p, w) {
-    const m = u.settings.bands.find((T) => T.id === w);
-    if (!m) return;
-    const $ = p.shiftKey ? 0.1 : 0.5, I = p.shiftKey ? 1.01 : 1.06;
+  function ro(p, w) {
+    const h = u.settings.bands.find((L) => L.id === w);
+    if (!h) return;
+    const A = p.shiftKey ? 0.1 : 0.5, I = p.shiftKey ? 1.01 : 1.06;
     let W = null;
-    p.key === "ArrowUp" ? W = We(u.settings, w, m.frequency_hz, m.gain_db + $, u.sampleRate) : p.key === "ArrowDown" ? W = We(u.settings, w, m.frequency_hz, m.gain_db - $, u.sampleRate) : p.key === "ArrowRight" ? W = We(u.settings, w, m.frequency_hz * I, m.gain_db, u.sampleRate) : p.key === "ArrowLeft" ? W = We(u.settings, w, m.frequency_hz / I, m.gain_db, u.sampleRate) : p.key === "+" ? W = cn(u.settings, w, 1.15) : p.key === "-" ? W = cn(u.settings, w, 1 / 1.15) : p.key === "0" ? W = _o(u.settings, w) : (p.key === "Delete" || p.key === "Backspace") && (W = ln(u.settings, w)), W && (p.preventDefault(), z(W));
+    p.key === "ArrowUp" ? W = Ge(u.settings, w, h.frequency_hz, h.gain_db + A, u.sampleRate) : p.key === "ArrowDown" ? W = Ge(u.settings, w, h.frequency_hz, h.gain_db - A, u.sampleRate) : p.key === "ArrowRight" ? W = Ge(u.settings, w, h.frequency_hz * I, h.gain_db, u.sampleRate) : p.key === "ArrowLeft" ? W = Ge(u.settings, w, h.frequency_hz / I, h.gain_db, u.sampleRate) : p.key === "+" ? W = mn(u.settings, w, 1.15) : p.key === "-" ? W = mn(u.settings, w, 1 / 1.15) : p.key === "0" ? W = Po(u.settings, w) : (p.key === "Delete" || p.key === "Backspace") && (W = gn(u.settings, w)), W && (p.preventDefault(), z(W));
   }
-  h.addEventListener("keydown", (p) => {
-    P && p.target === h && Jn(p, P);
-  }), h.addEventListener("dblclick", (p) => {
-    if (u.readonly || b) return;
-    const w = h.getBoundingClientRect(), m = ae.width / (w.width || ae.width), $ = ae.height / (w.height || ae.height), I = (p.clientX - w.left) * m, W = (p.clientY - w.top) * $, T = da(u.settings, vo(D(), I), xo(D(), W), u.sampleRate);
-    T ? (P = T.bands[T.bands.length - 1].id, z(T)) : (u = { ...u, note: `the EQ has at most ${kt} bands` }, Z());
-  }), s.append(new Option("preset…", "")), dn ??= ji(t).then((p) => p.manual).catch(() => []), dn.then((p) => {
+  g.addEventListener("keydown", (p) => {
+    C && p.target === g && ro(p, C);
+  }), g.addEventListener("dblclick", (p) => {
+    if (u.readonly || y) return;
+    const w = g.getBoundingClientRect(), h = ae.width / (w.width || ae.width), A = ae.height / (w.height || ae.height), I = (p.clientX - w.left) * h, W = (p.clientY - w.top) * A, L = va(u.settings, Ao(D(), I), To(D(), W), u.sampleRate);
+    L ? (C = L.bands[L.bands.length - 1].id, z(L)) : (u = { ...u, note: `the EQ has at most ${$t} bands` }, Z());
+  }), s.append(new Option("preset…", "")), yn ??= Zi(t).then((p) => p.manual).catch(() => []), yn.then((p) => {
     M = p;
     for (const w of p) s.append(new Option(w.name, w.name));
-    s.value = He();
+    s.value = We();
   }), s.addEventListener("change", async () => {
-    const p = (await dn)?.find((w) => w.name === s.value);
-    p && (_ = p.name, z(ot(p)));
+    const p = (await yn)?.find((w) => w.name === s.value);
+    p && (_ = p.name, z(at(p)));
   }), i.addEventListener("change", () => {
     const p = Number(i.value);
-    v = bo.find((w) => w === p) ?? 12, Z();
+    b = $o.find((w) => w === p) ?? 12, Z();
   }), r.addEventListener("click", () => {
-    const p = C.undo();
+    const p = N.undo();
     p && z(p, { record: !1 });
   }), a.addEventListener("click", () => {
-    const p = C.redo();
+    const p = N.redo();
     p && z(p, { record: !1 });
   }), c.addEventListener("click", () => {
-    P = null, z(Le());
+    C = null, z(Ce());
   }), l.addEventListener("click", () => {
-    b = !b, Z();
+    y = !y, Z();
   }), d.addEventListener("click", () => {
-    Qt(!Kt()), Z();
+    sn(!on()), Z();
   });
-  function Zt() {
-    for (const p of ["mode", Ge]) {
+  function an() {
+    for (const p of ["mode", Ue]) {
       const w = le(e, p);
       if (!w || w.plenioWatched) continue;
       w.plenioWatched = !0;
-      const m = w.callback;
-      w.callback = ($) => {
-        m?.($), setTimeout(() => {
-          Kt() || Qt(!1), Y();
+      const h = w.callback;
+      w.callback = (A) => {
+        h?.(A), setTimeout(() => {
+          on() || sn(!1), X();
         });
       };
     }
   }
-  Zt(), Qt(!1), Y(0);
-  let Zn = null, eo = null;
-  const Ni = setInterval(() => {
+  an(), sn(!1), X(0);
+  let ao = null, co = null;
+  const Fi = setInterval(() => {
     if (!n.isConnected) {
-      clearInterval(Ni);
+      clearInterval(Fi);
       return;
     }
     const p = String(le(e, "mode")?.value ?? "flat"), w = String(H()?.value ?? "");
-    p === Zn && w === eo || (Zn = p, eo = w, Zt(), Y(0));
+    p === ao && w === co || (ao = p, co = w, an(), X(0));
   }, 700);
   return {
     showExecuted(p) {
-      const w = p?.plenio_eq, m = w?.[w.length - 1];
-      if (!m) return;
-      const $ = String(le(e, "mode")?.value ?? "flat"), I = $ === "manual";
-      S = I || $ === "flat" ? null : $, u = {
-        sampleRate: m.sample_rate,
-        frequencies: m.frequency_hz,
-        response: m.response_db,
-        settings: m.settings,
+      const w = p?.plenio_eq, h = w?.[w.length - 1];
+      if (!h) return;
+      const A = String(le(e, "mode")?.value ?? "flat"), I = A === "manual";
+      k = I || A === "flat" ? null : A, u = {
+        sampleRate: h.sample_rate,
+        frequencies: h.frequency_hz,
+        response: h.response_db,
+        settings: h.settings,
         readonly: !I,
-        note: I ? "" : `applied: ${m.settings.bands.length} band(s)`,
-        beforeDb: m.spectrum_before_db,
-        afterDb: m.spectrum_after_db
-      }, I ? Y(0) : Z();
+        note: I ? "" : `applied: ${h.settings.bands.length} band(s)`,
+        beforeDb: h.spectrum_before_db,
+        afterDb: h.spectrum_after_db
+      }, I ? X(0) : Z();
     }
   };
 }
-const Yn = {
+const eo = {
   PlenioSongBrief: "one song, stop to review",
   PlenioCoverBrief: "one cover, stop to review"
-}, wa = new Set(Ft.map((e) => Wn[e]));
-function ya(e, t) {
-  return !(e in Yn) || !t || typeof t != "object" || Array.isArray(t) ? [] : Object.entries(t).filter(([n, o]) => wa.has(n) && ks(o)).map(([n]) => n);
+}, Ea = new Set(Xt.map((e) => Xn[e]));
+function $a(e, t) {
+  return !(e in eo) || !t || typeof t != "object" || Array.isArray(t) ? [] : Object.entries(t).filter(([n, o]) => Ea.has(n) && Cs(o)).map(([n]) => n);
 }
-const $o = ["written from the idea below", "my own, sung as written below"], Os = 7, fn = Os + 4;
-function ba(e) {
-  return !["sung", "sparse vocals"].includes(String(e[Os])) || $o.includes(e[fn]) ? e : [...e.slice(0, fn), $o[0], "", ...e.slice(fn)];
+const Io = ["written from the idea below", "my own, sung as written below"], Ws = 7, bn = Ws + 4;
+function Aa(e) {
+  return !["sung", "sparse vocals"].includes(String(e[Ws])) || Io.includes(e[bn]) ? e : [...e.slice(0, bn), Io[0], "", ...e.slice(bn)];
 }
-function va(e, t) {
+function Ta(e, t) {
   for (const n of Object.values(e.input ?? {})) {
     const o = n?.[t];
     if (!Array.isArray(o)) continue;
@@ -1521,12 +1521,12 @@ function va(e, t) {
   }
   return [];
 }
-const xa = {
+const La = {
   PlenioSongBrief: { arrangement: { simple: "off" } },
   PlenioCoverBrief: { arrangement: { simple: "off" } }
 };
-function ka(e, t) {
-  const n = xa[e];
+function Ca(e, t) {
+  const n = La[e];
   if (!n) return [];
   const o = [];
   for (const s of t ?? []) {
@@ -1535,66 +1535,84 @@ function ka(e, t) {
   }
   return o;
 }
-const Ao = 6, Sa = 8, _a = 18;
-function Ma(e) {
-  if (e[Ao] !== "tags" || e.length > _a) return e;
-  const t = Ao + 1 + Sa;
+const Ro = 6, Pa = 8, Na = 18;
+function Oa(e) {
+  if (e[Ro] !== "tags" || e.length > Na) return e;
+  const t = Ro + 1 + Pa;
   return [...e.slice(0, t), "", ...e.slice(t)];
 }
-function Ea(e, t) {
+function Ia(e, t) {
   if (e.name === "PlenioExportRelease" && t && Array.isArray(t.widgets_values)) {
-    const c = Ma(t.widgets_values);
+    const c = Oa(t.widgets_values);
     return c === t.widgets_values ? t : { ...t, widgets_values: c };
   }
-  const n = Yn[e.name];
+  const n = eo[e.name];
   if (!n || !t) return t;
-  const o = va(e, "mode"), s = t.widgets_values, i = t.widgets_values_named;
+  const o = Ta(e, "mode"), s = t.widgets_values, i = t.widgets_values_named;
   let r = t;
   Array.isArray(s) && s.length && !o.includes(s[0]) && (r = { ...r, widgets_values: [n, ...s] }), i && typeof i == "object" && !Array.isArray(i) && !("mode" in i) && (r = { ...r, widgets_values_named: { mode: n, ...i } });
-  const a = ya(e.name, r.widgets_values_named);
+  const a = $a(e.name, r.widgets_values_named);
   if (a.length) {
     const c = { ...r.widgets_values_named };
     for (const l of a) c[l] = "";
     r = { ...r, widgets_values_named: c };
   }
   if (e.name === "PlenioSongBrief" && Array.isArray(r.widgets_values)) {
-    const c = ba(r.widgets_values);
+    const c = Aa(r.widgets_values);
     c !== r.widgets_values && (r = { ...r, widgets_values: c });
   }
   return r;
 }
-const De = "PlenioModelChoice", $a = "plenio.models_missing", _t = "auto", To = "component.file";
-function Aa(e) {
+const ze = "PlenioModelChoice", Ra = "plenio.models_missing", Tt = "auto", Nn = "component.file";
+function Ba(e) {
   return e.replace(/\.(safetensors|ckpt|bin|gguf|pt|pth)$/i, "");
 }
-function Ta(e) {
+function qa(e) {
   return (e.includes(": ") ? e.slice(e.indexOf(": ") + 2) : e).split(",")[0].trim();
 }
-function Pa(e, t) {
+function Da(e, t) {
   const n = String(e ?? "");
-  if (n === _t) {
+  if (n === Tt) {
     const s = t?.pick;
-    if (!s?.file) return _t;
-    const i = s.source === "config" ? "pinned in config.toml" : Ta(s.reason);
-    return `${_t} · ${Aa(s.file)} · ${i}${s.installed ? "" : " · to download"}`;
+    if (!s?.file) return Tt;
+    const i = s.source === "config" ? "pinned in config.toml" : qa(s.reason);
+    return `${Tt} · ${Ba(s.file)} · ${i}${s.installed ? "" : " · to download"}`;
   }
   const o = t?.files?.[n];
   return o ? `${n} · does not fit: ${o}` : n;
 }
-function La(e) {
+function za(e) {
   const t = e.file || "a model file", n = e.folder ? `models/${e.folder}` : "its model folder", o = e.url ? `Download it from ${e.url} into ${n}, then run again.` : `It is a file of your own: put it into ${n}, or set the field to auto.`;
   return { summary: `Model missing: ${t}`, detail: o };
 }
-function Ca(e, t) {
+function Ha(e, t) {
   if (!t) return !1;
   const n = String(e ?? "");
-  return n === _t ? t.pick ? !t.pick.installed : !1 : !(n in t.files);
+  return n === Tt ? t.pick ? !t.pick.installed : !1 : !(n in t.files);
 }
-function An(e) {
+function On(e) {
   return String(e.widgets?.find((t) => t.name === "component")?.value ?? "");
 }
-function Po(e, t) {
-  const n = (o) => Pa(o, t());
+function Fa(e) {
+  const { outputs: t, graph: n } = e, o = (Array.isArray(t) ? t : []).flatMap((s) => s.links ?? []);
+  return o.length > 0 && o.every((s) => {
+    const i = n?.getLink?.(s), r = i ? n?.getNodeById?.(i.target_id)?.mode : void 0;
+    return r === 4 || r === 2;
+  });
+}
+function js(e, t) {
+  let n = !1;
+  for (const o of e)
+    for (const s of [o, ...o.subgraph?.nodes ?? []]) {
+      if (s.type !== ze || Fa(s)) continue;
+      const i = t(On(s));
+      if (i && (n = !0, Ha(s.widgets?.find((r) => r.name === Nn)?.value, i)))
+        return !0;
+    }
+  return n ? !1 : null;
+}
+function Bo(e, t) {
+  const n = (o) => Da(o, t());
   if (e.options && typeof e.options == "object")
     try {
       e.options.getOptionLabel = n;
@@ -1606,7 +1624,7 @@ function Po(e, t) {
   } catch {
   }
 }
-async function Na(e) {
+async function Wa(e) {
   try {
     const t = await e.fetchApi("/plenio/models/files");
     return t.ok ? (await t.json()).components ?? {} : {};
@@ -1614,7 +1632,7 @@ async function Na(e) {
     return {};
   }
 }
-class Oa {
+class ja {
   constructor(t) {
     this.fetcher = t;
   }
@@ -1624,56 +1642,56 @@ class Oa {
     return this.files[t];
   }
   async refresh() {
-    this.files = await Na(this.fetcher);
+    this.files = await Wa(this.fetcher);
   }
   /** The node's file field shows the labels of its current component (its child widget is made anew when the
    * component changes: called again then). */
   label(t) {
-    const n = t.widgets?.find((o) => o.name === To);
-    n && Po(n, () => this.info(An(t)));
+    const n = t.widgets?.find((o) => o.name === Nn);
+    n && Bo(n, () => this.info(On(t)));
   }
   /** A block's promoted fields that show a Model Choice inside it: the field whose list is that node's list. */
   labelBlock(t) {
-    const n = (t.subgraph?.nodes ?? []).filter((s) => s.type === De || s.comfyClass === De), o = /* @__PURE__ */ new Set();
+    const n = (t.subgraph?.nodes ?? []).filter((s) => s.type === ze || s.comfyClass === ze), o = /* @__PURE__ */ new Set();
     for (const s of n) {
-      const r = s.widgets?.find((l) => l.name === To)?.options?.values;
+      const r = s.widgets?.find((l) => l.name === Nn)?.options?.values;
       if (!Array.isArray(r)) continue;
       const a = (t.widgets ?? []).find(
-        (l) => !o.has(l) && l.type === "combo" && Ia(l.options?.values, r)
+        (l) => !o.has(l) && l.type === "combo" && Ga(l.options?.values, r)
       );
       if (!a) continue;
       o.add(a);
-      const c = An(s);
-      Po(a, () => this.info(c));
+      const c = On(s);
+      Bo(a, () => this.info(c));
     }
   }
 }
-function Ia(e, t) {
+function Ga(e, t) {
   return Array.isArray(e) && e.length === t.length && e.every((n, o) => n === t[o]);
 }
-const Is = /* @__PURE__ */ new Map(), Tn = /* @__PURE__ */ new Set();
-function Lo(e, t) {
-  Is.set(e, t);
-  for (const n of Tn) n(e);
+const Gs = /* @__PURE__ */ new Map(), In = /* @__PURE__ */ new Set();
+function qo(e, t) {
+  Gs.set(e, t);
+  for (const n of In) n(e);
 }
-function Pe(e) {
-  return Is.get(e) ?? null;
+function Le(e) {
+  return Gs.get(e) ?? null;
 }
-function Ra(e) {
-  return Tn.add(e), () => Tn.delete(e);
+function Va(e) {
+  return In.add(e), () => In.delete(e);
 }
-const Rs = /* @__PURE__ */ new Map();
-function Ba(e) {
-  e?.draft_sha256 && Rs.set(e.draft_sha256, e);
+const Vs = /* @__PURE__ */ new Map();
+function Ua(e) {
+  e?.draft_sha256 && Vs.set(e.draft_sha256, e);
 }
-function qa(e) {
-  return e ? Rs.get(e) ?? null : null;
+function Ya(e) {
+  return e ? Vs.get(e) ?? null : null;
 }
-const Co = "Plenio.OpenPlayer", No = "plenio-player", Da = "▶ Open in the Plenio Player";
-function Pn(e, t, n, o, s = 12e3) {
+const Do = "Plenio.OpenPlayer", zo = "plenio-player", Xa = "▶ Open in the Plenio Player";
+function Rn(e, t, n, o, s = 12e3) {
   e.extensionManager?.toast?.add({ severity: t, summary: n, detail: o, life: s });
 }
-async function za(e) {
+async function Ka(e) {
   const t = await e.fetchApi("/plenio/player/open", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -1685,12 +1703,12 @@ async function za(e) {
   }
   return n;
 }
-function Oo(e, t) {
+function Ho(e, t) {
   const n = e.endsWith("/") ? e : `${e}/`;
   return t ? `${n}#/record/${encodeURIComponent(t)}` : `${n}#/`;
 }
-async function Mt(e, t = null, n = window) {
-  const o = n.open("", No);
+async function Lt(e, t = null, n = window) {
+  const o = n.open("", zo);
   let s = !0;
   try {
     s = !o || o.location.href === "about:blank";
@@ -1703,20 +1721,20 @@ async function Mt(e, t = null, n = window) {
     } catch {
     }
   try {
-    const i = await za(e.fetcher);
-    o ? ((s || t) && (o.location.href = Oo(i.url, t)), o.focus()) : n.open(Oo(i.url, t), No), i.started && Pn(e.app, "success", "Plenio Player started", `${i.url} - it keeps running when ComfyUI stops; stop it on its Settings page.`);
+    const i = await Ka(e.fetcher);
+    o ? ((s || t) && (o.location.href = Ho(i.url, t)), o.focus()) : n.open(Ho(i.url, t), zo), i.started && Rn(e.app, "success", "Plenio Player started", `${i.url} - it keeps running when ComfyUI stops; stop it on its Settings page.`);
   } catch (i) {
     o && s && o.close();
     const r = i instanceof J && i.hint ? ` ${i.hint}` : "";
-    Pn(e.app, "error", "Plenio Player", `${i instanceof Error ? i.message : String(i)}${r}`, 2e4);
+    Rn(e.app, "error", "Plenio Player", `${i instanceof Error ? i.message : String(i)}${r}`, 2e4);
   }
 }
-function Ha(e, t) {
+function Qa(e, t) {
   const n = /* @__PURE__ */ new WeakMap(), o = e.prototype, s = o.onNodeCreated;
   o.onNodeCreated = function() {
     s?.call(this);
-    const r = this.addWidget?.("button", Da, null, () => {
-      Mt(t, n.get(this) ?? null);
+    const r = this.addWidget?.("button", Xa, null, () => {
+      Lt(t, n.get(this) ?? null);
     }, { serialize: !1 });
     r && (r.serialize = !1);
   }, e.prototype.onExecuted = K(e.prototype.onExecuted, function(i) {
@@ -1724,17 +1742,17 @@ function Ha(e, t) {
     a && n.set(this, a);
   });
 }
-const Fa = /* @__PURE__ */ new Set(["127.0.0.1", "localhost", "[::1]"]);
-function Wa(e, t) {
+const Ja = /* @__PURE__ */ new Set(["127.0.0.1", "localhost", "[::1]"]);
+function Za(e, t) {
   if (e === t) return !0;
   try {
     const n = new URL(e);
-    return n.protocol !== "http:" && n.protocol !== "https:" ? !1 : Fa.has(n.hostname) || n.hostname === new URL(t).hostname;
+    return n.protocol !== "http:" && n.protocol !== "https:" ? !1 : Ja.has(n.hostname) || n.hostname === new URL(t).hostname;
   } catch {
     return !1;
   }
 }
-function ja(e, t = window, n = 1500) {
+function ec(e, t = window, n = 1500) {
   const o = new URLSearchParams(t.location.search);
   if (o.get("plenio") !== "continue") return !1;
   o.delete("plenio");
@@ -1744,25 +1762,25 @@ function ja(e, t = window, n = 1500) {
   if (!i) return !0;
   const r = (a) => {
     const c = a.data;
-    c?.type !== "plenio-continue" || a.source !== i || !Wa(a.origin, t.location.origin) || (t.removeEventListener("message", r), Ot(e, { record: c.record, name: String(c.name || "the Plenio Player") }).catch((l) => {
+    c?.type !== "plenio-continue" || a.source !== i || !Za(a.origin, t.location.origin) || (t.removeEventListener("message", r), zt(e, { record: c.record, name: String(c.name || "the Plenio Player") }).catch((l) => {
       const d = l instanceof J && l.hint ? ` ${l.hint}` : "";
-      Pn(e.app, "error", "Continue a song", `${l instanceof Error ? l.message : String(l)}${d}`, 2e4);
+      Rn(e.app, "error", "Continue a song", `${l instanceof Error ? l.message : String(l)}${d}`, 2e4);
     }));
   };
   return t.addEventListener("message", r), t.setTimeout(() => i.postMessage({ type: "plenio-ready" }, "*"), n), !0;
 }
-const Ga = {
+const tc = {
   "one song, stop to review": "new song every run",
   "one cover, stop to review": "new cover every run"
-}, Va = 2e3, Ua = 3e4;
-function Ya(e, t, n, o) {
-  const s = Ga[t];
+}, nc = 2e3, oc = 3e4;
+function sc(e, t, n, o) {
+  const s = tc[t];
   return !s || n <= 0 && o <= 1 ? null : {
     summary: "These runs stop for your review",
     detail: `${e}: "${t}" - each run waits at the Song Sheets until you press Approve, so queued runs render nothing by themselves. For runs that go through, choose "${s}" in the brief's mode.`
   };
 }
-class Xa {
+class ic {
   constructor(t, n = Date.now) {
     this.notify = t, this.now = n;
   }
@@ -1778,9 +1796,9 @@ class Xa {
   /** A run of a brief in ``mode`` is being queued. */
   queuing(t, n) {
     const o = this.now();
-    this.recent = [...this.recent.filter((i) => o - i < Va), o];
-    const s = Ya(t, n, this.queued, this.recent.length);
-    !s || o - this.lastNotice < Ua || (this.lastNotice = o, this.notify(s));
+    this.recent = [...this.recent.filter((i) => o - i < nc), o];
+    const s = sc(t, n, this.queued, this.recent.length);
+    !s || o - this.lastNotice < oc || (this.lastNotice = o, this.notify(s));
   }
   /** Hear of every run queued with this brief node (its *mode* widget's ``beforeQueued``). */
   watch(t) {
@@ -1792,7 +1810,7 @@ class Xa {
     };
   }
 }
-const pn = {
+const vn = {
   stop: { icon: "⏸", label: "review stop", color: "#2f6fb0", frame: !1 },
   waiting: { icon: "⏸", label: "waiting for your approval", color: "#c98a12", frame: !0 },
   approved: { icon: "✓", label: "approved", color: "#2f8a55", frame: !1 },
@@ -1801,32 +1819,32 @@ const pn = {
   error: { icon: "✖", label: "error", color: "#c0392b", frame: !0 },
   skipped: { icon: "–", label: "not needed", color: "#5d6b80", frame: !1 }
 };
-function Ka(e) {
+function rc(e) {
   return e === "ok" || e === "warning" || e === "error" || e === "skipped" ? e : null;
 }
-function Qa(e, t) {
+function ac(e, t) {
   return e === "stop for review" ? !0 : e === "as the brief says" ? !!t && t.includes("stop to review") : !1;
 }
-let Bs = !0;
-function qs(e) {
-  Bs = e;
+let Us = !0;
+function Ys(e) {
+  Us = e;
 }
-function Ds(e, t, n) {
+function Xs(e, t, n) {
   return e === "waiting" && t && n !== !1;
 }
-function zs(e) {
+function Ks(e) {
   if (/^(conflict|invalid)/.test(e.status)) return "error";
   if (e.waiting) return "waiting";
   if (e.review === "stop for review" && e.approved) return "approved";
   const t = new Set(e.findings.map((n) => n.severity));
   return t.has("error") ? "error" : t.has("warning") ? "warning" : "ok";
 }
-function Ja(e) {
+function cc(e) {
   switch (e) {
     case "stop":
       return "⏸ stops here for review";
     case "waiting":
-      return Bs ? "⏸ waiting for your approval: Edit, Approve - the run goes on" : "⏸ waiting for your approval: Edit, Approve, run again";
+      return Us ? "⏸ waiting for your approval: Edit, Approve - the run goes on" : "⏸ waiting for your approval: Edit, Approve, run again";
     case "approved":
       return "✓ approved";
     case "error":
@@ -1841,98 +1859,98 @@ function Ja(e) {
       return "▶ runs through, no review stop";
   }
 }
-const It = /* @__PURE__ */ new WeakMap(), Qe = /* @__PURE__ */ new Set();
-function Ln(e) {
-  return It.get(e) ?? null;
+const Ht = /* @__PURE__ */ new WeakMap(), Ze = /* @__PURE__ */ new Set();
+function Bn(e) {
+  return Ht.get(e) ?? null;
 }
 function Ie(e, t) {
-  t ? It.set(e, t) : It.delete(e), e.setDirtyCanvas?.(!0, !0);
-  for (const n of Qe) n(e);
+  t ? Ht.set(e, t) : Ht.delete(e), e.setDirtyCanvas?.(!0, !0);
+  for (const n of Ze) n(e);
 }
-function Za(e) {
-  for (const t of e) It.delete(t);
-  for (const t of Qe) t(null);
+function lc(e) {
+  for (const t of e) Ht.delete(t);
+  for (const t of Ze) t(null);
 }
-function ec() {
-  for (const e of Qe) e(null);
+function uc() {
+  for (const e of Ze) e(null);
 }
-function tc(e) {
-  return Qe.add(e), () => Qe.delete(e);
+function dc(e) {
+  return Ze.add(e), () => Ze.delete(e);
 }
-const Io = "600 12px sans-serif", dt = 20, hn = 7;
-function nc(e) {
+const Fo = "600 12px sans-serif", mt = 20, xn = 7;
+function fc(e) {
   return e.label ? `${e.icon} ${e.label}` : e.icon;
 }
-function oc(e) {
-  const t = e ? nc(e) : "";
+function pc(e) {
+  const t = e ? fc(e) : "";
   return {
-    height: e ? dt : 0,
+    height: e ? mt : 0,
     getWidth(n) {
       if (!e) return 0;
-      n.save(), n.font = Io;
-      const o = n.measureText(t).width + 2 * hn;
+      n.save(), n.font = Fo;
+      const o = n.measureText(t).width + 2 * xn;
       return n.restore(), o;
     },
     draw(n, o, s) {
       if (!e) return;
-      n.save(), n.font = Io;
-      const i = n.measureText(t).width + 2 * hn;
-      n.fillStyle = e.color, n.beginPath(), typeof n.roundRect == "function" ? n.roundRect(o, s, i, dt, 5) : n.rect(o, s, i, dt), n.fill(), n.fillStyle = "#ffffff", n.textBaseline = "middle", n.fillText(t, o + hn, s + dt / 2 + 0.5), n.restore();
+      n.save(), n.font = Fo;
+      const i = n.measureText(t).width + 2 * xn;
+      n.fillStyle = e.color, n.beginPath(), typeof n.roundRect == "function" ? n.roundRect(o, s, i, mt, 5) : n.rect(o, s, i, mt), n.fill(), n.fillStyle = "#ffffff", n.textBaseline = "middle", n.fillText(t, o + xn, s + mt / 2 + 0.5), n.restore();
     }
   };
 }
-const sc = "PlenioSongSheet", ic = 30;
-function Hs(e, t) {
+const hc = "PlenioSongSheet", mc = 30;
+function Qs(e, t) {
   const n = e.widgets?.find((o) => o.name === t);
   return n ? String(n.value ?? "") : null;
 }
-function rc(e) {
+function gc(e) {
   const t = e.inputs?.findIndex((n) => n.name === "brief") ?? -1;
   if (t < 0) return null;
   try {
     const n = e.getInputNode?.(t);
-    return n ? Hs(n, "mode") : null;
+    return n ? Qs(n, "mode") : null;
   } catch {
     return null;
   }
 }
-function Cn(e) {
-  const t = Ln(e);
-  return t || (e.type !== sc || e.mode === 2 || e.mode === 4 ? null : Qa(Hs(e, "review") ?? "continue", rc(e)) ? "stop" : null);
+function qn(e) {
+  const t = Bn(e);
+  return t || (e.type !== hc || e.mode === 2 || e.mode === 4 ? null : ac(Qs(e, "review") ?? "continue", gc(e)) ? "stop" : null);
 }
-function ac(e) {
+function wc(e) {
   const t = e?.plenio_sheet, n = t?.[t.length - 1];
-  if (n) return zs(n);
+  if (n) return Ks(n);
   const o = e?.plenio_summary;
-  return Ka(o?.[o.length - 1]?.status);
+  return rc(o?.[o.length - 1]?.status);
 }
-function cc(e, t) {
+function yc(e, t) {
   const n = e.prototype, o = n.onNodeCreated;
   n.onNodeCreated = function() {
     o?.call(this);
     const s = this;
     s.badges?.push(() => {
-      const i = Cn(s);
-      return oc(i ? pn[i] : null);
+      const i = qn(s);
+      return pc(i ? vn[i] : null);
     });
   }, n.onDrawForeground = K(n.onDrawForeground, function(s) {
-    const i = Cn(this);
-    !i || !pn[i].frame || this.flags?.collapsed || !this.size || lc(s, pn[i], this.size, ic, t.scale());
+    const i = qn(this);
+    !i || !vn[i].frame || this.flags?.collapsed || !this.size || bc(s, vn[i], this.size, mc, t.scale());
   }), n.onExecuted = K(n.onExecuted, function(s) {
-    const i = ac(s);
+    const i = wc(s);
     i && (Ie(this, i), i === "waiting" && t.toast(
       `Stopped at ${this.title || "the Song Sheet"}`,
       "Waiting for your approval: open it with its Edit button, check the documents, press Approve, then run again."
     ));
   });
 }
-function lc(e, t, n, o, s) {
+function bc(e, t, n, o, s) {
   const i = Math.max(3, 3 / Math.max(s, 0.05));
   e.save(), e.strokeStyle = t.color, e.lineWidth = i, e.beginPath();
   const r = i / 2 + 3;
   typeof e.roundRect == "function" ? e.roundRect(-r, -o - r, n[0] + 2 * r, n[1] + o + 2 * r, 10) : e.rect(-r, -o - r, n[0] + 2 * r, n[1] + o + 2 * r), e.stroke(), e.restore();
 }
-function _d(e, t) {
+function Id(e, t) {
   const n = [];
   let o = 0;
   return e.bars.forEach((s, i) => {
@@ -1940,7 +1958,7 @@ function _d(e, t) {
     n.push({ scoreStart: s.start_s, scoreDur: s.duration_s, realStart: o, realDur: c, source: a }), o += c;
   }), n;
 }
-function Fs(e, t, n) {
+function Js(e, t, n) {
   let o = null;
   for (const s of e)
     if (s[n] <= t + ne) o = s;
@@ -1948,37 +1966,37 @@ function Fs(e, t, n) {
   return o ?? e[0] ?? null;
 }
 function Ae(e, t) {
-  const n = Fs(e, t, "scoreStart");
+  const n = Js(e, t, "scoreStart");
   if (!n) return t;
   const o = n.scoreDur > 0 ? (t - n.scoreStart) / n.scoreDur : 0;
   return n.realStart + o * n.realDur;
 }
-function uc(e, t) {
-  const n = Fs(e, t, "realStart");
+function vc(e, t) {
+  const n = Js(e, t, "realStart");
   if (!n) return t;
   const o = n.realDur > 0 ? (t - n.realStart) / n.realDur : 0;
   return n.scoreStart + o * n.scoreDur;
 }
-function Md(e, t, n) {
+function Rd(e, t, n) {
   const o = Ae(e, t), s = n == null ? 1 / 0 : Ae(e, n), i = [];
   for (const r of e) {
     if (!r.source) continue;
     const a = r.realStart + r.realDur, c = Math.max(r.realStart, o), l = Math.min(a, s);
     if (l <= c + ne) continue;
-    let d = r.source[0] + (c - r.realStart) / r.realDur * (r.source[1] - r.source[0]), f = c - o, g = l - c;
-    if (d < 0 && (f -= d, g += d, d = 0, g <= ne))
+    let d = r.source[0] + (c - r.realStart) / r.realDur * (r.source[1] - r.source[0]), f = c - o, m = l - c;
+    if (d < 0 && (f -= d, m += d, d = 0, m <= ne))
       continue;
-    const h = i.at(-1);
-    h && Math.abs(h.at + h.duration - f) < ne && Math.abs(h.offset + h.duration - d) < 0.01 ? h.duration += g : i.push({ at: f, offset: d, duration: g });
+    const g = i.at(-1);
+    g && Math.abs(g.at + g.duration - f) < ne && Math.abs(g.offset + g.duration - d) < 0.01 ? g.duration += m : i.push({ at: f, offset: d, duration: m });
   }
   return i;
 }
-const Ws = 0.04, ne = 1e-3, dc = 0.25, fc = 2;
-function Rt(e) {
-  return Math.min(fc, Math.max(dc, Number.isFinite(e) ? e : 1));
+const Zs = 0.04, ne = 1e-3, xc = 0.25, kc = 2;
+function Ft(e) {
+  return Math.min(kc, Math.max(xc, Number.isFinite(e) ? e : 1));
 }
-function Ed(e, t) {
-  const n = Rt(t.speed), o = t.to ?? e.duration_s, s = [], i = t.clock?.length ? t.clock : null, r = i ? Ae(i, t.from) : t.from, a = (c) => (i ? Ae(i, c) : c) - r;
+function Bd(e, t) {
+  const n = Ft(t.speed), o = t.to ?? e.duration_s, s = [], i = t.clock?.length ? t.clock : null, r = i ? Ae(i, t.from) : t.from, a = (c) => (i ? Ae(i, c) : c) - r;
   for (const c of ["Vocal", "Ins"])
     if (t.voices[c])
       for (const l of e.notes?.[c] ?? []) {
@@ -2006,7 +2024,7 @@ function Ed(e, t) {
         const f = c.start_s + d * c.duration_s / l;
         f < t.from - ne || f >= o - ne || s.push({
           at: Math.max(0, a(f)) / n,
-          duration: Ws,
+          duration: Zs,
           midi: d === 0 ? 96 : 89,
           part: "click"
         });
@@ -2014,30 +2032,30 @@ function Ed(e, t) {
     }
   return s.sort((c, l) => c.at - l.at || c.midi - l.midi);
 }
-function $d(e, t) {
+function qd(e, t) {
   const n = Math.max(t.from, t.to ?? e.duration_s), o = t.clock?.length ? t.clock : null, s = o ? Ae(o, n) - Ae(o, t.from) : n - t.from;
-  return Math.max(0, s) / Rt(t.speed);
+  return Math.max(0, s) / Ft(t.speed);
 }
-function Ad(e, t, n, o, s, i) {
+function Dd(e, t, n, o, s, i) {
   const r = e && t > 0 ? e.duration_s / t : 0, a = e && r > 0 ? Math.max(0, n - e.start_s) : 0, c = r > 0 ? Math.floor(a / r + 1e-6) : 0, l = r > 0 ? (a - c * r) / r * i : 0, d = l > 1e-3 ? 0 : 1, f = Math.max(0, o * t);
-  return Array.from({ length: f }, (g, h) => {
-    const y = d + f - 1 - h, x = ((c - y) % t + t) % t === 0;
-    return { at: Math.max(0, s - l - y * i), duration: Ws, midi: x ? 96 : 89, part: "click" };
+  return Array.from({ length: f }, (m, g) => {
+    const v = d + f - 1 - g, S = ((c - v) % t + t) % t === 0;
+    return { at: Math.max(0, s - l - v * i), duration: Zs, midi: S ? 96 : 89, part: "click" };
   });
 }
-function Td(e, t) {
+function zd(e, t) {
   const n = e.clock?.length ? e.clock : null;
-  return n ? uc(n, Ae(n, e.from) + t * Rt(e.speed)) : e.from + t * Rt(e.speed);
+  return n ? vc(n, Ae(n, e.from) + t * Ft(e.speed)) : e.from + t * Ft(e.speed);
 }
-function Pd(e, t, n) {
+function Hd(e, t, n) {
   return (e.elements ?? []).filter(
     (o) => o.kind === "note" && n[o.voice] && o.start_s <= t + ne && t < o.start_s + o.duration_s - ne
   ).map((o) => o.id);
 }
-function pc(e) {
+function Sc(e) {
   return 440 * 2 ** ((e - 69) / 12);
 }
-const hc = [
+const _c = [
   "plain",
   "soft",
   "piano",
@@ -2051,7 +2069,7 @@ const hc = [
   "lead",
   "bass",
   "mallets"
-], Ld = {
+], Fd = {
   plain: { label: "Plain", hint: "a plain sine tone (the editor’s classic sound)" },
   soft: { label: "Soft lead", hint: "a soft triangle tone" },
   piano: { label: "Piano", hint: "a struck string that fades and darkens" },
@@ -2066,22 +2084,22 @@ const hc = [
   bass: { label: "Bass", hint: "a round bass" },
   mallets: { label: "Mallets", hint: "marimba / vibraphone (FM)" }
 };
-function ft(e) {
-  return typeof e == "string" && hc.includes(e);
+function gt(e) {
+  return typeof e == "string" && _c.includes(e);
 }
-function js() {
+function ei() {
   return { Vocal: "soft", Ins: "plain", chord: "plain", guide: "plain" };
 }
-function mc(e) {
-  const t = js(), n = typeof e == "object" && e !== null ? e : {};
+function Mc(e) {
+  const t = ei(), n = typeof e == "object" && e !== null ? e : {};
   return {
-    Vocal: ft(n.Vocal) ? n.Vocal : t.Vocal,
-    Ins: ft(n.Ins) ? n.Ins : t.Ins,
-    chord: ft(n.chord) ? n.chord : t.chord,
-    guide: ft(n.guide) ? n.guide : t.guide
+    Vocal: gt(n.Vocal) ? n.Vocal : t.Vocal,
+    Ins: gt(n.Ins) ? n.Ins : t.Ins,
+    chord: gt(n.chord) ? n.chord : t.chord,
+    guide: gt(n.guide) ? n.guide : t.guide
   };
 }
-const gc = {
+const Ec = {
   plain: 1,
   soft: 1,
   piano: 1.35,
@@ -2095,10 +2113,10 @@ const gc = {
   lead: 0.75,
   bass: 0.8,
   mallets: 1.15
-}, Ro = /* @__PURE__ */ new WeakMap();
-function mn(e, t, n) {
-  let o = Ro.get(e);
-  o || Ro.set(e, o = /* @__PURE__ */ new Map());
+}, Wo = /* @__PURE__ */ new WeakMap();
+function kn(e, t, n) {
+  let o = Wo.get(e);
+  o || Wo.set(e, o = /* @__PURE__ */ new Map());
   let s = o.get(t);
   if (!s) {
     const i = new Float32Array(n.length + 1), r = new Float32Array(n.length + 1);
@@ -2106,16 +2124,16 @@ function mn(e, t, n) {
   }
   return s;
 }
-const Bo = /* @__PURE__ */ new WeakMap();
-function Gs(e) {
-  let t = Bo.get(e);
+const jo = /* @__PURE__ */ new WeakMap();
+function ti(e) {
+  let t = jo.get(e);
   if (!t) {
     t = e.createBuffer(1, e.sampleRate, e.sampleRate);
     const n = t.getChannelData(0);
     let o = 1;
     for (let s = 0; s < n.length; s++)
       o = o * 16807 % 2147483647, n[s] = o / 2147483647 * 2 - 1;
-    Bo.set(e, t);
+    jo.set(e, t);
   }
   return t;
 }
@@ -2123,7 +2141,7 @@ function q(e, t, n, o = 0) {
   const s = e.createOscillator();
   return typeof t == "string" ? s.type = t : s.setPeriodicWave(t), s.frequency.value = n, s.detune.value = o, s;
 }
-function we(e, t) {
+function ge(e, t) {
   const n = e.createGain();
   return n.gain.value = t, n;
 }
@@ -2131,32 +2149,32 @@ function ce(e, t, n, o = 0.7) {
   const s = e.createBiquadFilter();
   return s.type = t, s.frequency.value = Math.min(n, e.sampleRate / 2 - 100), s.Q.value = o, s;
 }
-function Ve(e, t, n, o, s, i) {
+function Ye(e, t, n, o, s, i) {
   const r = q(e, "sine", o), a = e.createGain();
   a.gain.setValueAtTime(0, n), a.gain.setValueAtTime(0, n + i), a.gain.linearRampToValueAtTime(s, n + i + 0.4), r.connect(a);
   for (const c of t) a.connect(c.detune);
   return r;
 }
-function gn(e, t, n, o, s, i) {
+function Sn(e, t, n, o, s, i) {
   const r = e.createBufferSource();
-  r.buffer = Gs(e);
+  r.buffer = ti(e);
   const a = ce(e, "bandpass", o, 1.2), c = e.createGain();
   return c.gain.setValueAtTime(s, n), c.gain.setTargetAtTime(0, n, i), r.connect(a).connect(c).connect(t), r;
 }
-const Et = (e, t) => Math.min(t * 2.5, Math.max(t * 0.3, t * 2 ** ((60 - e) / 24))), qo = {
+const Ct = (e, t) => Math.min(t * 2.5, Math.max(t * 0.3, t * 2 ** ((60 - e) / 24))), Go = {
   plain: {
     attack: 0.012,
     sustain: 0.85,
     decay: 0.4,
     release: 0.015,
-    build: (e, t, n) => [Do(q(e, "sine", n), t)]
+    build: (e, t, n) => [Vo(q(e, "sine", n), t)]
   },
   soft: {
     attack: 0.012,
     sustain: 0.85,
     decay: 0.4,
     release: 0.015,
-    build: (e, t, n) => [Do(q(e, "triangle", n), t)]
+    build: (e, t, n) => [Vo(q(e, "triangle", n), t)]
   },
   piano: {
     attack: 3e-3,
@@ -2164,11 +2182,11 @@ const Et = (e, t) => Math.min(t * 2.5, Math.max(t * 0.3, t * 2 ** ((60 - e) / 24
     decay: 1.4,
     release: 0.09,
     build(e, t, n, o, s, i) {
-      const r = mn(e, "piano", [1, 0.62, 0.36, 0.27, 0.16, 0.12, 0.07, 0.06, 0.035, 0.02, 0.012, 8e-3]), a = ce(e, "lowpass", Math.min(n * (5 + 7 * s), 14e3), 0.5);
-      a.frequency.setTargetAtTime(Math.max(n * 2.2, 400), o + 0.01, Et(i, 0.35)), a.connect(t);
-      const c = q(e, r, n, -1.5), l = q(e, r, n, 1.5), d = we(e, 0.5);
+      const r = kn(e, "piano", [1, 0.62, 0.36, 0.27, 0.16, 0.12, 0.07, 0.06, 0.035, 0.02, 0.012, 8e-3]), a = ce(e, "lowpass", Math.min(n * (5 + 7 * s), 14e3), 0.5);
+      a.frequency.setTargetAtTime(Math.max(n * 2.2, 400), o + 0.01, Ct(i, 0.35)), a.connect(t);
+      const c = q(e, r, n, -1.5), l = q(e, r, n, 1.5), d = ge(e, 0.5);
       c.connect(d), l.connect(d), d.connect(a);
-      const f = gn(e, t, o, Math.min(n * 6, 7e3), 0.12 * s, 8e-3);
+      const f = Sn(e, t, o, Math.min(n * 6, 7e3), 0.12 * s, 8e-3);
       return [c, l, f];
     }
   },
@@ -2179,11 +2197,11 @@ const Et = (e, t) => Math.min(t * 2.5, Math.max(t * 0.3, t * 2 ** ((60 - e) / 24
     release: 0.12,
     build(e, t, n, o, s, i) {
       const r = q(e, "sine", n), a = q(e, "sine", n), c = e.createGain(), l = n * (1.2 + 2.2 * s);
-      c.gain.setValueAtTime(l, o), c.gain.setTargetAtTime(n * 0.25, o, Et(i, 0.25)), a.connect(c).connect(r.frequency);
+      c.gain.setValueAtTime(l, o), c.gain.setTargetAtTime(n * 0.25, o, Ct(i, 0.25)), a.connect(c).connect(r.frequency);
       const d = ce(e, "highpass", 25, 0.7);
       d.connect(t);
-      const f = q(e, "sine", n * 4), g = e.createGain();
-      return g.gain.setValueAtTime(0.18 * s, o), g.gain.setTargetAtTime(0, o, 0.06), f.connect(g).connect(d), r.connect(d), [r, a, f];
+      const f = q(e, "sine", n * 4), m = e.createGain();
+      return m.gain.setValueAtTime(0.18 * s, o), m.gain.setTargetAtTime(0, o, 0.06), f.connect(m).connect(d), r.connect(d), [r, a, f];
     }
   },
   strings: {
@@ -2196,7 +2214,7 @@ const Et = (e, t) => Math.min(t * 2.5, Math.max(t * 0.3, t * 2 ** ((60 - e) / 24
       s.connect(t);
       const i = [-9, 0, 8].map((a) => q(e, "sawtooth", n, a));
       for (const a of i) a.connect(s);
-      const r = Ve(e, i, o, 5.3, 7, 0.3);
+      const r = Ye(e, i, o, 5.3, 7, 0.3);
       return [...i, r];
     }
   },
@@ -2208,7 +2226,7 @@ const Et = (e, t) => Math.min(t * 2.5, Math.max(t * 0.3, t * 2 ** ((60 - e) / 24
     build(e, t, n, o) {
       const s = Math.min(n * 3 + 500, 4500), i = ce(e, "lowpass", s, 0.8);
       i.connect(t);
-      const r = q(e, "sine", 0.25), a = we(e, s * 0.3);
+      const r = q(e, "sine", 0.25), a = ge(e, s * 0.3);
       r.connect(a).connect(i.frequency);
       const c = [q(e, "sawtooth", n, -12), q(e, "sawtooth", n, 11), q(e, "triangle", n / 2)];
       for (const l of c) l.connect(i);
@@ -2221,9 +2239,9 @@ const Et = (e, t) => Math.min(t * 2.5, Math.max(t * 0.3, t * 2 ** ((60 - e) / 24
     decay: 1,
     release: 0.025,
     build(e, t, n, o) {
-      const s = mn(e, "organ", [1, 0.75, 0.55, 0.5, 0.18, 0.3, 0, 0.22, 0, 0.08, 0, 0.1]), i = q(e, s, n), r = q(e, "sine", n / 2), a = we(e, 0.35);
+      const s = kn(e, "organ", [1, 0.75, 0.55, 0.5, 0.18, 0.3, 0, 0.22, 0, 0.08, 0, 0.1]), i = q(e, s, n), r = q(e, "sine", n / 2), a = ge(e, 0.35);
       r.connect(a).connect(t), i.connect(t);
-      const c = Ve(e, [i, r], o, 6.6, 4, 0), l = gn(e, t, o, 3e3, 0.05, 4e-3);
+      const c = Ye(e, [i, r], o, 6.6, 4, 0), l = Sn(e, t, o, 3e3, 0.05, 4e-3);
       return [i, r, c, l];
     }
   },
@@ -2233,13 +2251,13 @@ const Et = (e, t) => Math.min(t * 2.5, Math.max(t * 0.3, t * 2 ** ((60 - e) / 24
     decay: 0.5,
     release: 0.06,
     build(e, t, n, o) {
-      const s = mn(e, "flute", [1, 0.13, 0.06, 0.02]), i = q(e, s, n);
+      const s = kn(e, "flute", [1, 0.13, 0.06, 0.02]), i = q(e, s, n);
       i.connect(t);
       const r = e.createBufferSource();
-      r.buffer = Gs(e), r.loop = !0;
-      const a = ce(e, "bandpass", Math.min(n * 2, 8e3), 1.5), c = we(e, 0.06);
+      r.buffer = ti(e), r.loop = !0;
+      const a = ce(e, "bandpass", Math.min(n * 2, 8e3), 1.5), c = ge(e, 0.06);
       r.connect(a).connect(c).connect(t);
-      const l = Ve(e, [i], o, 4.9, 9, 0.25);
+      const l = Ye(e, [i], o, 4.9, 9, 0.25);
       return [i, r, l];
     }
   },
@@ -2256,12 +2274,12 @@ const Et = (e, t) => Math.min(t * 2.5, Math.max(t * 0.3, t * 2 ** ((60 - e) / 24
         [1150, 8, 0.55],
         [2900, 12, 0.18]
       ]) {
-        const f = ce(e, "bandpass", c, l), g = we(e, d);
-        i.connect(f).connect(g).connect(t);
+        const f = ce(e, "bandpass", c, l), m = ge(e, d);
+        i.connect(f).connect(m).connect(t);
       }
-      const r = we(e, 0.15);
+      const r = ge(e, 0.15);
       i.connect(r).connect(t);
-      const a = Ve(e, [s], o, 5.4, 18, 0.22);
+      const a = Ye(e, [s], o, 5.4, 18, 0.22);
       return [s, a];
     }
   },
@@ -2272,10 +2290,10 @@ const Et = (e, t) => Math.min(t * 2.5, Math.max(t * 0.3, t * 2 ** ((60 - e) / 24
     release: 0.07,
     build(e, t, n, o, s, i) {
       const r = ce(e, "lowpass", Math.min(n * (6 + 6 * s), 9e3), 0.9);
-      r.frequency.setTargetAtTime(Math.max(n * 1.5, 250), o + 5e-3, Et(i, 0.12)), r.connect(t);
+      r.frequency.setTargetAtTime(Math.max(n * 1.5, 250), o + 5e-3, Ct(i, 0.12)), r.connect(t);
       const a = q(e, "sawtooth", n), c = q(e, "triangle", n, 4);
       a.connect(r), c.connect(r);
-      const l = gn(e, t, o, Math.min(n * 8, 8e3), 0.1 * s, 5e-3);
+      const l = Sn(e, t, o, Math.min(n * 8, 8e3), 0.1 * s, 5e-3);
       return [a, c, l];
     }
   },
@@ -2289,7 +2307,7 @@ const Et = (e, t) => Math.min(t * 2.5, Math.max(t * 0.3, t * 2 ** ((60 - e) / 24
       s.frequency.setTargetAtTime(Math.min(n * 4, 4e3), o + 0.02, 0.2), s.connect(t);
       const i = q(e, "square", n), r = q(e, "sawtooth", n, 6);
       i.connect(s), r.connect(s);
-      const a = Ve(e, [i, r], o, 5.6, 10, 0.3);
+      const a = Ye(e, [i, r], o, 5.6, 10, 0.3);
       return [i, r, a];
     }
   },
@@ -2299,11 +2317,11 @@ const Et = (e, t) => Math.min(t * 2.5, Math.max(t * 0.3, t * 2 ** ((60 - e) / 24
     decay: 0.5,
     release: 0.06,
     build(e, t, n, o) {
-      const s = q(e, "sine", n), i = q(e, "triangle", n), r = we(e, 0.5);
+      const s = q(e, "sine", n), i = q(e, "triangle", n), r = ge(e, 0.5);
       s.connect(t), i.connect(r).connect(t);
       const a = q(e, "sawtooth", n), c = ce(e, "lowpass", Math.min(n * 6, 2500), 1);
       c.frequency.setTargetAtTime(n * 2, o + 0.01, 0.12);
-      const l = we(e, 0.25);
+      const l = ge(e, 0.25);
       return a.connect(c).connect(l).connect(t), [s, i, a];
     }
   },
@@ -2318,59 +2336,59 @@ const Et = (e, t) => Math.min(t * 2.5, Math.max(t * 0.3, t * 2 ** ((60 - e) / 24
     }
   }
 };
-function Do(e, t) {
+function Vo(e, t) {
   return e.connect(t), e;
 }
-function Cd(e, t, n, o, s, { velocity: i = 0.8, level: r = 1 } = {}) {
-  const a = qo[n] ?? qo.plain, c = pc(o), l = a.sustain === 0 ? Et(o, a.decay) : a.decay, d = r * gc[n] * (0.55 + 0.45 * Math.max(0, Math.min(1, i))), f = e.createGain();
+function Wd(e, t, n, o, s, { velocity: i = 0.8, level: r = 1 } = {}) {
+  const a = Go[n] ?? Go.plain, c = Sc(o), l = a.sustain === 0 ? Ct(o, a.decay) : a.decay, d = r * Ec[n] * (0.55 + 0.45 * Math.max(0, Math.min(1, i))), f = e.createGain();
   f.gain.setValueAtTime(0, s), f.gain.linearRampToValueAtTime(d, s + a.attack), f.gain.setTargetAtTime(d * a.sustain, s + a.attack, l), f.connect(t);
-  const g = a.build(e, f, c, s, i, o);
-  for (const N of g) N.start(s);
-  let h = !1, y = !1;
-  const x = (N) => {
-    for (const X of g)
+  const m = a.build(e, f, c, s, i, o);
+  for (const $ of m) $.start(s);
+  let g = !1, v = !1;
+  const S = ($) => {
+    for (const U of m)
       try {
-        X.stop(N);
+        U.stop($);
       } catch {
       }
   };
-  return g[0].onended = () => {
-    y = !0, f.disconnect();
-  }, a.sustain === 0 && x(s + a.attack + l * 7), {
-    release(N) {
-      if (h || y) return;
-      h = !0;
-      const X = Math.max(N, s + a.attack);
-      f.gain.setTargetAtTime(0, X, a.release), x(X + a.release * 7);
+  return m[0].onended = () => {
+    v = !0, f.disconnect();
+  }, a.sustain === 0 && S(s + a.attack + l * 7), {
+    release($) {
+      if (g || v) return;
+      g = !0;
+      const U = Math.max($, s + a.attack);
+      f.gain.setTargetAtTime(0, U, a.release), S(U + a.release * 7);
     },
     stop() {
-      if (y) return;
-      y = !0, h = !0;
-      const N = e.currentTime;
+      if (v) return;
+      v = !0, g = !0;
+      const $ = e.currentTime;
       try {
-        f.gain.cancelScheduledValues(N), f.gain.setValueAtTime(0, N);
+        f.gain.cancelScheduledValues($), f.gain.setValueAtTime(0, $);
       } catch {
       }
-      x(N), f.disconnect();
+      S($), f.disconnect();
     }
   };
 }
-function wc(e) {
+function $c(e) {
   return typeof e == "number" && Number.isFinite(e) && Math.abs(e) <= 10 ? Math.round(e * 1e3) / 1e3 : 0;
 }
-function ze(e, t) {
+function He(e, t) {
   return `${e}:${t}`;
 }
-function yc(e) {
+function Ac(e) {
   const t = /^(\d+):(\d+)$/.exec(e);
   return t ? { block: Number(t[1]), line: Number(t[2]) } : null;
 }
-const bc = 512;
-function Gt(e) {
+const Tc = 512;
+function Jt(e) {
   if (!Array.isArray(e)) return [];
   const t = [];
   for (const n of e) {
-    if (!Array.isArray(n) || n.length === 3 || n.length < 2 || n.length > 4 + bc || !n.every((a) => Number.isInteger(a) && a >= 0)) continue;
+    if (!Array.isArray(n) || n.length === 3 || n.length < 2 || n.length > 4 + Tc || !n.every((a) => Number.isInteger(a) && a >= 0)) continue;
     const [o, s] = n;
     if (s <= o) continue;
     if (n.length === 2) {
@@ -2382,41 +2400,41 @@ function Gt(e) {
   }
   return t.sort((n, o) => n[0] - o[0] || n[1] - o[1] || (n[2] ?? -1) - (o[2] ?? -1) || (n[3] ?? -1) - (o[3] ?? -1));
 }
-function vc(e, t) {
+function Lc(e, t) {
   return e.length === t.length && e.every((n, o) => n.length === t[o].length && n.every((s, i) => s === t[o][i]));
 }
-function Vs(e, t) {
+function ni(e, t) {
   return e.parts.find((n) => n.block === t);
 }
-function Us(e, t) {
+function oi(e, t) {
   return e.parts.find((n) => t >= n.start && t < n.end);
 }
-function Vt(e) {
+function Zt(e) {
   return e.syllables.length > 0 || e.pinned;
 }
-function Ys(e, t, n) {
+function si(e, t, n) {
   let o = 0, s = n;
   for (const i of e.parts) {
-    const r = i.lines.filter(Vt);
+    const r = i.lines.filter(Zt);
     !r.length || i.block === t || (i.block < t ? o = Math.max(o, ...r.map((a) => Math.max(a.end, a.start + 1))) : s = Math.min(s, ...r.map((a) => a.start)));
   }
   return [o, Math.max(s, o + 1)];
 }
-function xc(e, t, n, o, s) {
-  const i = Vs(e, t), [r, a] = o, c = new Map((i?.lines ?? []).map((f) => [f.line, f])), l = [];
+function Cc(e, t, n, o, s) {
+  const i = ni(e, t), [r, a] = o, c = new Map((i?.lines ?? []).map((f) => [f.line, f])), l = [];
   let d = i ? Math.max(i.start, r) : r;
-  return n.forEach((f, g) => {
-    const h = c.get(g);
-    if (h && Vt(h)) {
-      const y = Math.min(Math.max(h.start, r), a - 1), x = Math.min(Math.max(h.end, y + 1), a);
-      l.push({ id: String(g), text: f, start: y, end: x }), d = x;
+  return n.forEach((f, m) => {
+    const g = c.get(m);
+    if (g && Zt(g)) {
+      const v = Math.min(Math.max(g.start, r), a - 1), S = Math.min(Math.max(g.end, v + 1), a);
+      l.push({ id: String(m), text: f, start: v, end: S }), d = S;
     } else {
-      const y = Math.min(Math.max(d, r), a);
-      l.push({ id: String(g), text: f, start: y, end: y });
+      const v = Math.min(Math.max(d, r), a);
+      l.push({ id: String(m), text: f, start: v, end: v });
     }
   }), l;
 }
-function kc(e, t) {
+function Pc(e, t) {
   const [n, o] = t, i = e.map((r, a) => {
     const c = Math.min(Math.max(r.start, n), Math.max(n, o - 1)), l = r.end > r.start ? Math.min(Math.max(r.end, c + 1), o) : c;
     return { line: { ...r, start: c, end: l }, index: a, placed: r.id.startsWith("*") };
@@ -2427,95 +2445,95 @@ function kc(e, t) {
   }
   return i;
 }
-function Xn(e) {
+function to(e) {
   return (e?.parts ?? []).flatMap(
-    (t) => t.lines.filter((n) => Vt(n) && n.end > n.start).map((n) => ({ key: ze(n.block, n.line), block: n.block, line: n.line, start: n.start, end: n.end, text: n.text }))
+    (t) => t.lines.filter((n) => Zt(n) && n.end > n.start).map((n) => ({ key: He(n.block, n.line), block: n.block, line: n.line, start: n.start, end: n.end, text: n.text }))
   ).sort((t, n) => t.start - n.start || t.block - n.block || t.line - n.line);
 }
-function Sc(e, t, n = /* @__PURE__ */ new Set()) {
+function Nc(e, t, n = /* @__PURE__ */ new Set()) {
   for (const o of t) {
     const s = e.find((i) => !n.has(i.key) && i.start < o.end && o.start < i.end);
     if (s) return s;
   }
   return null;
 }
-function _c(e, t, n, o = 1) {
-  const s = e.parts.flatMap((u) => u.lines.map((S) => ({ ...S, key: ze(S.block, S.line) }))), i = t.kind === "move" ? new Set(t.keys) : /* @__PURE__ */ new Set([t.key]), r = s.filter((u) => i.has(u.key) && u.text).map((u) => ({ key: u.key, block: u.block, start: u.start, end: u.end > u.start ? u.end : Math.min(n, u.start + Math.max(1, o)) })), a = Xn(e).filter((u) => !i.has(u.key)), c = { moves: [], free: !0, stoppedAt: null };
+function Oc(e, t, n, o = 1) {
+  const s = e.parts.flatMap((u) => u.lines.map((k) => ({ ...k, key: He(k.block, k.line) }))), i = t.kind === "move" ? new Set(t.keys) : /* @__PURE__ */ new Set([t.key]), r = s.filter((u) => i.has(u.key) && u.text).map((u) => ({ key: u.key, block: u.block, start: u.start, end: u.end > u.start ? u.end : Math.min(n, u.start + Math.max(1, o)) })), a = to(e).filter((u) => !i.has(u.key)), c = { moves: [], free: !0, stoppedAt: null };
   if (!r.length) return c;
   const l = (u) => {
-    let S = 0, P = n;
-    for (const b of a)
-      b.block < u ? S = Math.max(S, b.end) : b.block > u && (P = Math.min(P, b.start));
-    return [S, Math.max(S, P)];
+    let k = 0, C = n;
+    for (const y of a)
+      y.block < u ? k = Math.max(k, y.end) : y.block > u && (C = Math.min(C, y.start));
+    return [k, Math.max(k, C)];
   };
   if (t.kind !== "move") {
-    const u = r[0], [S, P] = l(u.block);
+    const u = r[0], [k, C] = l(u.block);
     if (t.kind === "end") {
-      const L = a.filter((k) => k.start >= u.start).sort((k, A) => k.start - A.start)[0], E = Math.min(P, L ? L.start : n), G = u.end + t.delta, B = Math.max(u.start + 1, Math.min(G, E));
-      return { moves: [{ key: u.key, start: u.start, end: B }], free: B === G, stoppedAt: G > E && L && L.start === E ? L : null };
+      const P = a.filter((x) => x.start >= u.start).sort((x, T) => x.start - T.start)[0], E = Math.min(C, P ? P.start : n), G = u.end + t.delta, B = Math.max(u.start + 1, Math.min(G, E));
+      return { moves: [{ key: u.key, start: u.start, end: B }], free: B === G, stoppedAt: G > E && P && P.start === E ? P : null };
     }
-    const b = a.filter((L) => L.end <= u.end).sort((L, E) => E.end - L.end)[0], v = Math.max(S, b ? b.end : 0), _ = u.start + t.delta, M = Math.min(u.end - 1, Math.max(_, v));
+    const y = a.filter((P) => P.end <= u.end).sort((P, E) => E.end - P.end)[0], b = Math.max(k, y ? y.end : 0), _ = u.start + t.delta, M = Math.min(u.end - 1, Math.max(_, b));
     return {
       moves: [{ key: u.key, start: M, end: u.end }],
       free: M === _,
-      stoppedAt: _ < v && b && b.end === v ? b : null
+      stoppedAt: _ < b && y && y.end === b ? y : null
     };
   }
   let d = -1 / 0, f = 1 / 0;
   for (const u of r) {
-    const [S, P] = l(u.block);
-    d = Math.max(d, S - u.start), f = Math.min(f, P - u.end);
+    const [k, C] = l(u.block);
+    d = Math.max(d, k - u.start), f = Math.min(f, C - u.end);
   }
-  const g = a.flatMap((u) => r.map((S) => ({ other: u, from: u.start - S.end, to: u.end - S.start }))), h = (u) => u >= d && u <= f && !g.some((S) => u > S.from && u < S.to), y = t.delta, x = [y, 0, d, f, ...g.flatMap((u) => [u.from, u.to])].filter((u) => Number.isFinite(u) && h(u));
-  if (!x.length) return { moves: [], free: !1, stoppedAt: null };
-  const N = x.reduce((u, S) => {
-    const P = Math.abs(S - y) - Math.abs(u - y);
-    return P < 0 || P === 0 && Math.abs(S) < Math.abs(u) ? S : u;
-  }), X = N === y ? null : g.find((u) => y > u.from && y < u.to)?.other ?? null;
+  const m = a.flatMap((u) => r.map((k) => ({ other: u, from: u.start - k.end, to: u.end - k.start }))), g = (u) => u >= d && u <= f && !m.some((k) => u > k.from && u < k.to), v = t.delta, S = [v, 0, d, f, ...m.flatMap((u) => [u.from, u.to])].filter((u) => Number.isFinite(u) && g(u));
+  if (!S.length) return { moves: [], free: !1, stoppedAt: null };
+  const $ = S.reduce((u, k) => {
+    const C = Math.abs(k - v) - Math.abs(u - v);
+    return C < 0 || C === 0 && Math.abs(k) < Math.abs(u) ? k : u;
+  }), U = $ === v ? null : m.find((u) => v > u.from && v < u.to)?.other ?? null;
   return {
-    moves: N ? r.map((u) => ({ key: u.key, start: u.start + N, end: u.end + N })) : [],
-    free: N === y,
-    stoppedAt: X
+    moves: $ ? r.map((u) => ({ key: u.key, start: u.start + $, end: u.end + $ })) : [],
+    free: $ === v,
+    stoppedAt: U
   };
 }
-function Mc(e, t, n, o, s = 4 * Math.max(1, n)) {
-  const i = Us(e, Math.min(Math.max(0, t), Math.max(0, o - 1)));
+function Ic(e, t, n, o, s = 4 * Math.max(1, n)) {
+  const i = oi(e, Math.min(Math.max(0, t), Math.max(0, o - 1)));
   if (!i) return null;
-  const r = Xn(e);
-  if (r.some((x) => t >= x.start && t < x.end)) return null;
+  const r = to(e);
+  if (r.some((S) => t >= S.start && t < S.end)) return null;
   const a = [
-    Math.max(0, ...r.filter((x) => x.end <= t).map((x) => x.end)),
-    Math.min(o, ...r.filter((x) => x.start > t).map((x) => x.start))
-  ], [, c] = Ys(e, i.block, o), l = Math.max(1, n);
+    Math.max(0, ...r.filter((S) => S.end <= t).map((S) => S.end)),
+    Math.min(o, ...r.filter((S) => S.start > t).map((S) => S.start))
+  ], [, c] = si(e, i.block, o), l = Math.max(1, n);
   let d = Math.max(a[0], Math.floor(t / l) * l);
-  const f = i.phrases.find(([x, N]) => t >= x && t < N);
-  f && !r.some((x) => x.start < f[1] && x.end > f[0]) && (d = Math.max(a[0], f[0]));
-  const g = i.phrases.find(([x, N]) => N > d && x <= d) ?? i.phrases.find(([x]) => x > d), h = Math.min(g ? g[1] : d + Math.max(1, s), a[1], c, o);
-  if (h <= d) return null;
-  const y = i.lines.length ? Math.max(...i.lines.map((x) => x.line)) + 1 : 0;
-  return { block: i.block, line: y, start: d, end: h };
+  const f = i.phrases.find(([S, $]) => t >= S && t < $);
+  f && !r.some((S) => S.start < f[1] && S.end > f[0]) && (d = Math.max(a[0], f[0]));
+  const m = i.phrases.find(([S, $]) => $ > d && S <= d) ?? i.phrases.find(([S]) => S > d), g = Math.min(m ? m[1] : d + Math.max(1, s), a[1], c, o);
+  if (g <= d) return null;
+  const v = i.lines.length ? Math.max(...i.lines.map((S) => S.line)) + 1 : 0;
+  return { block: i.block, line: v, start: d, end: g };
 }
-function Ec(e, t, n, o = !1) {
-  const s = e.filter((l) => l.length >= 4 && !n.has(l[2])), i = new Set(s.map((l) => ze(l[2], l[3]))), r = o || e.some((l) => l.length === 2) ? t.parts.flatMap(
-    (l) => l.lines.filter((d) => (o ? Vt(d) : d.pinned) && d.end > d.start && !n.has(d.block) && !i.has(ze(d.block, d.line))).map((d) => [d.start, d.end, d.block, d.line])
+function Rc(e, t, n, o = !1) {
+  const s = e.filter((l) => l.length >= 4 && !n.has(l[2])), i = new Set(s.map((l) => He(l[2], l[3]))), r = o || e.some((l) => l.length === 2) ? t.parts.flatMap(
+    (l) => l.lines.filter((d) => (o ? Zt(d) : d.pinned) && d.end > d.start && !n.has(d.block) && !i.has(He(d.block, d.line))).map((d) => [d.start, d.end, d.block, d.line])
   ) : [], a = new Map(e.filter((l) => l.length > 4).map((l) => [`${l[0]}:${l[1]}:${l[2]}`, l.slice(4)])), c = [...n].flatMap(
-    ([l, d]) => d.map((f, g) => [f.start, f.end, l, g, ...a.get(`${f.start}:${f.end}:${l}`) ?? []])
+    ([l, d]) => d.map((f, m) => [f.start, f.end, l, m, ...a.get(`${f.start}:${f.end}:${l}`) ?? []])
   );
-  return Gt([...s, ...r, ...c]);
+  return Jt([...s, ...r, ...c]);
 }
-function $c(e, t) {
+function Bc(e, t) {
   const n = [];
   for (const o of e) {
     const [s, i] = o;
     for (const [r, a, c] of t) {
       if (s < r || s >= a) continue;
-      const l = c - r, d = o.slice(4), f = d.every((h) => h >= r && h < a) ? d.map((h) => h + l) : [], g = o.length >= 4 ? [s + l, Math.min(i, a) + l, o[2], o[3], ...f] : [s + l, Math.min(i, a) + l];
-      n.push(g);
+      const l = c - r, d = o.slice(4), f = d.every((g) => g >= r && g < a) ? d.map((g) => g + l) : [], m = o.length >= 4 ? [s + l, Math.min(i, a) + l, o[2], o[3], ...f] : [s + l, Math.min(i, a) + l];
+      n.push(m);
     }
   }
-  return Gt(n);
+  return Jt(n);
 }
-function Ac(e, t, n, o, s) {
+function qc(e, t, n, o, s) {
   const i = [];
   for (const r of e) {
     if (r.length < 4) {
@@ -2527,47 +2545,47 @@ function Ac(e, t, n, o, s) {
     const l = c.reduce((d, f) => Math.abs(s[f.index] - r[0]) < Math.abs(s[d.index] - r[0]) ? f : d);
     i.push([r[0], r[1], l.block, r[3], ...r.slice(4)]);
   }
-  return Gt(i);
+  return Jt(i);
 }
-function Tc(e) {
+function Dc(e) {
   const t = [...e].sort((o, s) => o.start - s.start), n = t[0]?.start ?? 0;
   return t.map((o) => ({ text: o.text, offset: o.start - n, length: Math.max(1, o.end - o.start) }));
 }
-const Pc = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
+const zc = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   __proto__: null,
-  clipOfLines: Tc,
-  editRange: Ys,
-  fitLyricGesture: _c,
-  followSpans: Ac,
-  laneLines: Xn,
-  lineKey: ze,
-  newLineAt: Mc,
-  overlap: Sc,
-  parseLineKey: yc,
-  parseShift: wc,
-  parseSpans: Gt,
-  partAt: Us,
-  partOf: Vs,
-  placedLines: xc,
-  remapSpans: $c,
-  sameSpans: vc,
-  settle: kc,
-  withBlockSpans: Ec
-}, Symbol.toStringTag, { value: "Module" })), Xs = 18, Lc = 24, Bt = Xs + Lc, Cc = 22, Nc = 34, tt = 36, Oc = 6, Nd = 3, Ic = 12, Rc = 6, Bc = 28, qc = 21, Dc = 108;
-function zc(e) {
+  clipOfLines: Dc,
+  editRange: si,
+  fitLyricGesture: Oc,
+  followSpans: qc,
+  laneLines: to,
+  lineKey: He,
+  newLineAt: Ic,
+  overlap: Nc,
+  parseLineKey: Ac,
+  parseShift: $c,
+  parseSpans: Jt,
+  partAt: oi,
+  partOf: ni,
+  placedLines: Cc,
+  remapSpans: Bc,
+  sameSpans: Lc,
+  settle: Pc,
+  withBlockSpans: Rc
+}, Symbol.toStringTag, { value: "Module" })), ii = 18, Hc = 24, Wt = ii + Hc, Fc = 22, Wc = 34, st = 36, jc = 6, jd = 3, Gc = 12, Vc = 6, Uc = 28, Yc = 21, Xc = 108;
+function Kc(e) {
   return [
     ...e.tracks.vocal.map((t) => ({ ...t, track: "vocal" })),
     ...e.tracks.ins.map((t) => ({ ...t, track: "ins" }))
   ];
 }
-function Hc(e) {
+function Qc(e) {
   const t = Number(e.unit.split("/")[1]);
   return Number.isFinite(t) && t > 0 ? t : 32;
 }
-function Fc(e, t) {
-  return t === "auto" ? Math.max(1, e.grid.snap) : Math.max(1, Math.round(Hc(e) / t));
+function Jc(e, t) {
+  return t === "auto" ? Math.max(1, e.grid.snap) : Math.max(1, Math.round(Qc(e) / t));
 }
-function Wc(e, t = 4, n = 24) {
+function Zc(e, t = 4, n = 24) {
   let o = e.length ? Math.min(...e.map((i) => i.pitch)) - t : 60, s = e.length ? Math.max(...e.map((i) => i.pitch)) + t : 79;
   if (s - o + 1 < n) {
     const i = n - (s - o + 1);
@@ -2575,58 +2593,58 @@ function Wc(e, t = 4, n = 24) {
   }
   return o < 0 && ([o, s] = [0, Math.min(127, s - o)]), s > 127 && ([o, s] = [Math.max(0, o - (s - 127)), 127]), [o, s];
 }
-function jc(e) {
-  const t = e.map((s) => s.pitch), n = Math.max(0, Math.min(qc, ...t.map((s) => s - 2))), o = Math.min(127, Math.max(Dc, ...t.map((s) => s + 2)));
+function el(e) {
+  const t = e.map((s) => s.pitch), n = Math.max(0, Math.min(Yc, ...t.map((s) => s - 2))), o = Math.min(127, Math.max(Xc, ...t.map((s) => s + 2)));
   return [n, o];
 }
-function Od(e, t) {
-  const n = Bt + (t.lyrics ? Cc : 0), o = n + (t.source ? Nc : 0), s = zc(e), [i, r] = jc(s), a = r - i + 1, c = t.pxPerQuarter / Math.max(e.grid.units_per_quarter, 1e-9), l = Math.max(Rc, Math.min(Bc, Math.round(t.rowHeight ?? Ic))), d = Fc(e, t.snap), f = Math.max(1, Math.round(e.grid.units_per_quarter));
+function Gd(e, t) {
+  const n = Wt + (t.lyrics ? Fc : 0), o = n + (t.source ? Wc : 0), s = Kc(e), [i, r] = el(s), a = r - i + 1, c = t.pxPerQuarter / Math.max(e.grid.units_per_quarter, 1e-9), l = Math.max(Vc, Math.min(Uc, Math.round(t.rowHeight ?? Gc))), d = Jc(e, t.snap), f = Math.max(1, Math.round(e.grid.units_per_quarter));
   return {
     pxPerUnit: c,
     rowHeight: l,
     high: r,
     low: i,
-    focus: Wc(s),
+    focus: Zc(s),
     total: e.total,
     snap: d,
     drawLength: Math.max(d, Math.round(f / d) * d),
-    width: tt + e.total * c + 40,
+    width: st + e.total * c + 40,
     height: o + a * l,
     top: o,
     sourceTop: t.source ? n : null
   };
 }
-const Kn = (e, t) => tt + e * t.pxPerUnit, Gc = (e, t) => (e - tt) / t.pxPerUnit, qt = (e, t) => t.top + (t.high - e) * t.rowHeight;
-function Vc(e, t, n, o) {
-  const s = (qt(o, e) + qt(n, e) + e.rowHeight) / 2, i = Math.max(0, t - e.top), r = s - e.top - i / 2;
+const no = (e, t) => st + e * t.pxPerUnit, tl = (e, t) => (e - st) / t.pxPerUnit, jt = (e, t) => t.top + (t.high - e) * t.rowHeight;
+function nl(e, t, n, o) {
+  const s = (jt(o, e) + jt(n, e) + e.rowHeight) / 2, i = Math.max(0, t - e.top), r = s - e.top - i / 2;
   return Math.round(Math.max(0, Math.min(Math.max(0, e.height - t), r)));
 }
-function Id(e, t, n, o) {
-  const s = qt(o, e);
-  return s >= t + e.top && s + e.rowHeight <= t + n ? null : Vc(e, n, o, o);
+function Vd(e, t, n, o) {
+  const s = jt(o, e);
+  return s >= t + e.top && s + e.rowHeight <= t + n ? null : nl(e, n, o, o);
 }
-function zo(e, t) {
+function Uo(e, t) {
   const n = t.high - Math.floor((e - t.top) / t.rowHeight);
   return Math.max(t.low, Math.min(t.high, n));
 }
-const Uc = (e, t) => Math.floor(e / t) * t, pt = (e, t) => Math.round(e / t) * t;
-function Nn(e, t) {
+const ol = (e, t) => Math.floor(e / t) * t, wt = (e, t) => Math.round(e / t) * t;
+function Dn(e, t) {
   return {
-    x: Kn(e.onset, t),
-    y: qt(e.pitch, t) + 0.5,
+    x: no(e.onset, t),
+    y: jt(e.pitch, t) + 0.5,
     width: Math.max(2, e.duration * t.pxPerUnit - 1),
     height: Math.max(2, t.rowHeight - 1)
   };
 }
-function Ks(e, t, n) {
+function ri(e, t, n) {
   const o = e.name.length * 7 + 10, s = t ? (t.onset - e.onset) * n.pxPerUnit - 2 : o;
   return Math.max(12, Math.min(o, s));
 }
-const Rd = (e) => [1, 3, 6, 8, 10].includes((e % 12 + 12) % 12);
-function Bd(e) {
+const Ud = (e) => [1, 3, 6, 8, 10].includes((e % 12 + 12) % 12);
+function Yd(e) {
   return `C${Math.floor(e / 12) - 1}`;
 }
-function qd(e) {
+function Xd(e) {
   const t = [];
   for (const n of e.measures) {
     t.push({ unit: n.onset, kind: "bar", bar: n.n });
@@ -2635,87 +2653,87 @@ function qd(e) {
   }
   return t;
 }
-function Dd(e, t, n, o, s, i, r = 0, a = 0) {
-  const c = Math.max(0, Math.min(s.total, Gc(e, s))), l = t - r;
-  if (l < Xs) return { area: "header", unit: c };
+function Kd(e, t, n, o, s, i, r = 0, a = 0) {
+  const c = Math.max(0, Math.min(s.total, tl(e, s))), l = t - r;
+  if (l < ii) return { area: "header", unit: c };
   if (s.sourceTop !== null && l >= s.sourceTop && l < s.top) return { area: "source", unit: c };
-  if (l >= Bt && l < s.top) return { area: "lyrics", unit: c };
-  if (l < Bt) {
-    for (let g = o.length - 1; g >= 0; g--) {
-      const h = o[g], y = Kn(h.onset, s);
-      if (e >= y && e <= y + Ks(h, o[g + 1], s)) return { area: "chord", chord: h };
+  if (l >= Wt && l < s.top) return { area: "lyrics", unit: c };
+  if (l < Wt) {
+    for (let m = o.length - 1; m >= 0; m--) {
+      const g = o[m], v = no(g.onset, s);
+      if (e >= v && e <= v + ri(g, o[m + 1], s)) return { area: "chord", chord: g };
     }
     return { area: "lane", unit: c };
   }
-  if (e - a < tt) return { area: "keys", pitch: zo(t, s) };
-  const d = n.filter((g) => {
-    const h = Nn(g, s);
-    return e >= h.x && e <= h.x + h.width && t >= h.y - 0.5 && t <= h.y + h.height + 0.5;
-  }), f = d.find((g) => g.track === i) ?? d[0];
+  if (e - a < st) return { area: "keys", pitch: Uo(t, s) };
+  const d = n.filter((m) => {
+    const g = Dn(m, s);
+    return e >= g.x && e <= g.x + g.width && t >= g.y - 0.5 && t <= g.y + g.height + 0.5;
+  }), f = d.find((m) => m.track === i) ?? d[0];
   if (f) {
-    const g = Nn(f, s), h = e >= g.x + g.width - Math.min(Oc, g.width / 3) ? "end" : "body";
-    return { area: "note", note: f, edge: h };
+    const m = Dn(f, s), g = e >= m.x + m.width - Math.min(jc, m.width / 3) ? "end" : "body";
+    return { area: "note", note: f, edge: g };
   }
-  return { area: "grid", unit: c, pitch: zo(t, s) };
+  return { area: "grid", unit: c, pitch: Uo(t, s) };
 }
-function Qs(e, t, n) {
+function ai(e, t, n) {
   return e.y0 < (e.from?.scrollTop ?? n) + t || e.y1 < n + t;
 }
-function Yc(e, t, n = 0, o = 0) {
-  const s = e.from?.scrollTop ?? n, i = e.from?.scrollLeft ?? o, r = (g, h) => Math.max(h + tt, Math.min(t.width, g)), a = (g, h) => Math.max(h + t.top, Math.min(t.height, g)), c = [r(e.x0, i), r(e.x1, o)], l = [a(e.y0, s), a(e.y1, n)], d = Math.min(...c), f = Math.min(...l);
+function sl(e, t, n = 0, o = 0) {
+  const s = e.from?.scrollTop ?? n, i = e.from?.scrollLeft ?? o, r = (m, g) => Math.max(g + st, Math.min(t.width, m)), a = (m, g) => Math.max(g + t.top, Math.min(t.height, m)), c = [r(e.x0, i), r(e.x1, o)], l = [a(e.y0, s), a(e.y1, n)], d = Math.min(...c), f = Math.min(...l);
   return { x: d, y: f, width: Math.max(...c) - d, height: Math.max(...l) - f };
 }
-function zd(e, t = 0, n = Bt) {
-  return Qs(e, n, t);
+function Qd(e, t = 0, n = Wt) {
+  return ai(e, n, t);
 }
-function Hd(e, t, n) {
+function Jd(e, t, n) {
   return t.width <= 0 || t.height <= 0 ? [] : e.filter((o) => {
-    const s = Nn(o, n);
+    const s = Dn(o, n);
     return s.x < t.x + t.width && s.x + s.width > t.x && s.y < t.y + t.height && s.y + s.height > t.y;
   });
 }
-function Fd(e, t, n, o = 0, s = 0) {
-  if (!Qs(t, n.top, o)) return [];
-  const i = Yc(t, n, o, s);
+function Zd(e, t, n, o = 0, s = 0) {
+  if (!ai(t, n.top, o)) return [];
+  const i = sl(t, n, o, s);
   return i.width <= 0 ? [] : e.filter((r, a) => {
-    const c = Kn(r.onset, n);
-    return c < i.x + i.width && c + Ks(r, e[a + 1], n) > i.x;
+    const c = no(r.onset, n);
+    return c < i.x + i.width && c + ri(r, e[a + 1], n) > i.x;
   });
 }
-function Wd(e, t, n, o) {
+function ef(e, t, n, o) {
   return { kind: "move", notes: e, anchor: t, fromUnit: n, fromPitch: o, delta: 0, semitones: 0 };
 }
-function jd(e, t = [], n = 1 / 0) {
+function tf(e, t = [], n = 1 / 0) {
   const o = t.filter((i) => i.track === e.track && i.onset > e.onset).map((i) => i.onset), s = Math.min(n, ...o);
   return { kind: "resize", note: e, end: e.onset + e.duration, overwrite: !1, limit: s };
 }
-function Gd(e, t, n, o) {
-  const s = Math.max(0, Math.min(Uc(t, o.snap), o.total - 1));
+function nf(e, t, n, o) {
+  const s = Math.max(0, Math.min(ol(t, o.snap), o.total - 1));
   return { kind: "draw", track: e, start: s, end: Math.min(o.total, s + o.snap), pitch: n };
 }
-function Vd(e, t = e.onset) {
+function of(e, t = e.onset) {
   return { kind: "chord", chord: e, fromUnit: t, to: e.onset };
 }
-const Ue = (e, t, n) => Math.max(t, Math.min(n, e));
-function Ud(e, t, n, o, s) {
+const Xe = (e, t, n) => Math.max(t, Math.min(n, e));
+function sf(e, t, n, o, s) {
   switch (e.kind) {
     case "move": {
-      const i = e.anchor.onset + (t - e.fromUnit), r = Math.min(...e.notes.map((g) => g.onset)), a = Math.max(...e.notes.map((g) => g.onset + g.duration)), c = Ue(pt(i, o.snap) - e.anchor.onset, -r, o.total - a), l = Math.min(...e.notes.map((g) => g.pitch)), d = Math.max(...e.notes.map((g) => g.pitch)), f = Ue(n - e.fromPitch, -l, 127 - d);
+      const i = e.anchor.onset + (t - e.fromUnit), r = Math.min(...e.notes.map((m) => m.onset)), a = Math.max(...e.notes.map((m) => m.onset + m.duration)), c = Xe(wt(i, o.snap) - e.anchor.onset, -r, o.total - a), l = Math.min(...e.notes.map((m) => m.pitch)), d = Math.max(...e.notes.map((m) => m.pitch)), f = Xe(n - e.fromPitch, -l, 127 - d);
       return { ...e, delta: c, semitones: f, copy: s.alt };
     }
     case "resize": {
-      const i = Math.min(o.snap, o.total - e.note.onset), r = s.alt ? o.total : Math.max(e.note.onset + e.note.duration, Math.min(o.total, e.limit)), a = Ue(pt(t, o.snap), e.note.onset + Math.max(1, i), r);
+      const i = Math.min(o.snap, o.total - e.note.onset), r = s.alt ? o.total : Math.max(e.note.onset + e.note.duration, Math.min(o.total, e.limit)), a = Xe(wt(t, o.snap), e.note.onset + Math.max(1, i), r);
       return { ...e, end: Math.min(a, r), overwrite: s.alt };
     }
     case "draw": {
-      const i = t <= e.start ? e.start + o.snap : Math.max(e.start + o.snap, pt(t, o.snap));
+      const i = t <= e.start ? e.start + o.snap : Math.max(e.start + o.snap, wt(t, o.snap));
       return { ...e, end: Math.min(o.total, i) };
     }
     case "chord":
-      return { ...e, to: Ue(pt(e.chord.onset + t - e.fromUnit, o.snap), 0, o.total - 1) };
+      return { ...e, to: Xe(wt(e.chord.onset + t - e.fromUnit, o.snap), 0, o.total - 1) };
   }
 }
-function Yd(e, t) {
+function rf(e, t) {
   switch (e.kind) {
     case "move": {
       if (e.copy) {
@@ -2744,7 +2762,7 @@ function Yd(e, t) {
       return e.to === e.chord.onset ? null : { op: "move_chord", onset: e.chord.onset, to: e.to };
   }
 }
-function Xd(e) {
+function af(e) {
   if (!e) return [];
   switch (e.kind) {
     case "move":
@@ -2762,10 +2780,10 @@ function Xd(e) {
       return [];
   }
 }
-function Kd(e) {
+function cf(e) {
   return e ? e.kind === "move" ? e.copy ? /* @__PURE__ */ new Set() : new Set(e.notes.map((t) => t.id)) : e.kind === "resize" ? /* @__PURE__ */ new Set([e.note.id]) : /* @__PURE__ */ new Set() : /* @__PURE__ */ new Set();
 }
-function Qd(e, t, n, o, s, i) {
+function lf(e, t, n, o, s, i) {
   const r = n.map((a) => a.id);
   switch (e) {
     case "ArrowUp":
@@ -2779,10 +2797,10 @@ function Qd(e, t, n, o, s, i) {
       if (!n.length) return;
       const a = e === "ArrowRight" ? 1 : -1;
       if (t.alt) {
-        const g = n[0], h = g.duration + a * s.snap;
-        return h < 1 || g.onset + h > s.total ? null : { op: "resize_note", id: g.id, duration: h, mode: i };
+        const m = n[0], g = m.duration + a * s.snap;
+        return g < 1 || m.onset + g > s.total ? null : { op: "resize_note", id: m.id, duration: g, mode: i };
       }
-      const c = t.shift ? s.drawLength : s.snap, l = Math.min(...n.map((g) => g.onset)), d = Math.max(...n.map((g) => g.onset + g.duration)), f = Ue(a * c, -l, s.total - d);
+      const c = t.shift ? s.drawLength : s.snap, l = Math.min(...n.map((m) => m.onset)), d = Math.max(...n.map((m) => m.onset + m.duration)), f = Xe(a * c, -l, s.total - d);
       return f ? { op: "move_notes", ids: r, delta: f } : null;
     }
     case "Delete":
@@ -2794,61 +2812,61 @@ function Qd(e, t, n, o, s, i) {
       return;
   }
 }
-const Xc = /^(vocal|ins):\d+$/;
-function Kc(e, t) {
+const il = /^(vocal|ins):\d+$/;
+function rl(e, t) {
   const n = e?.model?.tracks, o = /* @__PURE__ */ new Set();
   if (!n) return o;
   const s = /* @__PURE__ */ new Map();
   for (const i of [...n.vocal, ...n.ins]) for (const r of i.segments) s.set(r, i.id);
   for (const i of t)
-    if (Xc.test(i)) o.add(i);
+    if (il.test(i)) o.add(i);
     else {
       const r = s.get(i);
       r && o.add(r);
     }
   return o;
 }
-function Jd(e) {
+function uf(e) {
   return new Set(e.filter((t) => t.startsWith("chord:")));
 }
-function Zd(e, t = []) {
+function df(e, t = []) {
   return [...e.flatMap((n) => n.segments.length ? n.segments : [n.id]), ...t.map((n) => n.id)];
 }
-const Qc = ["auto", "omit", "ins"];
-function Js(e) {
+const al = ["auto", "omit", "ins"];
+function ci(e) {
   return e.wanted ? e.wanted - (new Set(e.syllables.map((t) => t.onset)).size + e.holds.length) : 0;
 }
-function ef(e) {
-  return (e?.parts ?? []).flatMap((t) => t.lines.filter((n) => Js(n) !== 0));
+function ff(e) {
+  return (e?.parts ?? []).flatMap((t) => t.lines.filter((n) => ci(n) !== 0));
 }
-function tf(e) {
+function pf(e) {
   return e > 0 ? `+${e}` : `−${-e}`;
 }
-function nf(e) {
-  const t = Js(e);
+function hf(e) {
+  const t = ci(e);
   if (!t) return "";
   const n = e.wanted === 1 ? "1 syllable" : `${e.wanted} syllables`, o = e.wanted - t;
   return `${n} on ${o === 1 ? "1 note" : `${o} notes`}`;
 }
-function of(e, t, n) {
-  const o = [], s = Kc(e ?? null, t);
+function mf(e, t, n) {
+  const o = [], s = rl(e ?? null, t);
   for (const i of [...e?.model?.tracks.vocal ?? [], ...e?.model?.tracks.ins ?? []])
     s.has(i.id) && o.push([i.onset, i.onset + i.duration]);
   if (n.length) {
     const i = new Set(n);
     for (const r of e?.lyrics?.parts ?? [])
       for (const a of r.lines)
-        i.has(ze(a.block, a.line)) && o.push([a.start, Math.max(a.end, a.start + 1)]);
+        i.has(He(a.block, a.line)) && o.push([a.start, Math.max(a.end, a.start + 1)]);
   }
   return o.length ? [Math.min(...o.map((i) => i[0])), Math.max(...o.map((i) => i[1]))] : null;
 }
-const Jc = { vocal: !1, ins: !1 }, Zc = { vocal: "Vocal", ins: "Instrument" }, el = { Vocal: "vocal", Ins: "ins" };
-function tl(e) {
+const cl = { vocal: !1, ins: !1 }, ll = { vocal: "Vocal", ins: "Instrument" }, ul = { Vocal: "vocal", Ins: "ins" };
+function dl(e) {
   const t = typeof e == "object" && e !== null ? e : {};
   return { vocal: t.vocal === !0, ins: t.ins === !0 };
 }
-const Ye = (e) => `The ${Zc[e]} track is locked: unlock it to edit it.`;
-function Qn(e, t) {
+const Ke = (e) => `The ${ll[e]} track is locked: unlock it to edit it.`;
+function oo(e, t) {
   const n = /* @__PURE__ */ new Set();
   if (!t.vocal && !t.ins) return n;
   for (const o of ["vocal", "ins"])
@@ -2858,82 +2876,82 @@ function Qn(e, t) {
         for (const i of s.segments) n.add(i);
       }
   for (const o of e?.elements ?? []) {
-    const s = el[o.voice];
+    const s = ul[o.voice];
     s && t[s] && n.add(o.id);
   }
   return n;
 }
-function nl(e, t, n) {
-  const o = Qn(e, n);
+function fl(e, t, n) {
+  const o = oo(e, n);
   return o.size ? t.filter((s) => !o.has(s)) : [...t];
 }
-function $t(e) {
+function Pt(e) {
   const t = String(e ?? "").toLowerCase();
   return t === "vocal" ? "vocal" : t === "ins" ? "ins" : null;
 }
-const ol = /* @__PURE__ */ new Set(["delete", "delete_close_gap", "move_notes", "set_note_pitch", "join_notes", "quantize", "set_pitch", "shift_pitch", "note_to_rest"]), sl = /* @__PURE__ */ new Set(["resize_note", "split_note", "set_duration", "rest_to_note"]), il = /* @__PURE__ */ new Set(["insert_note", "fill_rest", "place_notes", "shift_track"]);
-function ve(e) {
+const pl = /* @__PURE__ */ new Set(["delete", "delete_close_gap", "move_notes", "set_note_pitch", "join_notes", "quantize", "set_pitch", "shift_pitch", "note_to_rest"]), hl = /* @__PURE__ */ new Set(["resize_note", "split_note", "set_duration", "rest_to_note"]), ml = /* @__PURE__ */ new Set(["insert_note", "fill_rest", "place_notes", "shift_track"]);
+function be(e) {
   return { operation: e, note: null };
 }
-function sf(e, t, n) {
-  if (!n.vocal && !n.ins) return ve(e);
-  const o = e.op, s = (l) => ({ operation: null, note: Ye(l) }), i = n.vocal ? "vocal" : "ins";
-  if (il.has(o)) {
-    const l = $t(e.track);
+function gf(e, t, n) {
+  if (!n.vocal && !n.ins) return be(e);
+  const o = e.op, s = (l) => ({ operation: null, note: Ke(l) }), i = n.vocal ? "vocal" : "ins";
+  if (ml.has(o)) {
+    const l = Pt(e.track);
     if (l && n[l]) return s(l);
   }
   if (o === "silence_voice") {
-    const l = $t(e.voice ?? "Vocal");
-    return l && n[l] ? s(l) : ve(e);
+    const l = Pt(e.voice ?? "Vocal");
+    return l && n[l] ? s(l) : be(e);
   }
   if (o === "move_vocal_to_ins") return s(i);
   if (o === "fit_notes")
-    return n.vocal ? s("vocal") : !n.ins || e.surplus === "omit" ? ve(e) : { operation: { ...e, surplus: "omit" }, note: `${Ye("ins")} Surplus notes were left out instead of moved there.` };
-  if (o === "paste") return rl(e, n);
-  if (sl.has(o)) {
+    return n.vocal ? s("vocal") : !n.ins || e.surplus === "omit" ? be(e) : { operation: { ...e, surplus: "omit" }, note: `${Ke("ins")} Surplus notes were left out instead of moved there.` };
+  if (o === "paste") return gl(e, n);
+  if (hl.has(o)) {
     const l = String(e.id ?? (Array.isArray(e.ids) ? e.ids[0] : ""));
-    return Qn(t, n).has(l) ? s(Ho(l, t, n)) : ve(e);
+    return oo(t, n).has(l) ? s(Yo(l, t, n)) : be(e);
   }
-  if (!ol.has(o) || !Array.isArray(e.ids)) return ve(e);
-  const r = $t(e.track);
+  if (!pl.has(o) || !Array.isArray(e.ids)) return be(e);
+  const r = Pt(e.track);
   if (o === "move_notes" && r && n[r]) return s(r);
-  const a = e.ids, c = nl(t, a, n);
-  return c.length === a.length ? ve(e) : c.length ? { operation: { ...e, ids: c }, note: `${Ye(i)} Its selected notes stayed as they are.` } : s(Ho(a[0], t, n));
+  const a = e.ids, c = fl(t, a, n);
+  return c.length === a.length ? be(e) : c.length ? { operation: { ...e, ids: c }, note: `${Ke(i)} Its selected notes stayed as they are.` } : s(Yo(a[0], t, n));
 }
-function Ho(e, t, n) {
-  return n.vocal && Qn(t, { vocal: !0, ins: !1 }).has(e) ? "vocal" : n.ins ? "ins" : "vocal";
+function Yo(e, t, n) {
+  return n.vocal && oo(t, { vocal: !0, ins: !1 }).has(e) ? "vocal" : n.ins ? "ins" : "vocal";
 }
-function rl(e, t) {
-  if (e.mode === "insert") return ve(e);
+function gl(e, t) {
+  if (e.mode === "insert") return be(e);
   const n = Array.isArray(e.notes) ? e.notes : [], o = (l) => {
-    const d = $t(l);
+    const d = Pt(l);
     return !d || !t[d];
   }, s = n.filter((l) => o(l.track)), i = Array.isArray(e.tracks) ? e.tracks.filter(o) : e.tracks, r = Array.isArray(e.chords) ? e.chords.length : 0;
-  if (!(s.length !== n.length || Array.isArray(e.tracks) && i.length !== e.tracks.length)) return ve(e);
+  if (!(s.length !== n.length || Array.isArray(e.tracks) && i.length !== e.tracks.length)) return be(e);
   const c = t.vocal ? "vocal" : "ins";
-  return !s.length && !r ? { operation: null, note: Ye(c) } : { operation: { ...e, notes: s, tracks: i }, note: `${Ye(c)} Only the other notes were pasted.` };
+  return !s.length && !r ? { operation: null, note: Ke(c) } : { operation: { ...e, notes: s, tracks: i }, note: `${Ke(c)} Only the other notes were pasted.` };
 }
-const rf = 12, ht = { width: 640, height: 420 }, al = { width: 1280, height: 900 }, Zs = 120, ei = 720, ti = 0.25, ni = 0.85, oi = 160, si = 460, ii = "plenio.sheet.dialog";
-function Je(e, t, n) {
+const wf = 12, yt = { width: 640, height: 420 }, wl = { width: 1280, height: 900 }, li = 120, ui = 720, di = 0.25, fi = 0.85, pi = 160, hi = 460, mi = "plenio.sheet.dialog";
+function et(e, t, n) {
   return Number.isFinite(e) ? Math.min(Math.max(e, t), Math.max(t, n)) : t;
 }
-function cl(e, t) {
-  const n = Je(e.width, ht.width, Math.max(ht.width, t.width - 16)), o = Je(e.height, ht.height, Math.max(ht.height, t.height - 16));
+function yl(e, t) {
+  const n = et(e.width, yt.width, Math.max(yt.width, t.width - 16)), o = et(e.height, yt.height, Math.max(yt.height, t.height - 16));
   return { width: Math.round(n), height: Math.round(o) };
 }
-function af(e, t) {
-  return Math.round(Je(e + t, Zs, ei));
+function yf(e, t) {
+  return Math.round(et(e + t, li, ui));
 }
-function cf(e, t, n) {
-  return !Number.isFinite(n) || n <= 0 ? Fo(e) : Fo(e + t / n);
+function bf(e, t, n) {
+  return !Number.isFinite(n) || n <= 0 ? Xo(e) : Xo(e + t / n);
 }
-function Fo(e) {
-  return Math.round(Je(e, ti, ni) * 1e3) / 1e3;
+function Xo(e) {
+  return Math.round(et(e, di, fi) * 1e3) / 1e3;
 }
-function lf(e, t) {
-  return Math.round(Je(e + t, oi, si));
+function vf(e, t) {
+  return Math.round(et(e + t, pi, hi));
 }
-function uf(e, t, n) {
+function xf(e, t, n) {
   const o = e.clientX, s = e.clientY, i = e.currentTarget;
   let r = !1;
   try {
@@ -2958,16 +2976,16 @@ function uf(e, t, n) {
   };
   window.addEventListener("pointermove", c), window.addEventListener("pointerup", a), window.addEventListener("pointercancel", a), window.addEventListener("blur", a);
 }
-function ll() {
-  return { ...al, maximized: !1 };
+function bl() {
+  return { ...wl, maximized: !1 };
 }
-function df(e = ri()) {
-  const t = ll();
+function kf(e = gi()) {
+  const t = bl();
   try {
-    const n = e?.getItem(ii);
+    const n = e?.getItem(mi);
     if (!n) return t;
     const o = JSON.parse(n);
-    return { ...cl(
+    return { ...yl(
       {
         width: typeof o.width == "number" ? o.width : t.width,
         height: typeof o.height == "number" ? o.height : t.height
@@ -2978,27 +2996,27 @@ function df(e = ri()) {
     return t;
   }
 }
-function ff(e, t = ri()) {
+function Sf(e, t = gi()) {
   try {
-    t?.setItem(ii, JSON.stringify(e));
+    t?.setItem(mi, JSON.stringify(e));
   } catch {
   }
 }
-function ri() {
+function gi() {
   try {
     return window.localStorage;
   } catch {
     return null;
   }
 }
-function ai(e) {
+function wi(e) {
   return e === "large" || e === "standard" || e === "smaller" || e === "compact";
 }
-function ci() {
+function yi() {
   return { countIn: 1, quantize: 16, mode: "replace", mute: !0, thru: !0, stepLength: 8 };
 }
-function ul(e) {
-  const t = ci(), n = typeof e == "object" && e !== null ? e : {}, o = (s, i, r) => i.includes(s) ? s : r;
+function vl(e) {
+  const t = yi(), n = typeof e == "object" && e !== null ? e : {}, o = (s, i, r) => i.includes(s) ? s : r;
   return {
     countIn: o(n.countIn, [0, 1, 2], t.countIn),
     quantize: o(n.quantize, [0, 4, 8, 16, 32], t.quantize),
@@ -3008,14 +3026,14 @@ function ul(e) {
     stepLength: o(n.stepLength, [1, 2, 4, 8, 16], t.stepLength)
   };
 }
-const li = "plenio.score-editor.prefs";
-function dl() {
+const bi = "plenio.score-editor.prefs";
+function xl() {
   return {
     layout: "review",
     advanced: !1,
     zoom: 1,
     voices: { Vocal: !0, Ins: !0, chords: !0, guide: !0 },
-    locks: { ...Jc },
+    locks: { ...cl },
     fitSurplus: "auto",
     speed: 1,
     roll: !0,
@@ -3031,28 +3049,28 @@ function dl() {
     follow: !0,
     sung: !0,
     wave: !0,
-    sounds: js(),
+    sounds: ei(),
     paper: "a4",
     notationSize: "standard",
-    record: ci(),
+    record: yi(),
     midiInput: "all"
   };
 }
-function fl(e) {
+function kl(e) {
   const t = e.layout;
   return t === "text" ? { layout: "text", advanced: e.advanced === !0 } : t === "daw" ? { layout: "daw", advanced: e.advanced === !0 } : t === "both" ? { layout: "review", advanced: !0 } : { layout: "review", advanced: e.advanced === !0 };
 }
-function pf(e = ui()) {
-  const t = dl();
+function _f(e = vi()) {
+  const t = xl();
   try {
-    const n = e?.getItem(li);
+    const n = e?.getItem(bi);
     if (!n) return t;
     const o = JSON.parse(n);
     return {
-      ...fl(o),
+      ...kl(o),
       zoom: typeof o.zoom == "number" && o.zoom >= 0.6 && o.zoom <= 1.8 ? o.zoom : t.zoom,
-      locks: tl(o.locks),
-      fitSurplus: Qc.includes(o.fitSurplus) ? o.fitSurplus : t.fitSurplus,
+      locks: dl(o.locks),
+      fitSurplus: al.includes(o.fitSurplus) ? o.fitSurplus : t.fitSurplus,
       voices: {
         Vocal: o.voices?.Vocal !== !1,
         Ins: o.voices?.Ins !== !1,
@@ -3062,9 +3080,9 @@ function pf(e = ui()) {
       speed: typeof o.speed == "number" && o.speed >= 0.25 && o.speed <= 2 ? o.speed : t.speed,
       roll: o.roll !== !1,
       rollZoom: typeof o.rollZoom == "number" && o.rollZoom >= 12 && o.rollZoom <= 240 ? o.rollZoom : t.rollZoom,
-      rollHeight: typeof o.rollHeight == "number" && o.rollHeight >= Zs && o.rollHeight <= ei ? Math.round(o.rollHeight) : t.rollHeight,
-      notationShare: typeof o.notationShare == "number" && o.notationShare >= ti && o.notationShare <= ni ? o.notationShare : t.notationShare,
-      sideWidth: typeof o.sideWidth == "number" && o.sideWidth >= oi && o.sideWidth <= si ? Math.round(o.sideWidth) : t.sideWidth,
+      rollHeight: typeof o.rollHeight == "number" && o.rollHeight >= li && o.rollHeight <= ui ? Math.round(o.rollHeight) : t.rollHeight,
+      notationShare: typeof o.notationShare == "number" && o.notationShare >= di && o.notationShare <= fi ? o.notationShare : t.notationShare,
+      sideWidth: typeof o.sideWidth == "number" && o.sideWidth >= pi && o.sideWidth <= hi ? Math.round(o.sideWidth) : t.sideWidth,
       metronome: o.metronome === !0,
       hear: o.hear === "notes" || o.hear === "source" ? o.hear : t.hear,
       sourceLevel: typeof o.sourceLevel == "number" && o.sourceLevel >= 0 && o.sourceLevel <= 1 ? o.sourceLevel : t.sourceLevel,
@@ -3073,30 +3091,30 @@ function pf(e = ui()) {
       follow: o.follow !== !1,
       sung: o.sung !== !1,
       wave: o.wave !== !1,
-      sounds: mc(o.sounds),
+      sounds: Mc(o.sounds),
       paper: o.paper === "letter" ? "letter" : "a4",
-      notationSize: ai(o.notationSize) ? o.notationSize : t.notationSize,
-      record: ul(o.record),
+      notationSize: wi(o.notationSize) ? o.notationSize : t.notationSize,
+      record: vl(o.record),
       midiInput: typeof o.midiInput == "string" && o.midiInput ? o.midiInput : "all"
     };
   } catch {
     return t;
   }
 }
-function hf(e, t = ui()) {
+function Mf(e, t = vi()) {
   try {
-    t?.setItem(li, JSON.stringify(e));
+    t?.setItem(bi, JSON.stringify(e));
   } catch {
   }
 }
-function ui() {
+function vi() {
   try {
     return window.localStorage;
   } catch {
     return null;
   }
 }
-function di(e) {
+function xi(e) {
   if (!Array.isArray(e)) return [];
   const t = (n) => typeof n == "string" ? n : "";
   return e.filter((n) => !!n && typeof n == "object").map((n) => ({
@@ -3104,20 +3122,20 @@ function di(e) {
     file: t(n.file),
     title: t(n.title),
     paper: n.paper === "letter" ? "letter" : "a4",
-    size: ai(n.size) ? n.size : "standard",
+    size: wi(n.size) ? n.size : "standard",
     display_abc: t(n.display_abc)
   })).filter((n) => n.token && n.file && n.display_abc);
 }
-function pl(e) {
-  return di(e?.plenio_notation);
+function Sl(e) {
+  return xi(e?.plenio_notation);
 }
-async function hl(e) {
+async function _l(e) {
   const t = await e.fetchApi("/plenio/export/sheet-music/pending", { cache: "no-store" });
   if (!t.ok) return [];
   const n = await t.json().catch(() => ({}));
-  return di(n.jobs);
+  return xi(n.jobs);
 }
-async function ml(e, t) {
+async function Ml(e, t) {
   const n = await t.draw(e.display_abc, e.title, e.paper, e.size), o = new ArrayBuffer(n.length);
   new Uint8Array(o).set(n);
   const s = await t.fetcher.fetchApi(`/plenio/export/sheet-music?token=${encodeURIComponent(e.token)}`, {
@@ -3129,13 +3147,13 @@ async function ml(e, t) {
     throw new J(i.error?.message ?? `Saving the sheet music failed (${s.status})`, i.error?.hint ?? null);
   return { file: i.file ?? e.file, bytes: i.bytes ?? n.length };
 }
-let Wo = Promise.resolve();
-function gl(e) {
-  const t = Wo.then(e, e);
-  return Wo = t.catch(() => {
+let Ko = Promise.resolve();
+function El(e) {
+  const t = Ko.then(e, e);
+  return Ko = t.catch(() => {
   }), t;
 }
-class wl {
+class $l {
   constructor(t, n) {
     this.host = t, this.report = n;
   }
@@ -3146,7 +3164,7 @@ class wl {
     const o = [];
     for (const s of t)
       this.seen.has(s.token) || (this.seen.add(s.token), o.push(
-        gl(() => ml(s, this.host)).then(
+        El(() => Ml(s, this.host)).then(
           (i) => this.report({ job: s, saved: i }),
           (i) => {
             const r = i instanceof J && /can no longer be saved/.test(i.message);
@@ -3160,97 +3178,105 @@ class wl {
   async recover() {
     let t = [];
     try {
-      t = await hl(this.host.fetcher);
+      t = await _l(this.host.fetcher);
     } catch {
       return;
     }
     await Promise.all(this.take(t, !0));
   }
 }
-const fi = "PlenioSeed", yl = 2 ** 32, pi = "plenio_part", At = "plenio_seed_hint", jo = 56, Go = {
+const ki = "PlenioSeed", Al = 2 ** 32, Si = "plenio_part", Nt = "plenio_seed_hint", Qo = 56, Jo = {
   fresh: { color: "#7a5418", bgcolor: "#3b2a10" },
   keep: { color: "#1f4e6e", bgcolor: "#14304a" }
 };
-function bl(e = Math.random) {
-  return Math.floor(e() * yl);
+function Tl(e = Math.random) {
+  return Math.floor(e() * Al);
 }
-function vl(e, t) {
+function Ll(e, t) {
   const n = t.trim() || "result";
   return e ? `🔒 Every run uses this seed again: the same ${n}.` : `🎲 Every run draws a new seed: a new ${n}. Liked it? Switch to 🔒.`;
 }
 function Re(e, t) {
   return e.widgets?.find((n) => n.name === t);
 }
-function hi(e) {
+function _i(e) {
   const t = e.inputs?.find((n) => n.name === "seed");
   return t?.link !== void 0 && t?.link !== null;
 }
-function Dt(e) {
-  const t = !!Re(e, "keep_seed")?.value, n = e, o = t ? Go.keep : Go.fresh;
+function Gt(e) {
+  const t = !!Re(e, "keep_seed")?.value, n = e, o = t ? Jo.keep : Jo.fresh;
   n.color = o.color, n.bgcolor = o.bgcolor;
-  const s = Re(e, At)?.element;
-  s && (s.textContent = vl(t, String(e.properties?.[pi] ?? ""))), e.setDirtyCanvas?.(!0, !0);
+  const s = Re(e, Nt)?.element;
+  s && (s.textContent = Ll(t, String(e.properties?.[Si] ?? ""))), e.setDirtyCanvas?.(!0, !0);
 }
-function Vo(e, t = Math.random) {
+function Zo(e, t = Math.random) {
   const n = Re(e, "seed");
-  !n || hi(e) || (n.value = bl(t), n.callback?.(n.value), e.setDirtyCanvas?.(!0, !0));
+  !n || _i(e) || (n.value = Tl(t), n.callback?.(n.value), e.setDirtyCanvas?.(!0, !0));
 }
-function xl(e, t = Math.random) {
+function Cl(e, t = Math.random) {
   const n = Re(e, "seed"), o = Re(e, "keep_seed");
   if (!n || !o) return;
   n.beforeQueued = () => {
-    o.value || Vo(e, t);
-  }, o.callback = K(o.callback, () => Dt(e));
-  const i = e.addWidget?.("button", "🎲 new seed now", null, () => Vo(e, t), { serialize: !1 });
-  if (i && (i.serialize = !1), !Re(e, At)) {
+    o.value || Zo(e, t);
+  }, o.callback = K(o.callback, () => Gt(e));
+  const i = e.addWidget?.("button", "🎲 new seed now", null, () => Zo(e, t), { serialize: !1 });
+  if (i && (i.serialize = !1), !Re(e, Nt)) {
     const r = document.createElement("div");
     r.className = "plenio-seed-hint";
-    const a = e.addDOMWidget(At, At, r, {
+    const a = e.addDOMWidget(Nt, Nt, r, {
       serialize: !1,
       getValue: () => "",
       setValue: () => {
       },
       // two lines of text and the frontend's margin of 10 px above and below a DOM widget
-      getMinHeight: () => jo,
-      getMaxHeight: () => jo
+      getMinHeight: () => Qo,
+      getMaxHeight: () => Qo
     });
     a.serialize = !1;
   }
-  Dt(e);
+  Gt(e);
 }
-function kl(e) {
+function Pl(e) {
   const t = e.prototype, n = t.onNodeCreated;
   t.onNodeCreated = function() {
-    n?.call(this), xl(this);
+    n?.call(this), Cl(this);
   }, e.prototype.onConfigure = K(e.prototype.onConfigure, function() {
-    Dt(this);
+    Gt(this);
   });
 }
-const mf = ["computer", "wants", "plan", "downloads", "test", "go"], gf = {
+const Ef = ["computer", "wants", "plan", "downloads", "test", "go"], $f = {
   computer: "This computer",
   wants: "What do you want?",
   plan: "Your plan",
   downloads: "Downloading",
   test: "Test song",
   go: "Go"
-}, Sl = "1 · YuE2 · Song", _l = [
-  { id: "cover-art", label: "Cover art", components: ["flux2-klein", "flux2-text-encoder", "flux2-vae"] },
-  { id: "hq", label: "HQ mastering", components: ["audio-sr"] },
-  { id: "stems", label: "Stems", components: ["stems"] }
+}, Nl = "1 · YuE2 · Song", so = [
+  {
+    id: "cover-art",
+    label: "Cover art",
+    about: "an image model paints a picture for every song; without it the songs have none",
+    components: ["flux2-klein", "flux2-text-encoder", "flux2-vae"]
+  },
+  { id: "hq", label: "HQ mastering", about: "new highs, less AI shimmer", components: ["audio-sr"] },
+  { id: "stems", label: "Stems", about: "vocals, drums, bass and the rest as files of their own", components: ["stems"] }
 ];
-function wn(e) {
+function Af(e, ...t) {
+  return so.filter((n) => e.includes(n.id) || t.some((o) => !!o && n.components.includes(o))).map((n) => n.id);
+}
+function Ot(e) {
   return e > 0 ? e >= 1e9 ? `${(e / 1e9).toFixed(1)} GB` : `${Math.round(e / 1e6)} MB` : "0 MB";
 }
-function mi(e) {
+function Mi(e) {
   if (e === null || !Number.isFinite(e)) return "";
   const t = Math.max(0, Math.round(e));
   return t >= 3600 ? `${Math.floor(t / 3600)} h ${Math.round(t % 3600 / 60)} min` : t >= 60 ? `${Math.floor(t / 60)} min ${t % 60} s` : `${t} s`;
 }
-function Ml(e) {
-  return e.templates.length ? e.templates : [Sl];
+function Ol(e) {
+  return e.templates.length ? e.templates : [Nl];
 }
-function wf(e, t, n, o = {}) {
-  const s = new Set(_l.filter((r) => n.includes(r.id)).flatMap((r) => r.components)), i = /* @__PURE__ */ new Map();
+function Il(e, t, n, o = {}) {
+  const s = new Set(so.filter((r) => n.includes(r.id)).flatMap((r) => r.components)), i = /* @__PURE__ */ new Map();
   for (const r of e.templates)
     if (t.includes(r.template))
       for (const a of r.picks) {
@@ -3276,7 +3302,13 @@ function wf(e, t, n, o = {}) {
       }
   return [...i.values()];
 }
-function yf(e) {
+function Tf(e, t, n) {
+  const o = so.find((a) => a.id === n)?.components ?? [], s = Il(e, t, [n]).filter((a) => o.includes(a.component));
+  if (!s.length) return { state: "unused", line: "" };
+  const { files: i, bytes: r } = Rl(s);
+  return i ? { state: "missing", line: `${Ot(r)} to download` } : { state: "installed", line: "installed" };
+}
+function Rl(e) {
   const t = e.filter((n) => !n.variant.installed);
   return {
     files: t.length,
@@ -3284,18 +3316,18 @@ function yf(e) {
     nonCommercial: e.filter((n) => n.variant.non_commercial).map((n) => n.title)
   };
 }
-const El = /* @__PURE__ */ new Set(["gated", "pending", "token"]);
-function bf(e, t) {
+const Bl = /* @__PURE__ */ new Set(["gated", "pending", "token"]);
+function Lf(e, t) {
   if (t?.state === "installed" || e && !t)
     return { status: "Installed ✓", progress: null, detail: "verified", actions: [], tone: "ok" };
   if (!t || t.state === "cancelled")
     return { status: "Not installed", progress: null, detail: "", actions: ["download"], tone: "idle" };
-  const n = t.bytes > 0 ? Math.min(1, t.done / t.bytes) : 0, o = `${wn(t.done)} of ${wn(t.bytes)}`;
+  const n = t.bytes > 0 ? Math.min(1, t.done / t.bytes) : 0, o = `${Ot(t.done)} of ${Ot(t.bytes)}`;
   switch (t.state) {
     case "queued":
       return { status: "Waiting", progress: n, detail: o, actions: ["cancel"], tone: "busy" };
     case "downloading": {
-      const s = t.speed > 0 ? ` · ${wn(t.speed)}/s` : "", i = t.seconds_left !== null ? ` · ${mi(t.seconds_left)} left` : "";
+      const s = t.speed > 0 ? ` · ${Ot(t.speed)}/s` : "", i = t.seconds_left !== null ? ` · ${Mi(t.seconds_left)} left` : "";
       return { status: "Downloading", progress: n, detail: `${o}${s}${i}`, actions: ["pause", "cancel"], tone: "busy" };
     }
     case "paused":
@@ -3303,27 +3335,27 @@ function bf(e, t) {
     case "verifying":
       return { status: "Checking the file", progress: 1, detail: "size and SHA-256", actions: [], tone: "busy" };
     case "blocked": {
-      const s = t.refusal, i = s && El.has(s.kind) ? ["access", "retry"] : ["retry"];
-      return { status: "Needs you", progress: n || null, detail: Uo(s), actions: i, tone: "warn" };
+      const s = t.refusal, i = s && Bl.has(s.kind) ? ["access", "retry"] : ["retry"];
+      return { status: "Needs you", progress: n || null, detail: es(s), actions: i, tone: "warn" };
     }
     case "failed":
-      return { status: "Failed", progress: null, detail: Uo(t.refusal), actions: ["retry"], tone: "error" };
+      return { status: "Failed", progress: null, detail: es(t.refusal), actions: ["retry"], tone: "error" };
     default:
       return { status: t.state, progress: n, detail: o, actions: [], tone: "idle" };
   }
 }
-function Uo(e) {
+function es(e) {
   return e ? e.fix ? `${e.message} ${e.fix}` : e.message : "";
 }
-function $l(e, t, n) {
-  if (e.opened_for === t) return !1;
-  const o = Ml(e);
+function ql(e, t, n) {
+  if (e.opened_for === t || !e.templates.length && n.templates.some((s) => s.ready && s.picks.some((i) => !i.optional))) return !1;
+  const o = Ol(e);
   return n.templates.some((s) => o.includes(s.template) && !s.ready);
 }
-function vf(e, t) {
+function Cf(e, t) {
   return e.done ? "go" : (e.step === "plan" || e.step === "downloads") && t.length && t.every((n) => n.variant.installed) ? "test" : e.step;
 }
-function xf(e) {
+function Pf(e) {
   if (!e) return { accept: null, token: null, pending: !1 };
   switch (e.step) {
     case "ready":
@@ -3338,7 +3370,7 @@ function xf(e) {
       return { accept: null, token: null, pending: !1 };
   }
 }
-function kf(e, t = null) {
+function Nf(e, t = null) {
   if (t)
     return {
       state: "failed",
@@ -3354,7 +3386,7 @@ function kf(e, t = null) {
   if (!e) return { state: "idle", text: "", audio: null, finding: null };
   if (e.status === "succeeded") {
     const o = e.started_at && e.finished_at ? Math.round(e.finished_at - e.started_at) : null, s = e.result?.files?.find((i) => /\.(flac|mp3|wav)$/i.test(i.name))?.url ?? null;
-    return { state: "ok", text: `It works ✓${o !== null ? ` - the test song took ${mi(o)}` : ""}`, audio: s, finding: null };
+    return { state: "ok", text: `It works ✓${o !== null ? ` - the test song took ${Mi(o)}` : ""}`, audio: s, finding: null };
   }
   if (e.status === "failed" || e.status === "cancelled") {
     const o = e.error, s = /model|not on this computer|does not find/i.test(`${o?.type ?? ""} ${o?.message ?? ""}`);
@@ -3373,19 +3405,19 @@ function kf(e, t = null) {
   const n = e.stage?.text ? ` - ${e.stage.text}` : "";
   return { state: "running", text: `${e.status === "queued" ? "Waiting in the queue" : "Making the test song"}${n}`, audio: null, finding: null };
 }
-const Sf = [
+const Of = [
   { label: "Make a song", template: "1 · YuE2 · Song" },
   { label: "Cover a recording", template: "2 · YuE2 · Cover" },
   { label: "A song with MiniMax", template: "3 · MiniMax · Song" },
   { label: "Compose it yourself", template: "5 · YuE2 · DAW" },
   { label: "Master a file", template: "4 · Enhance & Master" }
-], yn = "https://github.com/jplenio/Plenio-Music-Production-System", _f = [
-  { label: "New in 2.0", url: `${yn}/blob/main/CHANGELOG.md` },
+], _n = "https://github.com/jplenio/Plenio-Music-Production-System", If = [
+  { label: "New in 2.0", url: `${_n}/blob/main/CHANGELOG.md` },
   { label: "Tutorials", url: "https://www.youtube.com/playlist?list=PLAFqTtP59fgE" },
-  { label: "Documentation", url: `${yn}/blob/main/docs/user/getting-started.md` },
-  { label: "Where to report it", url: `${yn}/issues` }
+  { label: "Documentation", url: `${_n}/blob/main/docs/user/getting-started.md` },
+  { label: "Where to report it", url: `${_n}/issues` }
 ];
-function Mf(e, t) {
+function Rf(e, t) {
   const n = /* @__PURE__ */ new Map(), o = /* @__PURE__ */ new Map();
   for (const a of e.templates)
     if (t.includes(a.template))
@@ -3397,8 +3429,8 @@ function Mf(e, t) {
   const s = [...n.values()].filter(Boolean).length, i = [...o.values()].filter((a) => !a).length;
   return { line: `${s} of ${n.size} files for your templates` + (i ? ` · ${i} optional not installed` : ""), ready: s === n.size };
 }
-const bn = "plenio-setup", Yo = "Plenio.OpenSetup", Al = "plenio.download";
-async function Tl(e, t) {
+const Mn = "plenio-setup", ts = "Plenio.OpenSetup", Ei = "plenio.download";
+async function Dl(e, t) {
   const n = await e.fetchApi("/workflow_templates");
   if (!n.ok) return null;
   const o = await n.json();
@@ -3406,37 +3438,37 @@ async function Tl(e, t) {
     if (i.includes(t)) return `/workflow_templates/${encodeURIComponent(s)}/${encodeURIComponent(t)}.json`;
   return null;
 }
-async function Pl(e, t) {
-  const n = await Tl(e.fetcher, t);
+async function zl(e, t) {
+  const n = await Dl(e.fetcher, t);
   if (!n) throw new Error(`ComfyUI does not list the template ${t}.`);
   const o = await e.fetcher.fetchApi(n);
   if (!o.ok) throw new Error(`The template ${t} could not be read (${o.status}).`);
   await e.app.loadGraphData?.(await o.json(), !0, !0, t);
 }
-async function Ll(e) {
+async function Hl(e) {
   const [t, n] = await Promise.all([
     e.fetchApi("/plenio/setup/state"),
     e.fetchApi("/plenio/setup/plan")
   ]);
   if (!t.ok || !n.ok) return !1;
   const { state: o, version: s } = await t.json(), i = await n.json();
-  return $l(o, s, i) ? (await e.fetchApi("/plenio/setup/state", {
+  return ql(o, s, i) ? (await e.fetchApi("/plenio/setup/state", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ opened_for: s })
   }), !0) : !1;
 }
-function Cl(e) {
+function Fl(e) {
   let t = null, n = null;
   const o = /* @__PURE__ */ new Set();
-  e.fetcher.addEventListener(Al, (a) => {
+  e.fetcher.addEventListener(Ei, (a) => {
     for (const c of o) c(a.detail);
   });
   const s = {
     fetcher: e.fetcher,
     onDownloads: (a) => (o.add(a), () => o.delete(a)),
     openTemplate: (a) => {
-      Pl(e, a).catch(
+      zl(e, a).catch(
         (c) => e.app.extensionManager?.toast?.add({
           severity: "error",
           summary: "Plenio Setup",
@@ -3450,14 +3482,14 @@ function Cl(e) {
     problemContext: e.problemContext
   }, i = e.app.extensionManager;
   i?.registerSidebarTab?.({
-    id: bn,
+    id: Mn,
     icon: "pi pi-box",
     title: "Plenio",
     tooltip: "Plenio Setup: the model files for your card, downloads, your first song",
     type: "custom",
     iconBadge: () => e.lacksFiles() ? "•" : null,
     render: (a) => {
-      import("./mount-A_GUAGla.mjs").then(({ mountSetup: c }) => {
+      import("./mount-Cfhi0Y-X.mjs").then(({ mountSetup: c }) => {
         t = c(a, s, n);
       });
     },
@@ -3466,44 +3498,44 @@ function Cl(e) {
     }
   });
   const r = (a = null) => {
-    n = a, t?.focus(a), i?.sidebarTab?.activeSidebarTabId !== bn && i?.command?.execute(`Workspace.ToggleSidebarTab.${bn}`);
+    n = a, t?.focus(a), i?.sidebarTab?.activeSidebarTabId !== Mn && i?.command?.execute(`Workspace.ToggleSidebarTab.${Mn}`);
   };
-  return Ll(e.fetcher).then((a) => {
+  return Hl(e.fetcher).then((a) => {
     a && r();
   }).catch((a) => console.warn("Plenio: Setup could not check the plan", a)), { open: r };
 }
-const gi = /* @__PURE__ */ new Set(["new song every run", "new cover every run"]), Nl = /* @__PURE__ */ new Set(["one song, stop to review", "one cover, stop to review"]);
-function Ol(e, t) {
-  return gi.has(e) ? !1 : Nl.has(e) ? t.trim() !== "take" : null;
+const $i = /* @__PURE__ */ new Set(["new song every run", "new cover every run"]), Wl = /* @__PURE__ */ new Set(["one song, stop to review", "one cover, stop to review"]);
+function jl(e, t) {
+  return $i.has(e) ? !1 : Wl.has(e) ? t.trim() !== "take" : null;
 }
-function Il(e, t) {
+function Gl(e, t) {
   let n = 0;
   for (const o of e) {
-    if (o.type !== fi || hi(o)) continue;
-    const s = Ol(t, String(o.properties?.[pi] ?? "")), i = o.widgets?.find((r) => r.name === "keep_seed");
-    s === null || !i || !!i.value === s || (i.value = s, Dt(o), n++);
+    if (o.type !== ki || _i(o)) continue;
+    const s = jl(t, String(o.properties?.[Si] ?? "")), i = o.widgets?.find((r) => r.name === "keep_seed");
+    s === null || !i || !!i.value === s || (i.value = s, Gt(o), n++);
   }
   return n;
 }
-function Rl(e, t) {
+function Vl(e, t) {
   const n = `${t} seed${t === 1 ? "" : "s"}`;
-  return gi.has(e) ? { summary: `${n} now 🎲 new seed`, detail: `"${e}": every run draws all its seeds anew - a new song each time. Switch a seed to 🔒 to keep that part.` } : { summary: `${n} now 🔒 same seed`, detail: `"${e}": the song's draft, plan, arrangement and cover stay while you review it; the take seed still draws anew.` };
+  return $i.has(e) ? { summary: `${n} now 🎲 new seed`, detail: `"${e}": every run draws all its seeds anew - a new song each time. Switch a seed to 🔒 to keep that part.` } : { summary: `${n} now 🔒 same seed`, detail: `"${e}": the song's draft, plan, arrangement and cover stay while you review it; the take seed still draws anew.` };
 }
-function Bl(e, t) {
+function Ul(e, t) {
   const n = e.widgets?.find((o) => o.name === "mode");
   n && (n.callback = K(n.callback, (o) => {
-    const s = e.graph, i = String(o ?? n.value ?? ""), r = Il(s?.nodes ?? s?._nodes ?? [], i);
+    const s = e.graph, i = String(o ?? n.value ?? ""), r = Gl(s?.nodes ?? s?._nodes ?? [], i);
     if (r) {
-      const a = Rl(i, r);
+      const a = Vl(i, r);
       t(a.summary, a.detail);
     }
   }));
 }
-const ql = "PlenioSongSheet";
-function nt(e) {
+const Yl = "PlenioSongSheet";
+function it(e) {
   return e.widgets?.find((t) => t.name === "sheet_state") ?? null;
 }
-function wi(e, t) {
+function Ai(e, t) {
   const n = e.inputs?.[t]?.link;
   if (n == null) return null;
   try {
@@ -3513,22 +3545,22 @@ function wi(e, t) {
     return null;
   }
 }
-function yi(e, t) {
+function Ti(e, t) {
   const n = (e.inputs ?? []).findIndex((o) => o.name === t && o.link != null);
-  return n < 0 ? null : wi(e, n);
+  return n < 0 ? null : Ai(e, n);
 }
-function bi(e, t) {
-  const n = yi(e, t);
-  return n && (n.comfyClass ?? n.type) === ql && nt(n) ? n : null;
+function Li(e, t) {
+  const n = Ti(e, t);
+  return n && (n.comfyClass ?? n.type) === Yl && it(n) ? n : null;
 }
-function Dl(e) {
-  return bi(e, "context_lyrics");
+function Xl(e) {
+  return Li(e, "context_lyrics");
 }
-function zl(e) {
-  return bi(e, "context_score");
+function Kl(e) {
+  return Li(e, "context_score");
 }
-function Hl(e, t, n) {
-  const o = [], s = yi(t, n);
+function Ql(e, t, n) {
+  const o = [], s = Ti(t, n);
   s && o.push(s);
   const i = /* @__PURE__ */ new Set();
   for (; o.length && i.size < 1e3; ) {
@@ -3536,48 +3568,48 @@ function Hl(e, t, n) {
     if (!i.has(a)) {
       if (i.add(a), r === e || a === String(e.id)) return !0;
       (r.inputs ?? []).forEach((c, l) => {
-        const d = wi(r, l);
+        const d = Ai(r, l);
         d && o.push(d);
       });
     }
   }
   return !1;
 }
-function Fl(e, t, n) {
-  const o = Dl(e), s = t?.context?.lyrics;
+function Jl(e, t, n) {
+  const o = Xl(e), s = t?.context?.lyrics;
   if (!o || !s) return null;
-  const i = o.title || "Song Sheet", r = $e(nt(o)?.value), a = r?.docs.lyrics?.text ?? n(String(o.id))?.docs.lyrics?.upstream ?? null;
+  const i = o.title || "Song Sheet", r = $e(it(o)?.value), a = r?.docs.lyrics?.text ?? n(String(o.id))?.docs.lyrics?.upstream ?? null;
   let c = null;
-  return r === null ? c = `The state of ${i} is unreadable - open that sheet and apply it first.` : a !== null && Ee(a) !== Ee(s) && (c = `The lyrics in ${i} changed after the last run. Run the workflow again; then they can follow the sections.`), { owner: o, target: { title: i, blocked: c, replans: Hl(o, e, "score") } };
+  return r === null ? c = `The state of ${i} is unreadable - open that sheet and apply it first.` : a !== null && Ee(a) !== Ee(s) && (c = `The lyrics in ${i} changed after the last run. Run the workflow again; then they can follow the sections.`), { owner: o, target: { title: i, blocked: c, replans: Ql(o, e, "score") } };
 }
-function Wl(e, t, n) {
-  const o = nt(e);
+function Zl(e, t, n) {
+  const o = it(e);
   if (!o) return;
-  const s = $e(o.value) ?? jt();
-  o.value = Ke(Es(s, n, [{ kind: "lyrics", text: t, intent: "keep" }])), e.setDirtyCanvas?.(!0, !0);
+  const s = $e(o.value) ?? Qt();
+  o.value = Je(Is(s, n, [{ kind: "lyrics", text: t, intent: "keep" }])), e.setDirtyCanvas?.(!0, !0);
 }
-function jl(e, t, n) {
-  const o = zl(e), s = t?.context?.score;
+function eu(e, t, n) {
+  const o = Kl(e), s = t?.context?.score;
   if (!o || !s) return null;
-  const i = o.title || "Song Sheet", r = $e(nt(o)?.value), a = r?.docs.score?.text ?? n(String(o.id))?.docs.score?.upstream ?? null;
+  const i = o.title || "Song Sheet", r = $e(it(o)?.value), a = r?.docs.score?.text ?? n(String(o.id))?.docs.score?.upstream ?? null;
   let c = null;
   return r === null ? c = `The state of ${i} is unreadable - open that sheet and apply it first.` : a !== null && Ee(a) !== Ee(s) && (c = `The score in ${i} changed after the last run. Run the workflow again; then it can be edited here.`), { owner: o, target: { title: i, blocked: c } };
 }
-function Gl(e, t) {
+function tu(e, t) {
   const n = String(e.widgets?.find((o) => o.name === "review")?.value ?? "continue");
   return n === "as the brief says" ? t?.review ?? "continue" : n;
 }
-async function Vl(e, t, n, o = null) {
-  const s = nt(e);
+async function nu(e, t, n, o = null) {
+  const s = it(e);
   if (!s) return null;
-  const i = $e(s.value) ?? jt(), r = Es(i, n, [{ kind: "score", text: t, intent: "keep" }]);
-  if (s.value = Ke(r), e.setDirtyCanvas?.(!0, !0), !o || !n) return r;
+  const i = $e(s.value) ?? Qt(), r = Is(i, n, [{ kind: "score", text: t, intent: "keep" }]);
+  if (s.value = Je(r), e.setDirtyCanvas?.(!0, !0), !o || !n) return r;
   try {
-    const a = await Fi(o.fetcher, {
+    const a = await Qi(o.fetcher, {
       sheet_state: r,
-      upstream: zr(n),
+      upstream: Xr(n),
       owned: n.owned,
-      review: Gl(e, n),
+      review: tu(e, n),
       engine: n.engine,
       instrumental: n.instrumental,
       context: n.context,
@@ -3585,13 +3617,13 @@ async function Vl(e, t, n, o = null) {
       sparse: n.sparse ?? !1
     });
     if (!!a.findings.some((d) => d.severity === "error") || !a.fingerprint) return r;
-    const l = Dr(r, a.fingerprint);
-    return s.value = Ke(l), e.setDirtyCanvas?.(!0, !0), l;
+    const l = Yr(r, a.fingerprint);
+    return s.value = Je(l), e.setDirtyCanvas?.(!0, !0), l;
   } catch {
     return r;
   }
 }
-const Ul = {
+const ou = {
   text: {
     name: "Edit lyrics & text",
     what: "Title · style · lyrics · cover prompt",
@@ -3611,27 +3643,27 @@ const Ul = {
     icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3.5h5v17H2z" opacity=".5"/><path d="M2 7.6h3.2v1.4H2zM2 12h3.2v1.4H2zM2 16.4h3.2v1.4H2z"/><rect x="9" y="4.5" width="6.5" height="2.8" rx="1.1"/><rect x="12.5" y="9" width="9" height="2.8" rx="1.1"/><rect x="9" y="13.5" width="4.5" height="2.8" rx="1.1"/><rect x="15" y="18" width="6.5" height="2.8" rx="1.1"/></svg>'
   }
 };
-function Yl(e) {
+function su(e) {
   return e.properties?.plenio_editor_layout === "daw" ? "daw" : (e.inputs ?? []).some((n) => n.name === "score" && n.link != null) ? "score" : "text";
 }
-let Xo = !1;
-function Xl(e, t) {
-  return Xo ? !1 : (Xo = !0, (globalThis.requestIdleCallback?.bind(globalThis) ?? ((o) => setTimeout(o, 2e3)))(() => {
+let ns = !1;
+function iu(e, t) {
+  return ns ? !1 : (ns = !0, (globalThis.requestIdleCallback?.bind(globalThis) ?? ((o) => setTimeout(o, 2e3)))(() => {
     e().catch(() => {
     });
   }, { timeout: 1e4 }), !0);
 }
-const vi = "PLENIO_SHEET_STATE", Ko = 128;
-let Tt = null, xi = null;
-function Kl(e) {
-  xi = e;
+const Ci = "PLENIO_SHEET_STATE", os = 128;
+let It = null, Pi = null;
+function ru(e) {
+  Pi = e;
 }
-function Ql(e) {
-  Tt = e;
+function au(e) {
+  It = e;
 }
-const Jl = (e, t, n) => {
+const cu = (e, t, n) => {
   let o = typeof n?.[1]?.default == "string" ? n[1].default : "";
-  Xl(() => import("./open-DOSZFKvH.mjs"));
+  iu(() => import("./open-CZiR2G9n.mjs"));
   const s = document.createElement("div");
   s.className = "plenio-sheet-state";
   const i = document.createElement("div");
@@ -3642,64 +3674,64 @@ const Jl = (e, t, n) => {
   a.className = "plenio-sheet-status", s.append(r, i, a);
   let c = !1, l = null;
   const d = () => {
-    const u = Yl(e);
+    const u = su(e);
     if (u === l) return;
     l = u;
-    const S = Ul[u];
-    r.dataset.kind = u, r.title = `${S.name} - opens the Song Sheet editor (${S.what.toLowerCase()})`, r.querySelector(".icon").innerHTML = S.icon, r.querySelector(".name").textContent = S.name, r.querySelector(".what").textContent = S.what;
+    const k = ou[u];
+    r.dataset.kind = u, r.title = `${k.name} - opens the Song Sheet editor (${k.what.toLowerCase()})`, r.querySelector(".icon").innerHTML = k.icon, r.querySelector(".name").textContent = k.name, r.querySelector(".what").textContent = k.what;
   }, f = () => {
     d();
-    const u = Pe(String(e.id)), S = Cn(e);
-    i.textContent = Br($e(o)) + (u && S !== "approved" ? ` · ${u.status}` : ""), a.textContent = Ja(S), a.dataset.state = S ?? "";
-    const P = c ? null : e.widgets?.find((b) => b.name === "review");
-    if (P) {
+    const u = Le(String(e.id)), k = qn(e);
+    i.textContent = Vr($e(o)) + (u && k !== "approved" ? ` · ${u.status}` : ""), a.textContent = cc(k), a.dataset.state = k ?? "";
+    const C = c ? null : e.widgets?.find((y) => y.name === "review");
+    if (C) {
       c = !0;
-      const b = P.callback;
-      P.callback = (v) => {
-        b?.(v), f();
+      const y = C.callback;
+      C.callback = (b) => {
+        y?.(b), f();
       };
     }
-  }, g = e.addDOMWidget(t, vi, s, {
+  }, m = e.addDOMWidget(t, Ci, s, {
     getValue: () => o,
     setValue: (u) => {
       o = typeof u == "string" ? u : "", f();
     },
     // two rows, always: the frontend lays a DOM widget out once, so a height that changes later is cut;
     // it also keeps a 10 px margin above and below the element (68 - 20 = the rows' 48 px)
-    getMinHeight: () => Ko,
-    getMaxHeight: () => Ko
+    getMinHeight: () => os,
+    getMaxHeight: () => os
   });
   r.addEventListener("click", (u) => {
-    u.stopPropagation(), h().catch((S) => {
-      console.error("Plenio: the Song Sheet editor could not open", S), i.textContent = `The editor could not open: ${S instanceof Error ? S.message : String(S)}`;
+    u.stopPropagation(), g().catch((k) => {
+      console.error("Plenio: the Song Sheet editor could not open", k), i.textContent = `The editor could not open: ${k instanceof Error ? k.message : String(k)}`;
     });
   });
-  async function h() {
+  async function g() {
     const u = $e(o);
     u === null && (i.textContent = "The stored state is unreadable; it will be replaced when you apply.");
-    const S = Pe(String(e.id)), b = (e.inputs ?? []).filter((Y) => Y.link != null).map((Y) => Y.name), v = u ?? { schema: "plenio.sheet_state/1", docs: {} }, _ = S?.owned ?? $s(b, v), M = String(e.widgets?.find((Y) => Y.name === "review")?.value ?? "continue"), L = M === "as the brief says" ? S?.review ?? "continue" : M, E = () => Gn(import.meta.url, Vn), { openSheetDialog: G } = await Ce(() => import("./open-DOSZFKvH.mjs"), E), { parseGuide: B, serializeGuide: k } = await Ce(() => import("./tracks-ClAVjvds.mjs"), E), { parseShift: A, parseSpans: R } = await Ce(() => Promise.resolve().then(() => Pc), E), { parseBarSources: C } = await Ce(() => import("./barSources-Cq3VGvmq.mjs"), E);
-    if (!Tt) throw new Error("Plenio: API not initialised");
+    const k = Le(String(e.id)), y = (e.inputs ?? []).filter((X) => X.link != null).map((X) => X.name), b = u ?? { schema: "plenio.sheet_state/1", docs: {} }, _ = k?.owned ?? Rs(y, b), M = String(e.widgets?.find((X) => X.name === "review")?.value ?? "continue"), P = M === "as the brief says" ? k?.review ?? "continue" : M, E = () => Qn(import.meta.url, Jn), { openSheetDialog: G } = await Pe(() => import("./open-CZiR2G9n.mjs"), E), { parseGuide: B, serializeGuide: x } = await Pe(() => import("./tracks-ClAVjvds.mjs"), E), { parseShift: T, parseSpans: R } = await Pe(() => Promise.resolve().then(() => zc), E), { parseBarSources: N } = await Pe(() => import("./barSources-Cq3VGvmq.mjs"), E);
+    if (!It) throw new Error("Plenio: API not initialised");
     let H = null;
     try {
-      H = Fl(e, S, Pe);
-    } catch (Y) {
-      console.warn("Plenio: the lyrics sheet of this score was not found", Y);
+      H = Jl(e, k, Le);
+    } catch (X) {
+      console.warn("Plenio: the lyrics sheet of this score was not found", X);
     }
     let F = null;
     try {
-      F = jl(e, S, Pe);
-    } catch (Y) {
-      console.warn("Plenio: the score sheet of these lyrics was not found", Y);
+      F = eu(e, k, Le);
+    } catch (X) {
+      console.warn("Plenio: the score sheet of these lyrics was not found", X);
     }
-    const D = Tt, z = F?.owner ?? e;
+    const D = It, z = F?.owner ?? e;
     G({
       title: e.title || "Song Sheet",
-      state: v,
-      payload: S,
-      asrNote: qa(S?.docs.lyrics?.upstream_sha256),
-      owned: _.length ? _ : [...et],
-      review: L,
-      fetcher: Tt,
+      state: b,
+      payload: k,
+      asrNote: Ya(k?.docs.lyrics?.upstream_sha256),
+      owned: _.length ? _ : [...ot],
+      review: P,
+      fetcher: It,
       // a template's choice of the score editor's layout (review, text; daw with the DAW template)
       layout: typeof e.properties?.plenio_editor_layout == "string" ? e.properties.plenio_editor_layout : null,
       // the Guide track (playback and MIDI only), kept in the node's properties with the workflow
@@ -3707,49 +3739,49 @@ const Jl = (e, t, n) => {
       // the lyrics lines placed by hand in the lyrics lane, kept like the Guide notes
       lyricSpans: R(e.properties?.plenio_lyric_spans),
       // how far a cover's source recording is moved against the bars (the beat grid corrected by hand)
-      sourceShift: A(e.properties?.plenio_source_shift),
-      barSources: C(z.properties?.plenio_bar_sources),
+      sourceShift: T(e.properties?.plenio_source_shift),
+      barSources: N(z.properties?.plenio_bar_sources),
       lyricsTarget: H?.target ?? null,
       scoreTarget: F?.target ?? null,
-      onApply: (Y, ot, He, Z, st, Te) => {
-        const Yt = String(g.value ?? ""), Xt = Ln(e);
-        if (g.value = Ke(Y), e.properties = {
+      onApply: (X, at, We, Z, ct, Te) => {
+        const tn = String(m.value ?? ""), nn = Bn(e);
+        if (m.value = Je(X), e.properties = {
           ...e.properties ?? {},
-          plenio_guide: k(ot),
-          plenio_lyric_spans: (Te?.lyricSpans ?? []).map((me) => [...me]),
+          plenio_guide: x(at),
+          plenio_lyric_spans: (Te?.lyricSpans ?? []).map((he) => [...he]),
           plenio_source_shift: Te?.sourceShift ?? 0
-        }, Te?.barSources && !F?.target.blocked && (z.properties = { ...z.properties ?? {}, plenio_bar_sources: Te.barSources }), st ? Ie(e, "approved") : String(g.value) !== Yt && y(e), He !== null && H && !H.target.blocked && (Wl(H.owner, He, Pe(String(H.owner.id))), y(H.owner)), Z && F && !F.target.blocked) {
-          const me = F.owner;
-          Vl(me, Z.text, Pe(String(me.id)), Z.approved ? { fetcher: D } : null).then(
-            (Fe) => {
-              Fe?.review?.approved_fingerprint ? Ie(me, "approved") : y(me);
+        }, Te?.barSources && !F?.target.blocked && (z.properties = { ...z.properties ?? {}, plenio_bar_sources: Te.barSources }), ct ? Ie(e, "approved") : String(m.value) !== tn && v(e), We !== null && H && !H.target.blocked && (Zl(H.owner, We, Le(String(H.owner.id))), v(H.owner)), Z && F && !F.target.blocked) {
+          const he = F.owner;
+          nu(he, Z.text, Le(String(he.id)), Z.approved ? { fetcher: D } : null).then(
+            (je) => {
+              je?.review?.approved_fingerprint ? Ie(he, "approved") : v(he);
             }
           );
         }
-        e.setDirtyCanvas?.(!0, !0), Ds(Xt, st, !0) && xi?.(e);
+        e.setDirtyCanvas?.(!0, !0), Xs(nn, ct, !0) && Pi?.(e);
       }
     });
   }
-  function y(u) {
-    Ln(u) === "approved" && Ie(u, null);
+  function v(u) {
+    Bn(u) === "approved" && Ie(u, null);
   }
-  const x = [
-    Ra((u) => {
+  const S = [
+    Va((u) => {
       u === String(e.id) && f();
     }),
-    tc((u) => {
+    dc((u) => {
       (u === null || u === e) && f();
     })
-  ], N = e.onDrawForeground;
+  ], $ = e.onDrawForeground;
   e.onDrawForeground = function(u) {
-    N?.call(this, u), d();
+    $?.call(this, u), d();
   };
-  const X = e.onRemoved;
+  const U = e.onRemoved;
   return e.onRemoved = function() {
-    for (const u of x) u();
-    X?.call(this);
-  }, f(), { widget: g };
-}, ki = "PLENIO_FINISH_SWITCH", Zl = "plenio_switch", Qo = 148, On = 0, eu = 4, vn = [
+    for (const u of S) u();
+    U?.call(this);
+  }, f(), { widget: m };
+}, Ni = "PLENIO_FINISH_SWITCH", lu = "plenio_switch", ss = 148, Be = 0, zn = 4, En = [
   {
     id: "hq",
     name: "HQ Mastering",
@@ -3763,80 +3795,102 @@ const Jl = (e, t, n) => {
     name: "Cover Art",
     on: "Paints the cover from the artwork prompt · embedded in the files",
     off: "No cover · no image model needed",
+    locked: "Its image model is not installed (optional) · click for Plenio Setup",
     // a picture: frame, sun and hills
     icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="9.5" r="1.8"/><path d="M4.5 18l5-5.5 3.5 3.5 2.5-2.5 4 4.5z"/></svg>'
   }
 ];
-function tu(e) {
+function uu(e) {
   return e?.nodes ?? e?._nodes ?? [];
 }
-function Si(e) {
-  return tu(e).filter((t) => t.properties?.[Zl] === "cover");
+function en(e) {
+  return uu(e).filter((t) => t.properties?.[lu] === "cover");
 }
-function mt(e) {
-  const t = Si(e);
-  return t.length ? t.some((n) => (n.mode ?? On) === On) : null;
+function bt(e) {
+  const t = en(e);
+  return t.length ? t.some((n) => (n.mode ?? Be) === Be) : null;
 }
-function _i(e, t) {
-  for (const n of Si(e)) n.mode = t ? On : eu;
+function io(e, t) {
+  for (const n of en(e)) n.mode = t ? Be : zn;
   e?.setDirtyCanvas?.(!0, !0);
 }
-function Jo(e) {
+let tt = null;
+const is = /* @__PURE__ */ new WeakSet();
+function du(e) {
+  tt = e;
+}
+function Vt(e) {
+  const t = en(e);
+  return t.length > 0 && tt?.lacks(t) === !0;
+}
+function rt(e) {
+  const t = en(e), n = t.length ? tt?.lacks(t) ?? null : null;
+  let o = !1;
+  for (const s of n === null ? [] : t)
+    n && (s.mode ?? Be) === Be ? (s.mode = zn, is.add(s), o = !0) : !n && is.delete(s) && s.mode === zn && (s.mode = Be, o = !0);
+  o && e?.setDirtyCanvas?.(!0, !0), pu();
+}
+async function fu(e) {
+  await tt?.refresh(), Vt(e) ? tt?.open() : io(e, !0), rt(e);
+}
+function rs(e) {
   return e === !0 || typeof e == "string" && ["true", "1", "on"].includes(e.trim().toLowerCase());
 }
-const In = /* @__PURE__ */ new Set();
-function Mi() {
-  for (const e of In) e();
+const Hn = /* @__PURE__ */ new Set();
+function pu() {
+  for (const e of Hn) e();
 }
-const nu = (e, t, n) => {
-  let o = Jo(n?.[1]?.default);
+const hu = (e, t, n) => {
+  let o = rs(n?.[1]?.default);
   const s = e, i = document.createElement("div");
   i.className = "plenio-switches";
   const r = /* @__PURE__ */ new Map();
-  for (const h of vn) {
-    const y = document.createElement("button");
-    y.type = "button", y.className = "plenio-switch", y.dataset.switch = h.id, y.innerHTML = `<span class="icon">${h.icon}</span><span class="text"><span class="name"></span><span class="what"></span></span><span class="pill"></span>`, y.addEventListener("click", (x) => {
-      x.stopPropagation(), h.id === "hq" ? (o = !o, l.value = o, l.callback?.(o)) : _i(s.graph, !mt(s.graph)), c();
-    }), r.set(h.id, y), i.append(y);
+  for (const g of En) {
+    const v = document.createElement("button");
+    v.type = "button", v.className = "plenio-switch", v.dataset.switch = g.id, v.innerHTML = `<span class="icon">${g.icon}</span><span class="text"><span class="name"></span><span class="what"></span></span><span class="pill"></span>`, v.addEventListener("click", (S) => {
+      S.stopPropagation(), g.id === "hq" ? (o = !o, l.value = o, l.callback?.(o)) : Vt(s.graph) ? fu(s.graph) : io(s.graph, !bt(s.graph)), c();
+    }), r.set(g.id, v), i.append(v);
   }
-  function a(h, y) {
-    const x = r.get(h.id);
-    x && (x.hidden = y === null, x.classList.toggle("on", !!y), x.setAttribute("aria-pressed", String(!!y)), x.title = `${h.name}: ${y ? "on" : "off"} - ${y ? h.on : h.off} - click to switch it ${y ? "off" : "on"}`, x.querySelector(".name").textContent = h.name, x.querySelector(".what").textContent = y ? h.on : h.off, x.querySelector(".pill").textContent = y ? "ON" : "OFF");
+  function a(g, v, S = !1) {
+    const $ = r.get(g.id);
+    if (!$) return;
+    const U = S && g.locked || (v ? g.on : g.off);
+    $.hidden = v === null, $.classList.toggle("on", !!v), $.classList.toggle("locked", S), $.setAttribute("aria-pressed", String(!!v)), $.title = `${g.name}: ${v ? "on" : "off"} - ${U}${S ? "" : ` - click to switch it ${v ? "off" : "on"}`}`, $.querySelector(".name").textContent = g.name, $.querySelector(".what").textContent = U, $.querySelector(".pill").textContent = v ? "ON" : "OFF";
   }
   function c() {
-    a(vn[0], o), a(vn[1], mt(s.graph));
+    a(En[0], o), a(En[1], bt(s.graph), Vt(s.graph));
   }
-  const l = e.addDOMWidget(t, ki, i, {
+  const l = e.addDOMWidget(t, Ni, i, {
     getValue: () => o,
-    setValue: (h) => {
-      o = Jo(h), c();
+    setValue: (g) => {
+      o = rs(g), c();
     },
-    getMinHeight: () => Qo,
-    getMaxHeight: () => Qo
+    getMinHeight: () => ss,
+    getMaxHeight: () => ss
   });
-  In.add(c);
-  let d = mt(s.graph);
+  Hn.add(c);
+  let d = bt(s.graph);
   const f = e.onDrawForeground;
-  e.onDrawForeground = function(h) {
-    f?.call(this, h);
-    const y = mt(s.graph);
-    y !== d && (d = y, c());
+  e.onDrawForeground = function(g) {
+    f?.call(this, g);
+    const v = bt(s.graph);
+    v !== d && (d = v, rt(s.graph));
   };
-  const g = e.onRemoved;
+  const m = e.onRemoved;
   return e.onRemoved = function() {
-    In.delete(c), g?.call(this);
+    Hn.delete(c), m?.call(this);
   }, c(), { widget: l };
-}, ou = [{ id: "draft", name: "Draft", text: "The fastest way to hear an idea", icon: "bolt", fields: {}, studio: { fields: { abc_loop: 1, yue2_steps: 16, lyrics_fidelity: "standard", "finish.hq_mastering": !1 } } }, { id: "standard", name: "Standard", text: "What the templates do - a good song in a few minutes", icon: "music", fields: {}, studio: { fields: { abc_loop: 3, yue2_steps: 32, lyrics_fidelity: "standard", "finish.hq_mastering": !1 } } }, { id: "high", name: "High Quality", text: "A cleaner take, and the better of two for the words - takes about twice as long", icon: "star", fields: {}, studio: { fields: { abc_loop: 3, yue2_steps: 48, lyrics_fidelity: "high - best of 2 takes", "finish.hq_mastering": !1 } } }, { id: "ultra", name: "Ultra (experimental)", text: "Everything at its most careful, with HQ mastering - takes longest", icon: "layers", fields: {}, studio: { fields: { abc_loop: 4, yue2_steps: 64, lyrics_fidelity: "highest - best of 3 takes", "finish.hq_mastering": !0 } } }], su = [{ id: "best", name: "Best quality", text: "HQ mastering, cover art, the best of three takes for the words, FLAC and MP3 - takes longest", icon: "star", fields: {}, studio: { fields: { "finish.hq_mastering": !0, "finish.cover_art": !0, lyrics_fidelity: "highest - best of 3 takes" }, release: { flac: !0, mp3: !0 } } }, { id: "party", name: "Party - fast", text: "About 1:30 with cover art, ready in a few minutes", icon: "live", fields: { length: "short (about 1:30)" }, studio: { fields: { "finish.hq_mastering": !1, "finish.cover_art": !0, lyrics_fidelity: "standard" } } }, { id: "sketch", name: "Quick sketch", text: "About 1:00, no cover art - the fastest way to hear an idea", icon: "bolt", fields: { length: "very short (about 1:00)" }, studio: { fields: { "finish.hq_mastering": !1, "finish.cover_art": !1, lyrics_fidelity: "standard" } } }, { id: "full", name: "Full song", text: "About 3:00, HQ mastering, cover art, the better of two takes", icon: "music", fields: { length: "standard (about 3:00)" }, studio: { fields: { "finish.hq_mastering": !0, "finish.cover_art": !0, lyrics_fidelity: "high - best of 2 takes" } } }, { id: "takes", name: "Three takes", text: "One song, sung and played three times - keep the take you like best", icon: "layers", fields: {}, studio: { fields: { "finish.cover_art": !0 } }, takes: 3 }, { id: "instrumental", name: "Instrumental", text: "No singing - for the background, a video, a game", icon: "wave", fields: { vocals: "instrumental" }, studio: { fields: { "finish.cover_art": !0 } } }], Zo = {
-  presets: ou,
-  legacy: su
-}, iu = "PlenioPreset", zt = "none", ru = "Performance Preset", au = Object.fromEntries(
-  [...Zo.presets, ...Zo.legacy].map((e) => [e.id, e.name])
+}, mu = [{ id: "draft", name: "Draft", text: "The fastest way to hear an idea", icon: "bolt", fields: {}, studio: { fields: { abc_loop: 1, yue2_steps: 16, lyrics_fidelity: "standard", "finish.hq_mastering": !1 } } }, { id: "standard", name: "Standard", text: "What the templates do - a good song in a few minutes", icon: "music", fields: {}, studio: { fields: { abc_loop: 3, yue2_steps: 32, lyrics_fidelity: "standard", "finish.hq_mastering": !1 } } }, { id: "high", name: "High Quality", text: "A cleaner take, and the better of two for the words - takes about twice as long", icon: "star", fields: {}, studio: { fields: { abc_loop: 3, yue2_steps: 48, lyrics_fidelity: "high - best of 2 takes", "finish.hq_mastering": !1 } } }, { id: "ultra", name: "Ultra (experimental)", text: "Everything at its most careful, with HQ mastering - takes longest", icon: "layers", fields: {}, studio: { fields: { abc_loop: 4, yue2_steps: 64, lyrics_fidelity: "highest - best of 3 takes", "finish.hq_mastering": !0 } } }], gu = [{ id: "best", name: "Best quality", text: "HQ mastering, cover art, the best of three takes for the words, FLAC and MP3 - takes longest", icon: "star", fields: {}, studio: { fields: { "finish.hq_mastering": !0, "finish.cover_art": !0, lyrics_fidelity: "highest - best of 3 takes" }, release: { flac: !0, mp3: !0 } } }, { id: "party", name: "Party - fast", text: "About 1:30 with cover art, ready in a few minutes", icon: "live", fields: { length: "short (about 1:30)" }, studio: { fields: { "finish.hq_mastering": !1, "finish.cover_art": !0, lyrics_fidelity: "standard" } } }, { id: "sketch", name: "Quick sketch", text: "About 1:00, no cover art - the fastest way to hear an idea", icon: "bolt", fields: { length: "very short (about 1:00)" }, studio: { fields: { "finish.hq_mastering": !1, "finish.cover_art": !1, lyrics_fidelity: "standard" } } }, { id: "full", name: "Full song", text: "About 3:00, HQ mastering, cover art, the better of two takes", icon: "music", fields: { length: "standard (about 3:00)" }, studio: { fields: { "finish.hq_mastering": !0, "finish.cover_art": !0, lyrics_fidelity: "high - best of 2 takes" } } }, { id: "takes", name: "Three takes", text: "One song, sung and played three times - keep the take you like best", icon: "layers", fields: {}, studio: { fields: { "finish.cover_art": !0 } }, takes: 3 }, { id: "instrumental", name: "Instrumental", text: "No singing - for the background, a video, a game", icon: "wave", fields: { vocals: "instrumental" }, studio: { fields: { "finish.cover_art": !0 } } }], as = {
+  presets: mu,
+  legacy: gu
+}, wu = "PlenioPreset", Ut = "none", yu = "Performance Preset", bu = Object.fromEntries(
+  [...as.presets, ...as.legacy].map((e) => [e.id, e.name])
 );
-function cu(e, t, n) {
+function vu(e, t, n) {
   const o = [];
   for (const s of t) {
     if (s.switch) {
-      n(s.switch, !!s.value), o.push(s.field);
+      n(s.switch, !!s.value) !== !1 && o.push(s.field);
       continue;
     }
     if (s.node === void 0 || !s.input) continue;
@@ -3845,7 +3899,7 @@ function cu(e, t, n) {
   }
   return o;
 }
-function lu(e, t, n) {
+function xu(e, t, n) {
   for (const o of t) {
     if (o.switch || o.node === void 0 || !o.input) continue;
     const i = (e.getNodeById?.(o.node) ?? e.nodes?.find((r) => r.id === o.node))?.widgets?.find((r) => r.name === o.input);
@@ -3853,21 +3907,21 @@ function lu(e, t, n) {
   }
   return !1;
 }
-function uu(e, t, n) {
-  const o = !e || e === "Preset" ? ru : e;
-  return !t || t === zt ? o : `${o} · ${au[t] ?? t}${n ? " (modified)" : ""}`;
+function ku(e, t, n) {
+  const o = !e || e === "Preset" ? yu : e;
+  return !t || t === Ut ? o : `${o} · ${bu[t] ?? t}${n ? " (modified)" : ""}`;
 }
-const Ei = /* @__PURE__ */ new Map();
-function du(e) {
-  return Ei.get(e);
+const Oi = /* @__PURE__ */ new Map();
+function Su(e) {
+  return Oi.get(e);
 }
-const xn = /* @__PURE__ */ new Map();
-function $i(e, t) {
-  let n = xn.get(t);
-  return n || (n = e.fetchApi(`/plenio/presets?template=${encodeURIComponent(t)}`).then(async (o) => o.ok ? (await o.json()).changes ?? {} : {}).then((o) => (Ei.set(t, o), o)), xn.set(t, n), n.catch(() => xn.delete(t))), n;
+const $n = /* @__PURE__ */ new Map();
+function Ii(e, t) {
+  let n = $n.get(t);
+  return n || (n = e.fetchApi(`/plenio/presets?template=${encodeURIComponent(t)}`).then(async (o) => o.ok ? (await o.json()).changes ?? {} : {}).then((o) => (Oi.set(t, o), o)), $n.set(t, n), n.catch(() => $n.delete(t))), n;
 }
-const Ze = "plenio.stem_mix/1", Be = "rest", fu = ["reverb", "delay"], Ai = -60, pu = 12;
-function hu() {
+const nt = "plenio.stem_mix/1", qe = "rest", _u = ["reverb", "delay"], Ri = -60, Mu = 12;
+function Eu() {
   return { gain_db: 0, mute: !1, solo: !1, compression: 0, muted: [], reverb: 0, delay: 0, save: !1 };
 }
 function ue(e, t) {
@@ -3883,45 +3937,45 @@ function ue(e, t) {
     save: n.save === !0
   };
 }
-function Ti(e) {
-  const t = hu();
+function Bi(e) {
+  const t = Eu();
   return e.gain_db === t.gain_db && e.mute === t.mute && e.solo === t.solo && e.compression === t.compression && e.muted.length === 0 && e.reverb === t.reverb && e.delay === t.delay && e.save === t.save;
 }
-const mu = ["vocals", "drums", "bass", "other"];
-function gu() {
-  return [...mu, Be];
+const $u = ["vocals", "drums", "bass", "other"];
+function Au() {
+  return [...$u, qe];
 }
-function wu(e) {
-  if (typeof e != "string" || !e.trim()) return { schema: Ze, strips: {} };
+function Tu(e) {
+  if (typeof e != "string" || !e.trim()) return { schema: nt, strips: {} };
   try {
     const t = JSON.parse(e);
-    return t?.schema !== Ze || typeof t.strips != "object" || t.strips === null ? null : t;
+    return t?.schema !== nt || typeof t.strips != "object" || t.strips === null ? null : t;
   } catch {
     return null;
   }
 }
-function yu(e) {
+function Lu(e) {
   const t = {};
   for (const o of Object.keys(e.strips)) {
-    if (!o || Ti(ue(e, o))) continue;
+    if (!o || Bi(ue(e, o))) continue;
     const s = {}, i = ue(e, o);
     i.gain_db && (s.gain_db = i.gain_db), i.mute && (s.mute = !0), i.solo && (s.solo = !0), i.compression && (s.compression = i.compression), i.muted.length && (s.muted = i.muted), i.reverb && (s.reverb = i.reverb), i.delay && (s.delay = i.delay), i.save && (s.save = !0), t[o] = s;
   }
-  const n = { schema: Ze, strips: t };
+  const n = { schema: nt, strips: t };
   return e.reverb && Object.keys(e.reverb).length && (n.reverb = e.reverb), e.delay && Object.keys(e.delay).length && (n.delay = e.delay), JSON.stringify(n);
 }
-function Ht(e, t, n) {
+function Yt(e, t, n) {
   const o = { ...e.strips };
-  return Ti(n) ? delete o[t] : o[t] = n, { ...e, strips: o };
+  return Bi(n) ? delete o[t] : o[t] = n, { ...e, strips: o };
 }
-function bu(e, t, n) {
+function Cu(e, t, n) {
   const o = n.some((i) => ue(e, i).solo), s = ue(e, t);
   return o ? s.solo : !s.mute;
 }
-function es(e) {
-  return e <= Ai ? "-∞" : `${e > 0 ? "+" : ""}${e.toFixed(1)}`;
+function cs(e) {
+  return e <= Ri ? "-∞" : `${e > 0 ? "+" : ""}${e.toFixed(1)}`;
 }
-function vu(e, t = null) {
+function Pu(e, t = null) {
   const n = e.filter((s) => Array.isArray(s) && s.length === 2 && Number.isFinite(s[0]) && Number.isFinite(s[1])).map((s) => [Math.max(0, Math.min(s[0], s[1])), Math.max(s[0], s[1])]).filter((s) => s[1] - s[0] > 1e-6).sort((s, i) => s[0] - i[0]), o = [];
   for (const s of n) {
     const i = o[o.length - 1];
@@ -3929,24 +3983,24 @@ function vu(e, t = null) {
   }
   return t !== null && t > 0 ? o.map(([s, i]) => [Math.min(s, t), Math.min(i, t)]).filter(([s, i]) => i - s > 1e-6) : o;
 }
-function xu(e, t, n) {
-  return vu([...e, [t, n]]);
+function Nu(e, t, n) {
+  return Pu([...e, [t, n]]);
 }
-function ku(e, t) {
+function Ou(e, t) {
   return e.findIndex(([n, o]) => n <= t && t <= o);
 }
-function Su(e, t) {
+function Iu(e, t) {
   return t < 0 ? e : e.filter((n, o) => o !== t);
 }
-function _u(e, t, n, o) {
+function Ru(e, t, n, o) {
   const s = ue(e, t);
-  return Ht(e, t, { ...s, muted: xu(s.muted, n, o) });
+  return Yt(e, t, { ...s, muted: Nu(s.muted, n, o) });
 }
-function Mu(e, t, n) {
-  const o = ue(e, t), s = ku(o.muted, n);
-  return s < 0 ? e : Ht(e, t, { ...o, muted: Su(o.muted, s) });
+function Bu(e, t, n) {
+  const o = ue(e, t), s = Ou(o.muted, n);
+  return s < 0 ? e : Yt(e, t, { ...o, muted: Iu(o.muted, s) });
 }
-function Eu(e) {
+function qu(e) {
   const t = e?.plenio_stems, n = t?.[t.length - 1];
   if (!n?.peaks) return {};
   const o = {};
@@ -3954,153 +4008,153 @@ function Eu(e) {
     Array.isArray(i) && i.length && (o[s] = i.map((r) => Math.abs(Number(r) || 0)));
   return o;
 }
-function $u(e, t, n = 200) {
+function Du(e, t, n = 200) {
   const o = e[t];
   return o?.length ? o.length === n ? o : Array.from({ length: n }, (s, i) => o[Math.floor(i * o.length / n)] ?? 0) : new Array(n).fill(0);
 }
-function ts(e, t) {
-  const o = (Array.isArray(t?.stems) && t.stems.length ? t.stems : gu()).filter((i) => i !== Be), s = Object.keys(e?.strips ?? {}).filter((i) => i !== Be && !o.includes(i));
-  return [...o, ...s, Be];
+function ls(e, t) {
+  const o = (Array.isArray(t?.stems) && t.stems.length ? t.stems : Au()).filter((i) => i !== qe), s = Object.keys(e?.strips ?? {}).filter((i) => i !== qe && !o.includes(i));
+  return [...o, ...s, qe];
 }
-const ns = "plenio_stem_mixer", os = "mix", ye = 200, Au = ["room", "plate", "hall"];
+const us = "plenio_stem_mixer", ds = "mix", we = 200, zu = ["room", "plate", "hall"];
 function j(e, t, n) {
   const o = document.createElement(e);
   return t && (o.className = t), n !== void 0 && (o.textContent = n), o;
 }
-function gt(e, t, n, o, s) {
+function vt(e, t, n, o, s) {
   const i = j("input");
   return i.type = "range", i.min = String(e), i.max = String(t), i.step = String(n), i.value = String(o), i.setAttribute("aria-label", s), i;
 }
-function Tu(e) {
+function Hu(e) {
   const t = j("div", "plenio-mix"), n = j("div", "plenio-mix-strips"), o = j("div", "plenio-mix-buses"), s = j("div", "plenio-mix-info"), i = j("div", "plenio-mix-advanced");
   t.append(n, o, i, s);
   let r = {
-    mix: { schema: Ze, strips: {} },
+    mix: { schema: nt, strips: {} },
     // the documented stems are there before the first run (owner's request, 2026-09-28); a separation
     // replaces them with what the model actually produced
-    names: ts(null, null),
+    names: ls(null, null),
     peaks: {},
     seconds: 0
   }, a = !1;
-  const c = () => e.widgets?.find((b) => b.name === os);
-  function l(b, { draw: v = !0 } = {}) {
+  const c = () => e.widgets?.find((y) => y.name === ds);
+  function l(y, { draw: b = !0 } = {}) {
     const _ = c();
     if (!_) return;
-    const M = yu(b);
-    _.value = M, _.callback?.(M), r = { ...r, mix: b }, v && h();
+    const M = Lu(y);
+    _.value = M, _.callback?.(M), r = { ...r, mix: y }, b && g();
   }
-  function d(b, v, _ = {}) {
-    l(Ht(r.mix, b, { ...ue(r.mix, b), ...v }), _);
+  function d(y, b, _ = {}) {
+    l(Yt(r.mix, y, { ...ue(r.mix, y), ...b }), _);
   }
-  function f(b, v, _, M = {}) {
-    const L = ue(r.mix, b);
-    let E = Ht(r.mix, b, { ...L, [v]: _ });
-    _ > 0 && !(E[v] && Object.keys(E[v]).length) && (E = v === "reverb" ? { ...E, reverb: { preset: "room" } } : { ...E, delay: { time_ms: 375, feedback: 0.35, lowpass_hz: 4e3 } }), l(E, M);
+  function f(y, b, _, M = {}) {
+    const P = ue(r.mix, y);
+    let E = Yt(r.mix, y, { ...P, [b]: _ });
+    _ > 0 && !(E[b] && Object.keys(E[b]).length) && (E = b === "reverb" ? { ...E, reverb: { preset: "room" } } : { ...E, delay: { time_ms: 375, feedback: 0.35, lowpass_hz: 4e3 } }), l(E, M);
   }
-  function g(b, v, _) {
-    const M = { ...r.mix[b] ?? {} };
-    l({ ...r.mix, [b]: { ...M, [v]: _ } });
+  function m(y, b, _) {
+    const M = { ...r.mix[y] ?? {} };
+    l({ ...r.mix, [y]: { ...M, [b]: _ } });
   }
-  function h() {
+  function g() {
     n.replaceChildren();
-    const b = r.names;
-    for (const v of r.names) {
-      const _ = ue(r.mix, v), M = j("div", "plenio-mix-strip");
-      M.dataset.strip = v;
-      const L = j("span", "name", v === Be ? `${v} (missed)` : v);
-      L.title = v === Be ? "What the separator missed: keeps a neutral mix exact" : "";
-      const E = gt(Ai, pu, 0.5, _.gain_db, `${v} gain`), G = j("span", "gain", `${es(_.gain_db)} dB`);
+    const y = r.names;
+    for (const b of r.names) {
+      const _ = ue(r.mix, b), M = j("div", "plenio-mix-strip");
+      M.dataset.strip = b;
+      const P = j("span", "name", b === qe ? `${b} (missed)` : b);
+      P.title = b === qe ? "What the separator missed: keeps a neutral mix exact" : "";
+      const E = vt(Ri, Mu, 0.5, _.gain_db, `${b} gain`), G = j("span", "gain", `${cs(_.gain_db)} dB`);
       E.addEventListener("input", () => {
-        G.textContent = `${es(Number(E.value))} dB`, d(v, { gain_db: Number(E.value) }, { draw: !1 });
-      }), E.addEventListener("change", () => d(v, { gain_db: Number(E.value) }));
+        G.textContent = `${cs(Number(E.value))} dB`, d(b, { gain_db: Number(E.value) }, { draw: !1 });
+      }), E.addEventListener("change", () => d(b, { gain_db: Number(E.value) }));
       const B = j("button", _.mute ? "toggle active" : "toggle", "M");
-      B.setAttribute("aria-label", `${v} mute`), B.addEventListener("click", (D) => {
-        D.stopPropagation(), d(v, { mute: !_.mute });
+      B.setAttribute("aria-label", `${b} mute`), B.addEventListener("click", (D) => {
+        D.stopPropagation(), d(b, { mute: !_.mute });
       });
-      const k = j("button", _.solo ? "toggle active" : "toggle", "S");
-      k.setAttribute("aria-label", `${v} solo`), k.addEventListener("click", (D) => {
-        D.stopPropagation(), d(v, { solo: !_.solo });
+      const x = j("button", _.solo ? "toggle active" : "toggle", "S");
+      x.setAttribute("aria-label", `${b} solo`), x.addEventListener("click", (D) => {
+        D.stopPropagation(), d(b, { solo: !_.solo });
       });
-      const A = gt(0, 1, 0.05, _.compression, `${v} compression`);
-      A.title = "Compression amount: one knob for the master compressor (threshold and ratio)", A.addEventListener("input", () => d(v, { compression: Number(A.value) }, { draw: !1 })), A.addEventListener("change", () => d(v, { compression: Number(A.value) }));
-      const R = fu.map((D) => {
-        const z = gt(0, 1, 0.05, _[D], `${v} ${D} send`);
-        return z.title = `${D} send: how much of this stem goes to the shared ${D} bus`, z.addEventListener("input", () => f(v, D, Number(z.value), { draw: !1 })), z.addEventListener("change", () => f(v, D, Number(z.value))), z;
-      }), C = j("button", _.save ? "toggle active" : "toggle", "save");
-      C.setAttribute("aria-label", `${v} save as its own file`), C.setAttribute("aria-pressed", String(_.save)), C.title = 'Save this stem as its own 24-bit FLAC file on the next run - next to the song, in the folder "<name>-stems" (without an Export Release: output/plenio/stems); its gain, compression and muted ranges are applied, mute/solo and the buses are not', C.addEventListener("click", (D) => {
-        D.stopPropagation(), d(v, { save: !_.save });
+      const T = vt(0, 1, 0.05, _.compression, `${b} compression`);
+      T.title = "Compression amount: one knob for the master compressor (threshold and ratio)", T.addEventListener("input", () => d(b, { compression: Number(T.value) }, { draw: !1 })), T.addEventListener("change", () => d(b, { compression: Number(T.value) }));
+      const R = _u.map((D) => {
+        const z = vt(0, 1, 0.05, _[D], `${b} ${D} send`);
+        return z.title = `${D} send: how much of this stem goes to the shared ${D} bus`, z.addEventListener("input", () => f(b, D, Number(z.value), { draw: !1 })), z.addEventListener("change", () => f(b, D, Number(z.value))), z;
+      }), N = j("button", _.save ? "toggle active" : "toggle", "save");
+      N.setAttribute("aria-label", `${b} save as its own file`), N.setAttribute("aria-pressed", String(_.save)), N.title = 'Save this stem as its own 24-bit FLAC file on the next run - next to the song, in the folder "<name>-stems" (without an Export Release: output/plenio/stems); its gain, compression and muted ranges are applied, mute/solo and the buses are not', N.addEventListener("click", (D) => {
+        D.stopPropagation(), d(b, { save: !_.save });
       });
-      const H = bu(r.mix, v, b);
+      const H = Cu(r.mix, b, y);
       M.classList.toggle("silent", !H);
       const F = j("canvas", "plenio-mix-wave");
-      F.width = ye, F.height = 26, F.setAttribute("aria-label", `${v} waveform (drag to mute a time range)`), y(F, _, $u(r.peaks, v, ye)), F.addEventListener("pointerdown", (D) => x(D, F, v)), M.append(
-        L,
+      F.width = we, F.height = 26, F.setAttribute("aria-label", `${b} waveform (drag to mute a time range)`), v(F, _, Du(r.peaks, b, we)), F.addEventListener("pointerdown", (D) => S(D, F, b)), M.append(
+        P,
         E,
         G,
         B,
-        k,
+        x,
         j("span", "label", "comp"),
-        A,
+        T,
         j("span", "label", "verb"),
         R[0],
         j("span", "label", "delay"),
         R[1],
-        C,
+        N,
         F
       ), n.append(M);
     }
-    N(), s.textContent = r.seconds ? `last run: ${r.seconds.toFixed(1)} s - drag on a strip to mute a time range, click a range to remove it` : "no run yet: the strips show the documented stems (vocals, drums, bass, other and the residual rest); Separate Stems fills them", e.setDirtyCanvas?.(!0, !0);
+    $(), s.textContent = r.seconds ? `last run: ${r.seconds.toFixed(1)} s - drag on a strip to mute a time range, click a range to remove it` : "no run yet: the strips show the documented stems (vocals, drums, bass, other and the residual rest); Separate Stems fills them", e.setDirtyCanvas?.(!0, !0);
   }
-  function y(b, v, _) {
-    const M = b.getContext("2d");
+  function v(y, b, _) {
+    const M = y.getContext("2d");
     if (!M) return;
-    M.clearRect(0, 0, ye, b.height);
-    const L = b.height / 2;
+    M.clearRect(0, 0, we, y.height);
+    const P = y.height / 2;
     M.strokeStyle = "rgba(180, 190, 205, 0.8)", M.beginPath();
     for (let E = 0; E < _.length; E++) {
-      const G = Math.max(1, _[E] * (L - 1));
-      M.moveTo(E + 0.5, L - G), M.lineTo(E + 0.5, L + G);
+      const G = Math.max(1, _[E] * (P - 1));
+      M.moveTo(E + 0.5, P - G), M.lineTo(E + 0.5, P + G);
     }
     M.stroke(), M.fillStyle = "rgba(224, 104, 94, 0.35)", M.strokeStyle = "rgba(224, 104, 94, 0.9)";
-    for (const [E, G] of v.muted) {
-      const B = Math.max(0, Math.min(ye, E / Math.max(r.seconds, 1e-6) * ye)), k = Math.max(0, Math.min(ye, G / Math.max(r.seconds, 1e-6) * ye));
-      M.fillRect(B, 0, Math.max(1, k - B), b.height), M.strokeRect(B + 0.5, 0.5, Math.max(1, k - B) - 1, b.height - 1);
+    for (const [E, G] of b.muted) {
+      const B = Math.max(0, Math.min(we, E / Math.max(r.seconds, 1e-6) * we)), x = Math.max(0, Math.min(we, G / Math.max(r.seconds, 1e-6) * we));
+      M.fillRect(B, 0, Math.max(1, x - B), y.height), M.strokeRect(B + 0.5, 0.5, Math.max(1, x - B) - 1, y.height - 1);
     }
   }
-  function x(b, v, _) {
-    if (b.preventDefault(), b.stopPropagation(), !r.seconds) return;
-    const M = v.getBoundingClientRect(), L = (R) => Math.max(0, Math.min(1, (R - M.left) / (M.width || ye))) * r.seconds, E = L(b.clientX);
-    if (ue(r.mix, _).muted.some(([R, C]) => R <= E && E <= C)) {
-      l(Mu(r.mix, _, E));
+  function S(y, b, _) {
+    if (y.preventDefault(), y.stopPropagation(), !r.seconds) return;
+    const M = b.getBoundingClientRect(), P = (R) => Math.max(0, Math.min(1, (R - M.left) / (M.width || we))) * r.seconds, E = P(y.clientX);
+    if (ue(r.mix, _).muted.some(([R, N]) => R <= E && E <= N)) {
+      l(Bu(r.mix, _, E));
       return;
     }
     let B = E;
-    const k = (R) => {
-      B = L(R.clientX);
-    }, A = () => {
-      window.removeEventListener("pointermove", k), window.removeEventListener("pointerup", A), l(_u(r.mix, _, Math.min(E, B), Math.max(E, B)));
+    const x = (R) => {
+      B = P(R.clientX);
+    }, T = () => {
+      window.removeEventListener("pointermove", x), window.removeEventListener("pointerup", T), l(Ru(r.mix, _, Math.min(E, B), Math.max(E, B)));
     };
-    window.addEventListener("pointermove", k), window.addEventListener("pointerup", A);
+    window.addEventListener("pointermove", x), window.addEventListener("pointerup", T);
   }
-  function N() {
+  function $() {
     o.replaceChildren();
-    const b = { preset: "room", ...r.mix.reverb ?? {} }, v = { time_ms: 375, feedback: 0.35, ...r.mix.delay ?? {} }, _ = j("select");
+    const y = { preset: "room", ...r.mix.reverb ?? {} }, b = { time_ms: 375, feedback: 0.35, ...r.mix.delay ?? {} }, _ = j("select");
     _.setAttribute("aria-label", "Reverb preset"), _.title = "The room the reverb bus adds; the amount per stem is its verb send";
-    for (const E of Au) _.append(new Option(E, E));
-    _.value = String(b.preset ?? "room"), _.addEventListener("change", () => g("reverb", "preset", _.value));
+    for (const E of zu) _.append(new Option(E, E));
+    _.value = String(y.preset ?? "room"), _.addEventListener("change", () => m("reverb", "preset", _.value));
     const M = j("input");
-    M.type = "number", M.value = String(v.time_ms ?? 375), M.setAttribute("aria-label", "Delay time in ms"), M.title = "Delay time in ms: where the first echo of the delay bus sits", M.addEventListener("change", () => g("delay", "time_ms", Number(M.value)));
-    const L = gt(0, 0.8, 0.05, Number(v.feedback ?? 0.35), "Delay feedback");
-    L.title = "Delay feedback: how much of each echo returns into the delay line", L.addEventListener("input", () => g("delay", "feedback", Number(L.value))), o.append(
+    M.type = "number", M.value = String(b.time_ms ?? 375), M.setAttribute("aria-label", "Delay time in ms"), M.title = "Delay time in ms: where the first echo of the delay bus sits", M.addEventListener("change", () => m("delay", "time_ms", Number(M.value)));
+    const P = vt(0, 0.8, 0.05, Number(b.feedback ?? 0.35), "Delay feedback");
+    P.title = "Delay feedback: how much of each echo returns into the delay line", P.addEventListener("input", () => m("delay", "feedback", Number(P.value))), o.append(
       j("span", "label", "reverb bus"),
       _,
       j("span", "label", "delay bus"),
       M,
       j("span", "label", "ms, feedback"),
-      L
+      P
     ), o.style.display = "flex";
   }
-  const X = e.addDOMWidget(ns, ns, t, {
+  const U = e.addDOMWidget(us, us, t, {
     serialize: !1,
     getValue: () => "",
     setValue: () => {
@@ -4108,54 +4162,54 @@ function Tu(e) {
     getMinHeight: () => 260,
     getMaxHeight: () => 620
   });
-  X.serialize = !1;
-  const u = e.widgets?.find((b) => b.name === os), S = j("button", "toggle", "JSON");
-  S.title = "Show or hide the raw mixer value", S.addEventListener("click", (b) => {
-    b.stopPropagation(), a = !a, S.classList.toggle("active", a), u && (u.plenioHidden = !a, a ? delete u.computeSize : u.computeSize = () => [0, -4]), e.setDirtyCanvas?.(!0, !0);
-  }), i.append(j("span", "label", "Advanced"), S), u && (u.plenioHidden = !0, u.computeSize = () => [0, -4]);
-  function P() {
-    const b = wu(c()?.value);
-    r = { ...r, mix: b ?? { schema: Ze, strips: {} } }, b || (s.textContent = "the mixer value is not readable; it will be replaced on the next edit"), h();
+  U.serialize = !1;
+  const u = e.widgets?.find((y) => y.name === ds), k = j("button", "toggle", "JSON");
+  k.title = "Show or hide the raw mixer value", k.addEventListener("click", (y) => {
+    y.stopPropagation(), a = !a, k.classList.toggle("active", a), u && (u.plenioHidden = !a, a ? delete u.computeSize : u.computeSize = () => [0, -4]), e.setDirtyCanvas?.(!0, !0);
+  }), i.append(j("span", "label", "Advanced"), k), u && (u.plenioHidden = !0, u.computeSize = () => [0, -4]);
+  function C() {
+    const y = Tu(c()?.value);
+    r = { ...r, mix: y ?? { schema: nt, strips: {} } }, y || (s.textContent = "the mixer value is not readable; it will be replaced on the next edit"), g();
   }
-  return P(), {
-    showExecuted(b) {
-      const v = b?.plenio_stems?.at(-1), _ = Eu(b), M = ts(r.mix, v ?? null);
-      r = { ...r, names: M, peaks: _, seconds: Number(v?.seconds ?? r.seconds) || 0 }, P();
+  return C(), {
+    showExecuted(y) {
+      const b = y?.plenio_stems?.at(-1), _ = qu(y), M = ls(r.mix, b ?? null);
+      r = { ...r, names: M, peaks: _, seconds: Number(b?.seconds ?? r.seconds) || 0 }, C();
     }
   };
 }
-const Rn = "plenio-tip", ss = 12, wt = 8;
-function Pu(e, t, n, o) {
-  let s = e.right + ss;
-  if (s + n.width > o.width - wt && (s = e.left - ss - n.width), s < wt) return null;
-  const i = Math.max(wt, Math.min(t - 14, o.height - wt - n.height));
+const Fn = "plenio-tip", fs = 12, xt = 8;
+function Fu(e, t, n, o) {
+  let s = e.right + fs;
+  if (s + n.width > o.width - xt && (s = e.left - fs - n.width), s < xt) return null;
+  const i = Math.max(xt, Math.min(t - 14, o.height - xt - n.height));
   return { x: s, y: i };
 }
-function Lu(e) {
+function Wu(e) {
   return !!e && (String(e.type ?? "").startsWith("Plenio") || String(e.title ?? "").startsWith("Plenio"));
 }
-const Cu = 30;
-function Nu(e) {
+const ju = 30;
+function Gu(e) {
   const t = e.node_over, n = e.ds, o = e.canvas;
   if (!t || !n || !o) return null;
   const s = o.getBoundingClientRect(), i = t.flags?.collapsed ? 0 : t.size[1];
   return {
     left: s.left + (t.pos[0] + n.offset[0]) * n.scale,
-    top: s.top + (t.pos[1] - Cu + n.offset[1]) * n.scale,
+    top: s.top + (t.pos[1] - ju + n.offset[1]) * n.scale,
     right: s.left + (t.pos[0] + t.size[0] + n.offset[0]) * n.scale,
     bottom: s.top + (t.pos[1] + i + n.offset[1]) * n.scale
   };
 }
-function Ou(e) {
-  const t = document.body, n = () => t.classList.remove(Rn);
+function Vu(e) {
+  const t = document.body, n = () => t.classList.remove(Fn);
   let o = 0, s = null;
   const i = (a) => {
     const c = e();
-    if (a.style.display === "none" || !a.textContent?.trim() || !c || !Lu(c.node_over)) return n();
-    const l = Nu(c), d = a.getBoundingClientRect(), f = l && Pu(l, o, d, { width: window.innerWidth, height: window.innerHeight });
+    if (a.style.display === "none" || !a.textContent?.trim() || !c || !Wu(c.node_over)) return n();
+    const l = Gu(c), d = a.getBoundingClientRect(), f = l && Fu(l, o, d, { width: window.innerWidth, height: window.innerHeight });
     if (!f) return n();
-    const g = a.offsetParent?.getBoundingClientRect() ?? { left: 0, top: 0 };
-    t.style.setProperty("--plenio-tip-x", `${Math.round(f.x - g.left)}px`), t.style.setProperty("--plenio-tip-y", `${Math.round(f.y - g.top)}px`), t.classList.add(Rn);
+    const m = a.offsetParent?.getBoundingClientRect() ?? { left: 0, top: 0 };
+    t.style.setProperty("--plenio-tip-x", `${Math.round(f.x - m.left)}px`), t.style.setProperty("--plenio-tip-y", `${Math.round(f.y - m.top)}px`), t.classList.add(Fn);
   }, r = () => {
     const a = document.querySelector(".node-tooltip");
     a && (s = a, new MutationObserver(() => i(a)).observe(a, {
@@ -4170,10 +4224,10 @@ function Ou(e) {
     o = a.clientY, s?.isConnected || r();
   });
 }
-const Iu = `
-body.${Rn} .node-tooltip { left: var(--plenio-tip-x) !important; top: var(--plenio-tip-y) !important;
+const Uu = `
+body.${Fn} .node-tooltip { left: var(--plenio-tip-x) !important; top: var(--plenio-tip-y) !important;
   transform: none !important; }
-`, Ru = `
+`, Yu = `
 .plenio-sheet-state { display: flex; flex-direction: column; gap: 4px; font: 12px/18px var(--font-family, sans-serif);
   color: var(--descrip-text, #999); padding: 0 2px; white-space: nowrap; overflow: hidden; }
 .plenio-sheet-summary { min-width: 0; overflow: hidden; text-overflow: ellipsis; padding: 0 4px; }
@@ -4307,32 +4361,34 @@ body.${Rn} .node-tooltip { left: var(--plenio-tip-x) !important; top: var(--plen
 .plenio-switch[data-switch="cover"].on { border-color: #4fa3d9; background: linear-gradient(135deg, rgba(79,163,217,.22), rgba(79,163,217,.06)); box-shadow: 0 0 0 1px rgba(79,163,217,.25) inset; }
 .plenio-switch[data-switch="cover"].on .icon { background: linear-gradient(135deg, #7cc4f0, #3b84c4); color: #071a2a; }
 .plenio-switch[data-switch="cover"].on .pill { background: #5bb0e6; color: #071a2a; }
+.plenio-switch.locked { border-style: dashed; }
+.plenio-switch.locked .icon, .plenio-switch.locked .name, .plenio-switch.locked .pill { opacity: .55; }
 .plenio-seed-hint { font: 11px/1.35 var(--font-family, sans-serif); color: var(--descrip-text, #aaa); padding: 2px 6px; white-space: normal; overflow-wrap: anywhere;
   overflow: hidden; }
-` + Iu;
-function Bu() {
+` + Uu;
+function Xu() {
   if (document.getElementById("plenio-styles")) return;
   const e = document.createElement("style");
-  e.id = "plenio-styles", e.textContent = Ru, document.head.append(e);
+  e.id = "plenio-styles", e.textContent = Yu, document.head.append(e);
 }
-function Bn(e) {
+function Wn(e) {
   return e.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
-function yt(e) {
-  return Bn(e).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/\[([^\]]+)\]\((https:\/\/[^\s()]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+function kt(e) {
+  return Wn(e).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/\[([^\]]+)\]\((https:\/\/[^\s()]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
 }
-function qu(e) {
+function Ku(e) {
   const t = e.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((n) => n.trim());
   return t.every((n) => /^:?-{3,}:?$/.test(n)) ? null : t;
 }
-function Du(e) {
+function Qu(e) {
   const t = [];
   let n = !1, o = null, s = null;
   const i = () => {
     n && (t.push("</ul>"), n = !1);
   }, r = () => {
     if (s) {
-      const [a, ...c] = s, l = (d, f) => `<tr>${d.map((g) => `<${f}>${yt(g)}</${f}>`).join("")}</tr>`;
+      const [a, ...c] = s, l = (d, f) => `<tr>${d.map((m) => `<${f}>${kt(m)}</${f}>`).join("")}</tr>`;
       t.push(`<table><thead>${l(a, "th")}</thead><tbody>${c.map((d) => l(d, "td")).join("")}</tbody></table>`), s = null;
     }
   };
@@ -4340,13 +4396,13 @@ function Du(e) {
 `).split(`
 `)) {
     if (o !== null) {
-      a.startsWith("```") ? (t.push(`<pre><code>${Bn(o.join(`
+      a.startsWith("```") ? (t.push(`<pre><code>${Wn(o.join(`
 `))}</code></pre>`), o = null) : o.push(a);
       continue;
     }
     if (a.trim().startsWith("|")) {
       i();
-      const d = qu(a);
+      const d = Ku(a);
       d && (s ??= []).push(d);
       continue;
     }
@@ -4358,155 +4414,156 @@ function Du(e) {
     if (c) {
       i();
       const d = Math.min(c[1].length + 2, 6);
-      t.push(`<h${d}>${yt(c[2])}</h${d}>`);
+      t.push(`<h${d}>${kt(c[2])}</h${d}>`);
       continue;
     }
     const l = /^\s*[-*]\s+(.*)$/.exec(a);
     if (l) {
-      n || (t.push("<ul>"), n = !0), t.push(`<li>${yt(l[1])}</li>`);
+      n || (t.push("<ul>"), n = !0), t.push(`<li>${kt(l[1])}</li>`);
       continue;
     }
-    i(), a.trim() && t.push(`<p>${yt(a)}</p>`);
+    i(), a.trim() && t.push(`<p>${kt(a)}</p>`);
   }
-  return i(), r(), o !== null && t.push(`<pre><code>${Bn(o.join(`
+  return i(), r(), o !== null && t.push(`<pre><code>${Wn(o.join(`
 `))}</code></pre>`), t.join("");
 }
-const Xe = "plenio_summary", is = "plenio_summary", rs = 84, zu = 18, Hu = 55, Fu = 16, as = 10;
-function Wu(e) {
+const Qe = "plenio_summary", ps = "plenio_summary", hs = 84, Ju = 18, Zu = 55, ed = 16, ms = 10;
+function td(e) {
   const t = e.split(`
-`).filter((n) => n.trim()).reduce((n, o) => n + Math.max(1, Math.ceil(o.length / Hu)), 0);
-  return Fu + t * zu;
+`).filter((n) => n.trim()).reduce((n, o) => n + Math.max(1, Math.ceil(o.length / Zu)), 0);
+  return ed + t * Ju;
 }
-function ju(e, t) {
-  const n = e.widgets?.find((r) => r.name === is);
+function nd(e, t) {
+  const n = e.widgets?.find((r) => r.name === ps);
   if (n?.element) return n.element;
   const o = document.createElement("div");
   o.className = "plenio-summary";
-  let s = as;
-  const i = e.addDOMWidget(is, "plenio_summary", o, {
+  let s = ms;
+  const i = e.addDOMWidget(ps, "plenio_summary", o, {
     serialize: !1,
     getValue: () => "",
     setValue: () => {
     },
-    getMinHeight: () => rs,
+    getMinHeight: () => hs,
     // as tall as its text: a short summary leaves the rest of the node to the other widgets. The margins
     // count too - without them the element stayed 20 px short of its text and hid the last line
-    getMaxHeight: () => Math.max(rs, (o.scrollHeight ? o.scrollHeight + 2 : Wu(t.markdown)) + 2 * s)
+    getMaxHeight: () => Math.max(hs, (o.scrollHeight ? o.scrollHeight + 2 : td(t.markdown)) + 2 * s)
   });
-  return s = i.margin ?? as, i.serialize = !1, o;
+  return s = i.margin ?? ms, i.serialize = !1, o;
 }
-function Gu(e) {
+function od(e) {
   const t = e.computeSize?.();
   t && e.size && e.size[1] < t[1] && e.setSize?.([e.size[0], t[1]]);
 }
-const cs = /* @__PURE__ */ new WeakMap();
-function qn(e, t) {
+const gs = /* @__PURE__ */ new WeakMap();
+function jn(e, t) {
   if (!t.markdown) return;
-  const n = cs.get(e) ?? { markdown: "" };
-  n.markdown = t.markdown, cs.set(e, n);
-  const o = ju(e, n);
-  o.dataset.status = t.status ?? "", o.innerHTML = Du(t.markdown), Gu(e), e.setDirtyCanvas?.(!0, !0);
+  const n = gs.get(e) ?? { markdown: "" };
+  n.markdown = t.markdown, gs.set(e, n);
+  const o = nd(e, n);
+  o.dataset.status = t.status ?? "", o.innerHTML = Qu(t.markdown), od(e), e.setDirtyCanvas?.(!0, !0);
 }
-function ls(e, t, n, o) {
-  const s = e.properties?.[Xe], i = (s?.markdown ?? "").split(`
+function ws(e, t, n, o) {
+  const s = e.properties?.[Qe], i = (s?.markdown ?? "").split(`
 `), r = i.findIndex((c) => c.startsWith(t));
   r >= 0 ? i[r] = n : i.push(n);
   const a = { markdown: i.join(`
 `).trim(), status: o ?? s?.status ?? "" };
-  e.properties = e.properties ?? {}, e.properties[Xe] = a, qn(e, a);
+  e.properties = e.properties ?? {}, e.properties[Qe] = a, jn(e, a);
 }
-function Vu(e) {
+function sd(e) {
   e.prototype.onExecuted = K(e.prototype.onExecuted, function(t) {
-    const n = t?.[Xe], o = n?.[n.length - 1];
-    o?.markdown && (this.properties = this.properties ?? {}, this.properties[Xe] = { markdown: o.markdown, status: o.status ?? "" }, qn(this, o));
+    const n = t?.[Qe], o = n?.[n.length - 1];
+    o?.markdown && (this.properties = this.properties ?? {}, this.properties[Qe] = { markdown: o.markdown, status: o.status ?? "" }, jn(this, o));
   }), e.prototype.onConfigure = K(e.prototype.onConfigure, function() {
-    const t = this.properties?.[Xe];
-    t?.markdown && qn(this, t);
+    const t = this.properties?.[Qe];
+    t?.markdown && jn(this, t);
   });
 }
-const Uu = "Plenio.Core", V = Hi;
-Ql(V);
-const O = hs, bt = { app: O, fetcher: V }, vt = { app: O, fetcher: V }, Ut = () => O.graph;
-async function Yu() {
+const id = "Plenio.Core", V = Ki;
+au(V);
+const O = Ss, St = { app: O, fetcher: V }, _t = { app: O, fetcher: V }, Fe = () => O.graph;
+async function rd() {
   const e = (t) => O.extensionManager?.toast?.add({ ...t, life: 2e4 });
   try {
     const t = O.graph?.serialize?.();
     if (!t) return;
-    const n = await gs(V, t, !0), o = O.extensionManager?.workflow?.activeWorkflow ?? null;
+    const n = await Ms(V, t, !0), o = O.extensionManager?.workflow?.activeWorkflow ?? null;
     n.workflow && O.loadGraphData && await O.loadGraphData(n.workflow, !1, !0, o);
-    for (const s of er(n)) e(s);
+    for (const s of lr(n)) e(s);
   } catch (t) {
     const n = t instanceof J && t.hint ? `${t.message} ${t.hint}` : String(t);
     e({ severity: "error", summary: "Model blocks not brought up to date", detail: n });
   }
 }
-const he = new Oa(V);
-let us;
-function Xu() {
-  window.clearTimeout(us), us = window.setTimeout(() => {
-    he.refresh().then(Pt);
+const ke = new ja(V);
+let ys;
+function bs() {
+  window.clearTimeout(ys), ys = window.setTimeout(() => {
+    Rt();
   }, 1500);
 }
-function Pt() {
-  for (const e of Ut()?.nodes ?? []) {
-    e.type === De && he.label(e);
-    for (const t of e.subgraph?.nodes ?? []) t.type === De && he.label(t);
-    e.subgraph && he.labelBlock(e);
+async function Rt() {
+  await ke.refresh(), qi(), rt(Fe());
+}
+function qi() {
+  for (const e of Fe()?.nodes ?? []) {
+    e.type === ze && ke.label(e);
+    for (const t of e.subgraph?.nodes ?? []) t.type === ze && ke.label(t);
+    e.subgraph && ke.labelBlock(e);
   }
   O.graph?.setDirtyCanvas?.(!0, !0);
 }
-function Ku() {
-  for (const e of Ut()?.nodes ?? [])
-    for (const t of [e, ...e.subgraph?.nodes ?? []]) {
-      if (t.type !== De) continue;
-      const n = t.widgets?.find((o) => o.name === "component.file")?.value;
-      if (Ca(n, he.info(An(t)))) return !0;
-    }
-  return !1;
+function ad() {
+  const e = (Fe()?.nodes ?? []).filter((t) => t.mode !== 4 && t.mode !== 2);
+  return js(e, (t) => ke.info(t)) === !0;
 }
-let kn = null;
-const Dn = "Plenio.Sheet.ApproveContinues";
-function Qu() {
-  const e = O.extensionManager?.setting?.get(Dn);
-  qs(e !== !1), Ds("waiting", !0, e) && (O.queuePrompt?.(0, 1)?.catch((t) => console.error("Plenio: the run could not go on", t)), O.extensionManager?.toast?.add({ severity: "info", summary: "Approved", detail: "The run goes on.", life: 5e3 }));
+let Mt = null;
+const Gn = "Plenio.Sheet.ApproveContinues";
+function cd() {
+  const e = O.extensionManager?.setting?.get(Gn);
+  Ys(e !== !1), Xs("waiting", !0, e) && (O.queuePrompt?.(0, 1)?.catch((t) => console.error("Plenio: the run could not go on", t)), O.extensionManager?.toast?.add({ severity: "info", summary: "Approved", detail: "The run goes on.", life: 5e3 }));
 }
-async function Ju(e) {
-  if (e === zt) return;
+async function ld(e) {
+  if (e === Ut) return;
   const t = O.graph, n = t?.extra?.plenio_api?.id, o = O.extensionManager?.toast;
   if (!t || !n) {
     o?.add({ severity: "info", summary: "Performance Preset", detail: "This workflow is not a Plenio template: the preset sets nothing here.", life: 8e3 });
     return;
   }
   try {
-    const s = (await $i(V, n))[e] ?? [], i = cu(t, s, (a, c) => {
-      a === "cover" && _i(t, c);
+    const s = (await Ii(V, n))[e] ?? [], i = vu(t, s, (a, c) => {
+      if (a !== "cover") return;
+      const l = t;
+      if (c && Vt(l)) return !1;
+      io(l, c);
     });
-    Mi(), O.graph?.setDirtyCanvas?.(!0, !0), O.extensionManager?.workflow?.activeWorkflow?.changeTracker?.checkState?.(), o?.add({ severity: "success", summary: "Performance Preset", detail: i.length ? `Set: ${i.join(", ")} (Ctrl+Z takes it back)` : "Everything was set already.", life: 6e3 });
+    rt(t), O.graph?.setDirtyCanvas?.(!0, !0), O.extensionManager?.workflow?.activeWorkflow?.changeTracker?.checkState?.(), o?.add({ severity: "success", summary: "Performance Preset", detail: i.length ? `Set: ${i.join(", ")} (Ctrl+Z takes it back)` : "Everything was set already.", life: 6e3 });
   } catch (s) {
     console.error("Plenio: the preset could not be applied", s);
   }
 }
-let ds = null;
-function zn(e) {
+let vs = null;
+function Vn(e) {
   if (e == null) return null;
   const t = String(e);
-  return Ut()?.getNodeById?.(t.includes(":") ? t : Number(t)) ?? null;
+  return Fe()?.getNodeById?.(t.includes(":") ? t : Number(t)) ?? null;
 }
-async function Zu(e, t) {
+async function ud(e, t) {
   const n = `Your own ${e.replace("_", " ")} - any text; the list holds the style templates' values.`, o = O.extensionManager?.dialog;
   return o?.prompt ? o.prompt({ title: "Plenio · your own value", message: n, defaultValue: t }) : window.prompt(n, t);
 }
-const fs = new Xa(
+const xs = new ic(
   (e) => O.extensionManager?.toast?.add({ severity: "warn", summary: e.summary, detail: e.detail, life: 2e4 })
-), ed = {
+), dd = {
   scale: () => O.canvas?.ds?.scale ?? 1,
   toast: (e, t) => O.extensionManager?.toast?.add({ severity: "info", summary: e, detail: t, life: 12e3 })
-}, Pi = () => Gn(import.meta.url, Vn), td = {
+}, Di = () => Qn(import.meta.url, Jn), fd = {
   fetcher: V,
   async draw(e, t, n, o) {
-    const { notationPdf: s, renderLines: i } = await Ce(
+    const { notationPdf: s, renderLines: i } = await Pe(
       () => import("./notationExport-DkCMgjck.mjs").then((a) => a.c),
-      Pi,
+      Di,
       "The sheet music is drawn and saved then."
     ), r = i(e, t, n, o);
     try {
@@ -4517,14 +4574,14 @@ const fs = new Xa(
     }
   }
 };
-function nd(e, t) {
-  const n = zn(e), o = n?.properties?.plenio_summary;
+function pd(e, t) {
+  const n = Vn(e), o = n?.properties?.plenio_summary;
   return n?.type === "PlenioExportRelease" && o?.markdown?.includes(`- sheet music: ${t}`) ? n : null;
 }
-function od(e, t) {
-  const n = `- sheet music: ${e.job.file}`, o = nd(t, e.job.file);
+function hd(e, t) {
+  const n = `- sheet music: ${e.job.file}`, o = pd(t, e.job.file);
   if ("saved" in e) {
-    o && ls(o, n, `${n} - saved (${Math.max(1, Math.round(e.saved.bytes / 1024))} KB)`), O.extensionManager?.toast?.add({ severity: "success", summary: "Sheet music saved", detail: e.saved.file, life: 6e3 });
+    o && ws(o, n, `${n} - saved (${Math.max(1, Math.round(e.saved.bytes / 1024))} KB)`), O.extensionManager?.toast?.add({ severity: "success", summary: "Sheet music saved", detail: e.saved.file, life: 6e3 });
     return;
   }
   const { error: s } = e, i = s instanceof J && s.hint ? `${s.message} ${s.hint}` : String(s instanceof Error ? s.message : s);
@@ -4532,24 +4589,24 @@ function od(e, t) {
     console.info(`Plenio: ${e.job.file} was saved by another page`);
     return;
   }
-  o && ls(o, n, `${n} - not saved: ${i}`, "warning"), O.extensionManager?.toast?.add({ severity: "error", summary: "Sheet music not saved", detail: `${e.job.file}: ${i}`, life: 15e3 });
+  o && ws(o, n, `${n} - not saved: ${i}`, "warning"), O.extensionManager?.toast?.add({ severity: "error", summary: "Sheet music not saved", detail: `${e.job.file}: ${i}`, life: 15e3 });
 }
-const Hn = /* @__PURE__ */ new Map(), ps = new wl(td, (e) => {
-  od(e, Hn.get(e.job.token)), Hn.delete(e.job.token);
+const Un = /* @__PURE__ */ new Map(), ks = new $l(fd, (e) => {
+  hd(e, Un.get(e.job.token)), Un.delete(e.job.token);
 });
-hs.registerExtension({
-  name: Uu,
+Ss.registerExtension({
+  name: id,
   // ComfyUI's About page (Settings › About): the credit ACE Music v1 Flash's licence asks for - its ABC composer writes
   // a YuE2 song's score by default, its templates make songs (2.5)
   aboutPageBadges: [{ label: "Plenio · music generation powered by ACE Music", url: "https://acemusic.ai", icon: "pi pi-external-link" }],
-  getCustomWidgets: () => ({ [vi]: Jl, [ki]: nu }),
+  getCustomWidgets: () => ({ [Ci]: cu, [Ni]: hu }),
   // a song's release record opens its workflow again, its documents kept (continueSong.ts)
   commands: [
     {
-      id: an,
+      id: hn,
       label: "Continue a Plenio song…",
       icon: "pi pi-history",
-      function: () => go(bt).catch((e) => {
+      function: () => _o(St).catch((e) => {
         console.error("Plenio: the Continue a song dialog could not open", e), O.extensionManager?.toast?.add({
           severity: "error",
           summary: "Continue a song",
@@ -4558,20 +4615,20 @@ hs.registerExtension({
         });
       })
     },
-    { id: Co, label: "Plenio Player", icon: "pi pi-play-circle", function: () => Mt(vt) },
-    { id: Yo, label: "Plenio Setup", icon: "pi pi-box", function: () => kn?.open() },
+    { id: Do, label: "Plenio Player", icon: "pi pi-play-circle", function: () => Lt(_t) },
+    { id: ts, label: "Plenio Setup", icon: "pi pi-box", function: () => Mt?.open() },
     {
-      id: en,
+      id: cn,
       label: "Bring the model blocks up to date",
       icon: "pi pi-sync",
       function: () => {
-        Yu();
+        rd();
       }
     }
   ],
   settings: [
     {
-      id: Dn,
+      id: Gn,
       name: "Approve goes on with the run",
       type: "boolean",
       defaultValue: !0,
@@ -4580,8 +4637,8 @@ hs.registerExtension({
     }
   ],
   menuCommands: [
-    { path: ["File"], commands: [an, en] },
-    { path: ["Plenio"], commands: [Yo, Co, an, en] }
+    { path: ["File"], commands: [hn, cn] },
+    { path: ["Plenio"], commands: [ts, Do, hn, cn] }
   ],
   // the Plenio Player, one click away beside Run (player.ts): started as a program of its own when none runs
   actionBarButtons: [
@@ -4590,20 +4647,20 @@ hs.registerExtension({
       label: "Plenio Player",
       tooltip: "Open the Plenio Player: your songs with live lyrics, sheet music and visuals (starts it if needed)",
       onClick: () => {
-        Mt(vt);
+        Lt(_t);
       }
     }
   ],
   // a workflow saved before its blocks followed the brief's creativity: they are brought up to date before
   // the frontend configures it (blocks.ts); loading goes on as it was when that fails
   async beforeConfigureGraph(e) {
-    const t = rr(e);
-    t.length && console.info(`Plenio: longer LLM answers (${_n} tokens) in ${t.join(", ")}`);
-    const n = Zi(e);
+    const t = mr(e);
+    t.length && console.info(`Plenio: longer LLM answers (${Tn} tokens) in ${t.join(", ")}`);
+    const n = cr(e);
     n && O.extensionManager?.toast?.add({ ...n, life: 2e4 });
     try {
-      const o = await Ki(e, V);
-      for (const s of tr(o)) O.extensionManager?.toast?.add({ ...s, life: 2e4 });
+      const o = await ir(e, V);
+      for (const s of ur(o)) O.extensionManager?.toast?.add({ ...s, life: 2e4 });
     } catch (o) {
       console.error("Plenio: the blocks of this workflow could not be brought up to date", o);
       const s = o instanceof J && o.hint ? `${o.message} ${o.hint}` : String(o instanceof Error ? o.message : o);
@@ -4617,22 +4674,22 @@ hs.registerExtension({
   },
   // the sheets' review stops depend on the linked brief's mode: known once the links are in place
   afterConfigureGraph: () => {
-    Pt(), ec(), Mi();
+    qi(), uc(), rt(Fe());
   },
   async beforeRegisterNodeDef(e, t) {
     if (!t.name.startsWith("Plenio")) return;
-    uo.has(t.name) && await wr(e, t, V, Zu), Vu(e), cc(e, ed);
-    const n = ia(t.input);
-    if (n.size || t.name in Yn) {
+    bo.has(t.name) && await Er(e, t, V, ud), sd(e), yc(e, dd);
+    const n = ha(t.input);
+    if (n.size || t.name in eo) {
       const o = e.prototype.configure;
       e.prototype.configure = function(s) {
-        const i = Ea(t, s), r = ea(i), a = o?.call(this, i);
-        return sa(this, r, n), ka(t.name, this.widgets), a;
+        const i = Ia(t, s), r = la(i), a = o?.call(this, i);
+        return pa(this, r, n), Ca(t.name, this.widgets), a;
       };
     }
     if (t.name === "PlenioTranscribeLyrics" && (e.prototype.onExecuted = K(e.prototype.onExecuted, function(o) {
-      for (const s of o?.plenio_asr ?? []) Ba(s);
-    })), t.name === iu) {
+      for (const s of o?.plenio_asr ?? []) Ua(s);
+    })), t.name === wu) {
       const o = e.prototype.onNodeCreated;
       e.prototype.onNodeCreated = function() {
         o?.call(this);
@@ -4640,44 +4697,44 @@ hs.registerExtension({
         if (!r) return;
         const a = r.callback;
         r.callback = (c) => {
-          a?.(c), Ju(String(c));
+          a?.(c), ld(String(c));
         };
       };
       const s = e.prototype, i = s.getTitle;
       s.getTitle = function() {
-        const r = i?.call(this) ?? this.title ?? "", a = String(this.widgets?.find((f) => f.name === "preset")?.value ?? zt), c = O.graph, l = c?.extra?.plenio_api?.id;
+        const r = i?.call(this) ?? this.title ?? "", a = String(this.widgets?.find((f) => f.name === "preset")?.value ?? Ut), c = O.graph, l = c?.extra?.plenio_api?.id;
         let d = !1;
-        if (l && c && a !== zt) {
-          const f = du(l);
-          f === void 0 ? $i(V, l).catch(() => {
-          }) : d = lu(c, f[a] ?? []);
+        if (l && c && a !== Ut) {
+          const f = Su(l);
+          f === void 0 ? Ii(V, l).catch(() => {
+          }) : d = xu(c, f[a] ?? []);
         }
-        return uu(r, a, d);
+        return ku(r, a, d);
       };
     }
     if (t.name === "PlenioEQ") {
       const o = /* @__PURE__ */ new WeakMap(), s = e.prototype.onNodeCreated;
       e.prototype.onNodeCreated = function() {
-        s?.call(this), o.set(this, ga(this, V));
+        s?.call(this), o.set(this, Ma(this, V));
       }, e.prototype.onExecuted = K(e.prototype.onExecuted, function(i) {
         o.get(this)?.showExecuted(i);
       });
     }
-    if (t.name === De) {
+    if (t.name === ze) {
       const o = e.prototype.onNodeCreated;
       e.prototype.onNodeCreated = function() {
-        o?.call(this), he.label(this);
+        o?.call(this), ke.label(this);
         const s = this.widgets?.find((i) => i.name === "component");
-        s && (s.callback = K(s.callback, () => window.setTimeout(() => he.label(this), 0)));
+        s && (s.callback = K(s.callback, () => window.setTimeout(() => ke.label(this), 0)));
       }, e.prototype.onExecuted = K(e.prototype.onExecuted, function() {
-        Xu();
+        bs();
       });
     }
-    if (t.name === "PlenioExportRelease" && Ha(e, vt), t.name === fi && kl(e), uo.has(t.name)) {
-      Nr(e, V);
+    if (t.name === "PlenioExportRelease" && Qa(e, _t), t.name === ki && Pl(e), bo.has(t.name)) {
+      Fr(e, V);
       const o = e.prototype.onNodeCreated;
       e.prototype.onNodeCreated = function() {
-        o?.call(this), fs.watch(this), Bl(
+        o?.call(this), xs.watch(this), Ul(
           this,
           (s, i) => O.extensionManager?.toast?.add({ severity: "info", summary: s, detail: i, life: 1e4 })
         );
@@ -4686,67 +4743,73 @@ hs.registerExtension({
     if (t.name === "PlenioStemMixer") {
       const o = /* @__PURE__ */ new WeakMap(), s = e.prototype.onNodeCreated;
       e.prototype.onNodeCreated = function() {
-        s?.call(this), o.set(this, Tu(this));
+        s?.call(this), o.set(this, Hu(this));
       }, e.prototype.onExecuted = K(e.prototype.onExecuted, function(i) {
         o.get(this)?.showExecuted(i);
       });
     }
     t.name === "PlenioSongSheet" && (e.prototype.onExecuted = K(e.prototype.onExecuted, function(o) {
       const s = o?.plenio_sheet, i = s?.[s.length - 1];
-      i && Lo(String(this.id), i);
+      i && qo(String(this.id), i);
     }));
   },
   // R: the lists are read again - and the facts behind the labels (ComfyUI then copies the inner fields' options,
   // labels included, to the blocks' promoted fields)
   async refreshComboInNodes() {
-    await he.refresh(), Pt();
+    await Rt();
   },
   setup() {
-    Bu(), Kl(Qu), qs(O.extensionManager?.setting?.get(Dn) !== !1), he.refresh().then(Pt), kn = Cl({
+    Xu(), ru(cd), Ys(O.extensionManager?.setting?.get(Gn) !== !1), du({
+      lacks: (n) => js(n, (o) => ke.info(o)),
+      refresh: Rt,
+      open: () => Mt?.open("flux2-klein")
+    }), Rt(), V.addEventListener(Ei, (n) => {
+      n.detail?.state === "installed" && bs();
+    }), Mt = Fl({
       app: O,
       fetcher: V,
       openPlayer: (n) => {
-        Mt(vt, n ?? null);
+        Lt(_t, n ?? null);
       },
       openContinue: () => {
-        go(bt).catch(
+        _o(St).catch(
           (n) => console.error("Plenio: the Continue a song dialog could not open", n)
         );
       },
       problemContext: () => ({
         workflow: O.graph?.serialize?.() ?? null,
-        error: ds
+        error: vs
       }),
-      lacksFiles: Ku
-    }), V.addEventListener($a, (n) => {
+      lacksFiles: ad
+    }), V.addEventListener(Ra, (n) => {
       const o = n.detail ?? {};
-      O.extensionManager?.toast?.add({ severity: "warn", ...La(o), life: 3e4 }), o.variant && kn?.open(o.component ?? null);
-    }), Ou(() => O.canvas), Jr(bt), ja(bt), V.addEventListener("plenio.sheet", (n) => {
+      O.extensionManager?.toast?.add({ severity: "warn", ...za(o), life: 3e4 }), o.variant && Mt?.open(o.component ?? null);
+    }), Vu(() => O.canvas), aa(St), ec(St), V.addEventListener("plenio.sheet", (n) => {
       const o = n.detail;
       if (!o?.node_id) return;
-      Lo(String(o.node_id), o);
-      const s = zn(o.node_id);
-      s && Ie(s, zs(o));
+      qo(String(o.node_id), o);
+      const s = Vn(o.node_id);
+      s && Ie(s, Ks(o));
     }), V.addEventListener("status", (n) => {
-      fs.status(n.detail?.exec_info?.queue_remaining);
+      xs.status(n.detail?.exec_info?.queue_remaining);
     }), V.addEventListener("execution_start", () => {
-      Za(Ut()?.nodes ?? []);
+      lc(Fe()?.nodes ?? []);
     }), V.addEventListener("execution_error", (n) => {
-      ds = n.detail ?? null;
-      const o = zn(n.detail?.node_id);
+      vs = n.detail ?? null;
+      const o = Vn(n.detail?.node_id);
       o && String(o.type).startsWith("Plenio") && Ie(o, "error");
     }), V.addEventListener("executed", (n) => {
-      const o = n.detail, s = pl(o?.output), i = o?.display_node ?? o?.node;
-      for (const r of s) Hn.set(r.token, i);
-      ps.take(s);
+      const o = n.detail, s = Sl(o?.output), i = o?.display_node ?? o?.node;
+      for (const r of s) Un.set(r.token, i);
+      ks.take(s);
     });
     const e = () => {
-      ps.recover();
+      ks.recover();
     };
     let t = !1;
     V.addEventListener("reconnected", () => {
-      Pi().then((n) => {
-        n ? t || (t = !0, O.extensionManager?.toast?.add({ severity: "warn", summary: "Plenio was updated", detail: En })) : e();
+      Di().then((n) => {
+        n ? t || (t = !0, O.extensionManager?.toast?.add({ severity: "warn", summary: "Plenio was updated", detail: Cn })) : e();
       });
     }), document.addEventListener("visibilitychange", () => {
       document.visibilityState === "visible" && e();
@@ -4754,148 +4817,150 @@ hs.registerExtension({
   }
 });
 export {
-  Js as $,
-  Id as A,
-  qt as B,
-  Rd as C,
-  Kn as D,
-  _l as E,
-  Nn as F,
-  Bd as G,
-  Sf as H,
-  Xs as I,
-  Nc as J,
-  tt as K,
-  Lc as L,
-  Cc as M,
-  Bt as N,
-  tf as O,
+  He as $,
+  Wd as A,
+  Sc as B,
+  Vd as C,
+  jt as D,
+  so as E,
+  Ud as F,
+  no as G,
+  Of as H,
+  Dn as I,
+  Yd as J,
+  st as K,
+  ii as L,
+  Hc as M,
+  Wc as N,
+  Fc as O,
   J as P,
-  Ks as Q,
-  Od as R,
-  gf as S,
+  Wt as Q,
+  pf as R,
+  $f as S,
   ne as T,
-  Xd as U,
-  Yc as V,
-  Hd as W,
-  Fd as X,
-  zd as Y,
-  ze as Z,
-  nf as _,
-  xf as a,
-  Us as a$,
-  qd as a0,
-  Dd as a1,
-  Gc as a2,
-  Zd as a3,
-  jd as a4,
-  Wd as a5,
-  zo as a6,
-  Vd as a7,
-  Gd as a8,
-  Nd as a9,
-  ai as aA,
-  Gt as aB,
-  pf as aC,
-  hf as aD,
-  vc as aE,
-  ei as aF,
-  Zs as aG,
-  si as aH,
-  oi as aI,
-  ni as aJ,
-  ti as aK,
-  Ee as aL,
-  of as aM,
-  ef as aN,
-  Ys as aO,
-  uf as aP,
-  af as aQ,
-  Fo as aR,
-  lf as aS,
-  pd as aT,
-  dd as aU,
-  fd as aV,
-  kc as aW,
-  xc as aX,
-  Ec as aY,
-  yc as aZ,
-  Tc as a_,
-  Ud as aa,
-  Yd as ab,
-  Uc as ac,
-  Qd as ad,
-  Vc as ae,
-  Rc as af,
-  Bc as ag,
-  Kd as ah,
-  _c as ai,
-  Mc as aj,
-  _d as ak,
-  Ed as al,
-  Md as am,
-  Td as an,
-  Pd as ao,
-  $d as ap,
-  Ad as aq,
-  Rt as ar,
-  uc as as,
-  Ae as at,
-  hc as au,
-  Ld as av,
-  ci as aw,
-  ft as ax,
-  mc as ay,
-  ul as az,
-  wf as b,
-  Sc as b0,
-  Xn as b1,
-  $c as b2,
-  Ac as b3,
-  nl as b4,
-  sf as b5,
-  cf as b6,
-  Sd as b7,
-  ad as b8,
-  df as b9,
-  rd as ba,
-  bd as bb,
-  xd as bc,
-  yd as bd,
-  kd as be,
-  Ke as bf,
-  vd as bg,
-  Fi as bh,
-  zr as bi,
-  Dr as bj,
-  rf as bk,
-  cl as bl,
-  ff as bm,
-  cd as bn,
-  Es as bo,
-  Uu as bp,
-  yf as c,
-  mf as d,
-  _f as e,
-  wn as f,
-  md as g,
-  Mf as h,
-  Ms as i,
-  Kc as j,
-  Jd as k,
-  wd as l,
-  ld as m,
-  zc as n,
-  ud as o,
-  _s as p,
-  hd as q,
-  bf as r,
-  vf as s,
-  kf as t,
-  Hc as u,
-  gd as v,
-  Ml as w,
-  js as x,
-  Cd as y,
-  pc as z
+  ri as U,
+  Gd as V,
+  af as W,
+  sl as X,
+  Jd as Y,
+  Zd as Z,
+  Qd as _,
+  Pf as a,
+  Ac as a$,
+  hf as a0,
+  ci as a1,
+  Xd as a2,
+  Kd as a3,
+  tl as a4,
+  df as a5,
+  tf as a6,
+  ef as a7,
+  Uo as a8,
+  of as a9,
+  Mc as aA,
+  vl as aB,
+  wi as aC,
+  Jt as aD,
+  _f as aE,
+  Mf as aF,
+  Lc as aG,
+  ui as aH,
+  li as aI,
+  hi as aJ,
+  pi as aK,
+  fi as aL,
+  di as aM,
+  Ee as aN,
+  mf as aO,
+  ff as aP,
+  si as aQ,
+  xf as aR,
+  yf as aS,
+  Xo as aT,
+  vf as aU,
+  _d as aV,
+  kd as aW,
+  Sd as aX,
+  Pc as aY,
+  Cc as aZ,
+  Rc as a_,
+  nf as aa,
+  jd as ab,
+  sf as ac,
+  rf as ad,
+  ol as ae,
+  lf as af,
+  nl as ag,
+  Vc as ah,
+  Uc as ai,
+  cf as aj,
+  Oc as ak,
+  Ic as al,
+  Id as am,
+  Bd as an,
+  Rd as ao,
+  zd as ap,
+  Hd as aq,
+  qd as ar,
+  Dd as as,
+  Ft as at,
+  vc as au,
+  Ae as av,
+  _c as aw,
+  Fd as ax,
+  yi as ay,
+  gt as az,
+  Il as b,
+  Dc as b0,
+  oi as b1,
+  Nc as b2,
+  to as b3,
+  Bc as b4,
+  qc as b5,
+  fl as b6,
+  gf as b7,
+  bf as b8,
+  Od as b9,
+  yd as ba,
+  kf as bb,
+  wd as bc,
+  Ld as bd,
+  Pd as be,
+  Td as bf,
+  Nd as bg,
+  Je as bh,
+  Cd as bi,
+  Qi as bj,
+  Xr as bk,
+  Yr as bl,
+  wf as bm,
+  yl as bn,
+  Sf as bo,
+  bd as bp,
+  Is as bq,
+  id as br,
+  Rl as c,
+  Tf as d,
+  Af as e,
+  Ot as f,
+  Ef as g,
+  Rf as h,
+  Os as i,
+  If as j,
+  Ed as k,
+  Ad as l,
+  rl as m,
+  uf as n,
+  Kc as o,
+  Ns as p,
+  vd as q,
+  Lf as r,
+  Cf as s,
+  Nf as t,
+  Qc as u,
+  $d as v,
+  Ol as w,
+  xd as x,
+  Md as y,
+  ei as z
 };
