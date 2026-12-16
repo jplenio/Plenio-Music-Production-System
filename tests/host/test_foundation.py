@@ -66,8 +66,8 @@ def test_the_node_type_snapshot_matches_the_server(comfy_path: Path, tmp_path: P
 
 
 def test_the_optional_node_snapshot_matches_the_server(comfy_path: Path, tmp_path: Path) -> None:
-    """The optional engines' native nodes (ACE Music) are checked on the ComfyUI they were taken from: no release the
-    CI runs has them yet."""
+    """The optional engines' native nodes (ACE Music) are checked on the ComfyUI they were taken from, the first
+    release that has them; the CI runs it."""
     from snapshot_node_types import OPTIONAL, comfyui_ref, take_snapshot
 
     committed = json.loads(OPTIONAL.read_text(encoding="utf-8"))

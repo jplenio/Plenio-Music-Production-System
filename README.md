@@ -66,7 +66,7 @@ comfy node install comfyui-plenio-music     # or: git clone https://github.com/j
   <img src="assets/branding/2.0.0/setup.jpg" alt="Plenio Setup in ComfyUI's sidebar: the model files that suit this computer's graphics card, each with its size, folder and licence, and Download all with the total size on the button" width="88%" />
 </p>
 
-Needs **ComfyUI <!--fact:comfyui.minimum-->0.41.0<!--/fact--> or newer** (tested with <!--fact:comfyui.tested-->0.41.0, 0.44.2<!--/fact-->) and a graphics card ([what each size of card runs](#-built-for-different-computers)). More: [Getting started](docs/user/getting-started.md) · [two ways to install](docs/user/getting-started.md#two-ways-to-install) · [Models and downloads](docs/user/models.md) · [Troubleshooting](docs/user/troubleshooting.md).
+Needs **ComfyUI <!--fact:comfyui.minimum-->0.41.0<!--/fact--> or newer** (tested with <!--fact:comfyui.tested-->0.41.0, 0.44.2, 0.49.0<!--/fact-->) and a graphics card ([what each size of card runs](#-built-for-different-computers)). More: [Getting started](docs/user/getting-started.md) · [two ways to install](docs/user/getting-started.md#two-ways-to-install) · [Models and downloads](docs/user/models.md) · [Troubleshooting](docs/user/troubleshooting.md).
 
 ## 🆕 New in 2.5
 

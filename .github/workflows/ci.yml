@@ -1,8 +1,8 @@
 name: CI
 
-# The tiers of PD 10.1: fast and io on both systems, host on the oldest and the newest ComfyUI this release
-# supports, frontend, package; the browser check on pushes to main. weekly.yml calls this workflow against ComfyUI
-# master with 300 examples per property test.
+# The tiers of PD 10.1: fast and io on both systems, host on every ComfyUI this release is tested with (the oldest
+# it supports to the newest), frontend, package; the browser check on pushes to main. weekly.yml calls this workflow
+# against ComfyUI master with 300 examples per property test.
 on:
   push:
   pull_request:
@@ -11,7 +11,7 @@ on:
       comfyui:
         description: the ComfyUI refs the host tier runs on, as a JSON list
         type: string
-        default: '["v0.41.0", "v0.44.2"]'
+        default: '["v0.41.0", "v0.44.2", "v0.49.0"]'
       hypothesis:
         description: the property tests' profile (push 25 examples, weekly 300)
         type: string
@@ -90,8 +90,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # the oldest ComfyUI this release supports and the newest tag it was checked with
-        comfyui: ${{ fromJSON(inputs.comfyui || '["v0.41.0", "v0.44.2"]') }}
+        # the oldest ComfyUI this release supports, the last one checked without ACE Music's nodes, and the first
+        # release that has them (tools/facts.py: COMFYUI_TESTED; a test holds the two lists together)
+        comfyui: ${{ fromJSON(inputs.comfyui || '["v0.41.0", "v0.44.2", "v0.49.0"]') }}
     env:
       PLENIO_COMFYUI_ROOT: ${{ github.workspace }}/ComfyUI
       PLENIO_COMFYUI_PYTHON: python
@@ -184,7 +185,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           repository: Comfy-Org/ComfyUI
-          ref: ${{ fromJSON(inputs.comfyui || '["v0.41.0", "v0.44.2"]')[0] }}
+          ref: ${{ fromJSON(inputs.comfyui || '["v0.41.0", "v0.44.2", "v0.49.0"]')[0] }}
           path: ComfyUI
       - uses: actions/setup-python@v6
         with:

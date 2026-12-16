@@ -18,9 +18,10 @@ downloaded) - and writes the native nodes of that tag to ``tests/fixtures/node_t
 templates are validated against every tag the CI's host tier runs on (``tools/workflow_validation.py``).
 
 With ``--optional`` the tool writes the native nodes of the optional music engines (``OPTIONAL_NODES``: ACE Music v1
-Flash) from a ComfyUI that has them to ``tools/data/node_types_optional.json``; the validator adds them to the
-pinned snapshot, and the tags without them skip the templates that need them. ACE Music is in no ComfyUI release
-yet (2026-12-13: master after v0.48.0), so this snapshot is taken from an untagged checkout and records it.
+Flash) from a ComfyUI that has them to ``tools/data/node_types_optional.json``. It stays beside the tags'
+snapshots: the build reference is the oldest supported ComfyUI, which lacks these nodes, so the graph builder and
+the validator add them from here. Take it from the first release that has them (v0.49.0, since 2026-12-16; before
+that a checkout of master): the CI's host tier compares it with that release.
 """
 
 from __future__ import annotations

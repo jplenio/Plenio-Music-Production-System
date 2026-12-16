@@ -53,8 +53,8 @@ LEAK_PATTERNS = [
 
 
 OPTIONAL = PROJECT / "tools" / "data" / "node_types_optional.json"
-"""Native nodes of the optional music engines (ACE Music v1 Flash), from a ComfyUI that has them
-(``tools/snapshot_node_types.py --optional``): no ComfyUI the CI runs has them yet."""
+"""Native nodes of the optional music engines (ACE Music v1 Flash), from the first ComfyUI release that has them
+(``tools/snapshot_node_types.py --optional``): the pinned snapshot's ComfyUI is older and lacks them."""
 
 
 def optional_nodes() -> dict[str, Any]:

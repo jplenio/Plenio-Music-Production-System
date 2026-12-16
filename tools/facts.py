@@ -44,7 +44,7 @@ FILES = (
 )
 """The Markdown files that carry markers (a file without one is left as it is)."""
 
-COMFYUI_TESTED = ("0.41.0", "0.44.2")
+COMFYUI_TESTED = ("0.41.0", "0.44.2", "0.49.0")
 """The ComfyUI tags the CI's host tier runs on (``.github/workflows/ci.yml``); the first is the minimum
 (``plenio.core.system.MIN_COMFYUI``, which a test holds to it)."""
 

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
 
@@ -37,13 +38,14 @@ def test_the_counts_are_the_codes() -> None:
     assert known["nodes"] >= 30 and known["brief_templates"] >= 200
 
 
-def test_the_minimum_comfyui_is_the_one_the_ci_runs() -> None:
+def test_the_tested_comfyui_versions_are_the_ones_the_ci_runs() -> None:
     assert ".".join(map(str, MIN_COMFYUI)) == facts.COMFYUI_TESTED[0]
     ci = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
     tags = [f"v{tag}" for tag in facts.COMFYUI_TESTED]
-    assert all(re.search(rf"'\[\"{tags[0]}\", \"{tags[1]}\"\]'", line) for line in [ci]), (
-        "ci.yml's host matrix"
-    )
+    matrices = [json.loads(found) for found in re.findall(r"'(\[\"v[^']*\])'", ci)]
+    assert matrices and all(matrix == tags for matrix in matrices), "ci.yml's host matrix"
+    snapshots = {path.stem for path in (ROOT / "tests" / "fixtures" / "node_types").glob("v*.json")}
+    assert snapshots == set(tags), "tools/snapshot_node_types.py --tag <tag>"
     assert f'requires-comfyui = ">={facts.COMFYUI_TESTED[0]}"' in (ROOT / "pyproject.toml").read_text(
         encoding="utf-8"
     )

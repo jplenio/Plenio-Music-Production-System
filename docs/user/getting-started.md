@@ -4,7 +4,7 @@
 
 ## Requirements
 
-- ComfyUI **<!--fact:comfyui.minimum-->0.41.0<!--/fact-->** or newer, tested with <!--fact:comfyui.tested-->0.41.0, 0.44.2<!--/fact--> (it provides the native YuE2, SheetSage2, MiniMax Music 3, FLUX.2 and text-generation nodes Plenio builds on)
+- ComfyUI **<!--fact:comfyui.minimum-->0.41.0<!--/fact-->** or newer, tested with <!--fact:comfyui.tested-->0.41.0, 0.44.2, 0.49.0<!--/fact--> (it provides the native YuE2, SheetSage2, MiniMax Music 3, FLUX.2 and text-generation nodes Plenio builds on)
 - an NVIDIA GPU for the music models (Plenio is developed and measured on a 16 GB card; the System Check's hardware table covers smaller and larger ones). *4 · Enhance & Master* runs on the CPU.
 
 ## Install
