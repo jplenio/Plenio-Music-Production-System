@@ -189,6 +189,16 @@ def test_the_page_says_how_it_was_made() -> None:
     assert ("HQ mastering", "off", "") in mastering
 
 
+def test_a_song_made_on_a_macs_gpu_before_2_5_2_names_it() -> None:
+    # GitHub issue #49: the record of 2.5.1 said "mps" - not "no graphics card, the processor alone"
+    facts = dict(
+        (label, value)
+        for label, value, _note in made_facts({"made": {"on": {"device": "mps", "cpu": "arm", "cores": 12}}})
+    )
+    assert facts["Graphics card"] == "Apple silicon GPU (Metal)"
+    assert facts["Processor"] == "arm · 12 threads"
+
+
 def test_the_page_names_who_wrote_the_score_and_with_what() -> None:
     """With the ABC composer on ACE Music v1 Flash: the lyrics' writer and the score's composer apart, no YuE2
     plan sampling, the composer's seed, length, model and plan with the score, its checkpoint with the models."""

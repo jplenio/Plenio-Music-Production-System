@@ -299,6 +299,8 @@ def made_facts(song: Mapping[str, Any]) -> list[Fact]:
         if on.get("device") == "gpu" and on.get("gpu"):
             gpu = f"{on['gpu']} · {on['vram_gb']} GB" if on.get("vram_gb") else str(on["gpu"])
             out.append(("Graphics card", gpu, ""))
+        elif on.get("device") == "mps":  # a Mac's GPU, in a record of 2.5.1 or older (GitHub issue #49)
+            out.append(("Graphics card", "Apple silicon GPU (Metal)", ""))
         else:
             out.append(("Graphics card", "none - made on the processor alone", ""))
         if on.get("cpu"):

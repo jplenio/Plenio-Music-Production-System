@@ -53,6 +53,8 @@ export function madeFacts(s: SongSummary): Fact[] {
   const on = made.on
   if (on) {
     if (on.device === 'gpu' && on.gpu) out.push({ label: 'Graphics card', value: on.vram_gb ? `${on.gpu} · ${on.vram_gb} GB` : on.gpu })
+    // a Mac's GPU, in a record of 2.5.1 or older (GitHub issue #49)
+    else if (on.device === 'mps') out.push({ label: 'Graphics card', value: 'Apple silicon GPU (Metal)' })
     else out.push({ label: 'Graphics card', value: 'none - made on the processor alone' })
     if (on.cpu) out.push({ label: 'Processor', value: on.cores ? `${on.cpu} · ${on.cores} threads` : on.cpu })
     if (on.ram_gb) out.push({ label: 'Memory (RAM)', value: `${on.ram_gb} GB` })

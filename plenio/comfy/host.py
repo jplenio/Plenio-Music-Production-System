@@ -404,15 +404,35 @@ def torch_device() -> str:
     return str(comfy.model_management.get_torch_device())
 
 
+APPLE_GPU = "Apple silicon GPU (Metal)"
+"""The name of a Mac's GPU (PyTorch's ``mps`` device): PyTorch tells no model name."""
+
+
+def _apple_gpu_bytes() -> int | None:
+    """The memory of a Mac's GPU as ComfyUI counts it: the computer's, which the GPU shares (``None``: unknown)."""
+    try:
+        import comfy.model_management
+        import torch
+
+        return int(comfy.model_management.get_total_memory(torch.device("mps")))
+    except Exception:  # noqa: BLE001 - no memory facts
+        return None
+
+
 def active_vram_gib() -> float | None:
-    """The VRAM of the GPU ComfyUI runs its models on, in GiB (``None``: no CUDA GPU, or outside ComfyUI) - what
-    the default writer's Gemma 4 12B file is chosen by."""
+    """The VRAM of the GPU ComfyUI runs its models on, in GiB (``None``: no GPU, or outside ComfyUI) - what the
+    model plan and the default writer's Gemma 4 12B file are chosen by. A Mac's GPU counts with the memory it
+    shares with the computer (GitHub issue #49)."""
     try:
         import comfy.model_management
         import torch
 
         device = comfy.model_management.get_torch_device()
-        if getattr(device, "type", "") != "cuda":
+        kind = getattr(device, "type", "")
+        if kind == "mps":
+            total = _apple_gpu_bytes()
+            return float(total) / 2**30 if total else None
+        if kind != "cuda":
             return None
         return float(torch.cuda.get_device_properties(device).total_memory) / 2**30
     except Exception:  # noqa: BLE001 - no GPU facts: the smaller file is chosen
@@ -1141,6 +1161,12 @@ def machine() -> dict[str, Any]:
             out["device"] = "gpu"
             out["gpu"] = str(properties.name)
             out["vram_gb"] = round(properties.total_memory / 2**30, 1)
+        elif getattr(device, "type", "") == "mps":
+            out["device"] = "gpu"
+            out["gpu"] = APPLE_GPU
+            total = _apple_gpu_bytes()
+            if total:
+                out["vram_gb"] = round(total / 2**30, 1)
         else:
             out["device"] = str(getattr(device, "type", "cpu") or "cpu")
     except Exception:  # noqa: BLE001 - the facts of the record never stop an export
@@ -1168,9 +1194,18 @@ def _devices() -> tuple[Device, ...]:
             except RuntimeError:
                 free = None
             devices.append(Device(index, properties.name, "cuda", int(properties.total_memory), free))
+    if not devices and _apple_gpu_available(torch):
+        devices.append(Device(0, APPLE_GPU, "mps", _apple_gpu_bytes()))
     if not devices:
         devices.append(Device(0, platform.processor() or "CPU", "cpu"))
     return tuple(devices)
+
+
+def _apple_gpu_available(torch: Any) -> bool:
+    try:
+        return bool(torch.backends.mps.is_available())
+    except (AttributeError, RuntimeError):  # a PyTorch without the backend
+        return False
 
 
 def locate_model(folder: str, file: str) -> Path | None:
