@@ -396,12 +396,28 @@ def _on_a_device(job: Job, name: str, run: Callable[[str, str], dict[str, Any]])
         return run("cpu", f"the GPU had no room: ran on the CPU ({CPU_PACE[name]})")
 
 
-def _needs_transformers(name: str, error: Exception) -> PlenioDependencyError:
+def _needs_transformers(name: str, error: object) -> PlenioDependencyError:
     return PlenioDependencyError(
         "transformers",
         feature=f"the lyrics ASR {name} (transformers 5.5 or newer; found: {error})",
         install='python -m pip install "transformers>=5.5" - or choose faster-whisper large-v3',
     )
+
+
+def _check_transformers(name: str) -> None:
+    """The vendored models define their configurations as dataclasses (``@strict``); a transformers whose
+    ``PreTrainedConfig`` is no dataclass yet cannot define them (GitHub issue #48) - a dependency error, so the host
+    hands the song to the next engine."""
+    import dataclasses
+
+    try:
+        import transformers
+        from transformers.configuration_utils import PreTrainedConfig
+    except ImportError as error:
+        raise _needs_transformers(name, error) from error
+    if not dataclasses.is_dataclass(PreTrainedConfig):
+        version = getattr(transformers, "__version__", "?")
+        raise _needs_transformers(name, f"{version}, whose model configurations are no dataclasses yet")
 
 
 def _timed_words(heard: dict[str, Any], items: list[tuple[float, float, str]]) -> list[dict[str, Any]]:
@@ -531,6 +547,7 @@ def _token_probabilities(scores: Any, ids: list[int]) -> list[float]:
 def _cohere(job: Job) -> dict[str, Any]:
     _quiet_transformers()
     try:
+        _check_transformers("Cohere Transcribe 2")
         from ..third_party import cohere_asr
 
         model_class = cohere_asr.model()
@@ -624,6 +641,7 @@ def _cohere_on(job: Job, cohere_asr: Any, model_class: Any, device: str, device_
 def _qwen3(job: Job) -> dict[str, Any]:
     _quiet_transformers()
     try:
+        _check_transformers("Qwen3-ASR")
         from ..third_party import qwen3_asr
 
         classes = qwen3_asr.models()
