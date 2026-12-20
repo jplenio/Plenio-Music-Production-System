@@ -208,11 +208,76 @@
     .source-play .play svg{width:18px;height:18px}
     .cover-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-top:16px;align-items:start}
 
+    /* ---- PMPS 2.5.1: 250 styles, 250 songs ---- */
+    .s251{position:relative;padding:40px 0 10px}
+    .s251::before{content:"";position:absolute;inset:0 0 auto;height:620px;z-index:-1;pointer-events:none;background:radial-gradient(900px 420px at 50% 0%,rgba(244,114,182,.16),transparent 70%),radial-gradient(700px 360px at 85% 40%,rgba(167,139,250,.14),transparent 70%)}
+    .x-wall{display:flex;flex-direction:column;gap:10px;padding:6px 0 4px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);overflow:hidden}
+    .x-row{overflow:hidden}
+    .x-track{display:flex;gap:10px;width:max-content;animation:x-drift var(--speed,160s) linear infinite}
+    .x-row.rev .x-track{animation-direction:reverse}
+    .x-wall:hover .x-track{animation-play-state:paused}
+    @keyframes x-drift{to{transform:translateX(calc(-50% - 5px))}}
+    .x-tile{flex:none;width:112px;height:112px;padding:0;border:0;border-radius:14px;overflow:hidden;cursor:pointer;background:var(--bg2);box-shadow:0 8px 22px rgba(0,0,0,.45);transition:transform .2s,box-shadow .2s,filter .2s;filter:saturate(.92) brightness(.9)}
+    .x-tile img{width:100%;height:100%;object-fit:cover;display:block}
+    .x-tile:hover{transform:translateY(-4px) scale(1.06);filter:none;box-shadow:0 14px 34px rgba(0,0,0,.6),0 0 0 2px rgba(244,114,182,.7)}
+    .x-head{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:36px;align-items:end;margin-top:30px}
+    .x-head h2{font-size:clamp(2rem,4.4vw,3.3rem);letter-spacing:-.045em;line-height:1.02;margin:.4rem 0 .8rem}
+    .x-new{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;background:rgba(244,114,182,.12);border:1px solid rgba(244,114,182,.4);color:#fbcfe8;font-size:.74rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+    .x-new i{width:7px;height:7px;border-radius:50%;background:#f472b6;box-shadow:0 0 10px #f472b6;animation:x-pulse 1.6s ease-in-out infinite}
+    @keyframes x-pulse{50%{opacity:.35}}
+    .x-how{padding:18px 20px;border-radius:var(--radius);border:1px solid var(--line2);background:linear-gradient(180deg,rgba(26,23,38,.85),rgba(13,11,20,.85));font-size:.9rem;color:var(--soft)}
+    .x-how h3{margin:0 0 8px;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--warm)}
+    .x-how ol{margin:0;padding-left:1.2em}.x-how li{margin:3px 0}.x-how b{color:#fff}
+    .x-settings{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;color:var(--muted);font-size:.8rem}
+    .x-settings span::before{content:"· ";color:var(--faint)}
+    .x-settings a{color:var(--accent)}
+    .x-pending{margin:10px 0 0;color:var(--warm);font-size:.86rem}
+    .x-explorer{margin-top:26px}
+    .chip .n{opacity:.6;font-variant-numeric:tabular-nums;margin-left:2px}
+    .x-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;align-items:start}
+    .x-card{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:16px;background:var(--panel);overflow:hidden;transition:border-color .16s,transform .16s,box-shadow .16s}
+    .x-card:hover{border-color:var(--line2);transform:translateY(-3px);box-shadow:var(--shadow)}
+    .x-card.now{border-color:#f472b6;box-shadow:0 0 0 1px rgba(244,114,182,.5),0 14px 40px rgba(244,114,182,.18)}
+    .x-art{position:relative;display:block;width:100%;aspect-ratio:1/1;padding:0;border:0;background:var(--bg2);cursor:pointer;overflow:hidden}
+    .x-art[disabled]{cursor:default}
+    .x-art img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}
+    .x-card:hover .x-art img{transform:scale(1.04)}
+    .x-num{position:absolute;top:10px;left:10px;padding:2px 7px;border-radius:7px;background:rgba(0,0,0,.55);backdrop-filter:blur(6px);font-size:.7rem;font-weight:700;font-variant-numeric:tabular-nums;color:#e6ebf2}
+    .x-go{position:absolute;right:10px;bottom:10px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.94);color:#0b0d12;box-shadow:0 10px 26px rgba(0,0,0,.45);transition:transform .15s;opacity:.92}
+    .x-go svg{width:19px;height:19px;margin-left:3px}
+    .x-art:hover .x-go{transform:scale(1.08);opacity:1}
+    .x-eq{position:absolute;left:10px;bottom:12px;display:none;align-items:flex-end;gap:3px;height:18px}
+    .x-eq b{width:4px;height:100%;border-radius:2px;background:#f472b6;transform-origin:bottom;animation:eq .9s ease-in-out infinite}
+    .x-eq b:nth-child(2){animation-delay:-.4s}.x-eq b:nth-child(3){animation-delay:-.2s}
+    .x-card.now .x-eq{display:flex}
+    .x-body{padding:11px 13px 13px}
+    .x-body h3{margin:0;font-size:.98rem;line-height:1.22;letter-spacing:-.015em}
+    .x-body h3 a{text-decoration:none}.x-body h3 a:hover{color:var(--accent)}
+    .x-tpl{color:var(--muted);font-size:.8rem;margin-top:3px}
+    .x-line{display:flex;align-items:center;gap:8px;margin-top:6px}
+    .x-fam{margin-left:auto;color:var(--faint);font-size:.74rem}
+    .x-stars{position:relative;display:inline-block;color:#3a3450;font-size:.86rem;letter-spacing:1px;line-height:1;white-space:nowrap}
+    .x-stars-on{position:absolute;inset:0 auto 0 0;overflow:hidden;color:var(--warm)}
+    .x-card .badges{margin:8px 0 0}
+    /* the docked player */
+    .dock{position:fixed;left:50%;bottom:14px;z-index:50;transform:translateX(-50%);width:min(980px,calc(100% - 20px));display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"art meta ctl" "sc sc sc";gap:8px 12px;align-items:center;padding:10px 12px;border-radius:18px;background:rgba(19,17,28,.92);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid #4a3566;box-shadow:0 24px 70px rgba(0,0,0,.65),0 0 40px rgba(244,114,182,.15)}
+    .dock-art{grid-area:art;width:46px;height:46px;border-radius:10px;object-fit:cover}
+    .dock-meta{grid-area:meta;min-width:0}
+    .dock-meta b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .dock-meta>span{display:block;color:var(--muted);font-size:.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .dock-ctl{grid-area:ctl;display:flex;gap:6px}
+    .dock-ctl button,.dock-ctl a{display:grid;place-items:center;width:38px;height:38px;border-radius:11px;border:1px solid var(--line2);background:var(--bg2);color:var(--text);cursor:pointer;text-decoration:none}
+    .dock-ctl button:hover,.dock-ctl a:hover{border-color:#7c5cbf;background:var(--panel2)}
+    .dock-ctl svg{width:17px;height:17px}
+    .dock-sc{grid-area:sc}
+    .dock-sc iframe{display:block;width:100%;height:120px;border:0;border-radius:10px}
+    body.docked footer{padding-bottom:230px}
+
     footer{padding:26px 0 50px;color:var(--faint);font-size:.84rem;border-top:1px solid var(--line);margin-top:30px}
     footer a{color:var(--muted)}
 
     @media(max-width:900px){
-      .hero,.split{grid-template-columns:1fr;gap:26px}
+      .hero,.split,.x-head{grid-template-columns:1fr;gap:26px}
       .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
       .techie{grid-template-columns:1fr}
     }
@@ -233,6 +298,15 @@
       .steps{grid-template-columns:1fr}
       .step.player{grid-column:auto}
       section.band{padding-top:40px}
+      .x-tile{width:84px;height:84px;border-radius:11px}
+      .x-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+      .x-body{padding:9px 10px 11px}.x-tpl,.x-fam{font-size:.74rem}
+      .x-card .badges .badge:not(.type){display:none}
+      .x-explorer .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-12px;padding:0 12px 2px}
+      .x-explorer .chip{flex:none}
+      .dock{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"art meta" "ctl ctl" "sc sc";bottom:8px}
+      .dock-ctl{justify-content:space-between}
+      .dock-sc iframe{height:110px}
     }
     @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
   </style>
@@ -242,7 +316,7 @@
 
 <div class="wrap top">
   <a class="brand" href="https://github.com/jplenio/Plenio-Music-Production-System"><img src="assets/media/icon.png" alt="">Plenio</a>
-  <nav aria-label="On this page"><a href="#sound">Twelve genres</a><a href="#videos">Song videos</a><a href="#new" id="nav-new" hidden>New songs</a><a href="#how">How</a><a href="#archive">All songs</a></nav>
+  <nav aria-label="On this page"><a href="#pmps-251">250 styles</a><a href="#sound">Twelve genres</a><a href="#videos">Song videos</a><a href="#new" id="nav-new" hidden>New songs</a><a href="#how">How</a><a href="#archive">All songs</a></nav>
 </div>
 
 <header class="wrap hero">
@@ -255,6 +329,7 @@
       <a class="btn" href="https://github.com/jplenio/Plenio-Music-Production-System"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.23 1.88.87 2.34.67.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>GitHub</a>
       <a class="btn" href="https://github.com/jplenio/Plenio-Music-Production-System#installation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>Install</a>
     </div>
+    <a class="btn x-hero-link" href="#pmps-251" style="margin-top:12px"><span class="x-new" style="padding:2px 8px;font-size:.66rem"><i></i>New</span>250 styles, 250 songs - the PMPS 2.5.1 demo</a>
     <div class="pills"><span class="pill">Free</span><span class="pill">100 % local</span><span class="pill">Apache-2.0</span><span class="pill">ComfyUI 0.41+</span><span class="pill">250 genre templates</span></div>
   </div>
   <figure class="film" id="film-trailer" style="margin:0">
@@ -267,6 +342,46 @@
 </header>
 
 <main>
+  <section class="s251" id="pmps-251" aria-labelledby="x-title">
+    <div class="x-wall" id="x-wall" aria-hidden="true"></div>
+    <div class="wrap">
+      <div class="x-head">
+        <div>
+          <span class="x-new"><i></i>New · PMPS 2.5.1 demo</span>
+          <h2 id="x-title">250 styles. 250 songs.<br><span class="grad">Picked by numbers, not by ear.</span></h2>
+          <p class="intro">One song for every style template of PMPS 2.5.1 - from Afrobeat to Gamelan, Polka and Bossa nova, sung in fourteen languages or purely instrumental. Every one was written, composed, sung, mastered and painted on one PC, then uploaded as it came out: nothing edited, nothing mixed by hand.</p>
+          <div class="cta" style="margin-top:6px">
+            <button class="btn primary" type="button" id="x-all"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>Play all 250</button>
+            <button class="btn" type="button" id="x-surprise"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="M4 4l5 5"/></svg>Surprise me</button>
+            <a class="btn" id="x-open" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4 10 14"/><path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg>The playlist on SoundCloud</a>
+          </div>
+          <p class="x-pending" id="x-pending" hidden></p>
+        </div>
+        <div class="x-how">
+          <h3>How each song was chosen</h3>
+          <ol>
+            <li>Every template made <b>two songs</b>: 500 in all, one take each.</li>
+            <li>Nobody listened. The <b>Plenio Player's measured rating</b> scored both - lyrics sung as written, harmony, clashing notes, one key, a steady beat; stars off for a cut-off ending, silent gaps, a song far shorter than asked, clipping or loudness off its aim.</li>
+            <li>The one with <b>more stars</b> is here. Each card shows its stars; hover them for the other take's.</li>
+          </ol>
+          <div class="x-settings" id="x-settings"></div>
+        </div>
+      </div>
+      <div class="facts" id="x-facts"></div>
+      <div class="x-explorer">
+        <div class="controls">
+          <div class="filters">
+            <input id="x-search" type="search" placeholder="Search a title, style, genre, language or key…" aria-label="Search the 250 songs">
+            <select id="x-type" aria-label="Sung or instrumental"><option value="">Sung + instrumental</option><option value="sung">Sung</option><option value="instrumental">Instrumental</option></select>
+            <select id="x-sort" aria-label="Order"><option value="playlist">Playlist order</option><option value="stars">Most stars first</option><option value="title">Title</option><option value="family">Style family</option></select>
+            <div class="count" id="x-count"></div>
+          </div>
+          <div class="chips" id="x-families" role="group" aria-label="Style families"></div>
+        </div>
+        <div class="x-grid" id="x-grid" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
   <section class="band" id="sound">
     <div class="wrap split">
       <figure class="film" id="film-genres" style="margin:0">
@@ -310,7 +425,7 @@
       <h2>One sentence in. <span class="grad">A release out.</span></h2>
       <p class="intro">Seven steps in one ComfyUI workflow, every one of them a node you can open - and before anything is rendered, the Song Sheet shows exactly what the music model gets.</p>
       <div class="steps">
-        <div class="step"><div class="n">1 · BRIEF</div><div class="i" aria-hidden="true">✍️</div><h3>Say what it is about</h3><p>A few words, or one of 240 genre templates in 30 families. A creativity slider from steady to experimental.</p></div>
+        <div class="step"><div class="n">1 · BRIEF</div><div class="i" aria-hidden="true">✍️</div><h3>Say what it is about</h3><p>A few words, or one of 250 genre templates in 31 families. A creativity slider from steady to experimental.</p></div>
         <div class="step"><div class="n">2 · WRITE</div><div class="i" aria-hidden="true">🧠</div><h3>A local LLM writes</h3><p>Title, style and lyrics - Gemma 4 natively, or any GGUF, LM Studio, Ollama, llama.cpp, vLLM or Jan.</p></div>
         <div class="step"><div class="n">3 · SONG SHEET</div><div class="i" aria-hidden="true">📄</div><h3>See and change it</h3><p>Exactly what the model will sing, with the exact token budget. Your edits always win.</p></div>
         <div class="step"><div class="n">4 · SCORE</div><div class="i" aria-hidden="true">🎼</div><h3>Real notation</h3><p>Melody and chords in a score editor: piano roll, MIDI keyboard, MusicXML, sheet music as PDF.</p></div>
@@ -415,11 +530,23 @@
 </main>
 
 <footer class="wrap">
-  The films and song videos were made with Plenio and played by the Plenio Player; the archive's audio streams from SoundCloud, the song videos from YouTube (youtube-nocookie.com), each loading only when you press play. Model licences: YuE2 is CC BY-NC 4.0 (non-commercial), MiniMax Music 3 the MiniMax-Music3 Community License. Created by <a href="https://github.com/jplenio">Johannes Plenio</a> · <a href="https://github.com/jplenio/Plenio-Music-Production-System">Plenio Music Production System</a> · Apache-2.0
+  The films and song videos were made with Plenio and played by the Plenio Player; the archive's audio streams from SoundCloud, the song videos from YouTube (youtube-nocookie.com), each loading only when you press play. Model licences: YuE2 is CC BY-NC 4.0 (non-commercial), MiniMax Music 3 the MiniMax-Music3 Community License; the scores of the PMPS 2.5.1 demo were composed by <a href="https://acemusic.ai">ACE Music</a> v1 Flash. Created by <a href="https://github.com/jplenio">Johannes Plenio</a> · <a href="https://github.com/jplenio/Plenio-Music-Production-System">Plenio Music Production System</a> · Apache-2.0
 </footer>
 
-<script src="demo-showcase.js"></script>
-<script src="demo-plenio.js"></script>
+<div class="dock" id="dock" hidden role="region" aria-label="Player">
+  <img class="dock-art" id="dock-art" alt="" width="46" height="46">
+  <div class="dock-meta"><b id="dock-title" dir="auto"></b><span id="dock-sub"></span></div>
+  <div class="dock-ctl">
+    <button type="button" id="dock-prev" aria-label="Previous song"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+    <button type="button" id="dock-next" aria-label="Next song"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+    <button type="button" id="dock-shuffle" aria-label="Play a random song"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="M4 4l5 5"/></svg></button>
+    <a id="dock-link" href="#" target="_blank" rel="noopener" aria-label="Open on SoundCloud"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4 10 14"/><path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg></a>
+    <button type="button" id="dock-close" aria-label="Close the player"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+  <div class="dock-sc" id="dock-frame"></div>
+</div>
+
+<script src="demo-showcase.js"></script><script src="demo-plenio.js"></script>
 <script src="demo-tracks.js"></script>
 <script src="demo-covers.js"></script>
 <script>
@@ -723,5 +850,7 @@
   select('plenio',false);fromHash();
 })();
 </script>
+<script src="demo-251.js"></script>
+<script src="demo-251-view.js"></script>
 </body>
 </html>

@@ -10,6 +10,8 @@
 
 <p align="center"><sub>Composition by <a href="https://acemusic.ai">ACE Music</a> · Audio generation by YuE2</sub></p>
 
+<p align="center">🎧 <a href="https://jplenio.github.io/Plenio-Music-Production-System/#pmps-251"><b>Hear 250 styles, 250 songs</b></a> - the PMPS 2.5.1 demo: one song for every style template, chosen by measure, not by ear · <a href="https://soundcloud.com/pelenio/sets/pmps-2-5-1-demo-250-styles">the playlist on SoundCloud</a></p>
+
 <p align="center">A song production suite for ComfyUI: from one sentence to a mastered song with YuE2, MiniMax Music 3 and ACE Music v1 Flash,<br />every word, note and chord yours to change - and a player that turns any party into a live music studio.<br /><b>Free, open source and completely local.</b></p>
 
 <p align="center">
@@ -119,7 +121,7 @@ Also new: six **recipes**, *Approve* goes on with the run, the same **presets** 
 <tr><td align="center" width="33%"><a href="https://jplenio.github.io/Plenio-Music-Production-System/go/song-4/"><img src="https://i.ytimg.com/vi/UoQnC7ceOl8/mqdefault.jpg" alt="Chrome Heartbeat City Glow - Synth-Pop, a song made with Plenio, as a Plenio Player video" width="100%" /></a><br /><b>Chrome Heartbeat City Glow</b><br /><sub>Synth-Pop</sub></td><td align="center" width="33%"><a href="https://jplenio.github.io/Plenio-Music-Production-System/go/song-5/"><img src="https://i.ytimg.com/vi/r-X1GWI-BR0/mqdefault.jpg" alt="The Brass Floor - Swing / Big Band, a song made with Plenio, as a Plenio Player video" width="100%" /></a><br /><b>The Brass Floor</b><br /><sub>Swing / Big Band</sub></td><td align="center" width="33%"><a href="https://jplenio.github.io/Plenio-Music-Production-System/go/song-6/"><img src="https://i.ytimg.com/vi/4A_jQsZj8B4/mqdefault.jpg" alt="Lonely Quiet Ascent - Solo Piano, a song made with Plenio, as a Plenio Player video" width="100%" /></a><br /><b>Lonely Quiet Ascent</b><br /><sub>Solo Piano</sub></td></tr>
 </table>
 
-**🎧 [The demo page](https://jplenio.github.io/Plenio-Music-Production-System/)** - Plenio 2.0 in 50 seconds, twelve genres with sound, the song videos and more than seventy songs and covers to play, each with everything the model received.
+**🎧 [The demo page](https://jplenio.github.io/Plenio-Music-Production-System/)** - [250 songs, one for each style template of PMPS 2.5.1](https://jplenio.github.io/Plenio-Music-Production-System/#pmps-251), Plenio 2.0 in 50 seconds, twelve genres with sound, the song videos and more than seventy songs and covers to play, each with everything the model received.
 
 ## ✨ From one sentence to a release
 
