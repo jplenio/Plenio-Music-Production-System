@@ -4,14 +4,16 @@
   const data = window.PMPS251;
   const root = document.getElementById('pmps-251');
   if (!data || !root) return;
-  const all = data.tracks || [];
+  // only the songs already on SoundCloud are shown: the page goes live while the playlist is still being filled
+  const total = (data.tracks || []).length;
+  const all = (data.tracks || []).filter(t => t.url);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const PLAY = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>';
   const art = t => `assets/demo-251/${String(t.k).padStart(3, '0')}.webp`;
   const mmss = s => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
   const widgetSrc = url => 'https://w.soundcloud.com/player/?url=' + encodeURIComponent(url)
     + '&color=%23f472b6&auto_play=true&hide_related=true&show_comments=false&show_user=false&show_reposts=false&show_teaser=false&visual=false';
-  const ready = all.filter(t => t.url);
+  const ready = all;
   const LANG = { Japanese: 'ja', Korean: 'ko', Chinese: 'zh', Mandarin: 'zh', Cantonese: 'zh', Arabic: 'ar', Hindi: 'hi', Russian: 'ru', Greek: 'el', Hebrew: 'he', Thai: 'th', Persian: 'fa' };
   const langAttr = t => (LANG[t.language] ? ` lang="${LANG[t.language]}"` : '');
 
@@ -36,9 +38,14 @@
     s.includes('ACE Music') ? `<span>${esc(s).replace('ACE Music', '<a href="https://acemusic.ai" target="_blank" rel="noopener">ACE Music</a>')}</span>` : `<span>${esc(s)}</span>`).join('');
   const open = document.getElementById('x-open');
   if (data.playlist) open.href = data.playlist; else open.hidden = true;
-  const pending = all.length - ready.length;
+  const pending = total - all.length;
   const note = document.getElementById('x-pending');
-  if (pending) { note.hidden = false; note.textContent = `${ready.length} of ${all.length} are on SoundCloud so far - the others follow.`; }
+  if (pending) {
+    note.hidden = false;
+    note.textContent = `${all.length} of ${total} songs are on SoundCloud so far - the others follow over the next days.`;
+    document.getElementById('x-all').lastChild.textContent = `Play all ${all.length}`;
+    document.getElementById('x-search').setAttribute('aria-label', `Search the ${all.length} songs`);
+  }
 
   // ============================== the docked player ==============================
   const dock = document.getElementById('dock');
