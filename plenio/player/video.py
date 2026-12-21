@@ -68,7 +68,8 @@ class PictureEncoder:
                 "The player's Python has no H.264 encoder: open the player on this computer instead."
             )
         self.stream = stream
-        codec = av.CodecContext.create(name, "w")
+        # PyAV types the context by its kind only once it is made
+        codec: Any = av.CodecContext.create(name, "w")
         codec.width, codec.height, codec.pix_fmt = width, height, "yuv420p"
         codec.time_base, codec.framerate = Fraction(1, fps), Fraction(fps)
         codec.bit_rate = bitrate
@@ -85,7 +86,7 @@ class PictureEncoder:
         import av
         from av.video.reformatter import ColorRange, Colorspace
 
-        reader = av.CodecContext.create("mjpeg", "r")
+        reader: Any = av.CodecContext.create("mjpeg", "r")
         found = [*reader.decode(av.Packet(picture)), *reader.decode(None)]
         if len(found) != 1:
             raise ValueError("not one picture")
