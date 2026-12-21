@@ -1,0 +1,8 @@
+{
+ "banner": "assets/branding/banner-large.jpg",
+ "pictures": {
+  "Start with the brief.": "assets/branding/2.5.2/template.jpg",
+  "A video in one click.": "assets/branding/2.5.2/videos.jpg",
+  "A new demo site.": "docs/assets/site/film.jpg"
+ }
+}
