@@ -8,12 +8,12 @@
    "id": 1,
    "type": "MarkdownNote",
    "pos": [
-    -560,
+    -600,
     0
    ],
    "size": [
-    480,
-    1300
+    520,
+    545
    ],
    "flags": {},
    "order": 0,
@@ -25,15 +25,15 @@
     "Node name for S&R": "MarkdownNote"
    },
    "widgets_values": [
-    "# 8 · ACE Flash · DAW\n\n**Brief -> Write Song -> Song Sheet · Text -> Score Tools (new score from brief) -> ACE Score (plan from the score) -> Song Sheet · DAW -> ACE Flash Render -> Master -> Export**\n\nWrite the song yourself and let **ACE Music v1 Flash** perform it: the lyrics come from the writer (or from you), the **score** is yours. ACE reads the same two voices and chord symbols as YuE2:\n\n- **Vocal** -> `V: Vocal` - the sung melody, one voice.\n- **Instrument** -> `V: Ins` - the instrumental melody, one voice.\n- **Chords** -> the chord symbols over the Vocal voice.\n- **Guide** -> **not sent to ACE**: your own notes for playback and for MIDI export.\n\nHow to work:\n\n1. In **Song Brief** describe the song (genre, mood, length, tempo, key, meter). *one song, stop to review* is the default.\n2. Press **Run**. The writer drafts title, caption and lyrics; *Score Tools* builds an **empty score** from the brief, and *ACE Score* writes the **plan** ACE reads (tempo, metre, key, caption, duration) from it.\n3. The run **stops at Song Sheet · DAW**. Compose in the piano roll (or import a MIDI file), set chords, name the sections, correct the lyrics in *Song Sheet · Text*. **Approve** both sheets.\n4. Run again: ACE renders **exactly the score you approved**. *plan follows score* is on here, so a tempo, metre or key you changed in the score reaches the plan; the take lasts at most the plan's **duration** (raise it in the plan field when your score grows longer - the sheet warns).\n\n**Empty score:** a score of rests stops the render - ACE would otherwise write a score of its own (the Song Sheet says so).\n\n**Writer model:** one list in the *Writer model* node - at the start, under the two cards - for every writing step (Write Song and Arrange): *Gemma 4 12B (auto)* by default - the Gemma 4 12B GGUF on this computer, else the one for its graphics card, downloaded once into `models/LLM` -, ComfyUI's text models (the lighter Gemma 4 E4B) and every local LLM - GGUF files in `models/LLM`, LM Studio, Ollama ... Only the chosen one is loaded. Local LLM answers are kept: the same request with the same seed is answered from Plenio's cache, without asking the model again.\n\n**Where the run stands:** a badge above each Plenio node shows its result - ✓ done, ⚠ warning, ✖ error; every Song Sheet that will stop carries ⏸ *review stop* before the run, ⏸ *waiting for your approval* (and an amber frame) when the run stopped there, ✓ *approved* once you approved it. A new run clears the badges, so they show how far this run got.\n\n**Creativity** (the brief's slider): 0 steady, 50 the reference, 100 experimental (the default), 200 adventurous. It shapes the writer's rules and the temperature of its draft (and of a creative mode's plan) and, with YuE2 and ACE Music v1 Flash, how freely the score is written and the takes are sampled (50: the music model's own sampling). More surprises also bring more misses: try a few seeds.\n\n**Lyrics fidelity** (the brief's last field): a music model does not always sing its lyrics - it leaves a line out, repeats one, sings other words. *standard* renders one take. *high - best of 2 takes* renders a second take (the next seed) when the first sang less than 96 % of the words as written, and **Best Take** keeps the one that sings more of the lyrics, as the lyrics ASR hears it; *highest - best of 3 takes* adds a third take when neither reached 96 %. A take of 96 % is close enough: the run goes on with it at once. Higher fidelity makes the generation take **longer** - up to about twice (high) or three times (highest). Best Take's summary and the release record say what each take sang and which one was kept.\n\n**Seeds:** each seed node has one switch - **🔒 same seed**: the next run keeps that part (the same draft, the same take), so you can change other things; **🎲 new seed**: every run draws a new number - something new each time. The number shown is always the one the last run used: liked a take? Switch its seed to 🔒. Blue nodes keep, amber nodes renew. The seeds follow the brief's **mode**: *new song (cover) every run* starts with every seed on 🎲, *one song (cover), stop to review* with the song's seeds on 🔒 and the take seed on 🎲 - switching the mode switches them (a toast says so).\n\n**Finish:** *Plenio · Master* mixes the stems when you switch *stems* on, refines the take (*Audio HQ*, below) and brings it to -14 LUFS / -1 dBTP with a gentle tone match (open the block to change a stage, the EQ or the loudness target). Export writes the mastered FLAC 24-bit, the unmastered take as `(original).flac` (*unmastered take*: with the FLAC, always or off) and a release record to `output/plenio` - in the YuE2 templates also the **sheet music** with the lyrics as `<name>.pdf` (*sheet music* in Export: A4, Letter or off; *sheet music size*: standard about 3 bars a line, smaller, compact or large; this page draws it right after the export), and the lyrics as **subtitles** - `<name> (lines).srt` and `<name> (notes).srt`, timed by listening. The **tags** take the brief's fields as variables (`{genre}`, `{mood}` ...); the *Tags & variables* note beside Export lists them all.\n\n**Cover art (optional):** *Cover Art* (the COVER ART group above the render) paints a cover from the sheet's artwork prompt with FLUX.2 Klein 4B (about 16 GB of model files, Apache-2.0: tick *Cover art* in **Plenio Setup**); Export embeds it in the FLAC and MP3 files and saves it as `.jpg`. It is on where the files are installed; without them the **Cover Art** card in *HQ Mastering & Cover Art* at the top is locked and the song is made without a cover. The card switches it off too - its three nodes are then bypassed and no image model loads.\n\n**Stems (in the Master block, off):** switch *stems* on the *Plenio · Master* node on: *Separate Stems* splits the take into vocals, drums, bass and other, and the *Stem Mixer* - inside the block, open it with the icon at the top right of the node - balances them (gain, mute/solo, compression, reverb/delay sends, muted time ranges) and mixes the residual *rest* along, so a neutral mix returns the render unchanged. Off, the separation does not run. It needs the BS-RoFormer checkpoint (527 MB). The user guide *Stems* covers it.\n\n**HQ Mastering & Cover Art** (the two cards at the top - click one to switch it): **HQ Mastering** (**off** by default) runs the mastering at its highest quality - it can clearly reduce AI shimmer and artifacts, but the song takes **about twice as long** (UniverSR, 229 MB in `models/audio_sr`, needed only then); **Cover Art** (**on** where its image model is installed) paints the song's cover.\n\n**Audio HQ (in the Master block, before the EQ):** *HQ 1 · Stereo Cleanup* calms the unsteady stereo shimmer in the render's highs (always); *HQ 2 · Regenerate Highs*, with HQ mastering on, lets the UniverSR model generate new highs above 8.2 kHz - in every preset - and blends them in at the original's level, about 1.5 s per second of music on an RTX 5060 Ti (its *model steps* 3: about 1.1 s); *HQ 3 · De-Reverb* (bypassed) dries the short metallic room but also dulls the highs. Their presets are on **auto**: the brief's genre picks *standard*, *gentle* (classical, jazz, folk), *strong* (rock, metal, punk) or *wide* (electronic, dance, ambient). Open the block (the icon at the top right of the node) to choose another preset or to bypass a stage (**Ctrl+B**). The user guide *Audio HQ* covers it.\n\n**Models:** every file, its folder and the files for a smaller or larger graphics card are in the note *Models · what goes where* on the left. ACE Music v1 Flash needs a ComfyUI newer than 0.48.2. Weights: **ACE Music v1 Flash Community License**; [ACE Music](https://acemusic.ai).\n"
+    "# 8 · ACE Flash · DAW\n\nYou write the melody and the chords, [ACE Music](https://acemusic.ai) v1 Flash performs them. The lyrics come from the writer, or from you.\n\n1. Describe the song in **Song Brief**: length, tempo, key and metre set up the empty score.\n2. Press **Run**. It stops at **Song Sheet · DAW** (blue).\n3. Open it and compose: draw notes in the piano roll or import a MIDI file, set chords, name the sections. Then *Approve* it and *Song Sheet · Text*.\n4. ACE performs the score you approved. The files are in `output/plenio`.\n\n**The first time?** Open **Plenio Setup** (*Plenio* in the sidebar): it fetches the model files that suit this computer. It needs a ComfyUI newer than 0.48.2.\n\n## Good to know\n\n- ACE reads two voices and the chords: **Vocal** is sung, **Instrument** is played. The **Guide** track is for your ears and for MIDI export only.\n- A score of rests stops the run: ACE would write a score of its own.\n- A longer score needs a longer *duration* in the sheet's plan; the sheet warns.\n- **Liked something?** Switch its seed from 🎲 to 🔒 and it stays.\n- **Faster, or better:** the *Performance Preset* beside the brief. *HQ Mastering* calms AI shimmer and takes longer; *Cover Art* paints a cover.\n\n**Read more:** [This template](https://jplenio.github.io/Plenio-Music-Production-System/guide/paths/ace-flash) · [Score editor](https://jplenio.github.io/Plenio-Music-Production-System/guide/concepts/score-editor) · [Seeds](https://jplenio.github.io/Plenio-Music-Production-System/guide/concepts/seeds) · [Help](https://jplenio.github.io/Plenio-Music-Production-System/guide/troubleshooting)\n\nACE Music v1 Flash: **ACE Music v1 Flash Community License**\n"
    ]
   },
   {
    "id": 2,
    "type": "PlenioSongBrief",
    "pos": [
-    0,
-    702
+    0.0,
+    0.0
    ],
    "size": [
     520,
@@ -429,7 +429,7 @@
    "type": "806010e9-c07d-5d04-b17b-3550b918d59a",
    "pos": [
     0.0,
-    2208.0
+    1506.0
    ],
    "size": [
     380,
@@ -497,7 +497,7 @@
    "id": 4,
    "type": "ec9ff305-6d52-5283-8543-6c063df4002b",
    "pos": [
-    620,
+    1200.0,
     0.0
    ],
    "size": [
@@ -633,7 +633,7 @@
    "id": 5,
    "type": "PlenioSeed",
    "pos": [
-    620,
+    1200.0,
     298.0
    ],
    "size": [
@@ -690,8 +690,8 @@
    "id": 6,
    "type": "PlenioWriterChoice",
    "pos": [
-    0,
-    250
+    580,
+    238.0
    ],
    "size": [
     520,
@@ -752,7 +752,7 @@
    "id": 7,
    "type": "PlenioSongSheet",
    "pos": [
-    1120,
+    1700.0,
     0.0
    ],
    "size": [
@@ -992,7 +992,7 @@
    "id": 8,
    "type": "PlenioScoreTools",
    "pos": [
-    1640,
+    2220.0,
     0.0
    ],
    "size": [
@@ -1061,7 +1061,7 @@
    "id": 9,
    "type": "PlenioAceScore",
    "pos": [
-    1640,
+    2220.0,
     330.0
    ],
    "size": [
@@ -1128,7 +1128,7 @@
    "id": 10,
    "type": "PlenioSongSheet",
    "pos": [
-    2060,
+    2640.0,
     0.0
    ],
    "size": [
@@ -1363,7 +1363,7 @@
    "id": 11,
    "type": "PlenioSeed",
    "pos": [
-    2580,
+    3160.0,
     0.0
    ],
    "size": [
@@ -1420,7 +1420,7 @@
    "id": 12,
    "type": "e65231cb-9ed1-54d2-8c1c-ebf877d9c78f",
    "pos": [
-    2580,
+    3160.0,
     244.0
    ],
    "size": [
@@ -1571,7 +1571,7 @@
    "id": 13,
    "type": "PlenioBestTake",
    "pos": [
-    2580,
+    3160.0,
     652.0
    ],
    "size": [
@@ -1643,7 +1643,7 @@
    "id": 14,
    "type": "259b88ba-7c57-57fb-b73e-58f691fe4b56",
    "pos": [
-    3020,
+    3600.0,
     0.0
    ],
    "size": [
@@ -1782,7 +1782,7 @@
    "id": 15,
    "type": "PreviewAudio",
    "pos": [
-    3020,
+    3600.0,
     344.0
    ],
    "size": [
@@ -1818,7 +1818,7 @@
    "id": 16,
    "type": "PlenioExportRelease",
    "pos": [
-    3420,
+    4000.0,
     0.0
    ],
    "size": [
@@ -2198,7 +2198,7 @@
    "id": 17,
    "type": "MarkdownNote",
    "pos": [
-    3935,
+    4515.0,
     0.0
    ],
    "size": [
@@ -2222,7 +2222,7 @@
    "id": 18,
    "type": "9dbb5617-ccf9-5537-b674-405adb29958c",
    "pos": [
-    2580,
+    3160.0,
     -992.0
    ],
    "size": [
@@ -2289,7 +2289,7 @@
    "id": 19,
    "type": "PreviewImage",
    "pos": [
-    2580,
+    3160.0,
     -500.0
    ],
    "size": [
@@ -2326,7 +2326,7 @@
    "id": 20,
    "type": "PlenioSeed",
    "pos": [
-    2580,
+    3160.0,
     -744.0
    ],
    "size": [
@@ -2384,8 +2384,8 @@
    "id": 21,
    "type": "PlenioHQMastering",
    "pos": [
-    0,
-    0
+    580,
+    0.0
    ],
    "size": [
     520,
@@ -2427,8 +2427,8 @@
    "id": 22,
    "type": "PlenioPreset",
    "pos": [
-    0,
-    548
+    580,
+    536.0
    ],
    "size": [
     520,
@@ -2461,12 +2461,12 @@
    "id": 23,
    "type": "MarkdownNote",
    "pos": [
-    -1120,
-    0
+    -600,
+    615
    ],
    "size": [
     520,
-    1500
+    1415
    ],
    "flags": {},
    "order": 22,
@@ -2478,7 +2478,7 @@
     "Node name for S&R": "MarkdownNote"
    },
    "widgets_values": [
-    "# Models · what goes where\n\nThe model blocks' fields are on **auto**: when the template runs, each takes the file that suits this computer's graphics card - the one listed below or a lighter or larger variant of it (the field shows which) -, and a file that is not there stops the run with its folder and download link. Put each file into its folder below - or into a folder of your `extra_model_paths.yaml`. **Plenio Setup** downloads them, the optional ones with their tick. **0 · System Check** lists what is there and what is missing.\n\n## Needed\n- [ace_music_v1_flash_int8_convrot.safetensors](https://huggingface.co/Comfy-Org/ACE-Music-V1-Flash/resolve/2af5ac7828712fb1cffb6aece3b57726e5cb9e3d/checkpoints/ace_music_v1_flash_int8_convrot.safetensors) · 6.9 GB · ACE Music v1 Flash Community License  \n  ACE Music v1 Flash music model (int8): plan, score and music in one file\n\n## Optional\n- [pytorch_model.bin](https://huggingface.co/woongzip1/universr-audio/resolve/1c3294844285af851b6ffa56cbde4e43cd41fc2b/pytorch_model.bin) · 229 MB · CC BY 4.0 (weights); MIT (inference code)  \n  HQ mastering (the *HQ Mastering* card): UniverSR regenerates the highs above 8.2 kHz\n- [model_bs_roformer_ep_17_sdr_9.6568.ckpt](https://github.com/ZFTurbo/Music-Source-Separation-Training/releases/download/v1.0.12/model_bs_roformer_ep_17_sdr_9.6568.ckpt) · 527 MB · MIT (trainer); trained on MUSDB18-HQ, whose dataset terms are research-oriented  \n  stems (the Master's *stems* switch); when it is there, Export Release also hears the lyrics on the vocal stem - their times get more exact\n- [flux-2-klein-4b.safetensors](https://huggingface.co/Comfy-Org/Flux-2-Klein-4B/resolve/5b3abca5c0dc1ecd4eaf3340868d09063fc1c965/split_files/diffusion_models/flux-2-klein-4b.safetensors) · 7.8 GB · Apache-2.0  \n  FLUX.2 Klein 4B image model (distilled, cover art)\n- [qwen_3_4b.safetensors](https://huggingface.co/Comfy-Org/Flux-2-Klein-4B/resolve/5b3abca5c0dc1ecd4eaf3340868d09063fc1c965/split_files/text_encoders/qwen_3_4b.safetensors) · 8.0 GB · Apache-2.0  \n  Qwen3 4B text encoder of FLUX.2 Klein\n- [flux2-vae.safetensors](https://huggingface.co/Comfy-Org/Flux-2-Dev/resolve/9630c1b4b6e690497ae0c19bb6b1b35d4ebedcb7/split_files/vae/flux2-vae.safetensors) · 336 MB · Apache-2.0  \n  FLUX.2 image VAE\n\n## Where they go\n\n```\n📂 ComfyUI/\n└── 📂 models/\n    ├── 📂 audio_separation/ (stems, the vocal stem for the lyrics times)\n    │   └── model_bs_roformer_ep_17_sdr_9.6568.ckpt\n    ├── 📂 audio_sr/ (HQ mastering)\n    │   └── pytorch_model.bin\n    ├── 📂 checkpoints/\n    │   └── ace_music_v1_flash_int8_convrot.safetensors\n    ├── 📂 diffusion_models/ (Cover Art)\n    │   └── flux-2-klein-4b.safetensors\n    ├── 📂 text_encoders/ (Cover Art)\n    │   └── qwen_3_4b.safetensors\n    ├── 📂 vae/ (Cover Art)\n    │   └── flux2-vae.safetensors\n    └── 📂 plenio/asr/ (Plenio fetches these)\n        └── cohere-transcribe-2.0/\n```\n\nThe lyrics ASR (Cohere Transcribe 2, 4.3 GB) times the lyrics subtitles and hears a cover's words: Plenio downloads it into `models/plenio/asr` the first time it is needed. Chinese is heard by Qwen3-ASR (4.1 GB, and 1.8 GB for its aligner), fetched for such a song. Offline (`PLENIO_OFFLINE=1`) it names the files to place.\n\n## The writer\n\n*Gemma 4 12B (auto)* in *Writer model* (the default) uses the Gemma 4 12B GGUF already on this computer (`models/LLM`, LM Studio's models, the Hugging Face cache). Without one, the first song downloads the file for this graphics card into `models/LLM`: [gemma-4-12b-it-Q6_K.gguf](https://huggingface.co/unsloth/gemma-4-12b-it-GGUF/resolve/fc034cfff751157913579611efad8462ac1be606/gemma-4-12b-it-Q6_K.gguf) · 9.8 GB from 20 GB of VRAM, [gemma-4-12B-it-qat-UD-Q4_K_XL.gguf](https://huggingface.co/unsloth/gemma-4-12B-it-qat-GGUF/resolve/980b060c40a8539ac159e0501a3e0f66a6365af3/gemma-4-12B-it-qat-UD-Q4_K_XL.gguf) · 6.7 GB below (Apache-2.0). Offline (`PLENIO_OFFLINE=1`) it names the file to place.\n\n*Writer model* also takes any other GGUF in `models/LLM`, a model of a running LM Studio, Ollama, llama.cpp, vLLM or Jan, or ComfyUI's lighter text model [gemma4_e4b_it_fp8_scaled.safetensors](https://huggingface.co/Comfy-Org/gemma-4/resolve/63d0f7c476756b88910170c1df75e2384ea1af31/text_encoders/gemma4_e4b_it_fp8_scaled.safetensors) · 9.1 GB in `text_encoders/`. Only the one chosen is loaded.\n\n## Your graphics card\n\n| Graphics card | Music model | Cover Art | Writer |\n|---|---|---|---|\n| below 8 GB | `ace_music_v1_flash_int8_convrot` (6.9 GB) - too large for this card: very slow | `flux-2-klein-4b-fp8` (4.1 GB) + `qwen_3_4b_fp4_flux2` (3.8 GB) - runs with offloading: slower | `gemma-4-12B-it-qat-UD-Q4_K_XL.gguf` (6.7 GB); without llama.cpp: `gemma4_e2b_it_int8_convrot` |\n| 8-12 GB | `ace_music_v1_flash_int8_convrot` (6.9 GB) - too large for this card: very slow | `flux-2-klein-4b-fp8` (4.1 GB) + `qwen_3_4b_fp4_flux2` (3.8 GB) - runs on the card | `gemma-4-12B-it-qat-UD-Q4_K_XL.gguf` (6.7 GB); without llama.cpp: `gemma4_e2b_it_int8_convrot` |\n| 12-16 GB | `ace_music_v1_flash_int8_convrot` (6.9 GB) - runs with offloading: slower | `flux-2-klein-4b-fp8` (4.1 GB) + `qwen_3_4b_fp4_flux2` (3.8 GB) - runs on the card | `gemma-4-12B-it-qat-UD-Q4_K_XL.gguf` (6.7 GB); without llama.cpp: `gemma4_e4b_it_fp8_scaled` |\n| 16-24 GB | `ace_music_v1_flash_int8_convrot` (6.9 GB) - runs on the card | `flux-2-klein-4b` (7.8 GB) + `qwen_3_4b` (8.0 GB) - runs on the card | `gemma-4-12B-it-qat-UD-Q4_K_XL.gguf` (6.7 GB); without llama.cpp: `gemma4_12b_int8_convrot` |\n| 24 GB and more | `ace_music_v1_flash_int8_convrot` (6.9 GB) - runs on the card | `flux-2-klein-4b` (7.8 GB) + `qwen_3_4b` (8.0 GB) - runs on the card | `gemma-4-12b-it-Q6_K.gguf` (9.8 GB); without llama.cpp: `gemma4_12b_int8_convrot` |\n\nNo graphics card: the music models are not practical on the CPU; 0 · System Check and 4 · Enhance & Master run on it.\n\n**Files for another card** (*auto* asks for the one that suits yours; any of them can be chosen in its block):\n- instead of `flux-2-klein-4b.safetensors`: [flux-2-klein-4b-fp8.safetensors](https://huggingface.co/black-forest-labs/FLUX.2-klein-4b-fp8/resolve/5b4408e59397a4a37ccb46afe426d8ed86379441/flux-2-klein-4b-fp8.safetensors) · 4.1 GB · `diffusion_models/`\n- instead of `qwen_3_4b.safetensors`: [qwen_3_4b_fp4_flux2.safetensors](https://huggingface.co/Comfy-Org/Flux-2-Klein-4B/resolve/5f526678002e43af5551dadb73ce2e8c91b43afe/split_files/text_encoders/qwen_3_4b_fp4_flux2.safetensors) · 3.8 GB · `text_encoders/`\n\nLicences: [docs/user/licensing.md](https://github.com/jplenio/Plenio-Music-Production-System/blob/main/docs/user/licensing.md) · every file: [docs/user/models.md](https://github.com/jplenio/Plenio-Music-Production-System/blob/main/docs/user/models.md)\n"
+    "# Models · what goes where\n\nThe model blocks' fields are on **auto**: when the template runs, each takes the file that suits this computer's graphics card - the one listed below or a lighter or larger variant of it (the field shows which) -, and a file that is not there stops the run with its folder and download link. Put each file into its folder below - or into a folder of your `extra_model_paths.yaml`. **Plenio Setup** downloads them, the optional ones with their tick. **0 · System Check** lists what is there and what is missing.\n\n## Needed\n- [ace_music_v1_flash_int8_convrot.safetensors](https://huggingface.co/Comfy-Org/ACE-Music-V1-Flash/resolve/2af5ac7828712fb1cffb6aece3b57726e5cb9e3d/checkpoints/ace_music_v1_flash_int8_convrot.safetensors) · 6.9 GB · ACE Music v1 Flash Community License  \n  ACE Music v1 Flash music model (int8): plan, score and music in one file\n\n## Optional\n- [pytorch_model.bin](https://huggingface.co/woongzip1/universr-audio/resolve/1c3294844285af851b6ffa56cbde4e43cd41fc2b/pytorch_model.bin) · 229 MB · CC BY 4.0 (weights); MIT (inference code)  \n  HQ mastering (the *HQ Mastering* card): UniverSR regenerates the highs above 8.2 kHz\n- [model_bs_roformer_ep_17_sdr_9.6568.ckpt](https://github.com/ZFTurbo/Music-Source-Separation-Training/releases/download/v1.0.12/model_bs_roformer_ep_17_sdr_9.6568.ckpt) · 527 MB · MIT (trainer); trained on MUSDB18-HQ, whose dataset terms are research-oriented  \n  stems (the Master's *stems* switch); when it is there, Export Release also hears the lyrics on the vocal stem - their times get more exact\n- [flux-2-klein-4b.safetensors](https://huggingface.co/Comfy-Org/Flux-2-Klein-4B/resolve/5b3abca5c0dc1ecd4eaf3340868d09063fc1c965/split_files/diffusion_models/flux-2-klein-4b.safetensors) · 7.8 GB · Apache-2.0  \n  FLUX.2 Klein 4B image model (distilled, cover art)\n- [qwen_3_4b.safetensors](https://huggingface.co/Comfy-Org/Flux-2-Klein-4B/resolve/5b3abca5c0dc1ecd4eaf3340868d09063fc1c965/split_files/text_encoders/qwen_3_4b.safetensors) · 8.0 GB · Apache-2.0  \n  Qwen3 4B text encoder of FLUX.2 Klein\n- [flux2-vae.safetensors](https://huggingface.co/Comfy-Org/Flux-2-Dev/resolve/9630c1b4b6e690497ae0c19bb6b1b35d4ebedcb7/split_files/vae/flux2-vae.safetensors) · 336 MB · Apache-2.0  \n  FLUX.2 image VAE\n\n## Where they go\n\n```\n📂 ComfyUI/\n└── 📂 models/\n    ├── 📂 audio_separation/ (stems, the vocal stem for the lyrics times)\n    │   └── model_bs_roformer_ep_17_sdr_9.6568.ckpt\n    ├── 📂 audio_sr/ (HQ mastering)\n    │   └── pytorch_model.bin\n    ├── 📂 checkpoints/\n    │   └── ace_music_v1_flash_int8_convrot.safetensors\n    ├── 📂 diffusion_models/ (Cover Art)\n    │   └── flux-2-klein-4b.safetensors\n    ├── 📂 text_encoders/ (Cover Art)\n    │   └── qwen_3_4b.safetensors\n    ├── 📂 vae/ (Cover Art)\n    │   └── flux2-vae.safetensors\n    └── 📂 plenio/asr/ (Plenio fetches these)\n        └── cohere-transcribe-2.0/\n```\n\nThe lyrics ASR (Cohere Transcribe 2, 4.3 GB) times the lyrics subtitles and hears a cover's words: Plenio downloads it into `models/plenio/asr` the first time it is needed. Chinese is heard by Qwen3-ASR (4.1 GB, and 1.8 GB for its aligner), fetched for such a song. Offline (`PLENIO_OFFLINE=1`) it names the files to place.\n\n## The writer\n\n*Gemma 4 12B (auto)* in *Writer model* (the default) uses the Gemma 4 12B GGUF already on this computer (`models/LLM`, LM Studio's models, the Hugging Face cache). Without one, the first song downloads the file for this graphics card into `models/LLM`: [gemma-4-12b-it-Q6_K.gguf](https://huggingface.co/unsloth/gemma-4-12b-it-GGUF/resolve/fc034cfff751157913579611efad8462ac1be606/gemma-4-12b-it-Q6_K.gguf) · 9.8 GB from 20 GB of VRAM, [gemma-4-12B-it-qat-UD-Q4_K_XL.gguf](https://huggingface.co/unsloth/gemma-4-12B-it-qat-GGUF/resolve/980b060c40a8539ac159e0501a3e0f66a6365af3/gemma-4-12B-it-qat-UD-Q4_K_XL.gguf) · 6.7 GB below (Apache-2.0). Offline (`PLENIO_OFFLINE=1`) it names the file to place.\n\n*Writer model* also takes any other GGUF in `models/LLM`, a model of a running LM Studio, Ollama, llama.cpp, vLLM or Jan, or ComfyUI's lighter text model [gemma4_e4b_it_fp8_scaled.safetensors](https://huggingface.co/Comfy-Org/gemma-4/resolve/63d0f7c476756b88910170c1df75e2384ea1af31/text_encoders/gemma4_e4b_it_fp8_scaled.safetensors) · 9.1 GB in `text_encoders/`. Only the one chosen is loaded.\n\n## Your graphics card\n\n*auto* takes the files that suit it. **0 · System Check** shows which ones, for every size of card.\n\nNo graphics card: the music models are not practical on the CPU; 0 · System Check and 4 · Enhance & Master run on it.\n\n**Files for another card** (*auto* asks for the one that suits yours; any of them can be chosen in its block):\n- instead of `flux-2-klein-4b.safetensors`: [flux-2-klein-4b-fp8.safetensors](https://huggingface.co/black-forest-labs/FLUX.2-klein-4b-fp8/resolve/5b4408e59397a4a37ccb46afe426d8ed86379441/flux-2-klein-4b-fp8.safetensors) · 4.1 GB · `diffusion_models/`\n- instead of `qwen_3_4b.safetensors`: [qwen_3_4b_fp4_flux2.safetensors](https://huggingface.co/Comfy-Org/Flux-2-Klein-4B/resolve/5f526678002e43af5551dadb73ce2e8c91b43afe/split_files/text_encoders/qwen_3_4b_fp4_flux2.safetensors) · 3.8 GB · `text_encoders/`\n\nLicences: [docs/user/licensing.md](https://github.com/jplenio/Plenio-Music-Production-System/blob/main/docs/user/licensing.md) · every file: [docs/user/models.md](https://github.com/jplenio/Plenio-Music-Production-System/blob/main/docs/user/models.md)\n"
    ]
   }
  ],
@@ -2953,10 +2953,10 @@
    "id": 1,
    "title": "6 · FINISH",
    "bounding": [
-    2990,
+    3570.0,
     -110.0,
-    905,
-    2192.0
+    905.0,
+    1490.0
    ],
    "color": "#9e4452",
    "font_size": 32,
@@ -2966,9 +2966,9 @@
    "id": 2,
    "title": "COVER ART",
    "bounding": [
-    2550,
+    3130.0,
     -1078.0,
-    400,
+    400.0,
     908.0
    ],
    "color": "#8a4f7d",
@@ -2979,10 +2979,10 @@
    "id": 3,
    "title": "1 · SONG",
    "bounding": [
-    -30,
+    -30.0,
     -110.0,
-    580,
-    2192.0
+    1160.0,
+    1490.0
    ],
    "color": "#3f789e",
    "font_size": 32,
@@ -2992,10 +2992,10 @@
    "id": 4,
    "title": "2 · WRITE",
    "bounding": [
-    590,
+    1170.0,
     -110.0,
-    460,
-    2192.0
+    460.0,
+    1490.0
    ],
    "color": "#2f7d6d",
    "font_size": 32,
@@ -3005,10 +3005,10 @@
    "id": 5,
    "title": "3 · TEXT",
    "bounding": [
-    1090,
+    1670.0,
     -110.0,
-    480,
-    2192.0
+    480.0,
+    1490.0
    ],
    "color": "#557a35",
    "font_size": 32,
@@ -3018,10 +3018,10 @@
    "id": 6,
    "title": "4 · DAW",
    "bounding": [
-    1610,
+    2190.0,
     -110.0,
-    900,
-    2192.0
+    900.0,
+    1490.0
    ],
    "color": "#6e4f9e",
    "font_size": 32,
@@ -3031,10 +3031,10 @@
    "id": 7,
    "title": "5 · RENDER",
    "bounding": [
-    2550,
+    3130.0,
     -110.0,
-    400,
-    2192.0
+    400.0,
+    1490.0
    ],
    "color": "#9a6a2c",
    "font_size": 32,
@@ -3045,7 +3045,7 @@
    "title": "MUSIC MODEL",
    "bounding": [
     -30.0,
-    2122.0,
+    1420.0,
     440.0,
     246.0
    ],
@@ -11211,8 +11211,8 @@
   "ds": {
    "scale": 0.7,
    "offset": [
-    1180,
-    520
+    700,
+    250
    ]
   },
   "linearData": {

@@ -8,12 +8,12 @@
    "id": 1,
    "type": "MarkdownNote",
    "pos": [
-    -560.0,
-    30
+    -600.0,
+    10
    ],
    "size": [
-    480,
-    760
+    520,
+    485
    ],
    "flags": {},
    "order": 0,
@@ -25,15 +25,15 @@
     "Node name for S&R": "MarkdownNote"
    },
    "widgets_values": [
-    "# 4 · Enhance & Master\n\n**Load Audio -> Stems (optional) -> Audio HQ 1-3 -> EQ -> Loudness & Dynamics -> Export**, the lyrics to correct in *Lyrics (optional)*\n\nFinishes an existing recording (for example a take you rendered earlier) without any music model - with every\nstage of the song templates' *Plenio · Master* block, as plain nodes you can reach directly.\n\n1. Upload the file in **Load Audio**.\n2. **Audio HQ** runs before the EQ: *HQ 1 · Stereo Cleanup* calms the unsteady stereo shimmer in the highs; with **HQ mastering** on (the switch at the top, **on** by default) *HQ 2 · Regenerate Highs* generates new highs above 8.2 kHz with the UniverSR model (229 MB; about 1.5 s per second of music on an RTX 5060 Ti) - it can clearly reduce AI shimmer and artifacts, and it is the cure for a **band-limited** source such as an old MP3; switched off, UniverSR does not run and is not needed. *HQ 3 · De-Reverb* is bypassed (select it, **Ctrl+B**). There is no brief here, so the presets are *standard*; pick *gentle* (classical, jazz, folk), *strong* (rock, metal, punk) or *wide* (electronic, dance, ambient) for your music (the user guide *Audio HQ* covers them).\n3. To rebalance a finished mix, select *Stems (optional)* (under Load Audio) and press **Ctrl+B**: *Separate Stems* splits the file into vocals, drums, bass and other, the *Stem Mixer* balances them (the residual *rest* keeps a neutral mix exact; the user guide *Stems* covers it). It is bypassed by default.\n4. **EQ** starts with a gentle warm tone match (*match preset*). Choose *manual* to draw your own curve, *flat* for no EQ, or connect a **reference** recording and pick a reference recipe.\n5. **Loudness & Dynamics** brings the song to -14 LUFS with a true peak of at most -1 dBTP (streaming); pick another target or compression style if you like.\n6. **The lyrics** of a sung recording go into the subtitles, the lyrics tag and the release record as the ASR hears them - misheard words included. To correct them, select the two nodes of *Lyrics (optional)* (under the source) and press **Ctrl+B**: *Transcribe Lyrics* hears the words and the *Song Sheet* stops the run - open its editor, fix the words, **Approve** and **Run** again. Export then times your words to the singing. You can also type the lyrics into the Song Sheet yourself; then nothing is transcribed. Bypassed by default.\n7. Press **Run**. Export writes FLAC 24-bit and MP3 V0 to `output/plenio/enhanced`, copies the source file's tags and cover, keeps the unmastered source as `(original).flac`, and writes a release record with the measured loudness.\n\nThe preview plays the result; compare it with the source in Load Audio. After a run, a badge above each Plenio node shows its result (✓ done, ⚠ warning, ✖ error).\n\n**App mode:** switch *Graph / App* at the top left for a simple form (file, HQ presets, EQ, target, compression).\n"
+    "# 4 · Enhance & Master\n\nFinishes a recording you have: calmer highs, a gentle warm tone, streaming loudness. No music model needed.\n\n1. Load the file in **Source**.\n2. Press **Run**.\n3. Compare *Preview* with the source. The files are in `output/plenio/enhanced`.\n\n## Make it yours\n\n- **HQ mastering** is on here: *HQ 2* generates new highs above 8.2 kHz with UniverSR (229 MB) - less AI shimmer, and the cure for an old MP3. Off, it is quicker and needs no model.\n- **For your music:** the presets of HQ 1 and 2 - *gentle* for classical, jazz and folk, *strong* for rock and metal, *wide* for electronic music.\n- **EQ:** *manual* to draw your own curve, or connect a *reference* recording.\n- **Loudness:** another target or compression style on *Loudness & Dynamics*.\n- **(optional) nodes** are off. Select one and press **Ctrl+B** to switch it on: *Stems* to rebalance a finished mix, *HQ 3* against a metallic room, *Lyrics* to correct the words that go into the subtitles.\n- **Just a form:** switch *Graph / App* at the top left.\n\n**Read more:** [This template](https://jplenio.github.io/Plenio-Music-Production-System/guide/paths/enhance-master) · [Audio HQ](https://jplenio.github.io/Plenio-Music-Production-System/guide/concepts/audio-hq) · [Mastering](https://jplenio.github.io/Plenio-Music-Production-System/guide/concepts/mastering) · [Stems](https://jplenio.github.io/Plenio-Music-Production-System/guide/concepts/stems)\n"
    ]
   },
   {
    "id": 2,
    "type": "PlenioLoadAudioByName",
    "pos": [
-    0,
-    250
+    0.0,
+    0.0
    ],
    "size": [
     340,
@@ -77,8 +77,8 @@
    "id": 3,
    "type": "b15b93f5-aa6c-53d1-a081-d23166dcc913",
    "pos": [
-    0,
-    500
+    0.0,
+    456.0
    ],
    "size": [
     340,
@@ -131,7 +131,7 @@
    "id": 4,
    "type": "PlenioHQStereoCleanup",
    "pos": [
-    620,
+    620.0,
     0.0
    ],
    "size": [
@@ -195,7 +195,7 @@
    "id": 5,
    "type": "PlenioAudioModelLoader",
    "pos": [
-    620,
+    620.0,
     298.0
    ],
    "size": [
@@ -257,7 +257,7 @@
    "id": 6,
    "type": "PlenioHQRegenerateHighs",
    "pos": [
-    620,
+    620.0,
     376.0
    ],
    "size": [
@@ -358,7 +358,7 @@
    "id": 7,
    "type": "PlenioHQDeReverb",
    "pos": [
-    620,
+    620.0,
     754.0
    ],
    "size": [
@@ -422,7 +422,7 @@
    "id": 8,
    "type": "PlenioEQ",
    "pos": [
-    1100,
+    1100.0,
     0.0
    ],
    "size": [
@@ -496,7 +496,7 @@
    "id": 9,
    "type": "PlenioLoudness",
    "pos": [
-    2125,
+    2125.0,
     0.0
    ],
    "size": [
@@ -574,7 +574,7 @@
    "id": 10,
    "type": "PreviewAudio",
    "pos": [
-    2650,
+    2650.0,
     0.0
    ],
    "size": [
@@ -610,7 +610,7 @@
    "id": 11,
    "type": "PlenioExportRelease",
    "pos": [
-    2650,
+    2650.0,
     198.0
    ],
    "size": [
@@ -893,7 +893,7 @@
    "type": "PlenioTranscribeLyrics",
    "pos": [
     0.0,
-    1240
+    1196.0
    ],
    "size": [
     340,
@@ -1015,7 +1015,7 @@
    "type": "PlenioSongSheet",
    "pos": [
     420.0,
-    1240
+    1196.0
    ],
    "size": [
     420,
@@ -1242,8 +1242,8 @@
    "id": 14,
    "type": "PlenioHQMastering",
    "pos": [
-    0,
-    0
+    0.0,
+    218.0
    ],
    "size": [
     520,
@@ -1285,8 +1285,8 @@
    "id": 16,
    "type": "PlenioBriefList",
    "pos": [
-    0,
-    730
+    0.0,
+    686.0
    ],
    "size": [
     520,
@@ -1361,12 +1361,12 @@
    "id": 17,
    "type": "MarkdownNote",
    "pos": [
-    -560,
+    -600,
     -420
    ],
    "size": [
-    480,
-    380
+    520,
+    360
    ],
    "flags": {},
    "order": 15,
@@ -1385,12 +1385,12 @@
    "id": 18,
    "type": "MarkdownNote",
    "pos": [
-    -1120,
-    0
+    -600.0,
+    565
    ],
    "size": [
     520,
-    1337
+    800
    ],
    "flags": {},
    "order": 16,
@@ -1589,10 +1589,10 @@
    "id": 1,
    "title": "1 · SOURCE",
    "bounding": [
-    -30,
-    -110,
-    580,
-    1200
+    -30.0,
+    -110.0,
+    580.0,
+    1156.0
    ],
    "color": "#3f789e",
    "font_size": 32,
@@ -1602,10 +1602,10 @@
    "id": 2,
    "title": "2 · AUDIO HQ (before the EQ)",
    "bounding": [
-    590,
-    -110,
-    440,
-    1200
+    590.0,
+    -110.0,
+    440.0,
+    1156.0
    ],
    "color": "#2f7d6d",
    "font_size": 32,
@@ -1615,10 +1615,10 @@
    "id": 3,
    "title": "3 · MASTER",
    "bounding": [
-    1070,
-    -110,
-    1510,
-    1200
+    1070.0,
+    -110.0,
+    1510.0,
+    1156.0
    ],
    "color": "#557a35",
    "font_size": 32,
@@ -1628,10 +1628,10 @@
    "id": 4,
    "title": "4 · FINISH",
    "bounding": [
-    2620,
-    -110,
-    440,
-    1200
+    2620.0,
+    -110.0,
+    440.0,
+    1156.0
    ],
    "color": "#6e4f9e",
    "font_size": 32,
@@ -1642,9 +1642,9 @@
    "title": "Lyrics (optional)",
    "bounding": [
     -30.0,
-    1130,
+    1086.0,
     900.0,
-    660
+    660.0
    ],
    "color": "#25695f",
    "font_size": 32,
@@ -1970,8 +1970,8 @@
   "ds": {
    "scale": 0.7,
    "offset": [
-    1180,
-    520
+    700,
+    250
    ]
   }
  },

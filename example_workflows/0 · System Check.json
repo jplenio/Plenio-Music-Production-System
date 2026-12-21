@@ -8,12 +8,12 @@
    "id": 1,
    "type": "MarkdownNote",
    "pos": [
-    -560,
+    -600,
     0
    ],
    "size": [
-    480,
-    520
+    520,
+    260
    ],
    "flags": {},
    "order": 0,
@@ -25,7 +25,7 @@
     "Node name for S&R": "MarkdownNote"
    },
    "widgets_values": [
-    "# 0 · System Check\n\nPress **Run**. The node lists:\n\n- ComfyUI, frontend and Plenio versions, Python and torch\n- GPUs, VRAM and system RAM\n- which model files of each template are installed, what is still missing, and the folder each one goes into (with its download link)\n- the Plenio assets - the lyrics ASR Cohere Transcribe 2 and its fallbacks, Qwen3-ASR with its aligner and Whisper - with the folder Plenio keeps them in and whether they are there\n- optional Python packages\n- the offline and download policy (`PLENIO_OFFLINE`, `PLENIO_AUTO_DOWNLOAD`)\n- the hardware table (what auto takes on each card), with the row for this machine marked\n\nRecommendations are text only. Plenio never changes a setting or a model on its own; you choose the model files in the loader nodes of each template.\n\nSet **detail** to `full` to include the raw facts as JSON, for example for a bug report.\n"
+    "# 0 · System Check\n\nPress **Run**. The report says whether this computer is ready: first what needs attention, with its fix, then the graphics card, the versions and the model files of every template.\n\nNothing is changed and nothing is downloaded. **Plenio Setup** (*Plenio* in the sidebar) fetches what is missing.\n\nFor a problem report, set *detail* to `full`.\n\n**Read more:** [Getting started](https://jplenio.github.io/Plenio-Music-Production-System/guide/getting-started) · [Models](https://jplenio.github.io/Plenio-Music-Production-System/guide/models) · [Help](https://jplenio.github.io/Plenio-Music-Production-System/guide/troubleshooting)\n"
    ]
   },
   {
@@ -73,8 +73,8 @@
    "id": 3,
    "type": "MarkdownNote",
    "pos": [
-    -1120,
-    0
+    -600,
+    330
    ],
    "size": [
     520,
@@ -118,8 +118,8 @@
   "ds": {
    "scale": 0.7,
    "offset": [
-    1180,
-    520
+    700,
+    250
    ]
   },
   "linearData": {

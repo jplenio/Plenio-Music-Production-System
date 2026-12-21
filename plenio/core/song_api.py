@@ -223,6 +223,15 @@ MASTER_GROUPS = 3
 """A mastering template's fields: the nodes of its groups 1 to 3 (the source, Audio HQ, the master)."""
 
 
+SETTINGS = ("PlenioHQMastering", "PlenioWriterChoice", "PlenioComposerChoice")
+"""A group's settings: their fields come before the others', wherever the template's canvas shows them - a request's
+fields keep their order when a template is laid out anew (2.5.2)."""
+
+
+def _field_order(node: Mapping[str, Any]) -> tuple[bool, float, float]:
+    return (node.get("type") not in SETTINGS, float(node["pos"][1]), float(node["pos"][0]))
+
+
 def _group_nodes(workflow: Mapping[str, Any], last: int) -> list[Mapping[str, Any]]:
     groups = sorted(
         (
@@ -237,7 +246,7 @@ def _group_nodes(workflow: Mapping[str, Any], last: int) -> list[Mapping[str, An
     found: list[Mapping[str, Any]] = []
     for group in groups:
         members = [n for n in _top_nodes(workflow) if _inside(n, group)]
-        members.sort(key=lambda n: (float(n["pos"][1]), float(n["pos"][0])))
+        members.sort(key=_field_order)
         found += [n for n in members if str(n.get("type")) not in NOT_FIELDS and n not in found]
     return found
 
@@ -251,8 +260,8 @@ def node_types(workflow: Mapping[str, Any]) -> set[str]:
 
 
 def song_nodes(workflow: Mapping[str, Any]) -> list[Mapping[str, Any]]:
-    """The nodes of the song groups (the groups numbered up to the brief's), the brief first, then the others as
-    the canvas shows them (group by group, top to bottom)."""
+    """The nodes of the song groups (the groups numbered up to the brief's), the brief first, then the others
+    group by group: a group's settings, then what the canvas shows from top to bottom."""
     brief = brief_node(workflow)
     if brief is None:
         marker = (workflow.get("extra") or {}).get(MARKER)
@@ -270,7 +279,7 @@ def song_nodes(workflow: Mapping[str, Any]) -> list[Mapping[str, Any]]:
     found: list[Mapping[str, Any]] = [brief]
     for group in groups:
         members = [n for n in _top_nodes(workflow) if _inside(n, group) and n is not brief]
-        members.sort(key=lambda n: (float(n["pos"][1]), float(n["pos"][0])))
+        members.sort(key=_field_order)
         found += [n for n in members if str(n.get("type")) not in NOT_FIELDS and n not in found]
     return found
 

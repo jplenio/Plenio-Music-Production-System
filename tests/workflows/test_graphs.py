@@ -5,6 +5,7 @@ from __future__ import annotations
 import copy
 import itertools
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -524,7 +525,7 @@ def test_audio_hq_runs_in_the_master_block_before_the_eq() -> None:
         switch_slot = next(slot for slot in wrapper["inputs"] if slot["name"] == "hq_mastering")
         switch_link = next(link for link in template["links"] if link[0] == switch_slot["link"])
         switch = next(n for n in template["nodes"] if n["id"] == switch_link[1])
-        # off, the first node of group 1, and made last (only the Models note, since 1.4 the YuE2 LoRAs and since
+        # off, and made last (only the Models note, since 1.4 the YuE2 LoRAs and since
         # 2.0 the Preset field, since 2.5 the ABC composer after it): the template's other node ids stay as they were
         assert switch["type"] == "PlenioHQMastering" and switch["widgets_values"] == [False], name
         real = [
@@ -533,7 +534,7 @@ def test_audio_hq_runs_in_the_master_block_before_the_eq() -> None:
             if n["type"]
             not in ("MarkdownNote", "Note", "PlenioLoras", "PlenioPreset", "PlenioComposerChoice")
         ]
-        assert switch["pos"] == [0, 0] and switch["id"] == max(real), name
+        assert switch["id"] == max(real), name
         assert [link[3] for link in template["links"] if link[1] == switch["id"]] == [wrapper["id"]], name
         loader = next(n for n in nodes if n["type"] == "PlenioAudioModelLoader")
         assert loader["widgets_values"][:2] == ["super-resolution", "auto"]
@@ -574,7 +575,7 @@ def test_enhance_runs_audio_hq_as_plain_nodes_with_standard_presets() -> None:
     assert [n["widgets_values"][0] for n in path[:3]] == [hq.PRESET_LABELS[hq.STANDARD]] * 3
     # the HQ Mastering switch sets HQ 2's *hq_mastering* - on here (owner's request 2026-10-24), off in the songs
     switch = next(n for n in nodes if n["type"] == "PlenioHQMastering")
-    assert switch["widgets_values"] == [True] and switch["pos"] == [0, 0]
+    assert switch["widgets_values"] == [True]
     hq_slot = next(slot for slot in path[1]["inputs"] if slot["name"] == "hq_mastering")
     assert next(link for link in template["links"] if link[0] == hq_slot["link"])[1] == switch["id"]
     app = template["extra"]["linearData"]["inputs"]
@@ -671,7 +672,7 @@ def test_enhance_keeps_its_stems_block_bypassed_in_the_source_section() -> None:
 @pytest.mark.parametrize("name", [n for n in sorted(TEMPLATES) if not n.startswith("0")])
 def test_the_sections_stand_in_one_row(name: str) -> None:
     """Owner's request (2026-10-24): the numbered sections top-aligned and of one height; Cover Art above the
-    render section, overlapping neither it nor the finish; the writer model in group 1 under the switches."""
+    render section, overlapping neither it nor the finish; the settings in group 1."""
     template = TEMPLATES[name]
     groups = {g["title"]: g["bounding"] for g in template["groups"]}
     numbered = [b for t, b in groups.items() if t.split(" ", 1)[0].isdigit()]
@@ -698,10 +699,16 @@ def test_the_sections_stand_in_one_row(name: str) -> None:
         if group_one[0] <= n["pos"][0] < group_one[0] + group_one[2]
         and group_one[1] <= n["pos"][1] < group_one[1] + group_one[3]
     ]
-    column = [n["type"] for n in sorted(inside, key=lambda n: n["pos"][1])]
-    assert column[0] == "PlenioHQMastering", name
-    if any(n["type"] == "PlenioWriterChoice" for n in nodes):
-        assert column[1] == "PlenioWriterChoice", name
+    # what a song starts with comes first: the brief, the recording; then the settings in their order, beside a
+    # brief or under a recording (2.5.2: they stood above it, and the brief began below the first screen)
+    order = [n["type"] for n in sorted(inside, key=lambda n: (n["pos"][0], n["pos"][1]))]
+    brief = "PlenioSongBrief" in order
+    assert order[0] == ("PlenioSongBrief" if brief else "LoadAudio"), name
+    settings = [t for t in order if t in ("PlenioHQMastering", "PlenioWriterChoice", "PlenioPreset")]
+    assert settings == ["PlenioHQMastering", "PlenioWriterChoice", "PlenioPreset"][: len(settings)], name
+    if brief:
+        first, switch = (next(n for n in inside if n["type"] == t) for t in (order[0], "PlenioHQMastering"))
+        assert first["pos"] == [0, 0] and switch["pos"][1] == 0 and switch["pos"][0] > first["size"][0], name
 
 
 def test_thumbnails_are_400px_jpegs() -> None:
@@ -921,10 +928,8 @@ def test_every_template_says_which_model_file_goes_where(name: str) -> None:
     template = TEMPLATES[name]
     note = next(n for n in template["nodes"] if n.get("title") == "Models · what goes where")
     text = note["widgets_values"][0]
-    assert (
-        note["pos"][0]
-        < next(n for n in template["nodes"] if n.get("title") == "About this template")["pos"][0]
-    )
+    about = next(n for n in template["nodes"] if n.get("title") == "About this template")
+    assert note["pos"][0] == about["pos"][0] and note["pos"][1] > about["pos"][1] + about["size"][1]
     downloads = [
         entry for node in template["nodes"] for entry in (node.get("properties") or {}).get("models", [])
     ] + [
@@ -936,10 +941,35 @@ def test_every_template_says_which_model_file_goes_where(name: str) -> None:
     for entry in downloads:
         assert f"[{entry['name']}]({entry['url']})" in text, (name, entry["name"])
         assert f"📂 {entry['directory']}/" in text, (name, entry["directory"])
-    if name.startswith(("1 ", "2 ", "3 ", "5 ")):
+    if name.startswith(("0 ", "1 ", "2 ", "3 ", "5 ")):
         assert "## Your graphics card" in text and "No graphics card" in text
-    # the view opens with the note in sight
-    assert template["extra"]["ds"]["offset"][0] + note["pos"][0] >= 0
+        assert ("| Graphics card |" in text) == name.startswith("0 ")  # the whole table: the System Check
+
+
+ABOUT_LIMIT = 2200
+"""What fits beside the brief on the first screen (2.5.2: the notes had grown to 9 700 characters)."""
+
+
+@pytest.mark.parametrize("name", sorted(TEMPLATES))
+def test_a_template_opens_with_a_short_note_and_what_to_fill_in(name: str) -> None:
+    template = TEMPLATES[name]
+    about = next(n for n in template["nodes"] if n.get("title") == "About this template")
+    text = about["widgets_values"][0]
+    assert len(text) <= ABOUT_LIMIT and "Press **Run**" in text, len(text)
+    # every link leads to a page of the guide that is there (or to ACE Music, whose name is always a link)
+    for link in re.findall(r"\]\(([^)]+)\)", text):
+        if link == "https://acemusic.ai":
+            continue
+        page = link.removeprefix("https://jplenio.github.io/Plenio-Music-Production-System/guide/")
+        assert page != link and (PROJECT / "docs" / "user" / f"{page}.md").is_file(), link
+    # the view opens on the note and the first section, side by side on a screen of 1920 x 1080
+    scale, (dx, dy) = template["extra"]["ds"]["scale"], template["extra"]["ds"]["offset"]
+    assert (about["pos"][0] + dx) * scale >= 56 and (about["pos"][1] + dy) * scale >= 90
+    first = next(n for n in template["nodes"] if n["type"] in FIRST_NODES)
+    assert (first["pos"][0] + first["size"][0] + dx) * scale < 1920
+
+
+FIRST_NODES = ("PlenioSongBrief", "LoadAudio", "PlenioSystemCheck")
 
 
 YUE2_TEMPLATES = ["1 · YuE2 · Song", "2 · YuE2 · Cover", "5 · YuE2 · DAW"]

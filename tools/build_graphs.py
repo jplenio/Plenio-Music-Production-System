@@ -21,9 +21,11 @@ PROJECT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT / "tools"))
 
 from graph_builder import (  # noqa: E402
+    BADGE_HEIGHT,
     GROUP_GAP,
     GROUP_PADDING,
     NODE_GAP,
+    TITLE_HEIGHT,
     App,
     Blueprint,
     BlueprintInput,
@@ -2402,7 +2404,9 @@ OPTIONAL_GROUP = "#555"
 COVER_GROUP = "#8a4f7d"
 COVER_SWITCH = {"plenio_switch": "cover"}
 """The nodes the Cover Art switch bypasses (``frontend/src/extension/finishSwitch.ts``)."""
-ABOUT_SIZE = (480, 760)
+ABOUT_SIZE = (520, 640)
+ABOUT_X = -600
+"""The notes' column, left of the sections: *About this template*, under it which model file goes where."""
 SUMMARY_ROOM = 100
 COVER_TEXT_ROOM = 40
 """The Cover Brief's text fields: ComfyUI 0.41's frontend (1.55) lays its combos out taller and left the
@@ -2505,14 +2509,22 @@ def best_take(
     return node
 
 
-def about_note(g: Graph, text: str, height: float = ABOUT_SIZE[1]) -> Node:
+def _note_height(text: str, least: float = 0.0) -> float:
+    """How tall a note of ``ABOUT_SIZE``'s width is drawn: its lines as wrapped, its headings and the air between."""
+    shown = re.sub(r"\]\([^)]*\)", "]", text)  # a link shows its text alone
+    return max(least, 80 + 15 * sum(1 + len(line) // 74 for line in shown.splitlines()))
+
+
+def about_note(g: Graph, text: str) -> Node:
     return g.add_frontend(
-        "MarkdownNote", (-560, 0), size=(ABOUT_SIZE[0], height), title="About this template", widgets=[text]
+        "MarkdownNote",
+        (ABOUT_X, 0),
+        size=(ABOUT_SIZE[0], _note_height(text)),
+        title="About this template",
+        widgets=[text],
     )
 
 
-MODELS_NOTE_X = -1120
-MODELS_NOTE_WIDTH = 520
 MODELS_ALTERNATIVES = {
     "flux-2-klein-4b.safetensors": "flux-2-klein-4b-fp8.safetensors",
     "qwen_3_4b.safetensors": "qwen_3_4b_fp4_flux2.safetensors",
@@ -2657,28 +2669,25 @@ def models_note_text(template: str) -> str:
             "second of music on an RTX 5060 Ti; switched off, the mastering needs no model at all.",
         ]
     else:
-        columns = (
-            [("YuE2", "yue2"), ("MiniMax Music 3", "minimax"), ("ACE Music v1 Flash", "ace")]
-            if overview
-            else [
-                (
-                    "Music model",
-                    "minimax" if "MiniMax" in template else "ace" if "ACE" in template else "yue2",
-                )
+        if overview:
+            columns = [("YuE2", "yue2"), ("MiniMax Music 3", "minimax"), ("ACE Music v1 Flash", "ace")]
+            rows = [
+                "| Graphics card | " + " | ".join(label for label, _ in columns) + " | Cover Art | Writer |",
+                "|---|" + "---|" * len(columns) + "---|---|",
             ]
-        )
-        rows = [
-            "| Graphics card | " + " | ".join(label for label, _ in columns) + " | Cover Art | Writer |",
-            "|---|" + "---|" * len(columns) + "---|---|",
-        ]
-        for rule in rows_of_cards:
-            cells = " | ".join(getattr(rule, key) for _, key in columns)
-            rows.append(f"| {rule.label} | {cells} | {rule.cover_art} | {rule.writer} |")
+            for rule in rows_of_cards:
+                cells = " | ".join(getattr(rule, key) for _, key in columns)
+                rows.append(f"| {rule.label} | {cells} | {rule.cover_art} | {rule.writer} |")
+            lines += ["", "## Your graphics card", "", *rows]
+        else:
+            # the table of every card stands in 0 · System Check and in the user guide
+            lines += [
+                "",
+                "## Your graphics card",
+                "",
+                "*auto* takes the files that suit it. **0 · System Check** shows which ones, for every size of card.",
+            ]
         lines += [
-            "",
-            "## Your graphics card",
-            "",
-            *rows,
             "",
             "No graphics card: the music models are not practical on the CPU; 0 · System Check and 4 · Enhance & Master "
             "run on it.",
@@ -2736,15 +2745,15 @@ def writer_note_lines() -> list[str]:
 
 
 def models_note(g: Graph, template: str) -> Node:
-    """The *Models* note left of *About this template* - added last, so that the template's other node ids stay as
-    they were (continuing an older song maps its values by id)."""
+    """The *Models* note under *About this template* - added last, so that the template's other node ids stay as
+    they were (continuing an older song maps its values by id). Before 2.5.2 it stood left of it: the first thing a
+    template showed was a list of files Plenio Setup fetches."""
     text = models_note_text(template)
-    shown = re.sub(r"\]\([^)]*\)", "]", text)  # a link shows its text alone
-    height = min(1500, 140 + 21 * sum(1 + len(line) // 62 for line in shown.splitlines()))
+    about = next(n for n in g.nodes if n.title == "About this template")
     return g.add_frontend(
         "MarkdownNote",
-        (MODELS_NOTE_X, 0),
-        size=(MODELS_NOTE_WIDTH, height),
+        (ABOUT_X, about.pos[1] + about.size[1] + 70),
+        size=(ABOUT_SIZE[0], min(1500, _note_height(text))),
         title="Models · what goes where",
         widgets=[text],
     )
@@ -3065,6 +3074,38 @@ def cover_over(g: Graph, render: str) -> None:
     g.refit("COVER ART")
 
 
+def lead_with(g: Graph, title: str, first: list[Node], *, beside: bool = True) -> None:
+    """The first section starts with what the user fills in - the brief, the recording -, the settings stand beside it
+    (``beside``) or under it, in their order. Until 2.5.2 four settings stood above the brief: the one field a song
+    needs was below the first screen, and the sections were as tall as all of them together. Everything right of
+    the section moves by the width of the settings' column."""
+    settings = [node for node in g.members(title) if node not in first]
+    settings.sort(key=lambda node: node.pos[1])
+    edge = max(node.pos[0] for node in g.members(title))
+    y = 0.0
+    for node in sorted(first, key=lambda node: node.pos[1]):
+        node.pos = (0.0, y)
+        y += node.size[1] + NODE_GAP + TITLE_HEIGHT + BADGE_HEIGHT
+    column = max(node.size[0] for node in first) + COLUMN_GAP if beside else 0.0
+    if beside:
+        y = 0.0
+        shift = column + max(node.size[0] for node in settings) - max(node.size[0] for node in first)
+        under = [
+            n
+            for i, members in enumerate(g._members)
+            if g.groups[i]["title"] == "MUSIC MODEL"
+            for n in members
+        ]
+        inside = {id(node) for node in [*first, *settings, *under]}
+        for node in g.nodes:
+            if id(node) not in inside and node.pos[0] > edge:
+                node.pos = (node.pos[0] + shift, node.pos[1])
+    for node in settings:
+        node.pos = (column, y)
+        y += node.size[1] + NODE_GAP + TITLE_HEIGHT + BADGE_HEIGHT
+    g.close_up()
+
+
 EXPORT_WIDER = 60
 EXPORT_TALLER = 10 * 24 + 24 + SLOT_HEIGHT + 24
 """1.0.0: the nine tag fields of *tags* (with *lyrics*), *lyrics subtitles (SRT)* and the *brief* socket."""
@@ -3120,156 +3161,59 @@ def tags_note(g: Graph, pos: tuple[float, float]) -> Node:
     )
 
 
-FINISH_TEXT = (
-    "**Finish:** *Plenio · Master* mixes the stems when you switch *stems* on, refines the take (*Audio HQ*, "
-    "below) and brings it to -14 LUFS / -1 dBTP "
-    "with a gentle tone match (open the block to change a stage, the EQ or the loudness target). Export writes the mastered FLAC 24-bit, the unmastered "
-    "take as `(original).flac` (*unmastered take*: with the FLAC, always or off) and a release record to `output/plenio` - in the YuE2 templates also the "
-    "**sheet music** with the lyrics as `<name>.pdf` (*sheet music* in Export: A4, Letter or off; *sheet music "
-    "size*: standard about 3 bars a line, smaller, compact or large; this page draws it right after the export), "
-    "and the lyrics as **subtitles** - `<name> (lines).srt` and `<name> (notes).srt`, timed by listening. The "
-    "**tags** take the brief's fields as variables (`{genre}`, `{mood}` ...); the *Tags & variables* note "
-    "beside Export lists them all."
+GUIDE = "https://jplenio.github.io/Plenio-Music-Production-System/guide"
+
+
+def _guide(*pages: tuple[str, str]) -> str:
+    """The note's last line: where the rest is written down."""
+    return "**Read more:** " + " · ".join(f"[{title}]({GUIDE}/{page})" for title, page in pages)
+
+
+NOTE_FILES = (
+    "**The first time?** Open **Plenio Setup** (*Plenio* in the sidebar): it fetches the model files that suit this "
+    "computer."
 )
-COVER_TEXT = (
-    "**Cover art (optional):** *Cover Art* (the COVER ART group above the render) paints a cover from the sheet's "
-    "artwork prompt with FLUX.2 Klein 4B (about "
-    "16 GB of model files, Apache-2.0: tick *Cover art* in **Plenio Setup**); Export embeds it in the FLAC and MP3 "
-    "files and saves it as `.jpg`. It is on where the files are installed; without them the "
-    "**Cover Art** card in *HQ Mastering & Cover Art* at the top is locked and the song is made without a cover. "
-    "The card switches it off too - its three nodes are then bypassed and no image model loads."
+NOTE_FASTER = (
+    "- **Faster, or better:** the *Performance Preset* beside the brief. *HQ Mastering* calms AI shimmer and takes "
+    "longer; *Cover Art* paints a cover."
 )
-STEMS_TEXT = (
-    "**Stems (in the Master block, off):** switch *stems* on the *Plenio · Master* node on: *Separate Stems* "
-    "splits the take into vocals, drums, bass and other, and the *Stem Mixer* - inside the block, open it with "
-    "the icon at the top right of the node - balances them (gain, mute/solo, compression, reverb/delay sends, "
-    "muted time ranges) and mixes the residual *rest* along, so a neutral mix returns the render unchanged. Off, "
-    "the separation does not run. It needs the BS-RoFormer checkpoint (527 MB). The user guide *Stems* covers it."
+NOTE_SERIES = "- **Ten songs:** set the number beside *Run* to 10. Every run writes a new song."
+NOTE_REVIEW = (
+    "- **Check words and notes first:** set the brief's *mode* to *one song, stop to review*. The run stops at each "
+    "**Song Sheet** until you press *Approve* - teal for the words, violet for the score. After that, every run is a "
+    "new take of the same song."
 )
-HQ_TEXT = (
-    "**HQ Mastering & Cover Art** (the two cards at the top - click one to switch it): **HQ Mastering** (**off** "
-    "by default) runs the mastering at its highest quality - it can clearly reduce AI shimmer and artifacts, but "
-    "the song takes **about twice as long** (UniverSR, 229 MB in `models/audio_sr`, needed only then); **Cover "
-    "Art** (**on** where its image model is installed) paints the song's cover.\n\n"
-    "**Audio HQ (in the Master block, before the EQ):** *HQ 1 · Stereo Cleanup* calms the unsteady stereo shimmer "
-    "in the render's highs (always); *HQ 2 · Regenerate Highs*, with HQ mastering on, lets the UniverSR model "
-    "generate new highs above 8.2 kHz - in every preset - and blends them in at the original's level, about 1.5 s "
-    "per second of music on an RTX 5060 Ti (its *model steps* 3: about 1.1 s); *HQ 3 · De-Reverb* (bypassed) dries "
-    "the short metallic room "
-    "but also dulls the highs. Their presets are on **auto**: the brief's genre picks *standard*, *gentle* "
-    "(classical, jazz, folk), *strong* (rock, metal, punk) or *wide* (electronic, dance, ambient). Open the "
-    "block (the icon at the top right of the node) to choose another preset or to bypass a stage (**Ctrl+B**). "
-    "The user guide *Audio HQ* covers it."
+NOTE_KEEP = "- **Liked something?** Switch its seed from 🎲 to 🔒 and it stays."
+NOTE_APP = "- **Just a form:** switch *Graph / App* at the top left."
+NOTE_SONG_PAGES = (
+    ("Seeds", "concepts/seeds"),
+    ("Creative modes", "concepts/creative-modes"),
+    ("Help", "troubleshooting"),
 )
-FIDELITY_TEXT = (
-    "**Lyrics fidelity** (the brief's last field): a music model does not always sing its lyrics - it leaves a "
-    "line out, repeats one, sings other words. *standard* renders one take. *high - best of 2 takes* renders a "
-    "second take (the next seed) when the first sang less than 96 % of the words as written, and **Best Take** "
-    "keeps the one that sings more of the lyrics, as the lyrics ASR hears it; *highest - best of 3 takes* adds a "
-    "third take when neither reached 96 %. A take of 96 % is close enough: the run goes on with it at once. "
-    "Higher fidelity makes the generation take **longer** - up to about twice (high) or three times (highest). "
-    "Best Take's summary and the release record say what each take sang and which one was kept."
-)
-CREATIVITY_TEXT = (
-    "**Creativity** (the brief's slider): 0 steady, 50 the reference, 100 experimental (the default), 200 "
-    "adventurous. It shapes the writer's rules and the temperature of its draft (and of a creative mode's plan) "
-    "and, with YuE2 and ACE Music v1 Flash, how freely the score is written and the takes are sampled (50: the "
-    "music model's own sampling). More surprises also bring more misses: try a few seeds."
-)
-SEEDS_TEXT = (
-    "**Seeds:** each seed node has one switch - **🔒 same seed**: the next run keeps that part (the same draft, "
-    "the same take), so you can change other things; **🎲 new seed**: every run draws a new number - something "
-    "new each time. The number shown is always the one the last run used: liked a take? Switch its seed to 🔒. "
-    "Blue nodes keep, amber nodes renew. The seeds follow the brief's **mode**: *new song (cover) every run* "
-    "starts with every seed on 🎲, *one song (cover), stop to review* with the song's seeds on 🔒 and the take "
-    "seed on 🎲 - switching the mode switches them (a toast says so)."
-)
-APP_TEXT = (
-    "**App mode:** switch *Graph / App* at the top left for a simple form: the mode, the brief with its creative "
-    "mode, closeness and creativity, the writer model, the seeds, the Song Sheet buttons (review and edit, also in the app - "
-    "their status line says where the run stands: *stops here for review*, *waiting for your approval*, "
-    "*approved*) and the results. *Number of runs* next to Run renders a series."
-)
-WRITER_TEXT = (
-    "**Writer model:** one list in the *Writer model* node - at the start, under the two cards - for every "
-    "writing step (Write Song and Arrange): *Gemma 4 12B (auto)* by default - the Gemma 4 12B GGUF on this "
-    "computer, else the one for its graphics card, downloaded once into `models/LLM` -, ComfyUI's text models "
-    "(the lighter Gemma 4 E4B) and every local LLM - GGUF files in `models/LLM`, LM Studio, "
-    "Ollama ... Only the chosen one is loaded. Local LLM answers are kept: the same request with the same seed "
-    "is answered from Plenio's cache, without asking the model again."
-)
-CREATIVE_TEXT = (
-    "**Creative modes (experimental):** *arrangement* in the brief. They can give unexpected results and are "
-    "meant for experimenting - try a mode, listen, keep what you like. *off* (default, the dependable "
-    "choice): no arrangement - {off}. A creative mode - from *standard*, *sterile* and *unplugged* over "
-    "*call and response*, *signature motif*, *hypnotic* and *breakdown* to *jazz colours* and *fantasy* (the "
-    "line under the brief says what the chosen one does), *key change* for one lift of the final chorus, or your own file in "
-    "`user/plenio/arrangement` - adds its hints to the writing and lets the writer model plan every section of "
-    "the score in **Arrange**: chords, what the instrument line plays, energy. {closeness} The writer answers with a small "
-    "plan, never notes: Plenio writes every note itself and checks the result, so the score stays valid - a plan "
-    "it cannot use leaves the score as it was, and Song Sheet · Score says so. A **harmony guard** keeps every "
-    "chord in the key and the genre and on the melody, and the instrument line plays where the voice rests "
-    "(*lines under the singing* in the brief lets it sound under the voice, calmly). **Arrangement seed:** another "
-    "arrangement of the same song. Changing the mode or a slider writes the text again (the brief changed); a "
-    "Local LLM answers from its cache when the request is the same."
-)
-CREATIVE_SONG_TEXT = CREATIVE_TEXT.format(
-    off="YuE2 plans melody, chords and instruments by itself, as before",
-    closeness="*genre closeness* sets how free it may be: 100 strictly typical, 70 typical with personal touches, "
-    "40 free within the genre, 0 any style.",
-)
-CREATIVE_COVER_TEXT = CREATIVE_TEXT.format(
-    off="the transcribed score stays as it is",
-    closeness="*song flow closeness* sets how close it stays to the original: 100 exactly the original (no "
-    "plan), 80 chords and key stay, 50 recognisable, 20 a free version, 0 only a hint - the form always "
-    "remains, below 80 the melody follows the new chords. *lyrics closeness* (new lyrics) sets how close the new words stay to the source's: 0 without "
-    "them (as before) up to 100, their meaning line by line.",
-)
-STATUS_TEXT = (
-    "**Where the run stands:** a badge above each Plenio node shows its result - ✓ done, ⚠ warning, ✖ error; "
-    "every Song Sheet that will stop carries ⏸ *review stop* before the run, ⏸ *waiting for your approval* "
-    "(and an amber frame) when the run stopped there, ✓ *approved* once you approved it. A new run clears the "
-    "badges, so they show how far this run got."
-)
-SONG_MODES_TEXT = """1. Choose the **mode** in **Song Brief**:
-   - *new song every run* - every run writes and renders a **different song** from the brief, without stops (set the **Draft seed** to 🎲 *new seed* for even more variety). For a series, set the batch count next to **Run** (App mode: *Number of runs*) - one click, many songs.
-   - *one song, stop to review* - the run **stops at the Song Sheet{sheets}**: open it, check or edit the documents, *Approve*, run again. Once approved, every further run is a **new take** of the same song (the documents stay cached).
-2. Describe the song (or pick a template). *vocals* switches between a sung song and an instrumental; *length* runs from 1:00 to 6:00."""
+"""The notes beside the templates say how to get a song and where the choices are, no more: they had grown to 9 700
+characters, which nobody reads before the first song (2.5.2). The user guide has all of it."""
 
 ABOUT_YUE2 = f"""# 1 · YuE2 · Song
 
-**Brief -> Write Song -> Song Sheet · Text -> YuE2 Plan -> Arrange -> Song Sheet · Score -> YuE2 Render -> Master -> Export**
+A few words in, a finished song out: a language model writes the lyrics, ACE Music writes the score, YuE2 sings and plays it, Plenio masters it.
 
-{SONG_MODES_TEXT.format(sheets="s (Text, then Score)")}
-3. Press **Run**. The writer model drafts title, style and lyrics; YuE2 plans a score and renders the song.
+1. Say what the song is about in **Song Brief** - or choose a *template* and leave the rest.
+2. Press **Run**.
+3. Listen in *Preview*. The files are in `output/plenio`.
 
-**Inspect and edit:** open a **Song Sheet** to see exactly what YuE2 receives. Edit a document there; your edit wins until its draft changes, then the run stops and asks you. The sheets' *review* follows the brief's mode (*as the brief says*); set it to *continue* or *stop for review* to decide per sheet.
+{NOTE_FILES}
 
-{CREATIVE_SONG_TEXT}
+## Make it yours
 
-{WRITER_TEXT}
+{NOTE_REVIEW}
+{NOTE_SERIES}
+{NOTE_KEEP}
+{NOTE_FASTER}
+{NOTE_APP}
 
-{STATUS_TEXT}
+{_guide(("This template", "paths/yue2-song"), *NOTE_SONG_PAGES)}
 
-{CREATIVITY_TEXT}
-
-{FIDELITY_TEXT}
-
-{SEEDS_TEXT}
-
-{FINISH_TEXT}
-
-{COVER_TEXT}
-
-{STEMS_TEXT}
-
-{HQ_TEXT}
-
-{APP_TEXT}
-
-**Composition by [ACE Music](https://acemusic.ai) · Audio generation by YuE2** - the *ABC composer* in group 1: ACE Music v1 Flash writes the score (YuE2 where ACE is not set up), YuE2 sings and plays it.
-
-**Models:** every file, its folder and the files for a smaller or larger graphics card are in the note *Models · what goes where* on the left; **Plenio Setup** (the *Plenio* menu) downloads them. YuE2 weights are **CC BY-NC 4.0 (non-commercial)**; ACE Music v1 Flash: **ACE Music v1 Flash Community License**. In the model block below, *checkpoint* chooses the YuE2 file - the original or a finetune in ComfyUI's format (models/checkpoints; the model guide says which files load).
+Composition by [ACE Music](https://acemusic.ai) (ACE Music v1 Flash Community License) · Audio generation by YuE2 (**CC BY-NC 4.0, non-commercial**)
 """
 
 
@@ -3277,7 +3221,7 @@ def yue2_song(bp: dict[str, Blueprint]) -> tuple[Graph, App]:
     g = Graph()
     # the Song API runs it (owner's request 2026-10-25: party songs from the player; docs/design/party-songs.md)
     g.extra["plenio_api"] = {"id": "yue2-song", "kind": "song"}
-    about_note(g, ABOUT_YUE2, height=1300)
+    about_note(g, ABOUT_YUE2)
     brief = g.add(
         "PlenioSongBrief",
         (0, COLUMN_ONE_Y + COMPOSER_ROOM),
@@ -3384,11 +3328,12 @@ def yue2_song(bp: dict[str, Blueprint]) -> tuple[Graph, App]:
     g.group("MUSIC MODEL", [model_node], color=MODEL_GROUP)
     make_room(g, brief, CREATIVITY_ROW + LYRICS_ROOM + (SONG_FIELD_ROWS + PERFORMANCE_ROWS) * SLOT_HEIGHT)
     g.align()
-    cover_over(g, "5 · RENDER")
     yue2_loras(g, model_node)
     # 2.5: made last, so the template's earlier node and link ids stay; it stands inside group 1 (above the brief)
     composer = composer_choice(g, plan)
     g.join("1 · SONG", composer)
+    lead_with(g, "1 · SONG", [brief])
+    cover_over(g, "5 · RENDER")
     # 2.5, made last: the brief's ABC loop and YuE2 steps (the performance presets)
     g.link(brief, "abc_loop", plan, "abc_loop")
     g.link(brief, "yue2_steps", render, "steps")
@@ -3468,44 +3413,26 @@ def song_app(
 
 ABOUT_COVER = f"""# 2 · YuE2 · Cover
 
-**Source -> Transcribe Score -> Arrange -> Song Sheet · Score -> lyrics (ASR, writer or section tags) -> Song Sheet · Text -> YuE2 Takes -> Check Vocals -> Master -> Export**
+A new version of a recording you own or may use: Plenio reads its melody, chords and words, YuE2 performs them in the style you choose.
 
-1. Load the **source** recording (upload in *Load Audio*; up to 5:00 - trim longer songs with the optional *Excerpt* node).
-2. In **Cover Brief** choose the **mode** - *new cover every run* (default): every run writes and renders a **different version** (title, style and - with new lyrics - the lyrics) without stops, so a queue of covers runs through; the batch count next to **Run** makes a series. Or *one cover, stop to review* (steps 4-6) to check the transcription and the lyrics first. Then the target style and what happens to the vocals: *original lyrics* (default; transcribed from the source), *instrumental* (an instrument plays the melody, or accompaniment only) or *new lyrics* (written on the source's melody). *harmony* keeps or replaces the original chords.
-3. Press **Run**: SheetSage2 transcribes the source (once; later runs reuse it). With *new cover every run* the run goes on to the export.
-4. With *one cover, stop to review* the run **stops at Song Sheet · Score**. Open it, check the score (fix section names and boundaries), then *Approve*.
-5. Run again: the lyrics are drafted (ASR of the original, the writer's new lyrics, or the section tags) and the run **stops at Song Sheet · Text**. Correct or replace the lyrics - your text always wins - and *Approve*.
-6. Run again to render. Each further run is a new take (the take seed changes).
+1. Load the recording in **Source recording** (up to 5:00; *Excerpt* takes a part of it).
+2. Choose the new style in **Cover Brief** - and whether it keeps the *original lyrics*, gets *new lyrics* or becomes an *instrumental*.
+3. Press **Run**. The files are in `output/plenio`.
 
-**Original lyrics** are what *Transcribe Lyrics* hears in the source (Cohere Transcribe 2), placed into the score's sections. It hears the recording and the vocal stem *Sung Pitch* separates, and keeps the hearing it is more confident of - the stem only where it hears better (a separation also leaves artefacts that get misheard). **Fix Misheard Words** then has the writer model read them, with the words the ASR was unsure of marked, and correct the words it is sure were misheard - each with a word that sounds alike, fits the line and has as many syllables. Song Sheet · Text lists every correction beside the word heard; your text always wins. Only original lyrics are checked: new lyrics, an instrumental and lyrics you write yourself are never changed.
+{NOTE_FILES}
 
-**New lyrics** are understood only when they fit the melody - about one syllable per note - and the voice fits its range; Song Sheet · Text warns about both.
+## Make it yours
 
-{CREATIVE_COVER_TEXT}
+- **Check what was heard first:** set the brief's *mode* to *one cover, stop to review*. The run stops at the score (violet) and at the lyrics (teal) until you press *Approve*. Misheard words are quickest to correct there.
+- **Close or free:** *song flow closeness* and *lyrics closeness* with a creative mode in *arrangement*.
+- **Several takes:** *takes* on *YuE2 Takes*; Check Vocals and Best Take keep the best one.
+{NOTE_KEEP}
+{NOTE_FASTER}
+{NOTE_APP}
 
-{WRITER_TEXT}
+{_guide(("This template", "paths/yue2-cover"), *NOTE_SONG_PAGES)}
 
-{STATUS_TEXT}
-
-{CREATIVITY_TEXT}
-
-{FIDELITY_TEXT}
-
-{SEEDS_TEXT}
-
-**Takes:** *YuE2 Takes* renders *takes* versions (seeds take seed, +1, ...); **Check Vocals** keeps the first instrumental take without vocal notes, the preview plays all takes. N takes cost N renders. **Instrumental adapter:** for instrumental covers YuE2 renders with the instrumental LoRA of the *Instrumental adapter* node (the optional adapter inside the model block stays bypassed here). **Check sung lyrics** (optional, bypassed) measures what a sung take actually sang.
-
-{FINISH_TEXT}
-
-{COVER_TEXT}
-
-{STEMS_TEXT}
-
-{HQ_TEXT}
-
-**App mode:** switch *Graph / App* at the top left for a simple form: the source file, the mode, the cover style, the creative mode with both closeness sliders, the creativity, the writer model, the seeds, the two Song Sheet buttons (the review stops work in the app; their status line says where the run stands) and the results. The other options of *original lyrics* and *new lyrics* are set in the graph.
-
-**Models:** every file, its folder and the files for a smaller or larger graphics card are in the note *Models · what goes where* on the left; **Plenio Setup** (the *Plenio* menu) downloads them. The lyrics ASR (Cohere Transcribe 2, 4.3 GB; Qwen3-ASR with its aligner, 5.9 GB, for Chinese, and faster-whisper large-v3, 3.1 GB, for a language neither times) is fetched by Plenio when first needed. YuE2, SheetSage2 and the adapter are **CC BY-NC 4.0 (non-commercial)**.
+YuE2, SheetSage2 and the instrumental adapter: **CC BY-NC 4.0 (non-commercial)**. The rights to the original stay with their owners.
 """
 
 
@@ -3513,7 +3440,7 @@ def yue2_cover(bp: dict[str, Blueprint]) -> tuple[Graph, App]:
     g = Graph()
     # the Song API runs it (owner's request 2026-10-25: party covers from the player)
     g.extra["plenio_api"] = {"id": "yue2-cover", "kind": "cover"}
-    about_note(g, ABOUT_COVER, height=1440)
+    about_note(g, ABOUT_COVER)
     # group 1: the switches, the writer model, the source; the brief beside it in group 2 (owner's request
     # 2026-10-24: every section at the top of one row - before, 2 · COVER stood under 1 · SOURCE)
     source = g.add("LoadAudio", (0, COLUMN_ONE_Y), size=(360, 140), title="Source recording")
@@ -3733,7 +3660,7 @@ def yue2_cover(bp: dict[str, Blueprint]) -> tuple[Graph, App]:
     g.group("MUSIC MODEL", [model_node, adapter, adapter_switch], color=MODEL_GROUP)
     make_room(g, brief, CREATIVITY_ROW + (COVER_FIELD_ROWS + 3) * SLOT_HEIGHT)
     g.align()
-    g.close_up()
+    lead_with(g, "1 · SOURCE", [source, excerpt], beside=False)
     cover_over(g, "6 · RENDER")
     yue2_loras(g, model_node)
     # The options of the default vocals (original lyrics) only, as in song_app; the two review stops use
@@ -3757,44 +3684,32 @@ def yue2_cover(bp: dict[str, Blueprint]) -> tuple[Graph, App]:
 
 ABOUT_ACE_COVER = f"""# 7 · ACE Flash · Cover
 
-**Source -> Transcribe Score -> Arrange -> Song Sheet · Score -> lyrics (ASR, writer or section tags) -> Song Sheet · Text -> ACE Score (plan from the score) -> ACE Flash Render -> Master -> Export**
+A new version of a recording you own or may use: Plenio reads its melody, chords and words, [ACE Music](https://acemusic.ai) v1 Flash performs them in the style you choose.
 
-1. Load the **source** recording (upload in *Load Audio*; up to 5:00 - trim longer songs with the optional *Excerpt* node).
-2. In **Cover Brief** choose the **mode**, the target style and what happens to the vocals (*original lyrics*, *instrumental* or *new lyrics*); *harmony* keeps or replaces the original chords.
-3. Press **Run**: SheetSage2 transcribes the source (once; later runs reuse it). With *new cover every run* the run goes on to the export.
-4. With *one cover, stop to review* the run **stops at Song Sheet · Score** (check the score, *Approve*), then at **Song Sheet · Text** (check the lyrics and the caption, *Approve*).
-5. Run again to render: **ACE Music v1 Flash** performs the approved score. Its **plan** (tempo, metre, key, caption, duration) is written from the approved score's header, the approved caption and the score's length - nothing ACE reads is planned anew.
+1. Load the recording in **Source recording** (up to 5:00; *Excerpt* takes a part of it).
+2. Choose the new style in **Cover Brief** - and whether it keeps the *original lyrics*, gets *new lyrics* or becomes an *instrumental*.
+3. Press **Run**. The files are in `output/plenio`.
 
-**Original lyrics** are what *Transcribe Lyrics* hears in the source (Cohere Transcribe 2), placed into the score's sections and checked by **Fix Misheard Words**; your text always wins.
+{NOTE_FILES} It needs a ComfyUI newer than 0.48.2.
 
-{CREATIVE_COVER_TEXT}
+## Make it yours
 
-{WRITER_TEXT}
+- **Check what was heard first:** set the brief's *mode* to *one cover, stop to review*. The run stops at the score (violet) and at the lyrics (teal) until you press *Approve*. Misheard words are quickest to correct there.
+- **Close or free:** *song flow closeness* and *lyrics closeness* with a creative mode in *arrangement*.
+{NOTE_KEEP}
+{NOTE_FASTER}
+{NOTE_APP}
 
-{STATUS_TEXT}
+{_guide(("This template", "paths/ace-flash"), *NOTE_SONG_PAGES)}
 
-{CREATIVITY_TEXT}
-
-{FIDELITY_TEXT}
-
-{SEEDS_TEXT}
-
-{FINISH_TEXT}
-
-{COVER_TEXT}
-
-{STEMS_TEXT}
-
-{HQ_TEXT}
-
-**Models:** every file, its folder and the files for a smaller or larger graphics card are in the note *Models · what goes where* on the left. ACE Music v1 Flash needs a ComfyUI newer than 0.48.2. SheetSage2 is **CC BY-NC 4.0 (non-commercial)**; ACE Music v1 Flash: **ACE Music v1 Flash Community License**; [ACE Music](https://acemusic.ai).
+ACE Music v1 Flash: **ACE Music v1 Flash Community License**. SheetSage2: **CC BY-NC 4.0 (non-commercial)**. The rights to the original stay with their owners.
 """
 
 
 def ace_cover(bp: dict[str, Blueprint]) -> tuple[Graph, App]:
     g = Graph()
     g.extra["plenio_api"] = {"id": "ace-flash-cover", "kind": "cover"}  # API v2
-    about_note(g, ABOUT_ACE_COVER, height=1300)
+    about_note(g, ABOUT_ACE_COVER)
     source = g.add("LoadAudio", (0, COLUMN_ONE_Y), size=(360, 140), title="Source recording")
     excerpt = g.add(
         "TrimAudioDuration",
@@ -3970,7 +3885,7 @@ def ace_cover(bp: dict[str, Blueprint]) -> tuple[Graph, App]:
     g.group("MUSIC MODEL", [model_node], color=MODEL_GROUP)
     make_room(g, brief, CREATIVITY_ROW + (COVER_FIELD_ROWS + 3) * SLOT_HEIGHT)
     g.align()
-    g.close_up()
+    lead_with(g, "1 · SOURCE", [source, excerpt], beside=False)
     cover_over(g, "6 · RENDER")
     controls = ["mode", "template", "description", "genre", "mood", "vocals"]
     controls += ["vocals.language", "vocals.voice", "harmony", "arrangement", "song_flow_closeness"]
@@ -3988,45 +3903,33 @@ def ace_cover(bp: dict[str, Blueprint]) -> tuple[Graph, App]:
 
 ABOUT_MINIMAX = f"""# 3 · MiniMax · Song
 
-**Brief -> Write Song -> Song Sheet -> MiniMax Render -> Master (Audio HQ, EQ, loudness) -> Export**
+A few words in, a finished song out: a language model writes the lyrics and a detailed caption, MiniMax Music 3 renders the song, Plenio masters it. There is no score to edit in this one.
 
-{SONG_MODES_TEXT.format(sheets="")}
-3. Press **Run**. The writer model drafts title, a structured **caption** (Global Metadata, Vocal Details, Arrangement), lyrics and an artwork prompt; MiniMax Music 3 renders the song.
+1. Say what the song is about in **Song Brief** - or choose a *template* and leave the rest.
+2. Press **Run**.
+3. Listen in *Preview*. The files are in `output/plenio`.
 
-{STATUS_TEXT}
+{NOTE_FILES}
 
-{CREATIVITY_TEXT}
+## Make it yours
 
-{FIDELITY_TEXT}
+- **Check the words first:** set the brief's *mode* to *one song, stop to review*. The run stops at the **Song Sheet** until you press *Approve*. After that, every run is a new take of the same song.
+{NOTE_SERIES}
+{NOTE_KEEP}
+{NOTE_FASTER}
+{NOTE_APP}
+- **Out of memory at the end?** Switch on *tiled decode* on *MiniMax Render*.
 
-{SEEDS_TEXT}
+{_guide(("This template", "paths/minimax-song"), *NOTE_SONG_PAGES)}
 
-**Inspect and edit:** open the **Song Sheet** to see exactly what MiniMax receives; its *review* follows the brief's mode (*as the brief says*). Caption and lyrics together must stay under **5 000 tokens** (the sheet counts them exactly with the loaded text encoder and stops before rendering if they do not fit). The render ceiling follows the brief's length, at most 6:00; the model can end earlier.
-
-**Instrumentals:** the lyrics are a map of section tags ([Intro], [Instrumental], [Solo], ...), about twice as long as a sung song's, and the caption's Vocal Details are *n/a*.
-
-**Creative modes:** *arrangement* in the brief adds the mode's hints to the caption (for example *many instruments*: a large ensemble) and, with *genre closeness*, says how typical it stays. MiniMax Music 3 has no score, so there is no section plan here; *off* writes as before.
-
-{WRITER_TEXT}
-
-{FINISH_TEXT}
-
-{HQ_TEXT}
-
-{COVER_TEXT}
-
-{STEMS_TEXT}
-
-{APP_TEXT}
-
-**Models:** every file, its folder and the files for a smaller or larger graphics card are in the note *Models · what goes where* on the left; **Plenio Setup** (the *Plenio* menu) downloads them. MiniMax Music 3 weights: **MiniMax-Music3 Community License**. If decoding runs out of memory, turn on *tiled decode* in MiniMax Render.
+MiniMax Music 3: **MiniMax-Music3 Community License**
 """
 
 
 def minimax_song(bp: dict[str, Blueprint]) -> tuple[Graph, App]:
     g = Graph()
     g.extra["plenio_api"] = {"id": "minimax-song", "kind": "song"}  # API v2 (v1 runs the YuE2 two)
-    about_note(g, ABOUT_MINIMAX, height=1080)
+    about_note(g, ABOUT_MINIMAX)
     brief = g.add(
         "PlenioSongBrief",
         (0, COLUMN_ONE_Y),
@@ -4092,47 +3995,40 @@ def minimax_song(bp: dict[str, Blueprint]) -> tuple[Graph, App]:
     g.group("MUSIC MODEL", [model_node], color=MODEL_GROUP)
     make_room(g, brief, CREATIVITY_ROW + LYRICS_ROOM + (SONG_FIELD_ROWS + PERFORMANCE_ROWS) * SLOT_HEIGHT)
     g.align()
+    lead_with(g, "1 · SONG", [brief])
     cover_over(g, "4 · RENDER")
     return g, song_app(brief, seed, draft, [sheet], preview, export, writer=writer, hq_mastering=switch)
 
 
 ABOUT_ACE = f"""# 6 · ACE Flash · Song
 
-**Brief -> Write Song -> Song Sheet · Text -> ACE Flash Plan -> Song Sheet · Score -> ACE Flash Render -> Master -> Export**
+A few words in, a finished song out: a language model writes the lyrics, [ACE Music](https://acemusic.ai) v1 Flash writes the score and performs it, Plenio masters it.
 
-{SONG_MODES_TEXT.format(sheets="s")}
-3. Press **Run**. The writer model drafts title, caption, lyrics and an artwork prompt; **ACE Music v1 Flash** plans the song - a **score** (melody and chords, the same two voices as YuE2's) and a short **plan** (tempo, metre, key, caption, duration) - and renders exactly that score and plan.
+1. Say what the song is about in **Song Brief** - or choose a *template* and leave the rest.
+2. Press **Run**.
+3. Listen in *Preview*. The files are in `output/plenio`.
 
-**Inspect and edit:** *Song Sheet · Text* holds caption and lyrics; *Song Sheet · Score* holds the score and, in its *plan* field, the plan. ACE plays the score as approved and reads tempo, metre and key **from the plan**: when you change them in the score, switch on *plan follows score* in the render block (the sheet notes where plan and score differ). The take lasts at most the plan's **duration** (ACE can end earlier) - raise it when you lengthen the score. Caption and lyrics must fit ACE's limits (4 096 characters for the planner, 2 048 tokens of lyrics); the sheets count them and stop before the render instead of letting the end be dropped.
+{NOTE_FILES} It needs a ComfyUI newer than 0.48.2.
 
-{STATUS_TEXT}
+## Make it yours
 
-{CREATIVITY_TEXT}
+{NOTE_REVIEW}
+- **Changed tempo, metre or key in the score?** Switch on *plan follows score* on *ACE Flash Render*.
+{NOTE_SERIES}
+{NOTE_KEEP}
+{NOTE_FASTER}
+{NOTE_APP}
 
-{FIDELITY_TEXT}
+{_guide(("This template", "paths/ace-flash"), *NOTE_SONG_PAGES)}
 
-{SEEDS_TEXT}
-
-{WRITER_TEXT}
-
-{FINISH_TEXT}
-
-{HQ_TEXT}
-
-{COVER_TEXT}
-
-{STEMS_TEXT}
-
-{APP_TEXT}
-
-**Models:** every file, its folder and the files for a smaller or larger graphics card are in the note *Models · what goes where* on the left; **Plenio Setup** (the *Plenio* menu) downloads them. ACE Music v1 Flash needs a ComfyUI newer than 0.48.2 (the System Check says whether this one has it). Weights: **ACE Music v1 Flash Community License**; [ACE Music](https://acemusic.ai).
+ACE Music v1 Flash: **ACE Music v1 Flash Community License**
 """
 
 
 def ace_song(bp: dict[str, Blueprint]) -> tuple[Graph, App]:
     g = Graph()
     g.extra["plenio_api"] = {"id": "ace-flash-song", "kind": "song"}  # API v2
-    about_note(g, ABOUT_ACE, height=1200)
+    about_note(g, ABOUT_ACE)
     brief = g.add(
         "PlenioSongBrief",
         (0, COLUMN_ONE_Y),
@@ -4217,6 +4113,7 @@ def ace_song(bp: dict[str, Blueprint]) -> tuple[Graph, App]:
     g.group("MUSIC MODEL", [model_node], color=MODEL_GROUP)
     make_room(g, brief, CREATIVITY_ROW + LYRICS_ROOM + (SONG_FIELD_ROWS + PERFORMANCE_ROWS) * SLOT_HEIGHT)
     g.align()
+    lead_with(g, "1 · SONG", [brief])
     cover_over(g, "5 · RENDER")
     return g, song_app(
         brief,
@@ -4233,54 +4130,33 @@ def ace_song(bp: dict[str, Blueprint]) -> tuple[Graph, App]:
 
 ABOUT_DAW = f"""# 5 · YuE2 · DAW
 
-**Brief -> Write Song -> Song Sheet · Text -> Score Tools (new score from brief) -> Song Sheet · DAW -> YuE2 Render -> Master -> Export**
+You write the melody and the chords, YuE2 sings and plays them. The lyrics come from the writer, or from you.
 
-Write the song yourself: the lyrics come from the writer (or from you - open the lyrics tab and *use my own lyrics*), and the **score** is yours. YuE2 reads exactly two voices and the chord symbols:
+1. Describe the song in **Song Brief**: length, tempo, key and metre set up the empty score.
+2. Press **Run**. It stops at **Song Sheet · DAW** (blue).
+3. Open it and compose: draw notes in the piano roll or import a MIDI file, set chords, name the sections. Then *Approve* it and *Song Sheet · Text*.
+4. YuE2 performs the score you approved. The files are in `output/plenio`.
 
-- **Vocal** -> `V: Vocal` - the sung melody, one voice.
-- **Instrument** -> `V: Ins` - the instrumental melody, one voice.
-- **Chords** -> the chord symbols over the Vocal voice.
-- **Guide** -> **not sent to YuE2**: your own notes for playback and for MIDI export (a sketch piano, a bass line).
+{NOTE_FILES}
 
-How to work:
+## Good to know
 
-1. In **Song Brief** describe the song (genre, mood, length, tempo, key, meter). *one song, stop to review* is the default: nothing is rendered before you have approved the score.
-2. Press **Run**. The writer drafts title, style and lyrics; *Score Tools* builds an **empty score** from the brief - one `verse` of the right length in the brief's meter and key, all rests.
-3. The run **stops at Song Sheet · DAW**. Open it and compose: draw notes in the piano roll (or import a MIDI file), set chord symbols in the chord lane, split the score into sections in the navigator, and correct the lyrics in *Song Sheet · Text*. **Approve** both sheets.
-4. Run again: YuE2 renders **exactly the score you approved** (`Vocal`, `Ins` and the chord symbols - never the Guide track), and Master and Export finish the song.
+- YuE2 reads two voices and the chords: **Vocal** is sung, **Instrument** is played. The **Guide** track is for your ears and for MIDI export only.
+- A score of rests cannot be rendered: it needs at least one note.
+- Your own lyrics: *use my own lyrics* in Song Sheet · Text.
+{NOTE_KEEP}
+{NOTE_FASTER}
 
-**Empty score:** a score of rests cannot be rendered - YuE2 needs at least one note (the Song Sheet says so). Draw the first note or import a MIDI file.
+{_guide(("This template", "paths/yue2-daw"), ("Score editor", "concepts/score-editor"), ("Seeds", "concepts/seeds"), ("Help", "troubleshooting"))}
 
-**Creative modes:** *arrangement* in the brief adds the mode's hints to the writing (the style); the score is yours, so nothing is planned here. *off* writes as before.
-
-{WRITER_TEXT}
-
-{STATUS_TEXT}
-
-{CREATIVITY_TEXT}
-
-{FIDELITY_TEXT}
-
-{SEEDS_TEXT}
-
-{FINISH_TEXT}
-
-{COVER_TEXT}
-
-{STEMS_TEXT}
-
-{HQ_TEXT}
-
-**App mode:** the mode, the brief (with key and meter - the empty score follows them), the writer model, the seeds, both Song Sheet buttons with their status line and the results - the app is usable for a first run, but the score is drawn in the graph's sheet editor.
-
-**Models:** every file, its folder and the files for a smaller or larger graphics card are in the note *Models · what goes where* on the left; **Plenio Setup** (the *Plenio* menu) downloads them. YuE2 weights are **CC BY-NC 4.0 (non-commercial)**. In the model block below, *checkpoint* chooses the YuE2 file - the original or a finetune in ComfyUI's format (models/checkpoints; the model guide says which files load).
+YuE2: **CC BY-NC 4.0 (non-commercial)**
 """
 
 
 def yue2_daw(bp: dict[str, Blueprint]) -> tuple[Graph, App]:
     g = Graph()
     g.extra["plenio_api"] = {"id": "yue2-daw", "kind": "song"}  # API v2 (v1 runs the YuE2 two)
-    about_note(g, ABOUT_DAW, height=1300)
+    about_note(g, ABOUT_DAW)
     brief = g.add(
         "PlenioSongBrief",
         (0, COLUMN_ONE_Y),
@@ -4378,6 +4254,7 @@ def yue2_daw(bp: dict[str, Blueprint]) -> tuple[Graph, App]:
     g.group("MUSIC MODEL", [model_node], color=MODEL_GROUP)
     make_room(g, brief, CREATIVITY_ROW + LYRICS_ROOM + (SONG_FIELD_ROWS + PERFORMANCE_ROWS) * SLOT_HEIGHT)
     g.align()
+    lead_with(g, "1 · SONG", [brief])
     cover_over(g, "5 · RENDER")
     yue2_loras(g, model_node)
     # 2.5, made last: the brief's YuE2 steps (the performance presets)
@@ -4397,50 +4274,33 @@ def yue2_daw(bp: dict[str, Blueprint]) -> tuple[Graph, App]:
 
 ABOUT_ACE_DAW = f"""# 8 · ACE Flash · DAW
 
-**Brief -> Write Song -> Song Sheet · Text -> Score Tools (new score from brief) -> ACE Score (plan from the score) -> Song Sheet · DAW -> ACE Flash Render -> Master -> Export**
+You write the melody and the chords, [ACE Music](https://acemusic.ai) v1 Flash performs them. The lyrics come from the writer, or from you.
 
-Write the song yourself and let **ACE Music v1 Flash** perform it: the lyrics come from the writer (or from you), the **score** is yours. ACE reads the same two voices and chord symbols as YuE2:
+1. Describe the song in **Song Brief**: length, tempo, key and metre set up the empty score.
+2. Press **Run**. It stops at **Song Sheet · DAW** (blue).
+3. Open it and compose: draw notes in the piano roll or import a MIDI file, set chords, name the sections. Then *Approve* it and *Song Sheet · Text*.
+4. ACE performs the score you approved. The files are in `output/plenio`.
 
-- **Vocal** -> `V: Vocal` - the sung melody, one voice.
-- **Instrument** -> `V: Ins` - the instrumental melody, one voice.
-- **Chords** -> the chord symbols over the Vocal voice.
-- **Guide** -> **not sent to ACE**: your own notes for playback and for MIDI export.
+{NOTE_FILES} It needs a ComfyUI newer than 0.48.2.
 
-How to work:
+## Good to know
 
-1. In **Song Brief** describe the song (genre, mood, length, tempo, key, meter). *one song, stop to review* is the default.
-2. Press **Run**. The writer drafts title, caption and lyrics; *Score Tools* builds an **empty score** from the brief, and *ACE Score* writes the **plan** ACE reads (tempo, metre, key, caption, duration) from it.
-3. The run **stops at Song Sheet · DAW**. Compose in the piano roll (or import a MIDI file), set chords, name the sections, correct the lyrics in *Song Sheet · Text*. **Approve** both sheets.
-4. Run again: ACE renders **exactly the score you approved**. *plan follows score* is on here, so a tempo, metre or key you changed in the score reaches the plan; the take lasts at most the plan's **duration** (raise it in the plan field when your score grows longer - the sheet warns).
+- ACE reads two voices and the chords: **Vocal** is sung, **Instrument** is played. The **Guide** track is for your ears and for MIDI export only.
+- A score of rests stops the run: ACE would write a score of its own.
+- A longer score needs a longer *duration* in the sheet's plan; the sheet warns.
+{NOTE_KEEP}
+{NOTE_FASTER}
 
-**Empty score:** a score of rests stops the render - ACE would otherwise write a score of its own (the Song Sheet says so).
+{_guide(("This template", "paths/ace-flash"), ("Score editor", "concepts/score-editor"), ("Seeds", "concepts/seeds"), ("Help", "troubleshooting"))}
 
-{WRITER_TEXT}
-
-{STATUS_TEXT}
-
-{CREATIVITY_TEXT}
-
-{FIDELITY_TEXT}
-
-{SEEDS_TEXT}
-
-{FINISH_TEXT}
-
-{COVER_TEXT}
-
-{STEMS_TEXT}
-
-{HQ_TEXT}
-
-**Models:** every file, its folder and the files for a smaller or larger graphics card are in the note *Models · what goes where* on the left. ACE Music v1 Flash needs a ComfyUI newer than 0.48.2. Weights: **ACE Music v1 Flash Community License**; [ACE Music](https://acemusic.ai).
+ACE Music v1 Flash: **ACE Music v1 Flash Community License**
 """
 
 
 def ace_daw(bp: dict[str, Blueprint]) -> tuple[Graph, App]:
     g = Graph()
     g.extra["plenio_api"] = {"id": "ace-flash-daw", "kind": "song"}  # API v2
-    about_note(g, ABOUT_ACE_DAW, height=1300)
+    about_note(g, ABOUT_ACE_DAW)
     brief = g.add(
         "PlenioSongBrief",
         (0, COLUMN_ONE_Y),
@@ -4546,30 +4406,31 @@ def ace_daw(bp: dict[str, Blueprint]) -> tuple[Graph, App]:
     g.group("MUSIC MODEL", [model_node], color=MODEL_GROUP)
     make_room(g, brief, CREATIVITY_ROW + LYRICS_ROOM + (SONG_FIELD_ROWS + PERFORMANCE_ROWS) * SLOT_HEIGHT)
     g.align()
+    lead_with(g, "1 · SONG", [brief])
     cover_over(g, "5 · RENDER")
     return g, song_app(
         brief, seed, draft, [text_sheet, score_sheet], preview, export, writer=writer, hq_mastering=switch
     )
 
 
-ABOUT_ENHANCE = """# 4 · Enhance & Master
+ABOUT_ENHANCE = f"""# 4 · Enhance & Master
 
-**Load Audio -> Stems (optional) -> Audio HQ 1-3 -> EQ -> Loudness & Dynamics -> Export**, the lyrics to correct in *Lyrics (optional)*
+Finishes a recording you have: calmer highs, a gentle warm tone, streaming loudness. No music model needed.
 
-Finishes an existing recording (for example a take you rendered earlier) without any music model - with every
-stage of the song templates' *Plenio · Master* block, as plain nodes you can reach directly.
+1. Load the file in **Source**.
+2. Press **Run**.
+3. Compare *Preview* with the source. The files are in `output/plenio/enhanced`.
 
-1. Upload the file in **Load Audio**.
-2. **Audio HQ** runs before the EQ: *HQ 1 · Stereo Cleanup* calms the unsteady stereo shimmer in the highs; with **HQ mastering** on (the switch at the top, **on** by default) *HQ 2 · Regenerate Highs* generates new highs above 8.2 kHz with the UniverSR model (229 MB; about 1.5 s per second of music on an RTX 5060 Ti) - it can clearly reduce AI shimmer and artifacts, and it is the cure for a **band-limited** source such as an old MP3; switched off, UniverSR does not run and is not needed. *HQ 3 · De-Reverb* is bypassed (select it, **Ctrl+B**). There is no brief here, so the presets are *standard*; pick *gentle* (classical, jazz, folk), *strong* (rock, metal, punk) or *wide* (electronic, dance, ambient) for your music (the user guide *Audio HQ* covers them).
-3. To rebalance a finished mix, select *Stems (optional)* (under Load Audio) and press **Ctrl+B**: *Separate Stems* splits the file into vocals, drums, bass and other, the *Stem Mixer* balances them (the residual *rest* keeps a neutral mix exact; the user guide *Stems* covers it). It is bypassed by default.
-4. **EQ** starts with a gentle warm tone match (*match preset*). Choose *manual* to draw your own curve, *flat* for no EQ, or connect a **reference** recording and pick a reference recipe.
-5. **Loudness & Dynamics** brings the song to -14 LUFS with a true peak of at most -1 dBTP (streaming); pick another target or compression style if you like.
-6. **The lyrics** of a sung recording go into the subtitles, the lyrics tag and the release record as the ASR hears them - misheard words included. To correct them, select the two nodes of *Lyrics (optional)* (under the source) and press **Ctrl+B**: *Transcribe Lyrics* hears the words and the *Song Sheet* stops the run - open its editor, fix the words, **Approve** and **Run** again. Export then times your words to the singing. You can also type the lyrics into the Song Sheet yourself; then nothing is transcribed. Bypassed by default.
-7. Press **Run**. Export writes FLAC 24-bit and MP3 V0 to `output/plenio/enhanced`, copies the source file's tags and cover, keeps the unmastered source as `(original).flac`, and writes a release record with the measured loudness.
+## Make it yours
 
-The preview plays the result; compare it with the source in Load Audio. After a run, a badge above each Plenio node shows its result (✓ done, ⚠ warning, ✖ error).
+- **HQ mastering** is on here: *HQ 2* generates new highs above 8.2 kHz with UniverSR (229 MB) - less AI shimmer, and the cure for an old MP3. Off, it is quicker and needs no model.
+- **For your music:** the presets of HQ 1 and 2 - *gentle* for classical, jazz and folk, *strong* for rock and metal, *wide* for electronic music.
+- **EQ:** *manual* to draw your own curve, or connect a *reference* recording.
+- **Loudness:** another target or compression style on *Loudness & Dynamics*.
+- **(optional) nodes** are off. Select one and press **Ctrl+B** to switch it on: *Stems* to rebalance a finished mix, *HQ 3* against a metallic room, *Lyrics* to correct the words that go into the subtitles.
+{NOTE_APP}
 
-**App mode:** switch *Graph / App* at the top left for a simple form (file, HQ presets, EQ, target, compression).
+{_guide(("This template", "paths/enhance-master"), ("Audio HQ", "concepts/audio-hq"), ("Mastering", "concepts/mastering"), ("Stems", "concepts/stems"))}
 """
 
 
@@ -4582,7 +4443,7 @@ def enhance_master(bp: dict[str, Blueprint]) -> tuple[Graph, App]:
     block. No brief here, so the HQ presets are *standard* (auto would say so and take standard too)."""
     g = Graph()
     g.extra["plenio_api"] = {"id": "enhance-master", "kind": "master"}  # API v2 (v1 runs the YuE2 two)
-    about_note(g, ABOUT_ENHANCE, height=760)
+    about_note(g, ABOUT_ENHANCE)
     # group 1: the HQ switch, the source and the optional stems under it (2026-10-24: every section at the top
     # of one row, of one height)
     source = g.add("LoadAudio", (0, 250), size=(340, 140), title="Source")
@@ -4700,6 +4561,7 @@ def enhance_master(bp: dict[str, Blueprint]) -> tuple[Graph, App]:
     g.group("4 · FINISH", [preview, export])
     g.align()
     g.group("Lyrics (optional)", [hear, lyrics_sheet], color=SHEET_LOOKS["text"][0])
+    lead_with(g, "1 · SOURCE", [source], beside=False)
     app = App(
         [
             (source, "audio"),
@@ -4715,27 +4577,21 @@ def enhance_master(bp: dict[str, Blueprint]) -> tuple[Graph, App]:
     return g, app
 
 
-ABOUT_SYSTEM = """# 0 · System Check
+ABOUT_SYSTEM = f"""# 0 · System Check
 
-Press **Run**. The node lists:
+Press **Run**. The report says whether this computer is ready: first what needs attention, with its fix, then the graphics card, the versions and the model files of every template.
 
-- ComfyUI, frontend and Plenio versions, Python and torch
-- GPUs, VRAM and system RAM
-- which model files of each template are installed, what is still missing, and the folder each one goes into (with its download link)
-- the Plenio assets - the lyrics ASR Cohere Transcribe 2 and its fallbacks, Qwen3-ASR with its aligner and Whisper - with the folder Plenio keeps them in and whether they are there
-- optional Python packages
-- the offline and download policy (`PLENIO_OFFLINE`, `PLENIO_AUTO_DOWNLOAD`)
-- the hardware table (what auto takes on each card), with the row for this machine marked
+Nothing is changed and nothing is downloaded. **Plenio Setup** (*Plenio* in the sidebar) fetches what is missing.
 
-Recommendations are text only. Plenio never changes a setting or a model on its own; you choose the model files in the loader nodes of each template.
+For a problem report, set *detail* to `full`.
 
-Set **detail** to `full` to include the raw facts as JSON, for example for a bug report.
+{_guide(("Getting started", "getting-started"), ("Models", "models"), ("Help", "troubleshooting"))}
 """
 
 
 def system_check() -> tuple[Graph, App]:
     g = Graph()
-    about_note(g, ABOUT_SYSTEM, height=520)
+    about_note(g, ABOUT_SYSTEM)
     check = g.add("PlenioSystemCheck", (0, 0), size=(640, 720), title="System Check")
     g.group("SYSTEM CHECK", [check])
     return g, App([(check, "detail")], [check])
@@ -4837,7 +4693,9 @@ def brief_list(g: Graph, target: Node, entries: list[str], title: str) -> Node:
 
 
 def recipe_note(g: Graph, text: str) -> Node:
-    return g.add_frontend("MarkdownNote", (-560, -420), size=(480, 380), title="Recipe", widgets=[text])
+    return g.add_frontend(
+        "MarkdownNote", (ABOUT_X, -420), size=(ABOUT_SIZE[0], 360), title="Recipe", widgets=[text]
+    )
 
 
 SERIES_BRIEFS = [
