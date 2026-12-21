@@ -216,6 +216,20 @@
             }
           }
         },
+        "slowest": {
+          "description": "Since 2.5.2: the nodes that took the most time (their type, their stage, seconds), the slowest first.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["node", "stage", "seconds"],
+            "additionalProperties": false,
+            "properties": {
+              "node": { "type": "string", "minLength": 1 },
+              "stage": { "type": "string", "minLength": 1 },
+              "seconds": { "type": "number", "minimum": 0 }
+            }
+          }
+        },
         "peak_vram_gib": { "type": "number", "minimum": 0 }
       }
     },

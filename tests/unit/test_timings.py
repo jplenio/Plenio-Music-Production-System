@@ -64,3 +64,15 @@ def test_the_timings_are_not_part_of_the_records_fingerprint() -> None:
     record = {"schema": "plenio.release/1", "title": "A"}
     timed = {**record, "timings": {"schema": SCHEMA, "total_seconds": 1.0, "stages": []}}
     assert record_fingerprint(record) == record_fingerprint(timed)
+
+
+def test_the_slowest_nodes_are_named_with_their_stage() -> None:
+    names = {"4:501": "KSampler", "4:502": "KSampler", "9": "PlenioExportRelease", "2": "PlenioLocalLLM"}
+    starts = [("1", 0.0), ("2", 0.5), ("4:501", 10.0), ("4:502", 30.0), ("9", 60.0)]
+    found = stage_timings(starts, 60.4, stage_of, name_of=lambda node: names.get(node, ""))
+    assert found is not None
+    assert found["slowest"] == [
+        {"node": "KSampler", "stage": "3 · Render", "seconds": 50.0},  # both starts of the same kind of node
+        {"node": "PlenioLocalLLM", "stage": "2 · Write", "seconds": 9.5},
+    ]  # neither the node without a name nor the export of 0.4 s
+    assert "slowest" not in (stage_timings([("9", 0.0)], 0.5, stage_of, name_of=names.get) or {})  # type: ignore[arg-type]

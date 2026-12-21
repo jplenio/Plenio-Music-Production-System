@@ -1088,9 +1088,11 @@ def _peak_memory_gib() -> float | None:
         return None
 
 
-def run_timings(stage_of: Callable[[str], str]) -> dict[str, Any] | None:
+def run_timings(
+    stage_of: Callable[[str], str], name_of: Callable[[str], str] | None = None
+) -> dict[str, Any] | None:
     """Where the time of the run that executes now went, per stage (``plenio.core.timings``; ``None``: nothing was
-    noted). ``stage_of`` names a node's stage. The peak is what ComfyUI's own process held on its graphics card -
+    noted). ``stage_of`` names a node's stage, ``name_of`` its type. The peak is what ComfyUI's own process held on its graphics card -
     a GGUF writer in a process of its own is not in it."""
     from ..core.timings import stage_timings
 
@@ -1102,6 +1104,7 @@ def run_timings(stage_of: Callable[[str], str]) -> dict[str, Any] | None:
         began=_RUNS.get(prompt_id),
         loads=_LOADS.get(prompt_id),
         peak_vram_gib=_peak_memory_gib(),
+        name_of=name_of,
     )
 
 

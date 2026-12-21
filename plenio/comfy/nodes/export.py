@@ -199,13 +199,19 @@ def made_facts(brief: Any, reports: list[dict[str, Any]], now: float | None = No
     return out
 
 
-def run_timings(workflow: Any) -> dict[str, Any] | None:
-    """Where this run's time went, per group of the template (``plenio.core.timings``), up to this node."""
+def run_timings(workflow: Any, prompt: Any = None) -> dict[str, Any] | None:
+    """Where this run's time went, per group of the template and by its slowest nodes (``plenio.core.timings``), up
+    to this node."""
     from ...core.song_api import stage_of
 
     shown = workflow if isinstance(workflow, dict) else {}
+    nodes = prompt if isinstance(prompt, dict) else {}
+
+    def name_of(node_id: str) -> str:
+        return str((nodes.get(node_id) or {}).get("class_type") or "")
+
     try:
-        return host.run_timings(lambda node_id: stage_of(shown, node_id))
+        return host.run_timings(lambda node_id: stage_of(shown, node_id), name_of)
     except Exception:  # noqa: BLE001 - the timings are a note; the export does not fail for them
         return None
 
@@ -785,7 +791,7 @@ class PlenioExportRelease(io.ComfyNode):
             title=song_title,
             licences=licences,
             made=made_facts(brief, report_dicts),
-            timings=run_timings((cls.hidden.extra_pnginfo or {}).get("workflow")),
+            timings=run_timings((cls.hidden.extra_pnginfo or {}).get("workflow"), cls.hidden.prompt),
             models=chosen_models(cls.hidden.prompt),
             sheet_music=(
                 {
