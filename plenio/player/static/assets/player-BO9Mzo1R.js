@@ -1277,7 +1277,7 @@ function createIterableMethod(method, isReadonly2, isShallow2) {
     const isPair = method === "entries" || method === Symbol.iterator && targetIsMap;
     const isKeyOnly = method === "keys" && targetIsMap;
     const innerIterator = target[method](...args);
-    const wrap = isShallow2 ? toShallow : isReadonly2 ? toReadonly : toReactive;
+    const wrap2 = isShallow2 ? toShallow : isReadonly2 ? toReadonly : toReactive;
     !isReadonly2 && track(
       rawTarget,
       "iterate",
@@ -1291,7 +1291,7 @@ function createIterableMethod(method, isReadonly2, isShallow2) {
         next() {
           const { value, done } = innerIterator.next();
           return done ? { value, done } : {
-            value: isPair ? [wrap(value[0]), wrap(value[1])] : wrap(value),
+            value: isPair ? [wrap2(value[0]), wrap2(value[1])] : wrap2(value),
             done
           };
         }
@@ -1317,11 +1317,11 @@ function createInstrumentations(readonly2, shallow) {
         track(rawTarget, "get", rawKey);
       }
       const { has } = getProto(rawTarget);
-      const wrap = shallow ? toShallow : readonly2 ? toReadonly : toReactive;
+      const wrap2 = shallow ? toShallow : readonly2 ? toReadonly : toReactive;
       if (has.call(rawTarget, key2)) {
-        return wrap(target.get(key2));
+        return wrap2(target.get(key2));
       } else if (has.call(rawTarget, rawKey)) {
-        return wrap(target.get(rawKey));
+        return wrap2(target.get(rawKey));
       } else if (target !== rawTarget) {
         target.get(key2);
       }
@@ -1347,10 +1347,10 @@ function createInstrumentations(readonly2, shallow) {
       const observed = this;
       const target = observed["__v_raw"];
       const rawTarget = /* @__PURE__ */ toRaw(target);
-      const wrap = shallow ? toShallow : readonly2 ? toReadonly : toReactive;
+      const wrap2 = shallow ? toShallow : readonly2 ? toReadonly : toReactive;
       !readonly2 && track(rawTarget, "iterate", ITERATE_KEY);
       return target.forEach((value, key2) => {
-        return callback.call(thisArg, wrap(value), wrap(key2), observed);
+        return callback.call(thisArg, wrap2(value), wrap2(key2), observed);
       });
     }
   };
@@ -12384,19 +12384,19 @@ class NovaRenderer {
   }
   // --- the pictures -----------------------------------------------------------------------------------------------
   /** A row of RGBA bytes (the spectrum, the waveform, the palette), filtered. */
-  dataTexture(width2, wrap) {
+  dataTexture(width2, wrap2) {
     const gl = this.gl;
     const texture = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, texture);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, width2, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap2);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     return texture;
   }
   /** A picture to draw into: half floats where the card has them (light above white), else bytes. */
-  target(width2, height, wrap = this.gl.CLAMP_TO_EDGE) {
+  target(width2, height, wrap2 = this.gl.CLAMP_TO_EDGE) {
     const gl = this.gl;
     const texture = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, texture);
@@ -12404,8 +12404,8 @@ class NovaRenderer {
     else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, width2, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, wrap);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap2);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, wrap2);
     const buffer2 = gl.createFramebuffer();
     gl.bindFramebuffer(gl.FRAMEBUFFER, buffer2);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0);
@@ -12497,8 +12497,8 @@ class NovaRenderer {
       slot = void 0;
     }
     if (!slot) {
-      const wrap = spec.wrap ? gl.REPEAT : gl.CLAMP_TO_EDGE;
-      slot = { targets: [this.target(width2, height, wrap), this.target(width2, height, wrap)], current: 0, owed: 0, fresh: true, used: 0 };
+      const wrap2 = spec.wrap ? gl.REPEAT : gl.CLAMP_TO_EDGE;
+      slot = { targets: [this.target(width2, height, wrap2), this.target(width2, height, wrap2)], current: 0, owed: 0, fresh: true, used: 0 };
       this.slots.set(key2, slot);
     }
     slot.used = this.frames;
@@ -30684,7 +30684,7 @@ function requireAbc_parse() {
   var ParseHeader = requireAbc_parse_header();
   var ParseMusic = requireAbc_parse_music();
   var Tokenizer = requireAbc_tokenizer();
-  var wrap = requireWrap_lines();
+  var wrap2 = requireWrap_lines();
   var chordGrid2 = requireChordGrid$1();
   var Tune = requireAbc_tune();
   var TuneBuilder = requireTuneBuilder();
@@ -31242,7 +31242,7 @@ function requireAbc_parse() {
       if (switches.hint_measures) {
         addHintMeasures();
       }
-      wrap.wrapLines(tune, multilineVars.lineBreaks, multilineVars.barNumbers);
+      wrap2.wrapLines(tune, multilineVars.lineBreaks, multilineVars.barNumbers);
       if (switches.chordGrid) {
         try {
           tune.chordGrid = chordGrid2(tune);
@@ -41364,7 +41364,7 @@ function requireAbc_tunebook_svg() {
   requireAbc_tune();
   var EngraverController = requireEngraverController();
   var Parse = requireAbc_parse();
-  var wrap = requireWrap_lines();
+  var wrap2 = requireWrap_lines();
   var resizeDivs = {};
   function resizeOuter() {
     var width2 = window.innerWidth;
@@ -41462,7 +41462,7 @@ function requireAbc_tunebook_svg() {
   function doLineWrapping(div, tune, tuneNumber, abcString, params) {
     var engraver_controller = new EngraverController(div, params);
     var widths = engraver_controller.getMeasureWidths(tune);
-    var ret = wrap.calcLineWraps(tune, widths, params);
+    var ret = wrap2.calcLineWraps(tune, widths, params);
     if (ret.reParse) {
       var abcParser = new Parse();
       abcParser.parse(abcString, ret.revisedParams);
@@ -44756,6 +44756,150 @@ function fadeAt(elapsed, length) {
   const fadeOut = Math.max(0, 1 - (length - elapsed) / 2);
   return Math.min(1, Math.max(fadeIn, fadeOut));
 }
+function blocksOf(notes, anchors2, warp) {
+  return (notes ?? []).map((flat) => {
+    const out = [];
+    let at = 0;
+    for (let i = 0; i + 2 < flat.length; i += 3) {
+      at += flat[i];
+      out.push([scoreToAudio(at / 100, anchors2, warp), scoreToAudio((at + flat[i + 1]) / 100, anchors2, warp), flat[i + 2]]);
+    }
+    return out;
+  });
+}
+function coverColour(image, fallback) {
+  const side = 48;
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = side;
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  if (!ctx) return fallback;
+  try {
+    ctx.drawImage(image, 0, 0, side, side);
+    return liveliest(ctx.getImageData(0, 0, side, side).data) ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
+function liveliest(data) {
+  const bins = Array.from({ length: 24 }, () => ({ weight: 0, hue: 0, sat: 0, light: 0 }));
+  for (let i = 0; i + 3 < data.length; i += 4) {
+    const r = data[i] / 255;
+    const g = data[i + 1] / 255;
+    const b = data[i + 2] / 255;
+    const max = Math.max(r, g, b);
+    const min = Math.min(r, g, b);
+    const light2 = (max + min) / 2;
+    const d = max - min;
+    if (d < 0.08) continue;
+    const sat2 = d / (1 - Math.abs(2 * light2 - 1) || 1);
+    let hue2 = max === r ? (g - b) / d % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    if (hue2 < 0) hue2 += 6;
+    const weight = sat2 * (1 - Math.abs(light2 - 0.6));
+    const bin = bins[Math.min(23, Math.floor(hue2 * 4))];
+    bin.weight += weight;
+    bin.hue += weight * hue2 * 60;
+    bin.sat += weight * sat2;
+    bin.light += weight * light2;
+  }
+  const best = bins.reduce((a, b) => b.weight > a.weight ? b : a);
+  if (best.weight <= 0) return null;
+  const light = Math.min(0.82, Math.max(0.66, best.light / best.weight));
+  const sat = Math.min(0.95, Math.max(0.55, best.sat / best.weight));
+  return `hsl(${Math.round(best.hue / best.weight)} ${Math.round(sat * 100)}% ${Math.round(light * 100)}%)`;
+}
+function drawCoverFilm(ctx, image, elapsed, length, pulse, dim, w, h2) {
+  const k = Math.min(1, elapsed / Math.max(length, 1));
+  const scale = Math.max(w / image.width, h2 / image.height) * (1.02 + 0.12 * k + 6e-3 * pulse);
+  const iw = image.width * scale;
+  const ih = image.height * scale;
+  ctx.drawImage(image, (w - iw) / 2, (h2 - ih) * (0.38 + 0.12 * k), iw, ih);
+  const shade = ctx.createLinearGradient(0, h2, 0, 0);
+  shade.addColorStop(0, "rgba(6, 5, 5, 0.9)");
+  shade.addColorStop(0.24, "rgba(6, 5, 5, 0.6)");
+  shade.addColorStop(0.56, "rgba(6, 5, 5, 0.14)");
+  shade.addColorStop(0.74, "rgba(6, 5, 5, 0)");
+  shade.addColorStop(1, "rgba(6, 5, 5, 0.42)");
+  ctx.fillStyle = shade;
+  ctx.fillRect(0, 0, w, h2);
+  if (dim > 0) {
+    ctx.fillStyle = `rgba(6, 5, 5, ${dim})`;
+    ctx.fillRect(0, 0, w, h2);
+  }
+}
+function blockStrip(w, h2) {
+  const height = Math.round(Math.min(w, h2) * (h2 > w * 1.2 ? 0.16 : 0.1));
+  return { top: Math.round(h2 - height - h2 * (h2 > w * 1.2 ? 0.13 : 0.055)), height };
+}
+function drawBlocks(ctx, voices, t, colour, range, w, h2) {
+  const { top, height } = blockStrip(w, h2);
+  const span = h2 > w * 1.2 ? 6 : 12;
+  const left = t - span * 0.3;
+  const right = left + span;
+  const row = height / (range[1] - range[0] + 1);
+  const unit = Math.min(w, h2) / 1080;
+  const tall = Math.max(4 * unit, Math.min(row * 0.92, 18 * unit));
+  ctx.save();
+  for (let v = voices.length - 1; v >= 0; v--) {
+    for (const [start2, end, pitch] of voices[v]) {
+      if (end < left) continue;
+      if (start2 > right) break;
+      const x = (start2 - left) / span * w;
+      const on = start2 <= t && t < end;
+      const past = start2 <= t;
+      ctx.globalAlpha = past ? 1 : v === 0 ? 0.66 : 0.36;
+      ctx.fillStyle = past && !on ? colour : "#fff";
+      const thick = on ? tall + 5 * unit : tall;
+      const y = top + (range[1] - Math.min(range[1], Math.max(range[0], pitch)) + 0.5) * row - thick / 2;
+      ctx.fillRect(x, y, Math.max(4 * unit, (end - start2) / span * w - 3 * unit), thick);
+    }
+  }
+  ctx.restore();
+}
+function blockRange(voices, from, to) {
+  const pitches = voices.flat().filter(([start2, end]) => end >= from && start2 <= to).map((n) => n[2]).sort((a, b) => a - b);
+  if (!pitches.length) return [55, 75];
+  const low = pitches[Math.floor(pitches.length * 0.01)];
+  const high = pitches[Math.min(pitches.length - 1, Math.floor(pitches.length * 0.99))];
+  const middle = (low + high) / 2;
+  const half = Math.max(6, (high - low) / 2 + 0.5);
+  return [middle - half, middle + half];
+}
+const TITLE_FONT = '"Inter", "Segoe UI", system-ui, -apple-system, sans-serif';
+function drawBigTitle(ctx, title, subtitle2, elapsed, floor, w, h2) {
+  const shown = 4.6;
+  if (elapsed >= shown) return;
+  const alpha = Math.min(1, elapsed / 0.5, (shown - elapsed) / 0.8);
+  const unit = Math.min(w, h2);
+  const margin = unit * 0.07;
+  const width2 = w - 2 * margin;
+  ctx.save();
+  ctx.globalAlpha = Math.max(0, alpha);
+  ctx.textBaseline = "alphabetic";
+  ctx.fillStyle = "#fff";
+  let lines2 = [title];
+  let size = unit * 0.2;
+  for (; size > unit * 0.05; size *= 0.94) {
+    ctx.font = `800 ${size}px ${TITLE_FONT}`;
+    lines2 = wrap(title, (text2) => ctx.measureText(text2).width, width2);
+    if (lines2.length <= 3 && lines2.length * size <= h2 * 0.34 && lines2.every((l) => ctx.measureText(l).width <= width2)) break;
+  }
+  const small = unit * 0.034;
+  const base2 = floor - unit * 0.03 - (1 - Math.min(1, elapsed / 0.5)) * -unit * 0.02;
+  ctx.font = `600 ${small}px ${TITLE_FONT}`;
+  if (subtitle2) ctx.fillText(subtitle2, margin, base2, width2);
+  ctx.font = `800 ${size}px ${TITLE_FONT}`;
+  lines2.forEach((line, i) => ctx.fillText(line, margin - size * 0.04, base2 - (subtitle2 ? small * 2 : 0) - (lines2.length - 1 - i) * size * 0.98));
+  ctx.restore();
+}
+function wrap(text2, measure, width2) {
+  const out = [];
+  for (const word of text2.split(/\s+/).filter(Boolean)) {
+    const last = out[out.length - 1];
+    if (last !== void 0 && measure(`${last} ${word}`) <= width2) out[out.length - 1] = `${last} ${word}`;
+    else out.push(word);
+  }
+  return out;
+}
 class NotationStrip {
   constructor(notation, lines2) {
     this.notation = notation;
@@ -45728,6 +45872,8 @@ const DEFAULT_VIDEO = {
   start: 0,
   length: 0,
   take: "master",
+  picture: "visual",
+  blocks: false,
   visual: "",
   change: "never",
   interval: 20,
@@ -45766,6 +45912,8 @@ function videoWithDefaults(raw, lyrics, version2) {
   if (given.change === void 0 && given.eachSection) out.change = "section";
   delete out.eachSection;
   if (!["never", "section", "interval"].includes(out.change)) out.change = "never";
+  if (out.picture !== "cover") out.picture = "visual";
+  out.blocks = out.blocks === true;
   out.interval = Math.min(600, Math.max(3, Number(out.interval) || 20));
   out.picks = Array.isArray(given.picks) ? given.picks.map((p2) => typeof p2 === "string" ? p2 : "").slice(0, 400) : [];
   if (!["pool", "all", "match"].includes(out.randomFrom)) out.randomFrom = "pool";
@@ -45843,11 +45991,13 @@ class Composer {
     this.sections = sectionsInSong(detail2.notation.sections, songAnchors(detail2.lines, detail2.notation), detail2.notation.warp, sound.duration);
     this.shown = linesFor(detail2, options.lyricsVersion);
     this.hue = songHue(song.id, song.genre);
-    this.accent = paletteFrom(this.hue).accent;
+    this.accent = this.coverFills && info2.image ? coverColour(info2.image, paletteFrom(this.hue).accent) : paletteFrom(this.hue).accent;
     const font = fontOf(options.lyricsStyle);
     this.look = { ...font, lit: litColor(options.lyricsStyle, this.accent) };
     const rest = Math.max(0, sound.duration - options.start);
     this.length = options.length > 0 ? Math.min(options.length, rest) : rest;
+    this.notes = options.blocks ? blocksOf(detail2.notation.notes, songAnchors(detail2.lines, detail2.notation), detail2.notation.warp) : [];
+    this.range = blockRange(this.notes, options.start, options.start + this.length);
     const plan = planOf(song, options, this.sections, this.length);
     this.slots = plan.slots;
     this.plan = plan.visuals;
@@ -45876,6 +46026,9 @@ class Composer {
   hue;
   accent;
   length;
+  /** The notes at the foot (none: not wished, or the song has no score) and the pitches their strip shows. */
+  notes;
+  range;
   /** ``scale``: smaller than the video, for a preview. */
   static async create(song, detail2, sound, options, scale = 1) {
     const width2 = Math.round(options.width * scale / 2) * 2;
@@ -45886,6 +46039,10 @@ class Composer {
     const subtitle2 = song.other ? [song.artist, song.album].filter(Boolean).join(" · ") || "Other music" : [song.genre.split(",")[0], song.model || "Plenio"].filter(Boolean).join(" · ");
     const info2 = { title: song.title, subtitle: subtitle2, cover: options.title ? cover : null, accent: paletteFrom(songHue(song.id, song.genre)).accent, image: cover };
     return new Composer(song, detail2, sound, options, strip, info2, width2, height);
+  }
+  /** The cover is the picture (a song without one gets a visual all the same). */
+  get coverFills() {
+    return this.options.picture === "cover" && !!this.info.image;
   }
   get total() {
     return Math.max(1, Math.ceil(this.length * this.options.fps));
@@ -45983,21 +46140,23 @@ class Composer {
     const h2 = this.canvas.height;
     const ctx = this.ctx;
     const frame = this.analysis.frame(t, 1 / fps, elapsed);
-    this.pick(t, frame.beat);
+    const film = this.coverFills;
+    if (!film) this.pick(t, frame.beat);
     const colors = makeColors(this.hue, this.scheme(), elapsed);
     const style = this.options.look;
     const into = this.options.into;
     const lines2 = this.shown;
-    if (this.mixer.preset?.kind === "drop") {
+    if (!film && this.mixer.preset?.kind === "drop") {
       const renderer2 = this.dropRenderer();
       if (renderer2) {
         tellRenderer(renderer2, { id: this.song.id, title: this.song.title, cover: this.info.image ?? null, lines: lines2 }, t);
         renderer2.extraSprites = storySprites(into, elapsed, frame.pulse, renderer2.story.lineOn);
       }
     }
-    this.mixer.draw(ctx, frame, w, h2, colors);
-    if (this.mixer.preset?.kind !== "drop" && (into.title || into.lyrics || into.cover)) this.glowInto(ctx, t, elapsed, w, h2, frame.pulse);
-    if (style.backdrop > 0 && this.info.image) drawBackdrop(ctx, this.looks, this.info.image, style.backdrop, elapsed, w, h2, frame.pulse);
+    if (film && this.info.image) drawCoverFilm(ctx, this.info.image, elapsed, this.length, this.options.onBeat ? frame.pulse : 0, lines2.length ? this.options.lyrics === "karaoke" ? 0.36 : this.options.lyrics === "words" ? 0.2 : 0 : 0, w, h2);
+    else this.mixer.draw(ctx, frame, w, h2, colors);
+    if (!film && this.mixer.preset?.kind !== "drop" && (into.title || into.lyrics || into.cover)) this.glowInto(ctx, t, elapsed, w, h2, frame.pulse);
+    if (!film && style.backdrop > 0 && this.info.image) drawBackdrop(ctx, this.looks, this.info.image, style.backdrop, elapsed, w, h2, frame.pulse);
     if (style.zoom > 0) drawBeatZoom(ctx, this.looks, style.zoom, frame.pulse, w, h2);
     if (style.vignette) drawVignette(ctx, this.looks, w, h2);
     if (style.grain > 0) drawGrain(ctx, this.looks, style.grain, w, h2);
@@ -46007,6 +46166,9 @@ class Composer {
     const stripH = Math.round(h2 * (upright ? 0.16 : 0.25));
     const stripY = h2 - stripH - Math.round(h2 * 0.045);
     if (this.strip) this.strip.draw(ctx, t, Math.round(w * 0.03), stripY, Math.round(w * 0.94), stripH, this.accent, settings.notationShift[this.song.id] ?? 0);
+    const running = this.notes.some((v) => v.length);
+    const foot = running ? blockStrip(w, h2).top - Math.round(h2 * 0.02) : 0;
+    if (running) drawBlocks(ctx, this.notes, t, this.accent, this.range, w, h2);
     const after = this.options.title ? Math.min(1, Math.max(0, (elapsed - 4) / 0.8)) : 1;
     const cover = this.options.cover;
     if (cover.show && this.info.image) drawCoverBadge(ctx, this.info.image, cover, w, h2, elapsed, frame.pulse, this.accent, after);
@@ -46015,7 +46177,7 @@ class Composer {
     const size = this.options.lyricsStyle.size;
     const beat = this.song.bpm ? 60 / this.song.bpm : 0.5;
     const span = this.options.onBeat ? Math.min(0.9, Math.max(0.25, beat)) : 0.4;
-    const floor = this.strip ? stripY - h2 * 0.02 : h2 * 0.9;
+    const floor = this.strip ? stripY - h2 * 0.02 : running ? foot : h2 * 0.9;
     if (lines2.length && lyricsAlpha > 0) {
       if (this.options.lyrics === "words") {
         ctx.save();
@@ -46036,7 +46198,8 @@ class Composer {
       const section2 = sectionAt(this.sections, t);
       if (section2 && section2.at > this.options.start + 0.5) drawSectionName(ctx, sectionName(section2.label), t - section2.at, this.accent, w, h2, bars2 + (this.options.corner ? Math.min(w, h2) * 0.08 : 0));
     }
-    if (this.options.title) drawTitleCard(ctx, this.info, elapsed, w, h2);
+    if (this.options.title && film) drawBigTitle(ctx, this.info.title, this.info.subtitle, elapsed, floor, w, h2);
+    else if (this.options.title) drawTitleCard(ctx, this.info, elapsed, w, h2);
     if (style.endCard) drawEndCard(ctx, this.info, this.byline, this.length - elapsed, endCardSeconds(this.length), w, h2);
     if (style.fades) drawBlack(ctx, fadeAt(elapsed, this.length), w, h2);
   }
@@ -54632,6 +54795,47 @@ function showFrame(target, preview2, k) {
   const frame = (k % preview2.frames + preview2.frames) % preview2.frames;
   ctx.drawImage(preview2.strip, frame * preview2.width, 0, preview2.width, preview2.height, 0, 0, preview2.width, preview2.height);
 }
+const VIDEO_STYLES = [
+  { id: "cover", label: "Cover", blurb: "The cover fills the picture, the notes light up as they sound" },
+  { id: "lyrics", label: "Lyrics", blurb: "Large words, lit as they are sung, over the cover" },
+  { id: "visuals", label: "Visuals", blurb: "The player’s visuals, a new one for every section" },
+  { id: "short", label: "Short", blurb: "Upright, the strongest 30 seconds, for Shorts, Reels and TikTok" }
+];
+const SHORT_S = 30;
+const STRONG = /^(chorus|hook|drop|refrain|climax|solo)/i;
+function strongestPart(sections2, seconds, length = SHORT_S) {
+  if (seconds <= length + 5) return { start: 0, length: 0 };
+  const last = seconds - length;
+  const strong = sections2.find((s) => STRONG.test(s.label) && s.at <= last);
+  return { start: Math.round(Math.max(0, Math.min(last, strong ? strong.at : seconds / 4)) * 10) / 10, length };
+}
+function styleOptions(id, song, now) {
+  const picture = song.cover && id !== "visuals" ? "cover" : "visual";
+  const wide = now.height > now.width && id !== "short" ? { width: 1920, height: 1080 } : {};
+  const base2 = {
+    ...wide,
+    start: 0,
+    length: 0,
+    picture,
+    blocks: song.notes && id !== "visuals",
+    notation: false,
+    title: true,
+    corner: true,
+    progress: id === "visuals",
+    credit: true,
+    cover: { ...now.cover, show: false },
+    into: { title: false, lyrics: false, cover: false },
+    look: { ...now.look, backdrop: 0, zoom: 0, vignette: false, grain: 0, bars: false, fades: id !== "short", sections: false, endCard: id !== "short", cycleColors: false },
+    onBeat: true,
+    lyricsStyle: { ...now.lyricsStyle, size: 1 }
+  };
+  if (picture === "visual") Object.assign(base2, { change: song.sections.length ? "section" : "never", repeats: true, changeOnBeat: true, fade: "blend", fadeSeconds: 3 });
+  if (id === "cover") Object.assign(base2, { lyrics: song.lines ? "subtitles" : "off", lyricsPlace: "bottom", lyricsIn: "fade" });
+  if (id === "lyrics") Object.assign(base2, { lyrics: song.lines ? "karaoke" : "off", lyricsPlace: "middle", lyricsIn: "rise" });
+  if (id === "visuals") Object.assign(base2, { lyrics: song.lines ? "subtitles" : "off", lyricsPlace: "bottom", lyricsIn: "fade" });
+  if (id === "short") Object.assign(base2, { width: 1080, height: 1920, lyrics: song.lines ? "words" : "off", lyricsPlace: "bottom", lyricsStyle: { ...now.lyricsStyle, size: 1.5 }, title: !song.lines, ...strongestPart(song.sections, song.seconds) });
+  return base2;
+}
 const _hoisted_1$j = ["aria-label"];
 const _hoisted_2$j = { class: "hint" };
 const _hoisted_3$h = { class: "bar" };
@@ -55168,136 +55372,150 @@ const _hoisted_16$a = {
   key: 4,
   class: "error"
 };
-const _hoisted_17$a = ["value"];
-const _hoisted_18$a = { class: "row pair" };
+const _hoisted_17$a = {
+  class: "styles",
+  role: "group",
+  "aria-label": "A ready-made video"
+};
+const _hoisted_18$a = ["aria-pressed", "disabled", "onClick"];
 const _hoisted_19$8 = ["value"];
-const _hoisted_20$7 = ["value"];
-const _hoisted_21$7 = {
+const _hoisted_20$7 = { class: "row pair" };
+const _hoisted_21$7 = ["value"];
+const _hoisted_22$7 = ["value"];
+const _hoisted_23$7 = {
   key: 0,
   class: "row"
 };
-const _hoisted_22$7 = { class: "inline" };
-const _hoisted_23$7 = ["min", "max"];
-const _hoisted_24$7 = {
+const _hoisted_24$7 = { class: "inline" };
+const _hoisted_25$7 = ["min", "max"];
+const _hoisted_26$6 = {
   class: "check",
   title: "Every second gets the same number of bits - for a platform that asks for a constant rate; otherwise a variable one gives quiet parts less and busy parts more"
 };
-const _hoisted_25$7 = { class: "hint" };
-const _hoisted_26$6 = { class: "more" };
-const _hoisted_27$5 = { class: "row pair" };
-const _hoisted_28$5 = { title: "Between two full pictures only what changed is stored: closer ones jump better in a player, farther ones make a smaller file" };
-const _hoisted_29$4 = ["value"];
-const _hoisted_30$4 = { title: "The browser encodes on the graphics card where it can - usually the fastest; the processor's encoder is slower" };
+const _hoisted_27$5 = { class: "hint" };
+const _hoisted_28$5 = { class: "more" };
+const _hoisted_29$4 = { class: "row pair" };
+const _hoisted_30$4 = { title: "Between two full pictures only what changed is stored: closer ones jump better in a player, farther ones make a smaller file" };
 const _hoisted_31$4 = ["value"];
-const _hoisted_32$3 = { class: "row" };
-const _hoisted_33$3 = { class: "inline" };
-const _hoisted_34$3 = ["max"];
+const _hoisted_32$3 = { title: "The browser encodes on the graphics card where it can - usually the fastest; the processor's encoder is slower" };
+const _hoisted_33$3 = ["value"];
+const _hoisted_34$3 = { class: "row" };
 const _hoisted_35$3 = { class: "inline" };
 const _hoisted_36$3 = ["max"];
-const _hoisted_37$3 = {
+const _hoisted_37$3 = { class: "inline" };
+const _hoisted_38$3 = ["max"];
+const _hoisted_39$3 = {
   key: 0,
   class: "chips"
 };
-const _hoisted_38$3 = ["onClick"];
-const _hoisted_39$3 = { class: "hint" };
-const _hoisted_40$3 = {
+const _hoisted_40$3 = ["onClick"];
+const _hoisted_41$3 = { class: "hint" };
+const _hoisted_42$3 = ["aria-expanded"];
+const _hoisted_43$3 = { class: "check" };
+const _hoisted_44$3 = ["disabled"];
+const _hoisted_45$2 = { class: "check" };
+const _hoisted_46$2 = { key: 0 };
+const _hoisted_47$2 = {
   key: 0,
   class: "row"
 };
-const _hoisted_41$3 = ["value", "title"];
-const _hoisted_42$3 = {
+const _hoisted_48$1 = ["value", "title"];
+const _hoisted_49$1 = {
   key: 0,
   class: "inline"
 };
-const _hoisted_43$3 = ["value"];
-const _hoisted_44$3 = {
+const _hoisted_50$1 = ["value"];
+const _hoisted_51$1 = {
   key: 1,
   class: "check"
 };
-const _hoisted_45$2 = {
+const _hoisted_52$1 = {
   class: "inline",
   title: "The song's cover, blurred and slowly drifting, glows through the visual from behind"
 };
-const _hoisted_46$2 = ["disabled"];
-const _hoisted_47$2 = {
+const _hoisted_53$1 = ["disabled"];
+const _hoisted_54$1 = {
   class: "inline",
   title: "The picture grows a little on every beat and settles between them"
 };
-const _hoisted_48$1 = {
+const _hoisted_55$1 = {
   class: "inline",
   title: "How strongly the visuals react to the music"
 };
-const _hoisted_49$1 = {
+const _hoisted_56$1 = {
   class: "inline",
   title: "A film's grain over the picture"
 };
-const _hoisted_50$1 = { class: "row" };
-const _hoisted_51$1 = { class: "check" };
-const _hoisted_52$1 = ["title"];
-const _hoisted_53$1 = ["disabled"];
-const _hoisted_54$1 = { class: "check" };
-const _hoisted_55$1 = { class: "row" };
-const _hoisted_56$1 = ["title"];
-const _hoisted_57$1 = ["disabled"];
-const _hoisted_58$1 = {
+const _hoisted_57$1 = { class: "row" };
+const _hoisted_58$1 = { class: "check" };
+const _hoisted_59$1 = ["title"];
+const _hoisted_60$1 = ["disabled"];
+const _hoisted_61$1 = { class: "check" };
+const _hoisted_62$1 = { class: "row" };
+const _hoisted_63$1 = ["title"];
+const _hoisted_64$1 = ["disabled"];
+const _hoisted_65$1 = {
   class: "check",
   title: "The last seconds: the cover, the title, who made it"
 };
-const _hoisted_59$1 = ["disabled"];
-const _hoisted_60$1 = { key: 0 };
-const _hoisted_61$1 = ["value", "title"];
-const _hoisted_62$1 = {
+const _hoisted_66$1 = ["disabled"];
+const _hoisted_67$1 = { key: 0 };
+const _hoisted_68$1 = ["value", "title"];
+const _hoisted_69$1 = {
   key: 1,
   class: "row look"
 };
-const _hoisted_63$1 = { value: "bottom" };
-const _hoisted_64$1 = { key: 0 };
-const _hoisted_65$1 = ["value"];
-const _hoisted_66$1 = {
+const _hoisted_70$1 = { value: "bottom" };
+const _hoisted_71$1 = { key: 0 };
+const _hoisted_72$1 = ["value"];
+const _hoisted_73$1 = {
   class: "check beat",
   title: "A line comes in in one beat of the song, and the lyrics pulse with the beat"
 };
-const _hoisted_67$1 = {
+const _hoisted_74$1 = {
   key: 2,
   class: "hint"
 };
-const _hoisted_68$1 = { class: "row look" };
-const _hoisted_69$1 = ["value"];
-const _hoisted_70$1 = ["value", "title"];
-const _hoisted_71$1 = ["value"];
-const _hoisted_72$1 = {
+const _hoisted_75$1 = { class: "row look" };
+const _hoisted_76$1 = ["value"];
+const _hoisted_77 = ["value", "title"];
+const _hoisted_78 = ["value"];
+const _hoisted_79 = {
   key: 0,
   class: "inline"
 };
-const _hoisted_73$1 = { class: "inline" };
-const _hoisted_74$1 = { class: "check" };
-const _hoisted_75$1 = ["disabled"];
-const _hoisted_76$1 = { class: "check" };
-const _hoisted_77 = { class: "check" };
-const _hoisted_78 = ["disabled"];
-const _hoisted_79 = {
+const _hoisted_80 = { class: "inline" };
+const _hoisted_81 = { class: "check" };
+const _hoisted_82 = ["disabled"];
+const _hoisted_83 = { class: "check" };
+const _hoisted_84 = ["disabled"];
+const _hoisted_85 = { class: "check" };
+const _hoisted_86 = { class: "check" };
+const _hoisted_87 = ["disabled"];
+const _hoisted_88 = {
   key: 4,
   class: "row look"
 };
-const _hoisted_80 = ["value"];
-const _hoisted_81 = { class: "check beat" };
-const _hoisted_82 = {
+const _hoisted_89 = ["value"];
+const _hoisted_90 = { class: "check beat" };
+const _hoisted_91 = {
   key: 5,
   class: "inline"
 };
-const _hoisted_83 = { class: "check" };
-const _hoisted_84 = { class: "check" };
-const _hoisted_85 = { class: "check" };
-const _hoisted_86 = { class: "hint" };
-const _hoisted_87 = { class: "row" };
-const _hoisted_88 = { class: "check" };
-const _hoisted_89 = { class: "check" };
-const _hoisted_90 = ["disabled"];
-const _hoisted_91 = { class: "check" };
-const _hoisted_92 = ["disabled"];
-const _hoisted_93 = { key: 1 };
-const _hoisted_94 = { class: "hint" };
-const _hoisted_95 = ["disabled", "title"];
+const _hoisted_92 = { class: "check" };
+const _hoisted_93 = { class: "check" };
+const _hoisted_94 = { class: "check" };
+const _hoisted_95 = { key: 1 };
+const _hoisted_96 = { class: "hint" };
+const _hoisted_97 = { class: "row" };
+const _hoisted_98 = { class: "check" };
+const _hoisted_99 = { class: "check" };
+const _hoisted_100 = ["disabled"];
+const _hoisted_101 = { class: "check" };
+const _hoisted_102 = ["disabled"];
+const _hoisted_103 = { key: 2 };
+const _hoisted_104 = { class: "hint" };
+const _hoisted_105 = ["disabled", "title"];
 const _sfc_main$i = /* @__PURE__ */ defineComponent({
   __name: "VideoDialog",
   props: {
@@ -55307,6 +55525,7 @@ const _sfc_main$i = /* @__PURE__ */ defineComponent({
   setup(__props, { emit: __emit }) {
     const props = __props;
     const emit2 = __emit;
+    const fresh = Object.keys(settings.video ?? {}).length === 0;
     const options = /* @__PURE__ */ reactive(videoWithDefaults(settings.video, settings.lyrics));
     const plans = () => {
       const raw = settings.video.plans;
@@ -55316,6 +55535,15 @@ const _sfc_main$i = /* @__PURE__ */ defineComponent({
       const kept = plans()[props.song.id];
       if (kept) Object.assign(options, videoWithDefaults({ ...options, ...kept }, options.lyricsStyle, options.lyricsVersion), { start: 0, length: 0 });
       else options.seed = Math.floor(Math.random() * 2 ** 31);
+    }
+    const every = /* @__PURE__ */ ref(settings.video.every === true);
+    const style = /* @__PURE__ */ ref("");
+    function choose(id) {
+      const d = detail2.value;
+      if (!d) return;
+      Object.assign(options, styleOptions(id, { cover: !!props.song.has.cover, lines: d.lines.length > 0, notes: !!d.notation.notes?.some((v) => v.length), sections: timed.value, seconds: duration2.value }, options));
+      style.value = id;
+      void look();
     }
     const maker = /* @__PURE__ */ shallowRef(null);
     const detail2 = /* @__PURE__ */ ref(null);
@@ -55350,6 +55578,7 @@ const _sfc_main$i = /* @__PURE__ */ defineComponent({
     });
     const wide = computed(() => options.width >= options.height * 1.3);
     const hasNotation = computed(() => !!detail2.value?.notation.abc);
+    const hasNotes = computed(() => !!detail2.value?.notation.notes?.some((v) => v.length));
     const sections2 = computed(() => {
       const d = detail2.value;
       if (!d?.notation.sections?.length) return [];
@@ -55378,9 +55607,10 @@ const _sfc_main$i = /* @__PURE__ */ defineComponent({
     function remember2() {
       const { start: _s, length: _l, lyricsVersion: _v, picks, seed, ...kept } = options;
       const others = Object.entries(plans()).filter(([id]) => id !== props.song.id).slice(-39);
-      settings.video = { ...kept, plans: Object.fromEntries([...others, [props.song.id, { change: options.change, interval: options.interval, picks: [...picks], seed }]]) };
+      settings.video = { ...kept, every: every.value, plans: Object.fromEntries([...others, [props.song.id, { change: options.change, interval: options.interval, picks: [...picks], seed }]]) };
     }
     watch(options, remember2, { deep: true });
+    watch(every, remember2);
     async function look() {
       if (!detail2.value || previewing.value) return;
       previewing.value = true;
@@ -55462,7 +55692,9 @@ const _sfc_main$i = /* @__PURE__ */ defineComponent({
         if (!detail2.value.notation.abc) options.notation = false;
         if (options.take === "original" && !props.song.has.original) options.take = "master";
         if (options.change === "section" && !detail2.value.notation.sections?.length) options.change = "never";
-        void look();
+        if (!detail2.value.notation.notes?.some((v) => v.length)) options.blocks = false;
+        if (fresh) choose("cover");
+        else void look();
         void makePreviews();
       } catch (e) {
         error.value = e instanceof Error ? e.message : String(e);
@@ -55498,7 +55730,7 @@ const _sfc_main$i = /* @__PURE__ */ defineComponent({
                 ref: shot,
                 class: "shot",
                 style: normalizeStyle({ aspectRatio: `${options.width} / ${options.height}` })
-              }, [..._cache[52] || (_cache[52] = [
+              }, [..._cache[56] || (_cache[56] = [
                 createBaseVNode("p", { class: "placeholder" }, "The preview shows here.", -1)
               ])], 4),
               createBaseVNode("button", {
@@ -55523,7 +55755,7 @@ const _sfc_main$i = /* @__PURE__ */ defineComponent({
                 ]),
                 job.value.speed ? (openBlock(), createElementBlock("p", _hoisted_7$e, toDisplayString(job.value.speed.toFixed(1)) + "× as fast as it plays · " + toDisplayString(unref(formatTime)(job.value.left)) + " left", 1)) : createCommentVNode("", true),
                 createBaseVNode("p", _hoisted_8$c, [
-                  _cache[53] || (_cache[53] = createTextVNode("It goes on in the background when you close this - see ", -1)),
+                  _cache[57] || (_cache[57] = createTextVNode("It goes on in the background when you close this - see ", -1)),
                   createBaseVNode("a", {
                     class: "link",
                     onClick: _cache[0] || (_cache[0] = ($event) => {
@@ -55531,7 +55763,7 @@ const _sfc_main$i = /* @__PURE__ */ defineComponent({
                       unref(go)("/jobs");
                     })
                   }, "In the making"),
-                  _cache[54] || (_cache[54] = createTextVNode(".", -1)),
+                  _cache[58] || (_cache[58] = createTextVNode(".", -1)),
                   waiting.value ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
                     createTextVNode(toDisplayString(waiting.value) + " more of this song waiting.", 1)
                   ], 64)) : createCommentVNode("", true)
@@ -55543,7 +55775,7 @@ const _sfc_main$i = /* @__PURE__ */ defineComponent({
                     name: "check",
                     size: 16
                   }),
-                  _cache[55] || (_cache[55] = createTextVNode(" Saved: ", -1)),
+                  _cache[59] || (_cache[59] = createTextVNode(" Saved: ", -1)),
                   createBaseVNode("b", null, toDisplayString(job.value.file), 1),
                   createTextVNode(" (" + toDisplayString(sizeText2(job.value.size ?? 0)) + ")", 1)
                 ]),
@@ -55557,7 +55789,7 @@ const _sfc_main$i = /* @__PURE__ */ defineComponent({
                       name: "download",
                       size: 14
                     }),
-                    _cache[56] || (_cache[56] = createTextVNode(" Download", -1))
+                    _cache[60] || (_cache[60] = createTextVNode(" Download", -1))
                   ], 8, _hoisted_13$b),
                   createBaseVNode("a", {
                     class: "ghost small",
@@ -55569,7 +55801,7 @@ const _sfc_main$i = /* @__PURE__ */ defineComponent({
                       name: "play",
                       size: 14
                     }),
-                    _cache[57] || (_cache[57] = createTextVNode(" Watch", -1))
+                    _cache[61] || (_cache[61] = createTextVNode(" Watch", -1))
                   ], 8, _hoisted_14$a),
                   createBaseVNode("button", {
                     class: "ghost small",
@@ -55579,7 +55811,7 @@ const _sfc_main$i = /* @__PURE__ */ defineComponent({
                       name: "folder",
                       size: 14
                     }),
-                    _cache[58] || (_cache[58] = createTextVNode(" Open the folder", -1))
+                    _cache[62] || (_cache[62] = createTextVNode(" Open the folder", -1))
                   ])
                 ]),
                 createBaseVNode("p", _hoisted_15$a, toDisplayString(job.value.folder), 1)
@@ -55588,11 +55820,26 @@ const _sfc_main$i = /* @__PURE__ */ defineComponent({
             ]),
             createBaseVNode("form", {
               class: "right",
-              onSubmit: _cache[51] || (_cache[51] = withModifiers(() => {
+              onSubmit: _cache[55] || (_cache[55] = withModifiers(() => {
               }, ["prevent"]))
             }, [
+              createBaseVNode("div", _hoisted_17$a, [
+                (openBlock(true), createElementBlock(Fragment, null, renderList(unref(VIDEO_STYLES), (s) => {
+                  return openBlock(), createElementBlock("button", {
+                    key: s.id,
+                    type: "button",
+                    class: normalizeClass(["style", { on: style.value === s.id }]),
+                    "aria-pressed": style.value === s.id,
+                    disabled: !detail2.value,
+                    onClick: ($event) => choose(s.id)
+                  }, [
+                    createBaseVNode("b", null, toDisplayString(s.label), 1),
+                    createBaseVNode("span", null, toDisplayString(s.blurb), 1)
+                  ], 10, _hoisted_18$a);
+                }), 128))
+              ]),
               createBaseVNode("label", null, [
-                _cache[59] || (_cache[59] = createTextVNode("Size ", -1)),
+                _cache[63] || (_cache[63] = createTextVNode("Size ", -1)),
                 withDirectives(createBaseVNode("select", {
                   "onUpdate:modelValue": _cache[2] || (_cache[2] = ($event) => sizeId.value = $event)
                 }, [
@@ -55600,15 +55847,15 @@ const _sfc_main$i = /* @__PURE__ */ defineComponent({
                     return openBlock(), createElementBlock("option", {
                       key: s.id,
                       value: s.id
-                    }, toDisplayString(s.label), 9, _hoisted_17$a);
+                    }, toDisplayString(s.label), 9, _hoisted_19$8);
                   }), 128))
                 ], 512), [
                   [vModelSelect, sizeId.value]
                 ])
               ]),
-              createBaseVNode("div", _hoisted_18$a, [
+              createBaseVNode("div", _hoisted_20$7, [
                 createBaseVNode("label", null, [
-                  _cache[60] || (_cache[60] = createTextVNode("Frame rate ", -1)),
+                  _cache[64] || (_cache[64] = createTextVNode("Frame rate ", -1)),
                   withDirectives(createBaseVNode("select", {
                     "onUpdate:modelValue": _cache[3] || (_cache[3] = ($event) => options.fps = $event)
                   }, [
@@ -55616,7 +55863,7 @@ const _sfc_main$i = /* @__PURE__ */ defineComponent({
                       return createBaseVNode("option", {
                         key: fps,
                         value: fps
-                      }, toDisplayString(label), 9, _hoisted_19$8);
+                      }, toDisplayString(label), 9, _hoisted_21$7);
                     }), 64))
                   ], 512), [
                     [
@@ -55628,7 +55875,7 @@ const _sfc_main$i = /* @__PURE__ */ defineComponent({
                   ])
                 ]),
                 createBaseVNode("label", null, [
-                  _cache[61] || (_cache[61] = createTextVNode("Quality ", -1)),
+                  _cache[65] || (_cache[65] = createTextVNode("Quality ", -1)),
                   withDirectives(createBaseVNode("select", {
                     "onUpdate:modelValue": _cache[4] || (_cache[4] = ($event) => options.quality = $event)
                   }, [
@@ -55636,23 +55883,23 @@ const _sfc_main$i = /* @__PURE__ */ defineComponent({
                       return openBlock(), createElementBlock("option", {
                         key: q.id,
                         value: q.id
-                      }, toDisplayString(q.label), 9, _hoisted_20$7);
+                      }, toDisplayString(q.label), 9, _hoisted_22$7);
                     }), 128))
                   ], 512), [
                     [vModelSelect, options.quality]
                   ])
                 ])
               ]),
-              options.quality === "custom" ? (openBlock(), createElementBlock("div", _hoisted_21$7, [
-                createBaseVNode("label", _hoisted_22$7, [
-                  _cache[62] || (_cache[62] = createTextVNode("Bitrate ", -1)),
+              options.quality === "custom" ? (openBlock(), createElementBlock("div", _hoisted_23$7, [
+                createBaseVNode("label", _hoisted_24$7, [
+                  _cache[66] || (_cache[66] = createTextVNode("Bitrate ", -1)),
                   withDirectives(createBaseVNode("input", {
                     "onUpdate:modelValue": _cache[5] || (_cache[5] = ($event) => options.bitrate = $event),
                     type: "number",
                     min: unref(BITRATE_LIMITS).min,
                     max: unref(BITRATE_LIMITS).max,
                     step: "0.5"
-                  }, null, 8, _hoisted_23$7), [
+                  }, null, 8, _hoisted_25$7), [
                     [
                       vModelText,
                       options.bitrate,
@@ -55660,24 +55907,24 @@ const _sfc_main$i = /* @__PURE__ */ defineComponent({
                       { number: true }
                     ]
                   ]),
-                  _cache[63] || (_cache[63] = createTextVNode(" Mbit/s", -1))
+                  _cache[67] || (_cache[67] = createTextVNode(" Mbit/s", -1))
                 ]),
-                createBaseVNode("label", _hoisted_24$7, [
+                createBaseVNode("label", _hoisted_26$6, [
                   withDirectives(createBaseVNode("input", {
                     "onUpdate:modelValue": _cache[6] || (_cache[6] = ($event) => options.constant = $event),
                     type: "checkbox"
                   }, null, 512), [
                     [vModelCheckbox, options.constant]
                   ]),
-                  _cache[64] || (_cache[64] = createTextVNode(" constant - the same all the way", -1))
+                  _cache[68] || (_cache[68] = createTextVNode(" constant - the same all the way", -1))
                 ])
               ])) : createCommentVNode("", true),
-              createBaseVNode("p", _hoisted_25$7, toDisplayString(rateText.value), 1),
-              createBaseVNode("details", _hoisted_26$6, [
-                _cache[69] || (_cache[69] = createBaseVNode("summary", null, "More about the encoding", -1)),
-                createBaseVNode("div", _hoisted_27$5, [
-                  createBaseVNode("label", _hoisted_28$5, [
-                    _cache[65] || (_cache[65] = createTextVNode("A full picture every ", -1)),
+              createBaseVNode("p", _hoisted_27$5, toDisplayString(rateText.value), 1),
+              createBaseVNode("details", _hoisted_28$5, [
+                _cache[73] || (_cache[73] = createBaseVNode("summary", null, "More about the encoding", -1)),
+                createBaseVNode("div", _hoisted_29$4, [
+                  createBaseVNode("label", _hoisted_30$4, [
+                    _cache[69] || (_cache[69] = createTextVNode("A full picture every ", -1)),
                     withDirectives(createBaseVNode("select", {
                       "onUpdate:modelValue": _cache[7] || (_cache[7] = ($event) => options.keyframes = $event)
                     }, [
@@ -55685,7 +55932,7 @@ const _sfc_main$i = /* @__PURE__ */ defineComponent({
                         return openBlock(), createElementBlock("option", {
                           key: s,
                           value: s
-                        }, toDisplayString(s) + " " + toDisplayString(s === 1 ? "second" : "seconds"), 9, _hoisted_29$4);
+                        }, toDisplayString(s) + " " + toDisplayString(s === 1 ? "second" : "seconds"), 9, _hoisted_31$4);
                       }), 128))
                     ], 512), [
                       [
@@ -55696,11 +55943,11 @@ const _sfc_main$i = /* @__PURE__ */ defineComponent({
                       ]
                     ])
                   ]),
-                  createBaseVNode("label", _hoisted_30$4, [
-                    _cache[67] || (_cache[67] = createTextVNode("Encoder ", -1)),
+                  createBaseVNode("label", _hoisted_32$3, [
+                    _cache[71] || (_cache[71] = createTextVNode("Encoder ", -1)),
                     withDirectives(createBaseVNode("select", {
                       "onUpdate:modelValue": _cache[8] || (_cache[8] = ($event) => options.encoder = $event)
-                    }, [..._cache[66] || (_cache[66] = [
+                    }, [..._cache[70] || (_cache[70] = [
                       createBaseVNode("option", { value: "auto" }, "as the browser chooses", -1),
                       createBaseVNode("option", { value: "hardware" }, "the graphics card", -1),
                       createBaseVNode("option", { value: "software" }, "the processor", -1)
@@ -55710,7 +55957,7 @@ const _sfc_main$i = /* @__PURE__ */ defineComponent({
                   ])
                 ]),
                 createBaseVNode("label", null, [
-                  _cache[68] || (_cache[68] = createTextVNode("Sound ", -1)),
+                  _cache[72] || (_cache[72] = createTextVNode("Sound ", -1)),
                   withDirectives(createBaseVNode("select", {
                     "onUpdate:modelValue": _cache[9] || (_cache[9] = ($event) => options.audio = $event)
                   }, [
@@ -55718,7 +55965,7 @@ const _sfc_main$i = /* @__PURE__ */ defineComponent({
                       return openBlock(), createElementBlock("option", {
                         key: rate,
                         value: rate
-                      }, "AAC, " + toDisplayString(rate) + " kbit/s" + toDisplayString(rate === 192 ? " (as before)" : rate === 320 ? " - the best AAC" : ""), 9, _hoisted_31$4);
+                      }, "AAC, " + toDisplayString(rate) + " kbit/s" + toDisplayString(rate === 192 ? " (as before)" : rate === 320 ? " - the best AAC" : ""), 9, _hoisted_33$3);
                     }), 128))
                   ], 512), [
                     [
@@ -55731,17 +55978,17 @@ const _sfc_main$i = /* @__PURE__ */ defineComponent({
                 ])
               ]),
               createBaseVNode("fieldset", null, [
-                _cache[74] || (_cache[74] = createBaseVNode("legend", null, "The part", -1)),
-                createBaseVNode("div", _hoisted_32$3, [
-                  createBaseVNode("label", _hoisted_33$3, [
-                    _cache[70] || (_cache[70] = createTextVNode("from ", -1)),
+                _cache[78] || (_cache[78] = createBaseVNode("legend", null, "The part", -1)),
+                createBaseVNode("div", _hoisted_34$3, [
+                  createBaseVNode("label", _hoisted_35$3, [
+                    _cache[74] || (_cache[74] = createTextVNode("from ", -1)),
                     withDirectives(createBaseVNode("input", {
                       "onUpdate:modelValue": _cache[10] || (_cache[10] = ($event) => options.start = $event),
                       type: "number",
                       min: "0",
                       max: duration2.value,
                       step: "1"
-                    }, null, 8, _hoisted_34$3), [
+                    }, null, 8, _hoisted_36$3), [
                       [
                         vModelText,
                         options.start,
@@ -55749,17 +55996,17 @@ const _sfc_main$i = /* @__PURE__ */ defineComponent({
                         { number: true }
                       ]
                     ]),
-                    _cache[71] || (_cache[71] = createTextVNode(" s", -1))
+                    _cache[75] || (_cache[75] = createTextVNode(" s", -1))
                   ]),
-                  createBaseVNode("label", _hoisted_35$3, [
-                    _cache[72] || (_cache[72] = createTextVNode("to ", -1)),
+                  createBaseVNode("label", _hoisted_37$3, [
+                    _cache[76] || (_cache[76] = createTextVNode("to ", -1)),
                     withDirectives(createBaseVNode("input", {
                       "onUpdate:modelValue": _cache[11] || (_cache[11] = ($event) => end.value = $event),
                       type: "number",
                       min: "1",
                       max: duration2.value,
                       step: "1"
-                    }, null, 8, _hoisted_36$3), [
+                    }, null, 8, _hoisted_38$3), [
                       [
                         vModelText,
                         end.value,
@@ -55767,7 +56014,7 @@ const _sfc_main$i = /* @__PURE__ */ defineComponent({
                         { number: true }
                       ]
                     ]),
-                    _cache[73] || (_cache[73] = createTextVNode(" s", -1))
+                    _cache[77] || (_cache[77] = createTextVNode(" s", -1))
                   ]),
                   createBaseVNode("button", {
                     class: "link",
@@ -55778,537 +56025,579 @@ const _sfc_main$i = /* @__PURE__ */ defineComponent({
                     })
                   }, "the whole song")
                 ]),
-                sections2.value.length ? (openBlock(), createElementBlock("div", _hoisted_37$3, [
+                sections2.value.length ? (openBlock(), createElementBlock("div", _hoisted_39$3, [
                   (openBlock(true), createElementBlock(Fragment, null, renderList(sections2.value, (s, i) => {
                     return openBlock(), createElementBlock("button", {
                       key: s.start,
                       type: "button",
                       class: "chip",
                       onClick: ($event) => part(s.start, sections2.value[i + 1]?.start ?? duration2.value)
-                    }, toDisplayString(unref(sectionName)(s.label)), 9, _hoisted_38$3);
+                    }, toDisplayString(unref(sectionName)(s.label)), 9, _hoisted_40$3);
                   }), 128))
                 ])) : createCommentVNode("", true),
-                createBaseVNode("p", _hoisted_39$3, toDisplayString(unref(formatTime)(options.start)) + " - " + toDisplayString(unref(formatTime)(options.start + partLength.value)) + " (" + toDisplayString(unref(formatTime)(partLength.value)) + ")" + toDisplayString(options.start > 0 || options.start + partLength.value < duration2.value - 0.5 ? ", the sound fades in and out" : "") + ". Section times follow the score.", 1)
+                createBaseVNode("p", _hoisted_41$3, toDisplayString(unref(formatTime)(options.start)) + " - " + toDisplayString(unref(formatTime)(options.start + partLength.value)) + " (" + toDisplayString(unref(formatTime)(partLength.value)) + ")" + toDisplayString(options.start > 0 || options.start + partLength.value < duration2.value - 0.5 ? ", the sound fades in and out" : "") + ". Section times follow the score.", 1)
               ]),
-              createBaseVNode("fieldset", null, [
-                _cache[79] || (_cache[79] = createBaseVNode("legend", null, "The visuals", -1)),
-                createVNode(VisualTimeline, {
-                  song: __props.song,
-                  options,
-                  sections: timed.value,
-                  length: partLength.value,
-                  maker: maker.value
-                }, null, 8, ["song", "options", "sections", "length", "maker"]),
-                options.change !== "never" ? (openBlock(), createElementBlock("div", _hoisted_40$3, [
+              createBaseVNode("button", {
+                type: "button",
+                class: "ghost small every",
+                "aria-expanded": every.value,
+                onClick: _cache[13] || (_cache[13] = ($event) => every.value = !every.value)
+              }, toDisplayString(every.value ? "Fewer settings" : "Every setting: visuals, look, lyrics, what stands over the picture"), 9, _hoisted_42$3),
+              every.value ? (openBlock(), createElementBlock(Fragment, { key: 1 }, [
+                createBaseVNode("fieldset", null, [
+                  _cache[81] || (_cache[81] = createBaseVNode("legend", null, "The picture", -1)),
+                  createBaseVNode("label", _hoisted_43$3, [
+                    withDirectives(createBaseVNode("input", {
+                      "onUpdate:modelValue": _cache[14] || (_cache[14] = ($event) => options.picture = $event),
+                      type: "radio",
+                      value: "cover",
+                      disabled: !__props.song.has.cover
+                    }, null, 8, _hoisted_44$3), [
+                      [vModelRadio, options.picture]
+                    ]),
+                    _cache[79] || (_cache[79] = createTextVNode(" the cover fills it", -1))
+                  ]),
+                  createBaseVNode("label", _hoisted_45$2, [
+                    withDirectives(createBaseVNode("input", {
+                      "onUpdate:modelValue": _cache[15] || (_cache[15] = ($event) => options.picture = $event),
+                      type: "radio",
+                      value: "visual"
+                    }, null, 512), [
+                      [vModelRadio, options.picture]
+                    ]),
+                    _cache[80] || (_cache[80] = createTextVNode(" visuals that move with the music", -1))
+                  ])
+                ]),
+                options.picture === "visual" || !__props.song.has.cover ? (openBlock(), createElementBlock("fieldset", _hoisted_46$2, [
+                  _cache[86] || (_cache[86] = createBaseVNode("legend", null, "The visuals", -1)),
+                  createVNode(VisualTimeline, {
+                    song: __props.song,
+                    options,
+                    sections: timed.value,
+                    length: partLength.value,
+                    maker: maker.value
+                  }, null, 8, ["song", "options", "sections", "length", "maker"]),
+                  options.change !== "never" ? (openBlock(), createElementBlock("div", _hoisted_47$2, [
+                    createBaseVNode("label", null, [
+                      _cache[82] || (_cache[82] = createTextVNode("Crossfade ", -1)),
+                      withDirectives(createBaseVNode("select", {
+                        "onUpdate:modelValue": _cache[16] || (_cache[16] = ($event) => options.fade = $event)
+                      }, [
+                        (openBlock(true), createElementBlock(Fragment, null, renderList(unref(FADE_STYLES), ([id, label, hint]) => {
+                          return openBlock(), createElementBlock("option", {
+                            key: id,
+                            value: id,
+                            title: hint
+                          }, toDisplayString(label), 9, _hoisted_48$1);
+                        }), 128))
+                      ], 512), [
+                        [vModelSelect, options.fade]
+                      ])
+                    ]),
+                    options.fade !== "cut" ? (openBlock(), createElementBlock("label", _hoisted_49$1, [
+                      _cache[83] || (_cache[83] = createTextVNode("over ", -1)),
+                      withDirectives(createBaseVNode("input", {
+                        "onUpdate:modelValue": _cache[17] || (_cache[17] = ($event) => options.fadeSeconds = $event),
+                        type: "range",
+                        min: "0.5",
+                        max: "8",
+                        step: "0.5"
+                      }, null, 512), [
+                        [
+                          vModelText,
+                          options.fadeSeconds,
+                          void 0,
+                          { number: true }
+                        ]
+                      ]),
+                      createTextVNode(" " + toDisplayString(options.fadeSeconds) + " s", 1)
+                    ])) : createCommentVNode("", true)
+                  ])) : createCommentVNode("", true),
                   createBaseVNode("label", null, [
-                    _cache[75] || (_cache[75] = createTextVNode("Crossfade ", -1)),
+                    _cache[84] || (_cache[84] = createTextVNode("Colours ", -1)),
                     withDirectives(createBaseVNode("select", {
-                      "onUpdate:modelValue": _cache[13] || (_cache[13] = ($event) => options.fade = $event)
+                      "onUpdate:modelValue": _cache[18] || (_cache[18] = ($event) => options.scheme = $event)
                     }, [
-                      (openBlock(true), createElementBlock(Fragment, null, renderList(unref(FADE_STYLES), ([id, label, hint]) => {
-                        return openBlock(), createElementBlock("option", {
+                      (openBlock(), createElementBlock(Fragment, null, renderList(SCHEMES2, ([id, label]) => {
+                        return createBaseVNode("option", {
                           key: id,
-                          value: id,
-                          title: hint
-                        }, toDisplayString(label), 9, _hoisted_41$3);
-                      }), 128))
+                          value: id
+                        }, toDisplayString(label), 9, _hoisted_50$1);
+                      }), 64))
                     ], 512), [
-                      [vModelSelect, options.fade]
+                      [vModelSelect, options.scheme]
                     ])
                   ]),
-                  options.fade !== "cut" ? (openBlock(), createElementBlock("label", _hoisted_42$3, [
-                    _cache[76] || (_cache[76] = createTextVNode("over ", -1)),
+                  options.change !== "never" ? (openBlock(), createElementBlock("label", _hoisted_51$1, [
                     withDirectives(createBaseVNode("input", {
-                      "onUpdate:modelValue": _cache[14] || (_cache[14] = ($event) => options.fadeSeconds = $event),
-                      type: "range",
-                      min: "0.5",
-                      max: "8",
-                      step: "0.5"
+                      "onUpdate:modelValue": _cache[19] || (_cache[19] = ($event) => options.look.cycleColors = $event),
+                      type: "checkbox"
                     }, null, 512), [
+                      [vModelCheckbox, options.look.cycleColors]
+                    ]),
+                    _cache[85] || (_cache[85] = createTextVNode(" other colours at every change of the visual", -1))
+                  ])) : createCommentVNode("", true)
+                ])) : createCommentVNode("", true),
+                createBaseVNode("fieldset", null, [
+                  _cache[96] || (_cache[96] = createBaseVNode("legend", null, "The look", -1)),
+                  createBaseVNode("label", _hoisted_52$1, [
+                    _cache[87] || (_cache[87] = createTextVNode("The cover behind the visual ", -1)),
+                    withDirectives(createBaseVNode("input", {
+                      "onUpdate:modelValue": _cache[20] || (_cache[20] = ($event) => options.look.backdrop = $event),
+                      type: "range",
+                      min: "0",
+                      max: "1",
+                      step: "0.05",
+                      disabled: !__props.song.has.cover
+                    }, null, 8, _hoisted_53$1), [
                       [
                         vModelText,
-                        options.fadeSeconds,
+                        options.look.backdrop,
                         void 0,
                         { number: true }
                       ]
                     ]),
-                    createTextVNode(" " + toDisplayString(options.fadeSeconds) + " s", 1)
-                  ])) : createCommentVNode("", true)
-                ])) : createCommentVNode("", true),
-                createBaseVNode("label", null, [
-                  _cache[77] || (_cache[77] = createTextVNode("Colours ", -1)),
-                  withDirectives(createBaseVNode("select", {
-                    "onUpdate:modelValue": _cache[15] || (_cache[15] = ($event) => options.scheme = $event)
-                  }, [
-                    (openBlock(), createElementBlock(Fragment, null, renderList(SCHEMES2, ([id, label]) => {
-                      return createBaseVNode("option", {
-                        key: id,
-                        value: id
-                      }, toDisplayString(label), 9, _hoisted_43$3);
-                    }), 64))
-                  ], 512), [
-                    [vModelSelect, options.scheme]
-                  ])
-                ]),
-                options.change !== "never" ? (openBlock(), createElementBlock("label", _hoisted_44$3, [
-                  withDirectives(createBaseVNode("input", {
-                    "onUpdate:modelValue": _cache[16] || (_cache[16] = ($event) => options.look.cycleColors = $event),
-                    type: "checkbox"
-                  }, null, 512), [
-                    [vModelCheckbox, options.look.cycleColors]
+                    createTextVNode(" " + toDisplayString(options.look.backdrop ? `${Math.round(options.look.backdrop * 100)} %` : "off"), 1)
                   ]),
-                  _cache[78] || (_cache[78] = createTextVNode(" other colours at every change of the visual", -1))
-                ])) : createCommentVNode("", true)
-              ]),
-              createBaseVNode("fieldset", null, [
-                _cache[89] || (_cache[89] = createBaseVNode("legend", null, "The look", -1)),
-                createBaseVNode("label", _hoisted_45$2, [
-                  _cache[80] || (_cache[80] = createTextVNode("The cover behind the visual ", -1)),
-                  withDirectives(createBaseVNode("input", {
-                    "onUpdate:modelValue": _cache[17] || (_cache[17] = ($event) => options.look.backdrop = $event),
-                    type: "range",
-                    min: "0",
-                    max: "1",
-                    step: "0.05",
-                    disabled: !__props.song.has.cover
-                  }, null, 8, _hoisted_46$2), [
-                    [
-                      vModelText,
-                      options.look.backdrop,
-                      void 0,
-                      { number: true }
-                    ]
-                  ]),
-                  createTextVNode(" " + toDisplayString(options.look.backdrop ? `${Math.round(options.look.backdrop * 100)} %` : "off"), 1)
-                ]),
-                createBaseVNode("label", _hoisted_47$2, [
-                  _cache[81] || (_cache[81] = createTextVNode("Breathes with the beat ", -1)),
-                  withDirectives(createBaseVNode("input", {
-                    "onUpdate:modelValue": _cache[18] || (_cache[18] = ($event) => options.look.zoom = $event),
-                    type: "range",
-                    min: "0",
-                    max: "1",
-                    step: "0.05"
-                  }, null, 512), [
-                    [
-                      vModelText,
-                      options.look.zoom,
-                      void 0,
-                      { number: true }
-                    ]
-                  ]),
-                  createTextVNode(" " + toDisplayString(options.look.zoom ? `${Math.round(options.look.zoom * 100)} %` : "off"), 1)
-                ]),
-                createBaseVNode("label", _hoisted_48$1, [
-                  _cache[82] || (_cache[82] = createTextVNode("The visuals react ", -1)),
-                  withDirectives(createBaseVNode("input", {
-                    "onUpdate:modelValue": _cache[19] || (_cache[19] = ($event) => options.look.reactivity = $event),
-                    type: "range",
-                    min: "0.5",
-                    max: "2",
-                    step: "0.1"
-                  }, null, 512), [
-                    [
-                      vModelText,
-                      options.look.reactivity,
-                      void 0,
-                      { number: true }
-                    ]
-                  ]),
-                  createTextVNode(" " + toDisplayString(options.look.reactivity.toFixed(1)) + "×", 1)
-                ]),
-                createBaseVNode("label", _hoisted_49$1, [
-                  _cache[83] || (_cache[83] = createTextVNode("Film grain ", -1)),
-                  withDirectives(createBaseVNode("input", {
-                    "onUpdate:modelValue": _cache[20] || (_cache[20] = ($event) => options.look.grain = $event),
-                    type: "range",
-                    min: "0",
-                    max: "1",
-                    step: "0.05"
-                  }, null, 512), [
-                    [
-                      vModelText,
-                      options.look.grain,
-                      void 0,
-                      { number: true }
-                    ]
-                  ]),
-                  createTextVNode(" " + toDisplayString(options.look.grain ? `${Math.round(options.look.grain * 100)} %` : "off"), 1)
-                ]),
-                createBaseVNode("div", _hoisted_50$1, [
-                  createBaseVNode("label", _hoisted_51$1, [
-                    withDirectives(createBaseVNode("input", {
-                      "onUpdate:modelValue": _cache[21] || (_cache[21] = ($event) => options.look.vignette = $event),
-                      type: "checkbox"
-                    }, null, 512), [
-                      [vModelCheckbox, options.look.vignette]
-                    ]),
-                    _cache[84] || (_cache[84] = createTextVNode(" darker corners", -1))
-                  ]),
-                  createBaseVNode("label", {
-                    class: "check",
-                    title: wide.value ? "Black bars above and below: a picture of 2.39:1" : "For a wide video only"
-                  }, [
-                    withDirectives(createBaseVNode("input", {
-                      "onUpdate:modelValue": _cache[22] || (_cache[22] = ($event) => options.look.bars = $event),
-                      type: "checkbox",
-                      disabled: !wide.value
-                    }, null, 8, _hoisted_53$1), [
-                      [vModelCheckbox, options.look.bars]
-                    ]),
-                    _cache[85] || (_cache[85] = createTextVNode(" cinema bars", -1))
-                  ], 8, _hoisted_52$1),
                   createBaseVNode("label", _hoisted_54$1, [
+                    _cache[88] || (_cache[88] = createTextVNode("Breathes with the beat ", -1)),
                     withDirectives(createBaseVNode("input", {
-                      "onUpdate:modelValue": _cache[23] || (_cache[23] = ($event) => options.look.fades = $event),
-                      type: "checkbox"
-                    }, null, 512), [
-                      [vModelCheckbox, options.look.fades]
-                    ]),
-                    _cache[86] || (_cache[86] = createTextVNode(" in from black, out to black", -1))
-                  ])
-                ]),
-                createBaseVNode("div", _hoisted_55$1, [
-                  createBaseVNode("label", {
-                    class: "check",
-                    title: sections2.value.length ? "Verse, Chorus … in large letters for a moment as each section begins" : "This song has no sections"
-                  }, [
-                    withDirectives(createBaseVNode("input", {
-                      "onUpdate:modelValue": _cache[24] || (_cache[24] = ($event) => options.look.sections = $event),
-                      type: "checkbox",
-                      disabled: !sections2.value.length
-                    }, null, 8, _hoisted_57$1), [
-                      [vModelCheckbox, options.look.sections]
-                    ]),
-                    _cache[87] || (_cache[87] = createTextVNode(" the section’s name as it begins", -1))
-                  ], 8, _hoisted_56$1),
-                  createBaseVNode("label", _hoisted_58$1, [
-                    withDirectives(createBaseVNode("input", {
-                      "onUpdate:modelValue": _cache[25] || (_cache[25] = ($event) => options.look.endCard = $event),
-                      type: "checkbox"
-                    }, null, 512), [
-                      [vModelCheckbox, options.look.endCard]
-                    ]),
-                    _cache[88] || (_cache[88] = createTextVNode(" an end card", -1))
-                  ])
-                ])
-              ]),
-              createBaseVNode("fieldset", null, [
-                _cache[116] || (_cache[116] = createBaseVNode("legend", null, "Over the visual", -1)),
-                createBaseVNode("label", null, [
-                  _cache[91] || (_cache[91] = createTextVNode("Lyrics ", -1)),
-                  withDirectives(createBaseVNode("select", {
-                    "onUpdate:modelValue": _cache[26] || (_cache[26] = ($event) => options.lyrics = $event),
-                    disabled: !hasLines.value
-                  }, [..._cache[90] || (_cache[90] = [
-                    createBaseVNode("option", { value: "off" }, "none", -1),
-                    createBaseVNode("option", { value: "subtitles" }, "subtitles, lit up as they are sung", -1),
-                    createBaseVNode("option", { value: "karaoke" }, "karaoke - large, the lines before and after", -1),
-                    createBaseVNode("option", { value: "words" }, "word by word - each word large as it is sung", -1)
-                  ])], 8, _hoisted_59$1), [
-                    [vModelSelect, options.lyrics]
-                  ])
-                ]),
-                options.lyrics !== "off" && hasSung.value ? (openBlock(), createElementBlock("label", _hoisted_60$1, [
-                  _cache[92] || (_cache[92] = createTextVNode("Which ", -1)),
-                  withDirectives(createBaseVNode("select", {
-                    "onUpdate:modelValue": _cache[27] || (_cache[27] = ($event) => options.lyricsVersion = $event)
-                  }, [
-                    (openBlock(true), createElementBlock(Fragment, null, renderList(unref(LYRICS_VERSIONS), (v) => {
-                      return openBlock(), createElementBlock("option", {
-                        key: v.id,
-                        value: v.id,
-                        title: v.title
-                      }, toDisplayString(v.label.toLowerCase()), 9, _hoisted_61$1);
-                    }), 128))
-                  ], 512), [
-                    [vModelSelect, options.lyricsVersion]
-                  ])
-                ])) : createCommentVNode("", true),
-                options.lyrics !== "off" && hasLines.value ? (openBlock(), createElementBlock("div", _hoisted_62$1, [
-                  createBaseVNode("label", null, [
-                    _cache[96] || (_cache[96] = createTextVNode("Where ", -1)),
-                    withDirectives(createBaseVNode("select", {
-                      "onUpdate:modelValue": _cache[28] || (_cache[28] = ($event) => options.lyricsPlace = $event)
-                    }, [
-                      createBaseVNode("option", _hoisted_63$1, toDisplayString(options.lyrics === "karaoke" ? "in the middle" : "at the bottom"), 1),
-                      _cache[93] || (_cache[93] = createBaseVNode("option", { value: "middle" }, "in the middle", -1)),
-                      _cache[94] || (_cache[94] = createBaseVNode("option", { value: "top" }, "at the top", -1)),
-                      _cache[95] || (_cache[95] = createBaseVNode("option", { value: "random" }, "a new place every line", -1))
-                    ], 512), [
-                      [vModelSelect, options.lyricsPlace]
-                    ])
-                  ]),
-                  options.lyrics !== "words" ? (openBlock(), createElementBlock("label", _hoisted_64$1, [
-                    _cache[97] || (_cache[97] = createTextVNode("A line comes in ", -1)),
-                    withDirectives(createBaseVNode("select", {
-                      "onUpdate:modelValue": _cache[29] || (_cache[29] = ($event) => options.lyricsIn = $event)
-                    }, [
-                      (openBlock(true), createElementBlock(Fragment, null, renderList(unref(ENTRANCES), ([id, label]) => {
-                        return openBlock(), createElementBlock("option", {
-                          key: id,
-                          value: id
-                        }, toDisplayString(label), 9, _hoisted_65$1);
-                      }), 128))
-                    ], 512), [
-                      [vModelSelect, options.lyricsIn]
-                    ])
-                  ])) : createCommentVNode("", true),
-                  createBaseVNode("label", _hoisted_66$1, [
-                    withDirectives(createBaseVNode("input", {
-                      "onUpdate:modelValue": _cache[30] || (_cache[30] = ($event) => options.onBeat = $event),
-                      type: "checkbox"
-                    }, null, 512), [
-                      [vModelCheckbox, options.onBeat]
-                    ]),
-                    _cache[98] || (_cache[98] = createTextVNode(" on the beat", -1))
-                  ])
-                ])) : createCommentVNode("", true),
-                detail2.value && !hasLines.value ? (openBlock(), createElementBlock("p", _hoisted_67$1, "This song has no timed lyrics.")) : createCommentVNode("", true),
-                options.lyrics !== "off" && hasLines.value ? (openBlock(), createElementBlock(Fragment, { key: 3 }, [
-                  createBaseVNode("div", _hoisted_68$1, [
-                    createBaseVNode("label", null, [
-                      _cache[100] || (_cache[100] = createTextVNode("Font ", -1)),
-                      withDirectives(createBaseVNode("select", {
-                        "onUpdate:modelValue": _cache[31] || (_cache[31] = ($event) => options.lyricsStyle.font = $event)
-                      }, [
-                        (openBlock(true), createElementBlock(Fragment, null, renderList(unref(FONTS), (f) => {
-                          return openBlock(), createElementBlock("option", {
-                            key: f.id,
-                            value: f.id,
-                            style: normalizeStyle({ fontFamily: f.stack })
-                          }, toDisplayString(f.label), 13, _hoisted_69$1);
-                        }), 128)),
-                        _cache[99] || (_cache[99] = createBaseVNode("option", { value: "own" }, "Your own font…", -1))
-                      ], 512), [
-                        [vModelSelect, options.lyricsStyle.font]
-                      ])
-                    ]),
-                    createBaseVNode("label", null, [
-                      _cache[101] || (_cache[101] = createTextVNode("Effect ", -1)),
-                      withDirectives(createBaseVNode("select", {
-                        "onUpdate:modelValue": _cache[32] || (_cache[32] = ($event) => options.lyricsStyle.effect = $event)
-                      }, [
-                        (openBlock(true), createElementBlock(Fragment, null, renderList(unref(EFFECTS), (e) => {
-                          return openBlock(), createElementBlock("option", {
-                            key: e.id,
-                            value: e.id,
-                            title: e.blurb
-                          }, toDisplayString(e.label), 9, _hoisted_70$1);
-                        }), 128))
-                      ], 512), [
-                        [vModelSelect, options.lyricsStyle.effect]
-                      ])
-                    ]),
-                    createBaseVNode("label", null, [
-                      _cache[102] || (_cache[102] = createTextVNode("Colour ", -1)),
-                      withDirectives(createBaseVNode("select", {
-                        "onUpdate:modelValue": _cache[33] || (_cache[33] = ($event) => options.lyricsStyle.color = $event)
-                      }, [
-                        (openBlock(true), createElementBlock(Fragment, null, renderList(unref(COLORS), (c) => {
-                          return openBlock(), createElementBlock("option", {
-                            key: c.id,
-                            value: c.id
-                          }, toDisplayString(c.label), 9, _hoisted_71$1);
-                        }), 128))
-                      ], 512), [
-                        [vModelSelect, options.lyricsStyle.color]
-                      ])
-                    ])
-                  ]),
-                  options.lyricsStyle.font === "own" ? (openBlock(), createElementBlock("label", _hoisted_72$1, [
-                    _cache[103] || (_cache[103] = createTextVNode("Font name ", -1)),
-                    withDirectives(createBaseVNode("input", {
-                      "onUpdate:modelValue": _cache[34] || (_cache[34] = ($event) => options.lyricsStyle.own = $event),
-                      class: "text",
-                      placeholder: "an installed font"
-                    }, null, 512), [
-                      [
-                        vModelText,
-                        options.lyricsStyle.own,
-                        void 0,
-                        { lazy: true }
-                      ]
-                    ])
-                  ])) : createCommentVNode("", true),
-                  createBaseVNode("label", _hoisted_73$1, [
-                    _cache[104] || (_cache[104] = createTextVNode("Size ", -1)),
-                    withDirectives(createBaseVNode("input", {
-                      "onUpdate:modelValue": _cache[35] || (_cache[35] = ($event) => options.lyricsStyle.size = $event),
+                      "onUpdate:modelValue": _cache[21] || (_cache[21] = ($event) => options.look.zoom = $event),
                       type: "range",
-                      min: "0.7",
-                      max: "1.6",
+                      min: "0",
+                      max: "1",
                       step: "0.05"
                     }, null, 512), [
                       [
                         vModelText,
-                        options.lyricsStyle.size,
+                        options.look.zoom,
                         void 0,
                         { number: true }
                       ]
                     ]),
-                    createTextVNode(" " + toDisplayString(Math.round(options.lyricsStyle.size * 100)) + " %", 1)
+                    createTextVNode(" " + toDisplayString(options.look.zoom ? `${Math.round(options.look.zoom * 100)} %` : "off"), 1)
                   ]),
-                  createBaseVNode("button", {
-                    class: "link",
-                    type: "button",
-                    onClick: _cache[36] || (_cache[36] = ($event) => options.lyricsStyle = unref(lyricsWithDefaults)(unref(settings).lyrics))
-                  }, "as in the player")
-                ], 64)) : createCommentVNode("", true),
-                createBaseVNode("label", _hoisted_74$1, [
-                  withDirectives(createBaseVNode("input", {
-                    "onUpdate:modelValue": _cache[37] || (_cache[37] = ($event) => options.notation = $event),
-                    type: "checkbox",
-                    disabled: !hasNotation.value
-                  }, null, 8, _hoisted_75$1), [
-                    [vModelCheckbox, options.notation]
+                  createBaseVNode("label", _hoisted_55$1, [
+                    _cache[89] || (_cache[89] = createTextVNode("The visuals react ", -1)),
+                    withDirectives(createBaseVNode("input", {
+                      "onUpdate:modelValue": _cache[22] || (_cache[22] = ($event) => options.look.reactivity = $event),
+                      type: "range",
+                      min: "0.5",
+                      max: "2",
+                      step: "0.1"
+                    }, null, 512), [
+                      [
+                        vModelText,
+                        options.look.reactivity,
+                        void 0,
+                        { number: true }
+                      ]
+                    ]),
+                    createTextVNode(" " + toDisplayString(options.look.reactivity.toFixed(1)) + "×", 1)
                   ]),
-                  _cache[105] || (_cache[105] = createTextVNode(" the notation, following the music", -1))
-                ]),
-                createBaseVNode("label", _hoisted_76$1, [
-                  withDirectives(createBaseVNode("input", {
-                    "onUpdate:modelValue": _cache[38] || (_cache[38] = ($event) => options.title = $event),
-                    type: "checkbox"
-                  }, null, 512), [
-                    [vModelCheckbox, options.title]
+                  createBaseVNode("label", _hoisted_56$1, [
+                    _cache[90] || (_cache[90] = createTextVNode("Film grain ", -1)),
+                    withDirectives(createBaseVNode("input", {
+                      "onUpdate:modelValue": _cache[23] || (_cache[23] = ($event) => options.look.grain = $event),
+                      type: "range",
+                      min: "0",
+                      max: "1",
+                      step: "0.05"
+                    }, null, 512), [
+                      [
+                        vModelText,
+                        options.look.grain,
+                        void 0,
+                        { number: true }
+                      ]
+                    ]),
+                    createTextVNode(" " + toDisplayString(options.look.grain ? `${Math.round(options.look.grain * 100)} %` : "off"), 1)
                   ]),
-                  _cache[106] || (_cache[106] = createTextVNode(" a title card at the start (with the cover)", -1))
-                ]),
-                createBaseVNode("label", _hoisted_77, [
-                  withDirectives(createBaseVNode("input", {
-                    "onUpdate:modelValue": _cache[39] || (_cache[39] = ($event) => options.cover.show = $event),
-                    type: "checkbox",
-                    disabled: !__props.song.has.cover
-                  }, null, 8, _hoisted_78), [
-                    [vModelCheckbox, options.cover.show]
-                  ]),
-                  _cache[107] || (_cache[107] = createTextVNode(" the cover, all the way through", -1))
-                ]),
-                options.cover.show && __props.song.has.cover ? (openBlock(), createElementBlock("div", _hoisted_79, [
-                  createBaseVNode("label", null, [
-                    _cache[108] || (_cache[108] = createTextVNode("Where ", -1)),
-                    withDirectives(createBaseVNode("select", {
-                      "onUpdate:modelValue": _cache[40] || (_cache[40] = ($event) => options.cover.place = $event)
+                  createBaseVNode("div", _hoisted_57$1, [
+                    createBaseVNode("label", _hoisted_58$1, [
+                      withDirectives(createBaseVNode("input", {
+                        "onUpdate:modelValue": _cache[24] || (_cache[24] = ($event) => options.look.vignette = $event),
+                        type: "checkbox"
+                      }, null, 512), [
+                        [vModelCheckbox, options.look.vignette]
+                      ]),
+                      _cache[91] || (_cache[91] = createTextVNode(" darker corners", -1))
+                    ]),
+                    createBaseVNode("label", {
+                      class: "check",
+                      title: wide.value ? "Black bars above and below: a picture of 2.39:1" : "For a wide video only"
                     }, [
-                      (openBlock(true), createElementBlock(Fragment, null, renderList(unref(COVER_PLACES), (place) => {
+                      withDirectives(createBaseVNode("input", {
+                        "onUpdate:modelValue": _cache[25] || (_cache[25] = ($event) => options.look.bars = $event),
+                        type: "checkbox",
+                        disabled: !wide.value
+                      }, null, 8, _hoisted_60$1), [
+                        [vModelCheckbox, options.look.bars]
+                      ]),
+                      _cache[92] || (_cache[92] = createTextVNode(" cinema bars", -1))
+                    ], 8, _hoisted_59$1),
+                    createBaseVNode("label", _hoisted_61$1, [
+                      withDirectives(createBaseVNode("input", {
+                        "onUpdate:modelValue": _cache[26] || (_cache[26] = ($event) => options.look.fades = $event),
+                        type: "checkbox"
+                      }, null, 512), [
+                        [vModelCheckbox, options.look.fades]
+                      ]),
+                      _cache[93] || (_cache[93] = createTextVNode(" in from black, out to black", -1))
+                    ])
+                  ]),
+                  createBaseVNode("div", _hoisted_62$1, [
+                    createBaseVNode("label", {
+                      class: "check",
+                      title: sections2.value.length ? "Verse, Chorus … in large letters for a moment as each section begins" : "This song has no sections"
+                    }, [
+                      withDirectives(createBaseVNode("input", {
+                        "onUpdate:modelValue": _cache[27] || (_cache[27] = ($event) => options.look.sections = $event),
+                        type: "checkbox",
+                        disabled: !sections2.value.length
+                      }, null, 8, _hoisted_64$1), [
+                        [vModelCheckbox, options.look.sections]
+                      ]),
+                      _cache[94] || (_cache[94] = createTextVNode(" the section’s name as it begins", -1))
+                    ], 8, _hoisted_63$1),
+                    createBaseVNode("label", _hoisted_65$1, [
+                      withDirectives(createBaseVNode("input", {
+                        "onUpdate:modelValue": _cache[28] || (_cache[28] = ($event) => options.look.endCard = $event),
+                        type: "checkbox"
+                      }, null, 512), [
+                        [vModelCheckbox, options.look.endCard]
+                      ]),
+                      _cache[95] || (_cache[95] = createTextVNode(" an end card", -1))
+                    ])
+                  ])
+                ]),
+                createBaseVNode("fieldset", null, [
+                  _cache[124] || (_cache[124] = createBaseVNode("legend", null, "Over the visual", -1)),
+                  createBaseVNode("label", null, [
+                    _cache[98] || (_cache[98] = createTextVNode("Lyrics ", -1)),
+                    withDirectives(createBaseVNode("select", {
+                      "onUpdate:modelValue": _cache[29] || (_cache[29] = ($event) => options.lyrics = $event),
+                      disabled: !hasLines.value
+                    }, [..._cache[97] || (_cache[97] = [
+                      createBaseVNode("option", { value: "off" }, "none", -1),
+                      createBaseVNode("option", { value: "subtitles" }, "subtitles, lit up as they are sung", -1),
+                      createBaseVNode("option", { value: "karaoke" }, "karaoke - large, the lines before and after", -1),
+                      createBaseVNode("option", { value: "words" }, "word by word - each word large as it is sung", -1)
+                    ])], 8, _hoisted_66$1), [
+                      [vModelSelect, options.lyrics]
+                    ])
+                  ]),
+                  options.lyrics !== "off" && hasSung.value ? (openBlock(), createElementBlock("label", _hoisted_67$1, [
+                    _cache[99] || (_cache[99] = createTextVNode("Which ", -1)),
+                    withDirectives(createBaseVNode("select", {
+                      "onUpdate:modelValue": _cache[30] || (_cache[30] = ($event) => options.lyricsVersion = $event)
+                    }, [
+                      (openBlock(true), createElementBlock(Fragment, null, renderList(unref(LYRICS_VERSIONS), (v) => {
                         return openBlock(), createElementBlock("option", {
-                          key: place,
-                          value: place
-                        }, toDisplayString(PLACE_NAMES[place]), 9, _hoisted_80);
+                          key: v.id,
+                          value: v.id,
+                          title: v.title
+                        }, toDisplayString(v.label.toLowerCase()), 9, _hoisted_68$1);
                       }), 128))
                     ], 512), [
-                      [vModelSelect, options.cover.place]
+                      [vModelSelect, options.lyricsVersion]
                     ])
-                  ]),
-                  createBaseVNode("label", null, [
-                    _cache[110] || (_cache[110] = createTextVNode("Shape ", -1)),
-                    withDirectives(createBaseVNode("select", {
-                      "onUpdate:modelValue": _cache[41] || (_cache[41] = ($event) => options.cover.shape = $event)
-                    }, [..._cache[109] || (_cache[109] = [
-                      createBaseVNode("option", { value: "rounded" }, "rounded", -1),
-                      createBaseVNode("option", { value: "square" }, "square", -1),
-                      createBaseVNode("option", { value: "round" }, "round", -1),
-                      createBaseVNode("option", { value: "record" }, "a spinning record", -1)
-                    ])], 512), [
-                      [vModelSelect, options.cover.shape]
+                  ])) : createCommentVNode("", true),
+                  options.lyrics !== "off" && hasLines.value ? (openBlock(), createElementBlock("div", _hoisted_69$1, [
+                    createBaseVNode("label", null, [
+                      _cache[103] || (_cache[103] = createTextVNode("Where ", -1)),
+                      withDirectives(createBaseVNode("select", {
+                        "onUpdate:modelValue": _cache[31] || (_cache[31] = ($event) => options.lyricsPlace = $event)
+                      }, [
+                        createBaseVNode("option", _hoisted_70$1, toDisplayString(options.lyrics === "karaoke" ? "in the middle" : "at the bottom"), 1),
+                        _cache[100] || (_cache[100] = createBaseVNode("option", { value: "middle" }, "in the middle", -1)),
+                        _cache[101] || (_cache[101] = createBaseVNode("option", { value: "top" }, "at the top", -1)),
+                        _cache[102] || (_cache[102] = createBaseVNode("option", { value: "random" }, "a new place every line", -1))
+                      ], 512), [
+                        [vModelSelect, options.lyricsPlace]
+                      ])
+                    ]),
+                    options.lyrics !== "words" ? (openBlock(), createElementBlock("label", _hoisted_71$1, [
+                      _cache[104] || (_cache[104] = createTextVNode("A line comes in ", -1)),
+                      withDirectives(createBaseVNode("select", {
+                        "onUpdate:modelValue": _cache[32] || (_cache[32] = ($event) => options.lyricsIn = $event)
+                      }, [
+                        (openBlock(true), createElementBlock(Fragment, null, renderList(unref(ENTRANCES), ([id, label]) => {
+                          return openBlock(), createElementBlock("option", {
+                            key: id,
+                            value: id
+                          }, toDisplayString(label), 9, _hoisted_72$1);
+                        }), 128))
+                      ], 512), [
+                        [vModelSelect, options.lyricsIn]
+                      ])
+                    ])) : createCommentVNode("", true),
+                    createBaseVNode("label", _hoisted_73$1, [
+                      withDirectives(createBaseVNode("input", {
+                        "onUpdate:modelValue": _cache[33] || (_cache[33] = ($event) => options.onBeat = $event),
+                        type: "checkbox"
+                      }, null, 512), [
+                        [vModelCheckbox, options.onBeat]
+                      ]),
+                      _cache[105] || (_cache[105] = createTextVNode(" on the beat", -1))
                     ])
-                  ]),
+                  ])) : createCommentVNode("", true),
+                  detail2.value && !hasLines.value ? (openBlock(), createElementBlock("p", _hoisted_74$1, "This song has no timed lyrics.")) : createCommentVNode("", true),
+                  options.lyrics !== "off" && hasLines.value ? (openBlock(), createElementBlock(Fragment, { key: 3 }, [
+                    createBaseVNode("div", _hoisted_75$1, [
+                      createBaseVNode("label", null, [
+                        _cache[107] || (_cache[107] = createTextVNode("Font ", -1)),
+                        withDirectives(createBaseVNode("select", {
+                          "onUpdate:modelValue": _cache[34] || (_cache[34] = ($event) => options.lyricsStyle.font = $event)
+                        }, [
+                          (openBlock(true), createElementBlock(Fragment, null, renderList(unref(FONTS), (f) => {
+                            return openBlock(), createElementBlock("option", {
+                              key: f.id,
+                              value: f.id,
+                              style: normalizeStyle({ fontFamily: f.stack })
+                            }, toDisplayString(f.label), 13, _hoisted_76$1);
+                          }), 128)),
+                          _cache[106] || (_cache[106] = createBaseVNode("option", { value: "own" }, "Your own font…", -1))
+                        ], 512), [
+                          [vModelSelect, options.lyricsStyle.font]
+                        ])
+                      ]),
+                      createBaseVNode("label", null, [
+                        _cache[108] || (_cache[108] = createTextVNode("Effect ", -1)),
+                        withDirectives(createBaseVNode("select", {
+                          "onUpdate:modelValue": _cache[35] || (_cache[35] = ($event) => options.lyricsStyle.effect = $event)
+                        }, [
+                          (openBlock(true), createElementBlock(Fragment, null, renderList(unref(EFFECTS), (e) => {
+                            return openBlock(), createElementBlock("option", {
+                              key: e.id,
+                              value: e.id,
+                              title: e.blurb
+                            }, toDisplayString(e.label), 9, _hoisted_77);
+                          }), 128))
+                        ], 512), [
+                          [vModelSelect, options.lyricsStyle.effect]
+                        ])
+                      ]),
+                      createBaseVNode("label", null, [
+                        _cache[109] || (_cache[109] = createTextVNode("Colour ", -1)),
+                        withDirectives(createBaseVNode("select", {
+                          "onUpdate:modelValue": _cache[36] || (_cache[36] = ($event) => options.lyricsStyle.color = $event)
+                        }, [
+                          (openBlock(true), createElementBlock(Fragment, null, renderList(unref(COLORS), (c) => {
+                            return openBlock(), createElementBlock("option", {
+                              key: c.id,
+                              value: c.id
+                            }, toDisplayString(c.label), 9, _hoisted_78);
+                          }), 128))
+                        ], 512), [
+                          [vModelSelect, options.lyricsStyle.color]
+                        ])
+                      ])
+                    ]),
+                    options.lyricsStyle.font === "own" ? (openBlock(), createElementBlock("label", _hoisted_79, [
+                      _cache[110] || (_cache[110] = createTextVNode("Font name ", -1)),
+                      withDirectives(createBaseVNode("input", {
+                        "onUpdate:modelValue": _cache[37] || (_cache[37] = ($event) => options.lyricsStyle.own = $event),
+                        class: "text",
+                        placeholder: "an installed font"
+                      }, null, 512), [
+                        [
+                          vModelText,
+                          options.lyricsStyle.own,
+                          void 0,
+                          { lazy: true }
+                        ]
+                      ])
+                    ])) : createCommentVNode("", true),
+                    createBaseVNode("label", _hoisted_80, [
+                      _cache[111] || (_cache[111] = createTextVNode("Size ", -1)),
+                      withDirectives(createBaseVNode("input", {
+                        "onUpdate:modelValue": _cache[38] || (_cache[38] = ($event) => options.lyricsStyle.size = $event),
+                        type: "range",
+                        min: "0.7",
+                        max: "1.6",
+                        step: "0.05"
+                      }, null, 512), [
+                        [
+                          vModelText,
+                          options.lyricsStyle.size,
+                          void 0,
+                          { number: true }
+                        ]
+                      ]),
+                      createTextVNode(" " + toDisplayString(Math.round(options.lyricsStyle.size * 100)) + " %", 1)
+                    ]),
+                    createBaseVNode("button", {
+                      class: "link",
+                      type: "button",
+                      onClick: _cache[39] || (_cache[39] = ($event) => options.lyricsStyle = unref(lyricsWithDefaults)(unref(settings).lyrics))
+                    }, "as in the player")
+                  ], 64)) : createCommentVNode("", true),
                   createBaseVNode("label", _hoisted_81, [
                     withDirectives(createBaseVNode("input", {
-                      "onUpdate:modelValue": _cache[42] || (_cache[42] = ($event) => options.cover.pulse = $event),
-                      type: "checkbox"
-                    }, null, 512), [
-                      [vModelCheckbox, options.cover.pulse]
-                    ]),
-                    _cache[111] || (_cache[111] = createTextVNode(" pulses with the beat", -1))
-                  ])
-                ])) : createCommentVNode("", true),
-                options.cover.show && __props.song.has.cover ? (openBlock(), createElementBlock("label", _hoisted_82, [
-                  _cache[112] || (_cache[112] = createTextVNode("Size ", -1)),
-                  withDirectives(createBaseVNode("input", {
-                    "onUpdate:modelValue": _cache[43] || (_cache[43] = ($event) => options.cover.size = $event),
-                    type: "range",
-                    min: "0.08",
-                    max: "0.6",
-                    step: "0.01"
-                  }, null, 512), [
-                    [
-                      vModelText,
-                      options.cover.size,
-                      void 0,
-                      { number: true }
-                    ]
-                  ]),
-                  createTextVNode(" " + toDisplayString(Math.round(options.cover.size * 100)) + " %", 1)
-                ])) : createCommentVNode("", true),
-                createBaseVNode("label", _hoisted_83, [
-                  withDirectives(createBaseVNode("input", {
-                    "onUpdate:modelValue": _cache[44] || (_cache[44] = ($event) => options.corner = $event),
-                    type: "checkbox"
-                  }, null, 512), [
-                    [vModelCheckbox, options.corner]
-                  ]),
-                  _cache[113] || (_cache[113] = createTextVNode(" the song in the corner", -1))
-                ]),
-                createBaseVNode("label", _hoisted_84, [
-                  withDirectives(createBaseVNode("input", {
-                    "onUpdate:modelValue": _cache[45] || (_cache[45] = ($event) => options.progress = $event),
-                    type: "checkbox"
-                  }, null, 512), [
-                    [vModelCheckbox, options.progress]
-                  ]),
-                  _cache[114] || (_cache[114] = createTextVNode(" a progress bar with the sections", -1))
-                ]),
-                createBaseVNode("label", _hoisted_85, [
-                  withDirectives(createBaseVNode("input", {
-                    "onUpdate:modelValue": _cache[46] || (_cache[46] = ($event) => options.credit = $event),
-                    type: "checkbox"
-                  }, null, 512), [
-                    [vModelCheckbox, options.credit]
-                  ]),
-                  _cache[115] || (_cache[115] = createTextVNode(" “made with Plenio”", -1))
-                ])
-              ]),
-              createBaseVNode("fieldset", null, [
-                _cache[120] || (_cache[120] = createBaseVNode("legend", null, "Into the visual", -1)),
-                createBaseVNode("p", _hoisted_86, toDisplayString(usesDrop.value ? "Drawn into the visual’s smoke: they melt and swirl with it." : "Over this visual as a soft glow (a Plenio Drop visual melts them into its smoke).") + " Five Drop visuals draw the song by themselves: Cover Galaxy, Title Smoke, Lyric Tunnel, Album Kaleido, Cover Echo.", 1),
-                createBaseVNode("div", _hoisted_87, [
-                  createBaseVNode("label", _hoisted_88, [
-                    withDirectives(createBaseVNode("input", {
-                      "onUpdate:modelValue": _cache[47] || (_cache[47] = ($event) => options.into.title = $event),
-                      type: "checkbox"
-                    }, null, 512), [
-                      [vModelCheckbox, options.into.title]
-                    ]),
-                    _cache[117] || (_cache[117] = createTextVNode(" the title at the start", -1))
-                  ]),
-                  createBaseVNode("label", _hoisted_89, [
-                    withDirectives(createBaseVNode("input", {
-                      "onUpdate:modelValue": _cache[48] || (_cache[48] = ($event) => options.into.lyrics = $event),
+                      "onUpdate:modelValue": _cache[40] || (_cache[40] = ($event) => options.blocks = $event),
                       type: "checkbox",
-                      disabled: !hasLines.value
-                    }, null, 8, _hoisted_90), [
-                      [vModelCheckbox, options.into.lyrics]
+                      disabled: !hasNotes.value
+                    }, null, 8, _hoisted_82), [
+                      [vModelCheckbox, options.blocks]
                     ]),
-                    _cache[118] || (_cache[118] = createTextVNode(" the line sung", -1))
+                    _cache[112] || (_cache[112] = createTextVNode(" the notes along the foot, lighting up as they sound", -1))
                   ]),
-                  createBaseVNode("label", _hoisted_91, [
+                  createBaseVNode("label", _hoisted_83, [
                     withDirectives(createBaseVNode("input", {
-                      "onUpdate:modelValue": _cache[49] || (_cache[49] = ($event) => options.into.cover = $event),
+                      "onUpdate:modelValue": _cache[41] || (_cache[41] = ($event) => options.notation = $event),
+                      type: "checkbox",
+                      disabled: !hasNotation.value
+                    }, null, 8, _hoisted_84), [
+                      [vModelCheckbox, options.notation]
+                    ]),
+                    _cache[113] || (_cache[113] = createTextVNode(" the notation, following the music", -1))
+                  ]),
+                  createBaseVNode("label", _hoisted_85, [
+                    withDirectives(createBaseVNode("input", {
+                      "onUpdate:modelValue": _cache[42] || (_cache[42] = ($event) => options.title = $event),
+                      type: "checkbox"
+                    }, null, 512), [
+                      [vModelCheckbox, options.title]
+                    ]),
+                    _cache[114] || (_cache[114] = createTextVNode(" a title card at the start (with the cover)", -1))
+                  ]),
+                  createBaseVNode("label", _hoisted_86, [
+                    withDirectives(createBaseVNode("input", {
+                      "onUpdate:modelValue": _cache[43] || (_cache[43] = ($event) => options.cover.show = $event),
                       type: "checkbox",
                       disabled: !__props.song.has.cover
-                    }, null, 8, _hoisted_92), [
-                      [vModelCheckbox, options.into.cover]
+                    }, null, 8, _hoisted_87), [
+                      [vModelCheckbox, options.cover.show]
                     ]),
-                    _cache[119] || (_cache[119] = createTextVNode(" the cover", -1))
+                    _cache[115] || (_cache[115] = createTextVNode(" the cover, all the way through", -1))
+                  ]),
+                  options.cover.show && __props.song.has.cover ? (openBlock(), createElementBlock("div", _hoisted_88, [
+                    createBaseVNode("label", null, [
+                      _cache[116] || (_cache[116] = createTextVNode("Where ", -1)),
+                      withDirectives(createBaseVNode("select", {
+                        "onUpdate:modelValue": _cache[44] || (_cache[44] = ($event) => options.cover.place = $event)
+                      }, [
+                        (openBlock(true), createElementBlock(Fragment, null, renderList(unref(COVER_PLACES), (place) => {
+                          return openBlock(), createElementBlock("option", {
+                            key: place,
+                            value: place
+                          }, toDisplayString(PLACE_NAMES[place]), 9, _hoisted_89);
+                        }), 128))
+                      ], 512), [
+                        [vModelSelect, options.cover.place]
+                      ])
+                    ]),
+                    createBaseVNode("label", null, [
+                      _cache[118] || (_cache[118] = createTextVNode("Shape ", -1)),
+                      withDirectives(createBaseVNode("select", {
+                        "onUpdate:modelValue": _cache[45] || (_cache[45] = ($event) => options.cover.shape = $event)
+                      }, [..._cache[117] || (_cache[117] = [
+                        createBaseVNode("option", { value: "rounded" }, "rounded", -1),
+                        createBaseVNode("option", { value: "square" }, "square", -1),
+                        createBaseVNode("option", { value: "round" }, "round", -1),
+                        createBaseVNode("option", { value: "record" }, "a spinning record", -1)
+                      ])], 512), [
+                        [vModelSelect, options.cover.shape]
+                      ])
+                    ]),
+                    createBaseVNode("label", _hoisted_90, [
+                      withDirectives(createBaseVNode("input", {
+                        "onUpdate:modelValue": _cache[46] || (_cache[46] = ($event) => options.cover.pulse = $event),
+                        type: "checkbox"
+                      }, null, 512), [
+                        [vModelCheckbox, options.cover.pulse]
+                      ]),
+                      _cache[119] || (_cache[119] = createTextVNode(" pulses with the beat", -1))
+                    ])
+                  ])) : createCommentVNode("", true),
+                  options.cover.show && __props.song.has.cover ? (openBlock(), createElementBlock("label", _hoisted_91, [
+                    _cache[120] || (_cache[120] = createTextVNode("Size ", -1)),
+                    withDirectives(createBaseVNode("input", {
+                      "onUpdate:modelValue": _cache[47] || (_cache[47] = ($event) => options.cover.size = $event),
+                      type: "range",
+                      min: "0.08",
+                      max: "0.6",
+                      step: "0.01"
+                    }, null, 512), [
+                      [
+                        vModelText,
+                        options.cover.size,
+                        void 0,
+                        { number: true }
+                      ]
+                    ]),
+                    createTextVNode(" " + toDisplayString(Math.round(options.cover.size * 100)) + " %", 1)
+                  ])) : createCommentVNode("", true),
+                  createBaseVNode("label", _hoisted_92, [
+                    withDirectives(createBaseVNode("input", {
+                      "onUpdate:modelValue": _cache[48] || (_cache[48] = ($event) => options.corner = $event),
+                      type: "checkbox"
+                    }, null, 512), [
+                      [vModelCheckbox, options.corner]
+                    ]),
+                    _cache[121] || (_cache[121] = createTextVNode(" the song in the corner", -1))
+                  ]),
+                  createBaseVNode("label", _hoisted_93, [
+                    withDirectives(createBaseVNode("input", {
+                      "onUpdate:modelValue": _cache[49] || (_cache[49] = ($event) => options.progress = $event),
+                      type: "checkbox"
+                    }, null, 512), [
+                      [vModelCheckbox, options.progress]
+                    ]),
+                    _cache[122] || (_cache[122] = createTextVNode(" a progress bar with the sections", -1))
+                  ]),
+                  createBaseVNode("label", _hoisted_94, [
+                    withDirectives(createBaseVNode("input", {
+                      "onUpdate:modelValue": _cache[50] || (_cache[50] = ($event) => options.credit = $event),
+                      type: "checkbox"
+                    }, null, 512), [
+                      [vModelCheckbox, options.credit]
+                    ]),
+                    _cache[123] || (_cache[123] = createTextVNode(" “made with Plenio”", -1))
                   ])
-                ])
-              ]),
-              __props.song.has.original ? (openBlock(), createElementBlock("label", _hoisted_93, [
-                _cache[122] || (_cache[122] = createTextVNode("Sound ", -1)),
+                ]),
+                options.picture === "visual" || !__props.song.has.cover ? (openBlock(), createElementBlock("fieldset", _hoisted_95, [
+                  _cache[128] || (_cache[128] = createBaseVNode("legend", null, "Into the visual", -1)),
+                  createBaseVNode("p", _hoisted_96, toDisplayString(usesDrop.value ? "Drawn into the visual’s smoke: they melt and swirl with it." : "Over this visual as a soft glow (a Plenio Drop visual melts them into its smoke).") + " Five Drop visuals draw the song by themselves: Cover Galaxy, Title Smoke, Lyric Tunnel, Album Kaleido, Cover Echo.", 1),
+                  createBaseVNode("div", _hoisted_97, [
+                    createBaseVNode("label", _hoisted_98, [
+                      withDirectives(createBaseVNode("input", {
+                        "onUpdate:modelValue": _cache[51] || (_cache[51] = ($event) => options.into.title = $event),
+                        type: "checkbox"
+                      }, null, 512), [
+                        [vModelCheckbox, options.into.title]
+                      ]),
+                      _cache[125] || (_cache[125] = createTextVNode(" the title at the start", -1))
+                    ]),
+                    createBaseVNode("label", _hoisted_99, [
+                      withDirectives(createBaseVNode("input", {
+                        "onUpdate:modelValue": _cache[52] || (_cache[52] = ($event) => options.into.lyrics = $event),
+                        type: "checkbox",
+                        disabled: !hasLines.value
+                      }, null, 8, _hoisted_100), [
+                        [vModelCheckbox, options.into.lyrics]
+                      ]),
+                      _cache[126] || (_cache[126] = createTextVNode(" the line sung", -1))
+                    ]),
+                    createBaseVNode("label", _hoisted_101, [
+                      withDirectives(createBaseVNode("input", {
+                        "onUpdate:modelValue": _cache[53] || (_cache[53] = ($event) => options.into.cover = $event),
+                        type: "checkbox",
+                        disabled: !__props.song.has.cover
+                      }, null, 8, _hoisted_102), [
+                        [vModelCheckbox, options.into.cover]
+                      ]),
+                      _cache[127] || (_cache[127] = createTextVNode(" the cover", -1))
+                    ])
+                  ])
+                ])) : createCommentVNode("", true)
+              ], 64)) : createCommentVNode("", true),
+              __props.song.has.original ? (openBlock(), createElementBlock("label", _hoisted_103, [
+                _cache[130] || (_cache[130] = createTextVNode("Sound ", -1)),
                 withDirectives(createBaseVNode("select", {
-                  "onUpdate:modelValue": _cache[50] || (_cache[50] = ($event) => options.take = $event)
-                }, [..._cache[121] || (_cache[121] = [
+                  "onUpdate:modelValue": _cache[54] || (_cache[54] = ($event) => options.take = $event)
+                }, [..._cache[129] || (_cache[129] = [
                   createBaseVNode("option", { value: "master" }, "the master", -1),
                   createBaseVNode("option", { value: "original" }, "the unmastered take", -1)
                 ])], 512), [
@@ -56318,7 +56607,7 @@ const _sfc_main$i = /* @__PURE__ */ defineComponent({
             ], 32)
           ]),
           createBaseVNode("footer", null, [
-            createBaseVNode("span", _hoisted_94, "MP4 (H.264, AAC " + toDisplayString(options.audio) + " kbit/s) · about " + toDisplayString(Math.max(1, Math.round(estimate.value))) + " MB · saved in the player’s videos folder · made in the background", 1),
+            createBaseVNode("span", _hoisted_104, "MP4 (H.264, AAC " + toDisplayString(options.audio) + " kbit/s) · about " + toDisplayString(Math.max(1, Math.round(estimate.value))) + " MB · saved in the player’s videos folder · made in the background", 1),
             job.value && (job.value.state === "working" || job.value.state === "waiting") ? (openBlock(), createElementBlock("button", {
               key: 0,
               class: "ghost",
@@ -56335,14 +56624,14 @@ const _sfc_main$i = /* @__PURE__ */ defineComponent({
                 size: 16
               }),
               createTextVNode(" " + toDisplayString(job.value && (job.value.state === "working" || job.value.state === "waiting") ? "Make another" : "Make the video"), 1)
-            ], 8, _hoisted_95)
+            ], 8, _hoisted_105)
           ])
         ])
       ]);
     };
   }
 });
-const VideoDialog = /* @__PURE__ */ _export_sfc(_sfc_main$i, [["__scopeId", "data-v-8bb86215"]]);
+const VideoDialog = /* @__PURE__ */ _export_sfc(_sfc_main$i, [["__scopeId", "data-v-3f55ce23"]]);
 const collator = new Intl.Collator(void 0, { numeric: true, sensitivity: "base" });
 function trackOf(song) {
   const found = /^\s*(\d+)/.exec(String(song.tags?.track ?? song.tags?.tracknumber ?? ""));

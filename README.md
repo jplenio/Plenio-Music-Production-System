@@ -260,7 +260,7 @@ curl "http://127.0.0.1:8188/plenio/api/v2/jobs/<id>?wait=30"      # answers the 
 - **Two packages, one boundary.** The Comfy Registry package starts nothing but ComfyUI's own Python with Plenio's own modules; what starts another program - the player starting ComfyUI, a `llama-server`, the file manager - lives in the Studio add-on of the GitHub download, and a gate in the CI fails the build if that line is crossed ([SECURITY.md](SECURITY.md#programs-plenio-starts)).
 - **LoRAs, joined exactly.** ComfyUI's YuE2 fuses q/k/v and gate/up into one projection each; a LoRA trained on the separate ones is joined block-diagonally - `down = [A_q; A_k; A_v]`, `up = diag(B_q, B_k, B_v)` - so that `up · down` is exactly the stacked deltas ([plenio/comfy/loras.py](plenio/comfy/loras.py)).
 - **The player is plain.** A Python standard-library HTTP server and a Vue page: it reads the records, serves only the files a record lists, renders the song's page, muxes the browser's video with PyAV and runs a separate, rate-limited server for the party's phones behind a random 96-bit path. What it starts, writes and opens is listed in [SECURITY.md](SECURITY.md).
-- **Checked.** <!--fact:tests.all-->2 806<!--/fact--> test functions - unit, contract tests against ComfyUI in-process, host tests with real ComfyUI servers, frontend tests - run in CI on Linux and Windows, with mypy strict and ruff. [Architecture](docs/dev/architecture.md) · [Extending Plenio](docs/dev/extending.md) · [Testing](docs/dev/testing.md)
+- **Checked.** <!--fact:tests.all-->2 824<!--/fact--> test functions - unit, contract tests against ComfyUI in-process, host tests with real ComfyUI servers, frontend tests - run in CI on Linux and Windows, with mypy strict and ruff. [Architecture](docs/dev/architecture.md) · [Extending Plenio](docs/dev/extending.md) · [Testing](docs/dev/testing.md)
 
 </details>
 
@@ -345,7 +345,7 @@ Plenio installs no Python packages. One package is optional: `python -m pip inst
 - ACE Music v1 Flash's own audio (templates 6-8) carries a noticeable AI hiss in listening; YuE2 remains the reference for a sung song - which is why a YuE2 song lets ACE write the score and YuE2 sing it.
 - The ASR can mishear words. Covers and Enhance & Master show them on a Song Sheet so you can correct them before the release.
 - Mastering is whole-song loudness with a gentle tone match after Audio HQ. There are no fades and no multiband processing.
-- The player's videos need a browser that can encode video (current Chrome or Edge), and Plenio Drop needs WebGL2; the other visuals draw everywhere.
+- Plenio Drop and Nova, the player's largest visuals, need WebGL2; the other visuals draw everywhere.
 - The model plan's memory figures are estimates until measured; the hardware table says so.
 - **Stems**, **Audio HQ 3** and **Refine** are experimental: their guarantees (a neutral mix returns the input, same rate and length, no normalisation) are tested, but how the models *sound* is decided by listening checks ([test report](docs/test-reports/2026-10-21-audio-hq.md)). A LoRA's quality is its maker's - Plenio applies it, it cannot vouch for it.
 

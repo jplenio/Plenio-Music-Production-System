@@ -30,6 +30,7 @@ import { storySprites, tellRenderer, textPicture } from '../visuals/drop/story'
 import { SceneMixer, fadeWithDefaults, type FadeStyle } from '../visuals/mixer'
 import { allPresets, makeColors, presetById, type Scheme } from '../visuals/presets'
 import { DEFAULT_LOOK, LookCache, barHeight, drawBackdrop, drawBars, drawBeatZoom, drawBlack, drawEndCard, drawGrain, drawSectionName, drawVignette, endCardSeconds, fadeAt, lookWithDefaults, type Look } from './looks'
+import { blockRange, blockStrip, blocksOf, coverColour, drawBigTitle, drawBlocks, drawCoverFilm, type Block } from './coverFilm'
 import { NotationStrip } from './notationStrip'
 import { OfflineAnalysis } from './offline'
 import { resolvePlan, slotAt, slotsOf, type RandomFrom, type Slot } from './plan'
@@ -43,6 +44,10 @@ export interface VideoOptions {
   start: number
   length: number
   take: 'master' | 'original'
+  /** What fills the picture: a visual, or the song's cover (coverFilm.ts). */
+  picture: 'visual' | 'cover'
+  /** The song's notes along the foot, lighting up as they sound. */
+  blocks: boolean
   /** A visual (its id), or ``''``: as the visuals' settings choose for this song. */
   visual: string
   /** Another visual: never, at every section of the song, or every ``interval`` seconds. */
@@ -150,6 +155,8 @@ export const DEFAULT_VIDEO: VideoOptions = {
   start: 0,
   length: 0,
   take: 'master',
+  picture: 'visual',
+  blocks: false,
   visual: '',
   change: 'never',
   interval: 20,
@@ -191,6 +198,8 @@ export function videoWithDefaults(raw: unknown, lyrics?: unknown, version?: unkn
   if (given.change === undefined && given.eachSection) out.change = 'section'
   delete (out as { eachSection?: boolean }).eachSection
   if (!['never', 'section', 'interval'].includes(out.change)) out.change = 'never'
+  if (out.picture !== 'cover') out.picture = 'visual'
+  out.blocks = out.blocks === true
   out.interval = Math.min(600, Math.max(3, Number(out.interval) || 20))
   out.picks = Array.isArray(given.picks) ? given.picks.map((p) => (typeof p === 'string' ? p : '')).slice(0, 400) : []
   if (!['pool', 'all', 'match'].includes(out.randomFrom)) out.randomFrom = 'pool'
@@ -287,6 +296,9 @@ export class Composer {
   private readonly hue: number
   private readonly accent: string
   readonly length: number
+  /** The notes at the foot (none: not wished, or the song has no score) and the pitches their strip shows. */
+  private readonly notes: Block[][]
+  private readonly range: [number, number]
 
   private constructor(
     private readonly song: SongSummary,
@@ -309,11 +321,14 @@ export class Composer {
     this.sections = sectionsInSong(detail.notation.sections, songAnchors(detail.lines, detail.notation), detail.notation.warp, sound.duration)
     this.shown = linesFor(detail, options.lyricsVersion)
     this.hue = songHue(song.id, song.genre)
-    this.accent = paletteFrom(this.hue).accent
+    // over the cover, a colour of the cover
+    this.accent = this.coverFills && info.image ? coverColour(info.image, paletteFrom(this.hue).accent) : paletteFrom(this.hue).accent
     const font = fontOf(options.lyricsStyle)
     this.look = { ...font, lit: litColor(options.lyricsStyle, this.accent) }
     const rest = Math.max(0, sound.duration - options.start)
     this.length = options.length > 0 ? Math.min(options.length, rest) : rest
+    this.notes = options.blocks ? blocksOf(detail.notation.notes, songAnchors(detail.lines, detail.notation), detail.notation.warp) : []
+    this.range = blockRange(this.notes, options.start, options.start + this.length)
     const plan = planOf(song, options, this.sections, this.length)
     this.slots = plan.slots
     this.plan = plan.visuals
@@ -332,6 +347,11 @@ export class Composer {
       : [song.genre.split(',')[0], song.model || 'Plenio'].filter(Boolean).join(' · ')
     const info: TitleInfo = { title: song.title, subtitle, cover: options.title ? cover : null, accent: paletteFrom(songHue(song.id, song.genre)).accent, image: cover }
     return new Composer(song, detail, sound, options, strip, info, width, height)
+  }
+
+  /** The cover is the picture (a song without one gets a visual all the same). */
+  private get coverFills(): boolean {
+    return this.options.picture === 'cover' && !!this.info.image
   }
 
   get total(): number {
@@ -441,12 +461,13 @@ export class Composer {
     const h = this.canvas.height
     const ctx = this.ctx
     const frame = this.analysis.frame(t, 1 / fps, elapsed)
-    this.pick(t, frame.beat)
+    const film = this.coverFills
+    if (!film) this.pick(t, frame.beat)
     const colors = makeColors(this.hue, this.scheme(), elapsed)
     const style = this.options.look
     const into = this.options.into
     const lines = this.shown
-    if (this.mixer.preset?.kind === 'drop') {
+    if (!film && this.mixer.preset?.kind === 'drop') {
       // the song for the pictures of the Drop visual, and the title, line and cover chosen into its smoke
       const renderer = this.dropRenderer()
       if (renderer) {
@@ -454,10 +475,11 @@ export class Composer {
         renderer.extraSprites = storySprites(into, elapsed, frame.pulse, renderer.story.lineOn)
       }
     }
-    this.mixer.draw(ctx, frame, w, h, colors)
-    if (this.mixer.preset?.kind !== 'drop' && (into.title || into.lyrics || into.cover)) this.glowInto(ctx, t, elapsed, w, h, frame.pulse)
+    if (film && this.info.image) drawCoverFilm(ctx, this.info.image, elapsed, this.length, this.options.onBeat ? frame.pulse : 0, lines.length ? (this.options.lyrics === 'karaoke' ? 0.36 : this.options.lyrics === 'words' ? 0.2 : 0) : 0, w, h)
+    else this.mixer.draw(ctx, frame, w, h, colors)
+    if (!film && this.mixer.preset?.kind !== 'drop' && (into.title || into.lyrics || into.cover)) this.glowInto(ctx, t, elapsed, w, h, frame.pulse)
     // the looks of the picture itself: the cover from behind, the beat's breath, the vignette, the grain, the bars
-    if (style.backdrop > 0 && this.info.image) drawBackdrop(ctx, this.looks, this.info.image, style.backdrop, elapsed, w, h, frame.pulse)
+    if (!film && style.backdrop > 0 && this.info.image) drawBackdrop(ctx, this.looks, this.info.image, style.backdrop, elapsed, w, h, frame.pulse)
     if (style.zoom > 0) drawBeatZoom(ctx, this.looks, style.zoom, frame.pulse, w, h)
     if (style.vignette) drawVignette(ctx, this.looks, w, h)
     if (style.grain > 0) drawGrain(ctx, this.looks, style.grain, w, h)
@@ -468,6 +490,9 @@ export class Composer {
     const stripH = Math.round(h * (upright ? 0.16 : 0.25))
     const stripY = h - stripH - Math.round(h * 0.045)
     if (this.strip) this.strip.draw(ctx, t, Math.round(w * 0.03), stripY, Math.round(w * 0.94), stripH, this.accent, settings.notationShift[this.song.id] ?? 0)
+    const running = this.notes.some((v) => v.length)
+    const foot = running ? blockStrip(w, h).top - Math.round(h * 0.02) : 0
+    if (running) drawBlocks(ctx, this.notes, t, this.accent, this.range, w, h)
     // after the title card: the cover in its place, the lyrics
     const after = this.options.title ? Math.min(1, Math.max(0, (elapsed - 4) / 0.8)) : 1
     const cover = this.options.cover
@@ -479,7 +504,7 @@ export class Composer {
     // a line comes in in one beat when it follows the beat (the song's tempo), else in four tenths of a second
     const beat = this.song.bpm ? 60 / this.song.bpm : 0.5
     const span = this.options.onBeat ? Math.min(0.9, Math.max(0.25, beat)) : 0.4
-    const floor = this.strip ? stripY - h * 0.02 : h * 0.9
+    const floor = this.strip ? stripY - h * 0.02 : running ? foot : h * 0.9
     if (lines.length && lyricsAlpha > 0) {
       if (this.options.lyrics === 'words') {
         ctx.save()
@@ -501,7 +526,8 @@ export class Composer {
       const section = sectionAt(this.sections, t)
       if (section && section.at > this.options.start + 0.5) drawSectionName(ctx, sectionName(section.label), t - section.at, this.accent, w, h, bars + (this.options.corner ? Math.min(w, h) * 0.08 : 0))
     }
-    if (this.options.title) drawTitleCard(ctx, this.info, elapsed, w, h)
+    if (this.options.title && film) drawBigTitle(ctx, this.info.title, this.info.subtitle, elapsed, floor, w, h)
+    else if (this.options.title) drawTitleCard(ctx, this.info, elapsed, w, h)
     if (style.endCard) drawEndCard(ctx, this.info, this.byline, this.length - elapsed, endCardSeconds(this.length), w, h)
     if (style.fades) drawBlack(ctx, fadeAt(elapsed, this.length), w, h)
   }

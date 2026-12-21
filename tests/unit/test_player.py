@@ -178,6 +178,12 @@ def test_a_song_brings_its_times_and_its_notation(songs: Path) -> None:
     assert [s["label"] for s in detail["notation"]["sections"]] == ["intro", "verse"]
     assert detail["notation"]["sections"][1]["start"] == 2.0
     assert "w: wal-king down the ri-ver side" in detail["notation"]["abc"]
+    voice, band = detail["notation"][
+        "notes"
+    ]  # flat: since the note before, length (hundredths of a second), pitch
+    assert len(voice) % 3 == 0 and len(voice) >= 9 and all(2 <= n <= 400 for n in voice[1::3])
+    assert all(40 <= pitch <= 90 for pitch in voice[2::3]) and isinstance(band, list)
+    assert sum(voice[0::3]) >= 200  # the singing begins in the verse, at two seconds
     assert detail["files"]["audio"] == "River.flac" and "original" not in detail["files"]
 
 

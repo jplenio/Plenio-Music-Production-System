@@ -24,6 +24,7 @@ import { FADE_STYLES } from '../visuals/mixer'
 import { AUDIO_RATES, BITRATE_LIMITS, COVER_PLACES, KEYFRAMES, QUALITIES, SIZES, preview, soundOf, videoBitrate, videoSize, videoWithDefaults, type VideoOptions } from '../video/make'
 import { ENTRANCES } from '../video/overlay'
 import { PreviewMaker } from '../video/previews'
+import { VIDEO_STYLES, styleOptions, type StyleId } from '../video/styles'
 import { media } from '../api'
 import Icon from './Icon.vue'
 import VisualTimeline from './VisualTimeline.vue'
@@ -31,6 +32,8 @@ import VisualTimeline from './VisualTimeline.vue'
 const props = defineProps<{ song: SongSummary }>()
 const emit = defineEmits<{ close: [] }>()
 
+/** Nobody made a video yet with this player: a style is the start, not some fifty defaults. */
+const fresh = Object.keys(settings.video ?? {}).length === 0
 const options = reactive<VideoOptions>(videoWithDefaults(settings.video, settings.lyrics))
 /** The plans of the songs made into videos before (song id -> when the visual changes, and the visuals chosen). */
 type Plan = Pick<VideoOptions, 'change' | 'interval' | 'picks' | 'seed'>
@@ -42,6 +45,17 @@ const plans = (): Record<string, Plan> => {
   const kept = plans()[props.song.id]
   if (kept) Object.assign(options, videoWithDefaults({ ...options, ...kept }, options.lyricsStyle, options.lyricsVersion), { start: 0, length: 0 })
   else options.seed = Math.floor(Math.random() * 2 ** 31)
+}
+/** Every setting shows (closed: a style is chosen and that is all); kept for the next video. */
+const every = ref(settings.video.every === true)
+/** The style chosen last here (nothing: settings of before, or changed since). */
+const style = ref<StyleId | ''>('')
+function choose(id: StyleId): void {
+  const d = detail.value
+  if (!d) return
+  Object.assign(options, styleOptions(id, { cover: !!props.song.has.cover, lines: d.lines.length > 0, notes: !!d.notation.notes?.some((v) => v.length), sections: timed.value, seconds: duration.value }, options))
+  style.value = id
+  void look()
 }
 /** The little moving previews of the visuals with this song (made when its sound is read). */
 const maker = shallowRef<PreviewMaker | null>(null)
@@ -80,6 +94,7 @@ const timed = computed(() => {
 })
 const wide = computed(() => options.width >= options.height * 1.3)
 const hasNotation = computed(() => !!detail.value?.notation.abc)
+const hasNotes = computed(() => !!detail.value?.notation.notes?.some((v) => v.length))
 const sections = computed(() => {
   const d = detail.value
   if (!d?.notation.sections?.length) return []
@@ -112,9 +127,10 @@ function remember(): void {
   // the song too (its sections): kept per song, the last 40
   const { start: _s, length: _l, lyricsVersion: _v, picks, seed, ...kept } = options
   const others = Object.entries(plans()).filter(([id]) => id !== props.song.id).slice(-39)
-  settings.video = { ...kept, plans: Object.fromEntries([...others, [props.song.id, { change: options.change, interval: options.interval, picks: [...picks], seed }]]) }
+  settings.video = { ...kept, every: every.value, plans: Object.fromEntries([...others, [props.song.id, { change: options.change, interval: options.interval, picks: [...picks], seed }]]) }
 }
 watch(options, remember, { deep: true })
+watch(every, remember)
 
 async function look(): Promise<void> {
   if (!detail.value || previewing.value) return
@@ -205,7 +221,10 @@ onMounted(async () => {
     if (!detail.value.notation.abc) options.notation = false
     if (options.take === 'original' && !props.song.has.original) options.take = 'master'
     if (options.change === 'section' && !detail.value.notation.sections?.length) options.change = 'never'
-    void look()
+    if (!detail.value.notation.notes?.some((v) => v.length)) options.blocks = false
+    // the first video of all: the cover, with everything set
+    if (fresh) choose('cover')
+    else void look()
     void makePreviews()
   } catch (e) {
     error.value = e instanceof Error ? e.message : String(e)
@@ -249,6 +268,11 @@ onBeforeUnmount(() => {
         </div>
 
         <form class="right" @submit.prevent>
+          <div class="styles" role="group" aria-label="A ready-made video">
+            <button v-for="s in VIDEO_STYLES" :key="s.id" type="button" class="style" :class="{ on: style === s.id }" :aria-pressed="style === s.id" :disabled="!detail" @click="choose(s.id)">
+              <b>{{ s.label }}</b><span>{{ s.blurb }}</span>
+            </button>
+          </div>
           <label>Size <select v-model="sizeId"><option v-for="s in SIZES" :key="s.id" :value="s.id">{{ s.label }}</option></select></label>
           <div class="row pair">
             <label>Frame rate <select v-model.number="options.fps"><option v-for="[fps, label] in FPS_CHOICES" :key="fps" :value="fps">{{ label }}</option></select></label>
@@ -285,7 +309,14 @@ onBeforeUnmount(() => {
             <p class="hint">{{ formatTime(options.start) }} - {{ formatTime(options.start + partLength) }} ({{ formatTime(partLength) }}){{ options.start > 0 || options.start + partLength < duration - 0.5 ? ', the sound fades in and out' : '' }}. Section times follow the score.</p>
           </fieldset>
 
+          <button type="button" class="ghost small every" :aria-expanded="every" @click="every = !every">{{ every ? 'Fewer settings' : 'Every setting: visuals, look, lyrics, what stands over the picture' }}</button>
+          <template v-if="every">
           <fieldset>
+            <legend>The picture</legend>
+            <label class="check"><input v-model="options.picture" type="radio" value="cover" :disabled="!song.has.cover" /> the cover fills it</label>
+            <label class="check"><input v-model="options.picture" type="radio" value="visual" /> visuals that move with the music</label>
+          </fieldset>
+          <fieldset v-if="options.picture === 'visual' || !song.has.cover">
             <legend>The visuals</legend>
             <VisualTimeline :song="song" :options="options" :sections="timed" :length="partLength" :maker="maker" />
             <div v-if="options.change !== 'never'" class="row">
@@ -372,6 +403,7 @@ onBeforeUnmount(() => {
               <label class="inline">Size <input v-model.number="options.lyricsStyle.size" type="range" min="0.7" max="1.6" step="0.05" /> {{ Math.round(options.lyricsStyle.size * 100) }} %</label>
               <button class="link" type="button" @click="options.lyricsStyle = lyricsWithDefaults(settings.lyrics)">as in the player</button>
             </template>
+            <label class="check"><input v-model="options.blocks" type="checkbox" :disabled="!hasNotes" /> the notes along the foot, lighting up as they sound</label>
             <label class="check"><input v-model="options.notation" type="checkbox" :disabled="!hasNotation" /> the notation, following the music</label>
             <label class="check"><input v-model="options.title" type="checkbox" /> a title card at the start (with the cover)</label>
             <label class="check"><input v-model="options.cover.show" type="checkbox" :disabled="!song.has.cover" /> the cover, all the way through</label>
@@ -397,7 +429,7 @@ onBeforeUnmount(() => {
             <label class="check"><input v-model="options.credit" type="checkbox" /> “made with Plenio”</label>
           </fieldset>
 
-          <fieldset>
+          <fieldset v-if="options.picture === 'visual' || !song.has.cover">
             <legend>Into the visual</legend>
             <p class="hint">{{ usesDrop ? 'Drawn into the visual’s smoke: they melt and swirl with it.' : 'Over this visual as a soft glow (a Plenio Drop visual melts them into its smoke).' }} Five Drop visuals draw the song by themselves: Cover Galaxy, Title Smoke, Lyric Tunnel, Album Kaleido, Cover Echo.</p>
             <div class="row">
@@ -406,6 +438,7 @@ onBeforeUnmount(() => {
               <label class="check"><input v-model="options.into.cover" type="checkbox" :disabled="!song.has.cover" /> the cover</label>
             </div>
           </fieldset>
+          </template>
 
           <label v-if="song.has.original">Sound <select v-model="options.take"><option value="master">the master</option><option value="original">the unmastered take</option></select></label>
         </form>
@@ -465,6 +498,37 @@ h3 {
   padding: 18px 20px;
   overflow-y: auto;
 }
+.styles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.style {
+  display: grid;
+  gap: 3px;
+  padding: 10px 12px;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+}
+.style span {
+  font-size: 12px;
+  line-height: 1.35;
+  opacity: 0.72;
+}
+.style:hover {
+  background: rgba(255, 255, 255, 0.07);
+}
+.style.on {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.every {
+  justify-self: start;
+}
 .left {
   display: grid;
   gap: 10px;
@@ -472,6 +536,7 @@ h3 {
 }
 .shot {
   display: grid;
+  grid-template-rows: minmax(0, 1fr);
   place-items: center;
   max-height: 52vh;
   margin: 0 auto;
@@ -482,6 +547,7 @@ h3 {
   border: 1px solid rgba(255, 255, 255, 0.08);
 }
 .shot :deep(canvas) {
+  min-height: 0;
   width: 100%;
   height: 100%;
   object-fit: contain;

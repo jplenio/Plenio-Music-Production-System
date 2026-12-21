@@ -6,7 +6,18 @@ A song as a video, with its visual and its lyrics. The player's guide in seven p
 <!-- media: player.videos.save-a-song-as-a-video -->
 
 **Video…** on a song's page (or *Save as a video…* in its menu) makes an **MP4 video** of the song: a visual
-moving with the music, and over it what you choose.
+moving with the music, or the song's cover, and over it what you choose.
+
+**One click is enough.** Four ready-made videos stand at the top; each sets everything and shows a preview:
+
+| Style | What you get |
+|---|---|
+| **Cover** | the cover fills the picture and slowly comes closer; at the foot the song's own notes, lighting up in a colour of the cover as they sound; the lyrics as subtitles |
+| **Lyrics** | large words, lit as they are sung, over the cover |
+| **Visuals** | the player's visuals, a new one for every section, with the lyrics and a progress bar |
+| **Short** | upright (1080 × 1920), 30 seconds from the first chorus, the words large - for Shorts, Reels and TikTok |
+
+Then **Make the video**. *Every setting* opens what stands below; a song without a cover gets a visual instead.
 
 - **Size**: 1920 × 1080 (Full HD), 1280 × 720, 2560 × 1440 (QHD), 3840 × 2160 (4K), 1080 × 1080 or 2160 × 2160
   (square), 1080 × 1350 (4:5, an Instagram post), 1080 × 1920, 720 × 1280 or 2160 × 3840 (upright, for Shorts,
@@ -20,6 +31,7 @@ moving with the music, and over it what you choose.
   platform plays.
 - **The part**: the whole song, or from - to (in seconds; the section chips set a section). A part cut out
   of the song fades in and out.
+- **The picture**: the cover, or visuals that move with the music.
 - **The visuals**: **one visual** all the way, **a new one at every section** (verse, chorus …) or **every few
   seconds**. A strip shows the part of the song with its sections or spans, as wide as they last, each with a still
   of its visual; click one, and a **gallery** opens with every visual this browser can draw - classic, Plenio Drop,
@@ -50,7 +62,7 @@ moving with the music, and over it what you choose.
 - **The cover, all the way through**: in a corner, at a side, in the middle or **drifting slowly** over the
   picture; its size; **rounded, square, round or a spinning record** (33 turns a minute, the cover as its
   label); pulsing with the beat. The song's name in the corner keeps clear of it.
-- **Also over the visual**: **the notation**, the line of music sounding with a cursor at the notes and the
+- **Also over the picture**: **the notes along the foot**; **the notation**, the line of music sounding with a cursor at the notes and the
   notes aglow; a **title card** at the start with the cover; the song in the **corner**; a **progress bar**
   with the sections; *made with Plenio*.
 - **Into the visual**: the title at the start, the line sung and the cover drawn into a Plenio Drop visual's
@@ -68,7 +80,10 @@ The finished MP4 (H.264 with AAC sound) is in the player's **videos** folder (`~
 download it, watch it, or open the folder - also later, under *Videos* in Settings. The video settings are
 kept for the next one.
 
-It needs a browser that can encode video (WebCodecs with H.264): current Chrome and Edge can, on Windows,
-macOS and Linux. Each preview and each video gives its graphics memory back as soon as it is done, and a video that
-fails is tried once more by itself; when the browser runs out of memory all the same, the message says so - close
-other tabs, or choose a smaller size or 30 frames a second.
+**Who encodes it.** The browser, where it can: current Chrome, Edge and Firefox do (tried on Windows; Safari is not tried),
+when the player is open on the computer it runs on (`localhost`). A browser gives a page no video encoder when the player is opened
+by its network address, and some have none; the page then sends the pictures to the player, which encodes them - slower
+(10 seconds of Full HD in 8 instead of 5 on one computer), and the same MP4. The player takes over as well when the
+graphics card's encoder fails, for example while a music model fills its memory. The player's Python needs PyAV and numpy,
+which ComfyUI's has; without them the dialog says so before it draws anything. When the browser runs out of memory, the
+message says so - close other tabs, or choose a smaller size or 30 frames a second.

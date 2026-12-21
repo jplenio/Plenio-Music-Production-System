@@ -159,6 +159,8 @@ export interface Notation {
   tempo?: number
   sections?: Section[]
   seconds?: number
+  /** The notes sung and played, for a video's picture (video/coverFilm.ts blocksOf). */
+  notes?: number[][]
   warp?: [number, number] | null
   /** ``(audio, score)`` time pairs: the score's path through the recording, found in its music
    * (plenio/player/scoremap.py): every bar's place in the recording. */

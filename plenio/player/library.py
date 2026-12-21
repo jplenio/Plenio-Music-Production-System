@@ -789,6 +789,19 @@ def model_files(record: Mapping[str, Any]) -> list[dict[str, str]]:
     return found
 
 
+def _flat_notes(score: Any, voice: str) -> list[int]:
+    """A voice's notes as one flat list (the video draws them): hundredths of a second since the note before began,
+    length, MIDI pitch - in the score's time."""
+    out: list[int] = []
+    before = 0
+    for note in score.track(voice):
+        start = round(float(score.seconds(note.onset)) * 100)
+        end = round(float(score.seconds(note.end)) * 100)
+        out += [start - before, max(2, end - start), note.pitch]
+        before = start
+    return out
+
+
 def song_detail(song: Song, cache: Path | None = None, *, wait: bool = True) -> dict[str, Any]:
     """Everything the song's page needs: the documents, the notation, the times, the files. With ``cache``, the
     notation gets the place of every bar in the recording (``plenio.player.scoremap``) - and the lyrics lines of a
@@ -824,6 +837,7 @@ def song_detail(song: Song, cache: Path | None = None, *, wait: bool = True) -> 
                 for section in parsed.sections
             ]
             notation["seconds"] = round(parsed.seconds(parsed.total), 3)
+            notation["notes"] = [_flat_notes(parsed, voice) for voice in ("Vocal", "Ins")]
         except Exception as error:  # noqa: BLE001 - a song without notation still plays
             notation["error"] = str(error)
     timing = record.get("timing") or []
