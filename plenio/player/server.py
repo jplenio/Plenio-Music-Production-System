@@ -45,7 +45,7 @@ from .search import search as search_songs
 from .song_page import render as render_song_page
 from .studio import StudioLauncher, StudioLaunchError
 from .thumbs import thumbnail
-from .video import AUDIO_BITRATE, VideoJobs, videos_dir
+from .video import AUDIO_BITRATE, PICTURE_LIMIT, VideoError, VideoJobs, videos_dir
 from .visuals import list_presets, prepare_folder, save_copy, show_folder, visuals_dir
 
 STATIC = Path(__file__).resolve().parent / "static"
@@ -69,6 +69,9 @@ VIDEO_FPS = (24, 25, 30, 50, 60)
 VIDEO_MAX_SIDE = 3840
 VIDEO_AUDIO_KBITS = (128, 192, 256, 320)
 """The video's sound as AAC (owner's request 2026-10-29: more quality settings)."""
+VIDEO_BITRATES = (100_000, 400_000_000)
+VIDEO_PIECE = 2 * PICTURE_LIMIT
+"""The largest piece of a video in one request: one encoded 4K picture alone can be larger than ``STATE_LIMIT``."""
 CHUNK = 256 * 1024
 MEDIA_PART = 512 * 1024
 """What a page's audio or video element gets for *from here on* (``bytes=N-``): a part, after which it asks on. A
@@ -1452,8 +1455,8 @@ def make_handler(
                     return self._json({"bytes": jobs.append(data_route.group(1), raw)})
                 except KeyError:
                     return self._error(404, "no such video")
-                except (OSError, ValueError) as error:
-                    return self._error(400, str(error))
+                except (OSError, ValueError) as error:  # PyAV's errors are both
+                    return self._error(400, f"a piece of the video could not be used: {error}")
             if not self._from_this_page():
                 return self._error(403, "only from the player's page")
             try:
@@ -1491,19 +1494,36 @@ def make_handler(
                 sound = body.get("audio", AUDIO_BITRATE // 1000)
                 if sound not in VIDEO_AUDIO_KBITS:
                     return self._error(400, f"the sound at {VIDEO_AUDIO_KBITS} kbit/s")
-                job = jobs.start(
-                    {
-                        "song": song.id,
-                        "title": song.summary.get("title") or "song",
-                        "audio": str(audio),
-                        "fps": fps,
-                        "width": width,
-                        "height": height,
-                        "start": start,
-                        "length": length,
-                        "audio_bitrate": int(sound) * 1000,
-                    }
-                )
+                pictures = body.get("pictures") is True
+                bitrate, keyframes = body.get("bitrate"), body.get("keyframes", 2)
+                if pictures and not (
+                    isinstance(bitrate, int)
+                    and VIDEO_BITRATES[0] <= bitrate <= VIDEO_BITRATES[1]
+                    and isinstance(keyframes, int)
+                    and 1 <= keyframes <= 20
+                ):
+                    return self._error(400, "bitrate and keyframes for a video sent as pictures")
+                try:
+                    job = jobs.start(
+                        {
+                            "song": song.id,
+                            "title": song.summary.get("title") or "song",
+                            "audio": str(audio),
+                            "fps": fps,
+                            "width": width,
+                            "height": height,
+                            "start": start,
+                            "length": length,
+                            "audio_bitrate": int(sound) * 1000,
+                            **(
+                                {"pictures": True, "bitrate": bitrate, "keyframes": keyframes}
+                                if pictures
+                                else {}
+                            ),
+                        }
+                    )
+                except VideoError as error:
+                    return self._error(409, str(error))
                 return self._json({"job": job})
             action = re.fullmatch(r"/api/video/([0-9a-f]{16})/(finish|cancel)", route)
             if not action:
@@ -1529,6 +1549,8 @@ def make_handler(
                 if upload is None:
                     return self._error(413, f"a recording of at most {maker_rules.SOURCE_LIMIT // 2**20} MB")
                 return self._make("POST", route, {k: v[0] for k, v in parse_qs(parsed.query).items()}, upload)
+            if re.fullmatch(r"/api/video/[0-9a-f]{16}/data", route):
+                return self._video(route, self._upload(VIDEO_PIECE))
             raw = self._body()
             if route == "/api/v1" or route.startswith(("/api/v1/", "/api/remote/")):
                 return self._player_api("POST", route, {}, raw)

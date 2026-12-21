@@ -4,14 +4,21 @@ here, and this puts it together with the song's sound into an MP4 in the player'
 
 The video is remuxed, not encoded again (PyAV); the sound is the song's own file - the part chosen, faded in
 and out where it is cut - encoded as AAC.
+
+Where the page has no video encoder - a browser gives it to a page on ``localhost`` or https only, not to one opened
+by this computer's network address, and some have none - or its encoder fails, the page sends every frame as a picture
+instead, and this encodes them (:class:`PictureEncoder`): slower, on the processor, and the same MP4 (2.5.2, GitHub
+issue #47).
 """
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import re
 import secrets
 import shutil
+import threading
 import time
 from fractions import Fraction
 from pathlib import Path
@@ -25,7 +32,98 @@ AUDIO_RATE = 48000
 AUDIO_BITRATE = 192_000
 FADE_IN = 0.4
 FADE_OUT = 1.5
+PICTURE_LIMIT = 32 * 2**20
+"""The largest picture a page sends (a 4K frame as JPEG takes 2 to 6 MB)."""
 _JOB = re.compile(r"^[0-9a-f]{16}$")
+
+
+class VideoError(Exception):
+    """A video that cannot be made here, in words for the person who asked for it."""
+
+
+def missing_packages() -> list[str]:
+    """What this Python lacks to make a video (asked before the first frame is drawn, not after the last)."""
+    return [name for name in ("av", "numpy") if importlib.util.find_spec(name) is None]
+
+
+def check_packages() -> None:
+    missing = missing_packages()
+    if missing:
+        raise VideoError(
+            f"The Python this player runs with has no {' and no '.join(missing)}, which a video needs. Start the "
+            "player from ComfyUI (Plenio Player, beside Run) or with ComfyUI's Python."
+        )
+
+
+class PictureEncoder:
+    """Frames that come as pictures (JPEG, one after the other), encoded as H.264 into ``stream`` as they come."""
+
+    def __init__(self, stream: Path, *, fps: int, width: int, height: int, bitrate: int, keyframes: int):
+        import av
+        from av.video.reformatter import ColorRange, Colorspace
+
+        name = next((n for n in ("libx264", "libopenh264") if n in av.codecs_available), None)
+        if name is None:
+            raise VideoError(
+                "The player's Python has no H.264 encoder: open the player on this computer instead."
+            )
+        self.stream = stream
+        codec = av.CodecContext.create(name, "w")
+        codec.width, codec.height, codec.pix_fmt = width, height, "yuv420p"
+        codec.time_base, codec.framerate = Fraction(1, fps), Fraction(fps)
+        codec.bit_rate = bitrate
+        codec.gop_size = max(1, fps * keyframes)
+        codec.color_range = ColorRange.MPEG
+        codec.colorspace = Colorspace.ITU709
+        if name == "libx264":
+            # no B-frames: ``mux`` numbers the packets as the frames are shown
+            codec.options = {"preset": "veryfast", "bf": "0"}
+        self.codec = codec
+        self.frames = 0
+
+    def add(self, picture: bytes) -> None:
+        import av
+        from av.video.reformatter import ColorRange, Colorspace
+
+        reader = av.CodecContext.create("mjpeg", "r")
+        found = [*reader.decode(av.Packet(picture)), *reader.decode(None)]
+        if len(found) != 1:
+            raise ValueError("not one picture")
+        frame = found[0].reformat(
+            width=self.codec.width,
+            height=self.codec.height,
+            format="yuv420p",
+            src_colorspace=Colorspace.ITU601,
+            dst_colorspace=Colorspace.ITU709,
+            src_color_range=ColorRange.JPEG,
+            dst_color_range=ColorRange.MPEG,
+        )
+        frame.pts = self.frames
+        frame.time_base = self.codec.time_base
+        frame.pict_type = 0
+        self._write(self.codec.encode(frame))
+        self.frames += 1
+
+    def close(self) -> None:
+        self._write(self.codec.encode(None))
+
+    def _write(self, packets: Any) -> None:
+        with self.stream.open("ab") as handle:
+            for packet in packets:
+                handle.write(bytes(packet))
+
+
+def pictures_of(data: bytes) -> list[bytes]:
+    """The pictures of a piece: each with its length before it (four bytes, big-endian)."""
+    found, at = [], 0
+    while at < len(data):
+        size = int.from_bytes(data[at : at + 4], "big")
+        picture = data[at + 4 : at + 4 + size]
+        if not 0 < size <= PICTURE_LIMIT or len(picture) != size:
+            raise ValueError("a piece of pictures that is not whole")
+        found.append(picture)
+        at += 4 + size
+    return found
 
 
 def videos_dir(state_dir: Path) -> Path:
@@ -49,6 +147,8 @@ class VideoJobs:
 
     def __init__(self, folder: Path):
         self.folder = folder
+        self._encoders: dict[str, PictureEncoder] = {}
+        self._lock = threading.Lock()
 
     def _job(self, job: str) -> Path:
         if not _JOB.match(job):
@@ -59,18 +159,40 @@ class VideoJobs:
         return path
 
     def start(self, meta: dict[str, Any]) -> str:
-        """A new job (``meta``: the audio file, the part, the frame rate and size, the title)."""
+        """A new job (``meta``: the audio file, the part, the frame rate and size, the title; with ``pictures``, the
+        page sends pictures: ``bitrate`` and ``keyframes`` say how to encode them)."""
+        check_packages()
         job = secrets.token_hex(8)
         path = self.folder / JOBS_DIR / job
         path.mkdir(parents=True)
         (path / "meta.json").write_text(json.dumps({**meta, "started": time.time()}), encoding="utf-8")
         (path / "video.h264").write_bytes(b"")
+        if meta.get("pictures"):
+            try:
+                self._encoders[job] = PictureEncoder(
+                    path / "video.h264",
+                    fps=int(meta["fps"]),
+                    width=int(meta["width"]),
+                    height=int(meta["height"]),
+                    bitrate=int(meta["bitrate"]),
+                    keyframes=int(meta["keyframes"]),
+                )
+            except BaseException:
+                shutil.rmtree(path, ignore_errors=True)
+                raise
         self.clean(keep=job)
         return job
 
     def append(self, job: str, data: bytes) -> int:
-        """Append a piece of the H.264 stream (Annex B, as the page's encoder writes it); the size so far."""
+        """Append a piece of the H.264 stream (Annex B, as the page's encoder writes it) or, in a job of pictures,
+        the pictures of the next frames; the stream's size so far."""
         stream = self._job(job) / "video.h264"
+        encoder = self._encoders.get(job)
+        if encoder is not None:
+            with self._lock:
+                for picture in pictures_of(data):
+                    encoder.add(picture)
+            return stream.stat().st_size
         if stream.stat().st_size + len(data) > MAX_STREAM:
             raise ValueError("the video is too large")
         with stream.open("ab") as handle:
@@ -78,6 +200,7 @@ class VideoJobs:
         return stream.stat().st_size
 
     def cancel(self, job: str) -> None:
+        self._encoders.pop(job, None)
         shutil.rmtree(self._job(job), ignore_errors=True)
 
     def clean(self, keep: str = "", older: float = 6 * 3600) -> None:
@@ -85,6 +208,7 @@ class VideoJobs:
         root = self.folder / JOBS_DIR
         for path in root.iterdir() if root.is_dir() else []:
             if path.name != keep and time.time() - path.stat().st_mtime > older:
+                self._encoders.pop(path.name, None)
                 shutil.rmtree(path, ignore_errors=True)
 
     def finish(self, job: str, frames: int) -> Path:
@@ -95,7 +219,12 @@ class VideoJobs:
             str(meta.get("title") or "song"), int(meta["width"]), int(meta["height"]), self.folder
         )
         partial = target.with_suffix(".part")
+        encoder = self._encoders.pop(job, None)
         try:
+            if encoder is not None:
+                encoder.close()
+            if not (path / "video.h264").stat().st_size:
+                raise VideoError("No picture of the video arrived.")
             mux(
                 path / "video.h264",
                 Path(meta["audio"]),

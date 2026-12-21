@@ -218,3 +218,91 @@ def test_the_videos_folder_is_shown_and_the_answer_says_whether_it_opened(
     answer = visuals.show_folder(folder)
     assert answer["folder"] == str(folder) and answer["opened"] is False and "copy it" in str(answer["hint"])
     assert shown == [folder]  # nothing was started
+
+
+def jpeg(level: int) -> bytes:
+    codec = av.CodecContext.create("mjpeg", "w")
+    codec.width, codec.height, codec.pix_fmt, codec.time_base = W, H, "yuvj420p", Fraction(1, FPS)
+    frame = av.VideoFrame.from_ndarray(np.full((H, W, 3), level, np.uint8), format="rgb24").reformat(
+        format="yuvj420p"
+    )
+    return b"".join(bytes(p) for p in [*codec.encode(frame), *codec.encode(None)])
+
+
+def piece(pictures: list[bytes]) -> bytes:
+    return b"".join(len(p).to_bytes(4, "big") + p for p in pictures)
+
+
+PICTURES = {
+    "take": "master",
+    "start": 0,
+    "length": 2.0,
+    "fps": FPS,
+    "width": W,
+    "height": H,
+    "pictures": True,
+}
+BINARY = {"Content-Type": "application/octet-stream", "X-Plenio-Player": "1"}
+
+
+def test_a_page_without_a_video_encoder_sends_pictures_and_gets_the_same_mp4(
+    server: tuple[str, int, str, Path],
+) -> None:
+    """GitHub issue #47: a browser gives a page its video encoder on localhost and https only."""
+    if "libx264" not in av.codecs_available:
+        pytest.skip("no H.264 encoder in this PyAV")
+    start = {**PICTURES, "song": server[2], "bitrate": 800_000, "keyframes": 1}
+    status, answer, _ = call(server, "POST", "/api/video", start)
+    assert status == 200
+    frames = [jpeg(40 if k < FPS else 200) for k in range(2 * FPS)]
+    for at in range(0, len(frames), 7):
+        status, sent, _ = call(
+            server, "POST", f"/api/video/{answer['job']}/data", raw=piece(frames[at : at + 7]), **BINARY
+        )
+        assert status == 200, sent
+    status, made, _ = call(server, "POST", f"/api/video/{answer['job']}/finish", {"frames": len(frames)})
+    assert status == 200, made
+    with av.open(str(server[3] / made["file"])) as video:
+        stream = video.streams.video[0]
+        assert (stream.codec_context.name, stream.width, stream.height) == ("h264", W, H)
+        shown = list(video.decode(stream))
+        assert len(shown) == 2 * FPS and [f.key_frame for f in shown].count(True) >= 2
+        # the brightness survives the way through JPEG's and H.264's ranges
+        assert abs(shown[5].to_ndarray(format="rgb24").mean() - 40) < 4
+        assert abs(shown[-5].to_ndarray(format="rgb24").mean() - 200) < 4
+        assert float(video.duration / 1e6) == pytest.approx(2.0, abs=0.1)
+
+
+def test_pictures_that_are_none_and_a_video_without_any_are_refused(
+    server: tuple[str, int, str, Path],
+) -> None:
+    if "libx264" not in av.codecs_available:
+        pytest.skip("no H.264 encoder in this PyAV")
+    start = {**PICTURES, "song": server[2], "bitrate": 800_000, "keyframes": 1}
+    assert call(server, "POST", "/api/video", {**start, "bitrate": "much"})[0] == 400
+    job = call(server, "POST", "/api/video", start)[1]["job"]
+    for broken in (b"\0\0\0\x09short", piece([b"no picture at all"])):
+        assert call(server, "POST", f"/api/video/{job}/data", raw=broken, **BINARY)[0] == 400
+    status, answer, _ = call(server, "POST", f"/api/video/{job}/finish", {"frames": 1})
+    assert status == 500 and "No picture" in answer["error"]
+    assert not list(server[3].glob("*.mp4")) and not list((server[3] / ".jobs").iterdir())
+
+
+def test_a_large_piece_is_taken(server: tuple[str, int, str, Path]) -> None:
+    """One encoded 4K picture can be larger than any other request the player takes (4 MB)."""
+    start = {k: v for k, v in PICTURES.items() if k != "pictures"} | {"song": server[2]}
+    job = call(server, "POST", "/api/video", start)[1]["job"]
+    status, answer, _ = call(server, "POST", f"/api/video/{job}/data", raw=bytes(6 * 2**20), **BINARY)
+    assert (status, answer["bytes"]) == (200, 6 * 2**20)
+    call(server, "POST", f"/api/video/{job}/cancel", {})
+
+
+def test_a_python_without_the_packages_says_so_before_anything_is_drawn(
+    server: tuple[str, int, str, Path], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from plenio.player import video
+
+    monkeypatch.setattr(video, "missing_packages", lambda: ["av"])
+    start = {k: v for k, v in PICTURES.items() if k != "pictures"} | {"song": server[2]}
+    status, answer, _ = call(server, "POST", "/api/video", start)
+    assert status == 409 and "has no av" in answer["error"] and "ComfyUI" in answer["error"]

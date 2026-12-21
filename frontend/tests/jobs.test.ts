@@ -8,6 +8,7 @@ type Run = { song: string; resolve: (v: { file: string; size: number; folder: st
 const runs: Run[] = []
 
 vi.mock('../src/player/video/make', () => ({
+  waysFor: () => ['browser'],
   makeVideo: (song: { id: string }, _options: unknown, progress: (p: object) => void, signal: AbortSignal) =>
     new Promise((resolve, reject) => {
       runs.push({ song: song.id, resolve, reject, progress })

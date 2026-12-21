@@ -2,7 +2,8 @@
  * A song as an MP4 video (owner's request 2026-10-16): every frame drawn here - the visual from the song's
  * own sound (offline.ts), the lyrics, the notation, a title card, the song in a corner, a progress bar - then
  * encoded as H.264 by the browser (WebCodecs, on the graphics card where it can) and sent to the player's
- * server in pieces, which puts it together with the song's sound into an MP4 (plenio/player/video.py).
+ * server in pieces, which puts it together with the song's sound into an MP4 (plenio/player/video.py). Where the
+ * browser has no such encoder, or it fails, the frames go there as pictures and the server encodes them (``Way``).
  *
  * And more to choose (owner's request 2026-10-18): the cover always in the picture - in its place, size and
  * shape (also a spinning record), pulsing with the beat; the lyrics word by word, in a place of their own or a
@@ -582,6 +583,18 @@ const ACCELERATION: Record<VideoOptions['encoder'], HardwareAcceleration> = {
   software: 'prefer-software',
 }
 
+/** How a video's frames become H.264: by the browser's encoder as the options say, by the browser's own on the
+ * processor, or as pictures by the player's server (2.5.2, GitHub issue #47). A browser gives a page its encoder only
+ * on ``localhost`` and https - opened by the computer's network address, the same Chrome has none -, and an encoder on
+ * the graphics card can fail while a music model fills its memory. */
+export type Way = 'browser' | 'software' | 'pictures'
+
+/** The ways to try for a video, in this order. */
+export function waysFor(options: Pick<VideoOptions, 'encoder'>, encoder = typeof VideoEncoder !== 'undefined'): Way[] {
+  if (!encoder) return ['pictures']
+  return options.encoder === 'software' ? ['browser', 'pictures'] : ['browser', 'software', 'pictures']
+}
+
 /** The H.264 encoder's settings as the browser takes them: the best profile it has at the size and rate, the
  * bitrate of the level (or the one chosen), constant where asked and the browser can - else variable. */
 export async function encoderConfig(options: VideoOptions): Promise<VideoEncoderConfig> {
@@ -653,95 +666,144 @@ export interface Progress {
   left: number
 }
 
+/** At most so many bytes in one request: an encoded 4K picture alone can be larger. */
+const PIECE = 2 * 2 ** 20
+
+/** The video on its way to the player: pieces one after the other, the drawing waiting while many are under way (a
+ * slow disk, a busy computer) instead of piling the video up in the page. A piece that did not arrive because the
+ * connection broke is sent once more. */
+class Sender {
+  failure: unknown = null
+  private pending: Uint8Array[] = []
+  private bytes = 0
+  private inFlight = 0
+  private last: Promise<unknown> = Promise.resolve()
+
+  constructor(private readonly job: string) {}
+
+  add(piece: Uint8Array): void {
+    this.pending.push(piece)
+    this.bytes += piece.length
+    if (this.bytes >= PIECE) this.send()
+  }
+
+  /** One frame as a picture, its length before it. */
+  addPicture(picture: Uint8Array): void {
+    const framed = new Uint8Array(4 + picture.length)
+    new DataView(framed.buffer).setUint32(0, picture.length)
+    framed.set(picture, 4)
+    this.add(framed)
+  }
+
+  send(): void {
+    if (!this.bytes) return
+    const data = new Uint8Array(this.bytes)
+    let at = 0
+    for (const piece of this.pending) {
+      data.set(piece, at)
+      at += piece.length
+    }
+    this.pending = []
+    this.bytes = 0
+    this.inFlight += data.length
+    this.last = this.last
+      .then(() => (this.failure ? undefined : api.videoData(this.job, data)))
+      .catch((error) => (this.failure = this.failure ?? error))
+      .finally(() => (this.inFlight -= data.length))
+  }
+
+  /** Wait while much is under way. */
+  async room(): Promise<void> {
+    if (this.inFlight > MAX_IN_FLIGHT) await this.last
+  }
+
+  async done(): Promise<void> {
+    this.send()
+    await this.last
+    if (this.failure) throw this.failure
+  }
+}
+
+const jpegOf = (canvas: HTMLCanvasElement): Promise<Uint8Array> =>
+  new Promise((resolve, reject) => {
+    canvas.toBlob((blob) => (blob ? blob.arrayBuffer().then((b) => resolve(new Uint8Array(b)), reject) : reject(new Error('The browser ran out of memory for a picture of the video.'))), 'image/jpeg', 0.95)
+  })
+
 /** Make the video: every frame drawn and encoded, sent to the player, put together there with the sound.
- * ``onFrame`` sees the canvas now and then (a live preview). */
+ * ``onFrame`` sees the canvas now and then (a live preview); ``way``: who encodes it. */
 export async function makeVideo(
   song: SongSummary,
   options: VideoOptions,
   onProgress: (progress: Progress) => void,
   signal: AbortSignal,
-  onFrame?: (canvas: HTMLCanvasElement) => void
+  onFrame?: (canvas: HTMLCanvasElement) => void,
+  way: Way = 'browser'
 ): Promise<{ file: string; size: number; folder: string }> {
   onProgress({ stage: 'Reading the song', frame: 0, total: 0, speed: 0, left: 0 })
+  // what can go wrong at once goes wrong before anything is drawn: the encoder, then the player's own packages
+  const config = way === 'pictures' ? null : await encoderConfig(way === 'software' ? { ...options, encoder: 'software' } : options)
   const detail = await api.song(song.id)
   const sound = await soundOf(song, options.take)
   const composer = await Composer.create(song, detail, sound, options)
-  const config = await encoderConfig(options)
   const total = composer.total
-  const { job } = await api.videoStart({
-    song: song.id,
-    take: options.take,
-    start: options.start,
-    length: composer.length,
-    fps: options.fps,
-    width: composer.canvas.width,
-    height: composer.canvas.height,
-    audio: options.audio,
-  })
-  let failure: unknown = null
-  let pending: Uint8Array[] = []
-  let pendingBytes = 0
-  let uploading: Promise<unknown> = Promise.resolve()
-  /** Bytes handed to the player and not yet taken: the drawing waits while there are many (a slow disk, a busy
-   * computer) instead of piling the video up in the page. */
-  let inFlight = 0
-  const send = (): void => {
-    if (!pendingBytes) return
-    const data = new Uint8Array(pendingBytes)
-    let at = 0
-    for (const piece of pending) {
-      data.set(piece, at)
-      at += piece.length
-    }
-    pending = []
-    pendingBytes = 0
-    inFlight += data.length
-    uploading = uploading
-      .then(() => api.videoData(job, data))
-      .catch((error) => (failure = failure ?? error))
-      .finally(() => (inFlight -= data.length))
-  }
-  const encoder = new VideoEncoder({
-    output: (chunk) => {
-      const piece = new Uint8Array(chunk.byteLength)
-      chunk.copyTo(piece)
-      pending.push(piece)
-      pendingBytes += piece.length
-      if (pendingBytes > 2 * 2 ** 20) send()
-    },
-    error: (error) => (failure = failure ?? error),
-  })
-  encoder.configure(config)
-  const began = performance.now()
+  let job = ''
+  let encoder: VideoEncoder | null = null
   try {
+    job = (
+      await api.videoStart({
+        song: song.id,
+        take: options.take,
+        start: options.start,
+        length: composer.length,
+        fps: options.fps,
+        width: composer.canvas.width,
+        height: composer.canvas.height,
+        audio: options.audio,
+        ...(config ? {} : { pictures: true, bitrate: videoBitrate(options), keyframes: options.keyframes }),
+      })
+    ).job
+    const sender = new Sender(job)
+    if (config) {
+      encoder = new VideoEncoder({
+        output: (chunk) => {
+          const piece = new Uint8Array(chunk.byteLength)
+          chunk.copyTo(piece)
+          sender.add(piece)
+        },
+        error: (error) => (sender.failure = sender.failure ?? error),
+      })
+      encoder.configure(config)
+    }
+    const stage = config ? 'Drawing and encoding' : 'Drawing; the player encodes'
+    const began = performance.now()
     for (let k = 0; k < total; k++) {
       if (signal.aborted) throw new DOMException('stopped', 'AbortError')
-      if (failure) throw failure
+      if (sender.failure) throw sender.failure
       composer.draw(k)
-      const frame = new VideoFrame(composer.canvas, { timestamp: Math.round((k * 1e6) / options.fps), duration: Math.round(1e6 / options.fps) })
-      encoder.encode(frame, { keyFrame: k % (options.fps * options.keyframes) === 0 })
-      frame.close()
-      while (encoder.encodeQueueSize > 6) await dequeued(encoder)
-      if (inFlight > MAX_IN_FLIGHT) await uploading
+      if (encoder) {
+        const frame = new VideoFrame(composer.canvas, { timestamp: Math.round((k * 1e6) / options.fps), duration: Math.round(1e6 / options.fps) })
+        encoder.encode(frame, { keyFrame: k % (options.fps * options.keyframes) === 0 })
+        frame.close()
+        while (encoder.encodeQueueSize > 6) await dequeued(encoder)
+      } else sender.addPicture(await jpegOf(composer.canvas))
+      await sender.room()
       if (k % 15 === 0 || k === total - 1) {
         const seconds = (performance.now() - began) / 1000
         const rate = (k + 1) / Math.max(seconds, 0.001)
-        onProgress({ stage: 'Drawing and encoding', frame: k + 1, total, speed: rate / options.fps, left: (total - k - 1) / rate })
+        onProgress({ stage, frame: k + 1, total, speed: rate / options.fps, left: (total - k - 1) / rate })
         if (k % 60 === 0) onFrame?.(composer.canvas)
         await nextTask()
       }
     }
-    await encoder.flush()
-    send()
-    await uploading
-    if (failure) throw failure
+    await encoder?.flush()
+    await sender.done()
     onProgress({ stage: 'Putting it together with the sound', frame: total, total, speed: 0, left: 0 })
     return await api.videoFinish(job, total)
   } catch (error) {
-    void api.videoCancel(job).catch(() => {})
+    if (job) void api.videoCancel(job).catch(() => {})
     throw error
   } finally {
-    if (encoder.state !== 'closed') encoder.close()
+    if (encoder && encoder.state !== 'closed') encoder.close()
     composer.dispose()
   }
 }

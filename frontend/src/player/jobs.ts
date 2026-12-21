@@ -11,7 +11,7 @@ import { computed, ref } from 'vue'
 import { api, type PackageOptions, type PackageStatus, type SongSummary } from './api'
 import { isPortable } from './portable'
 import { say } from './store'
-import { makeVideo, type VideoOptions } from './video/make'
+import { makeVideo, waysFor, type VideoOptions, type Way } from './video/make'
 
 export type JobState = 'waiting' | 'working' | 'done' | 'error' | 'stopped'
 
@@ -82,11 +82,16 @@ export function queueVideo(song: SongSummary, options: VideoOptions): Job {
 }
 
 let drawing = false
-/** Whether a video that failed may succeed when tried again (not: a browser without WebCodecs or the size). */
+/** Whether another way to encode it may still make a video that failed (not: a song that is gone, a player whose
+ * Python lacks what every video needs). */
 export function retryable(error: unknown): boolean {
-  const text = error instanceof Error ? error.message : String(error)
-  return !/cannot encode|WebCodecs|AbortError/i.test(text)
+  const text = error instanceof Error ? `${error.name} ${error.message}` : String(error)
+  return !/AbortError|The Python this player|no such song|no audio|could not be read|only from the player/i.test(text)
 }
+/** Whether the way itself is not there (a browser without an encoder, or none for this size): the next one starts at
+ * once - after a failure, a pause gives the memory of the first try back. */
+const missingWay = (error: unknown): boolean => /cannot encode/i.test(error instanceof Error ? error.message : String(error))
+const NEXT_WAY: Record<Way, string> = { browser: '', software: 'Trying again, on the processor', pictures: 'Trying again, the player encodes' }
 
 /** A video's failure in words a person can act on. */
 export function videoError(error: unknown): string {
@@ -112,26 +117,28 @@ async function runVideos(): Promise<void> {
       }
       job.state = 'working'
       try {
-        const attempt = () =>
-          makeVideo(
-            run.song,
-            run.options,
-            (p) => Object.assign(job, { stage: p.stage, done: p.frame, total: p.total, speed: p.speed, left: p.left }),
-            run.stop.signal,
-            (canvas) => frameWatchers.get(job.id)?.(canvas)
-          )
+        const ways = waysFor(run.options)
         let result
-        try {
-          result = await attempt()
-        } catch (error) {
-          // once more after a pause (owner's report 2026-10-28: "out of memory" now and then): the first try's
-          // memory is given back by then; what this browser cannot do at all fails again at once
-          if (run.stop.signal.aborted || !retryable(error)) throw error
-          Object.assign(job, { stage: 'Trying again', done: 0 })
-          await new Promise((resolve) => setTimeout(resolve, 2500))
-          if (run.stop.signal.aborted) throw error
-          result = await attempt()
+        for (const [at, way] of ways.entries()) {
+          if (at) Object.assign(job, { stage: NEXT_WAY[way], done: 0 })
+          try {
+            result = await makeVideo(
+              run.song,
+              run.options,
+              (p) => Object.assign(job, { stage: p.stage, done: p.frame, total: p.total, speed: p.speed, left: p.left }),
+              run.stop.signal,
+              (canvas) => frameWatchers.get(job.id)?.(canvas),
+              way
+            )
+            break
+          } catch (error) {
+            // the next way (owner's report 2026-10-28: "out of memory" now and then; GitHub issue #47: no encoder)
+            if (run.stop.signal.aborted || at === ways.length - 1 || !retryable(error)) throw error
+            if (!missingWay(error)) await new Promise((resolve) => setTimeout(resolve, 2500))
+            if (run.stop.signal.aborted) throw error
+          }
         }
+        if (!result) throw new Error('the video could not be made')
         Object.assign(job, { state: 'done', stage: '', file: result.file, size: result.size, folder: result.folder })
         say(`Video saved: ${result.file}`, 5000)
       } catch (error) {
