@@ -1,6 +1,6 @@
 # Adding songs and song videos to the demo page
 
-The [demo page](https://jplenio.github.io/Plenio-Music-Production-System/) shows song videos on YouTube and new songs
+The demo site's [second page](https://jplenio.github.io/Plenio-Music-Production-System/more.html) shows song videos on YouTube and new songs
 from `docs/demo-showcase.js`. `tools/demo_showcase.py` writes that file - run it from the repository's folder with the
 Python of your ComfyUI (it reads songs with Plenio's own code), then commit and push: GitHub Pages shows the change a
 minute later.

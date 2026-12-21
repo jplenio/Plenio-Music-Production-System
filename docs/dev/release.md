@@ -34,7 +34,7 @@ Plenio VST3 lives in `vst3/` ([its development guide](../../vst3/docs/DEVELOPMEN
 The notes are the CHANGELOG section, made for a reader of the release page: the banner, the intro, the films to watch, the **Highlights** (a picture beside each), **Updating from 1.x**, how to install - and then every change, folded part by part. How the page looks is `docs/releases/<version>.json`:
 
 ```json
-{"banner": "assets/branding/banner-large.png",
+{"banner": "assets/branding/banner-large.jpg",
  "watch": [{"key": "film-hero", "label": "Plenio 2.0 in 50 seconds"}],
  "pictures": {"Plenio Setup": "assets/branding/2.0.0/setup.jpg"}}
 ```
@@ -47,7 +47,12 @@ They are made in the separate workspace `Plenio-Media` beside this repository (i
 
 ## Demo gallery
 
-The listening page is GitHub Pages from the `docs/` folder of `main` (`docs/index.html`, `docs/.nojekyll` so the other documents are not processed); every push to `main` publishes it. From the top: two films with sound (`#sound`; `docs/assets/media/` - *Plenio 2.0* - the hero film of Plenio-Media, one real run, as a 720p cut - and *Twelve genres* from the 1.4.0 social clips, 720p H.264 with a poster each), the song videos on YouTube (`#videos`), new songs (`#new`, shown once there is one), how the songs were made (`#how`) and the archive (`#archive`) with its three collections.
+The site is GitHub Pages from the `docs/` folder of `main` (`docs/.nojekyll` so the other documents are not processed); every push to `main` publishes it. Two pages, one look (`docs/assets/site/site.css`: the cover is the picture, one typeface, no gradients but the shade under the words):
+
+- **`docs/index.html`** - the song on the dial over the whole screen, all styles as a wall of covers (`#pmps-251`), the score editor's film (`#how`), the film, how to get it (`#get`). The songs come from `docs/demo-251.js`; a song shows once it has its SoundCloud `url`. `tools/demo_notes.py` writes the rest from the songs' files: `docs/demo-notes.js` (excerpt, notes, colour) and `docs/assets/songs/` (the large cover and all notes of each song; a clip of 26 seconds for the songs that start at once, `TOUR` in `assets/site/site.js`). Every other song streams from SoundCloud, contacted on the first play.
+- **`docs/more.html`** - the song videos (`#videos`), new songs (`#new`, shown once there is one), two films (`#sound`) and the archive (`#archive`) with its three collections. Links to these places on the first page lead here.
+
+The films and pictures are made in `Plenio-Media` (`films/styles/make.mjs`, `films/styles/stills.mjs`).
 
 **Song videos and new songs** come from `docs/demo-showcase.js`, written by `tools/demo_showcase.py` - [docs/demo-showcase.md](../demo-showcase.md) says how to add a song (from its FLAC or record: SoundCloud, YouTube or its MP3 copied into `docs/assets/showcase/`) or a video, list and remove them. Only what the song's page in the player shows is copied.
 
@@ -58,4 +63,4 @@ The archive's three collections have a tab each (`#plenio`, `#songs`, `#covers` 
 
 The Song API's reference is on the same site: `docs/api/index.html` (`/api/`) shows `docs/api/openapi.json` with Redoc, loaded from jsDelivr - the one page of the site that loads a script from elsewhere.
 
-Audio is streamed from SoundCloud: a track's `soundcloudUrl` is its public SoundCloud URL (a player loads when the visitor presses play; without a URL the card says *Coming to SoundCloud*), and the playlist button of a tab uses that catalog's `soundcloudPlaylistUrl`. The song videos show YouTube's picture of each video (`i.ytimg.com`) and load the player from `youtube-nocookie.com` only on a click; the films and a new song's MP3 come from the page itself. The page loads nothing else from third parties.
+On `more.html` audio is streamed from SoundCloud: a track's `soundcloudUrl` is its public SoundCloud URL (a player loads when the visitor presses play; without a URL the card says *Coming to SoundCloud*), and the playlist button of a tab uses that catalog's `soundcloudPlaylistUrl`. The song videos show YouTube's picture of each video (`i.ytimg.com`) and load the player from `youtube-nocookie.com` only on a click; the films and a new song's MP3 come from the page itself. The page loads nothing else from third parties.

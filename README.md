@@ -1,58 +1,50 @@
 <p align="center">
-  <img src="assets/branding/banner-large.png" alt="Plenio Music Production System 2.0 for ComfyUI - from an idea to a release in eight steps: idea, write, Song Sheet, score, sing, master, release, play. New in 2.0: Plenio Setup, Song API v2 and MCP, People & access, the Director" width="100%" />
+  <a href="https://jplenio.github.io/Plenio-Music-Production-System/"><img src="assets/branding/banner-large.jpg" alt="Plenio - Type an idea. Get a finished song. On your own PC. Seven covers Plenio painted for its songs: power metal, Afrobeats, bossa nova, gospel choir, sea shanty, game soundtrack, trip hop" width="100%" /></a>
 </p>
 
 <h1 align="center">Plenio Music Production System</h1>
 
-<p align="center"><b>Type an idea. Get a finished song. On your own PC.</b></p>
+<p align="center"><b><a href="https://jplenio.github.io/Plenio-Music-Production-System/">Hear 250 styles</a></b> - one song for every style template, made on one home PC · <a href="https://soundcloud.com/pelenio/sets/pmps-2-5-1-demo-250-styles">on SoundCloud</a></p>
 
-<p align="center"><b>New: let ACE write the score. Let YuE2 perform it.</b> <a href="#-new-in-25">What's new in 2.5</a></p>
-
-<p align="center"><sub>Composition by <a href="https://acemusic.ai">ACE Music</a> · Audio generation by YuE2</sub></p>
-
-<p align="center">🎧 <a href="https://jplenio.github.io/Plenio-Music-Production-System/#pmps-251"><b>Hear 250 styles, 250 songs</b></a> - the PMPS 2.5.1 demo: one song for every style template, chosen by measure, not by ear · <a href="https://soundcloud.com/pelenio/sets/pmps-2-5-1-demo-250-styles">the playlist on SoundCloud</a></p>
-
-<p align="center">A song production suite for ComfyUI: from one sentence to a mastered song with YuE2, MiniMax Music 3 and ACE Music v1 Flash,<br />every word, note and chord yours to change - and a player that turns any party into a live music studio.<br /><b>Free, open source and completely local.</b></p>
+<p align="center">A song production suite for ComfyUI. One sentence becomes a mastered song with lyrics, score and cover,<br />and every word, note and chord is yours to change before it is sung. Free, open source, no cloud.</p>
 
 <p align="center">
-  <a href="https://github.com/jplenio/Plenio-Music-Production-System/releases"><img src="https://img.shields.io/github/v/release/jplenio/Plenio-Music-Production-System?label=release&color=8b2bff" alt="Latest release" /></a>
-  <img src="https://img.shields.io/badge/ComfyUI-0.41%2B-2a1440" alt="ComfyUI 0.41 or newer" />
-  <img src="https://img.shields.io/badge/runs-100%25%20local-ff2fa8" alt="Runs 100 % locally" />
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-ff9a3c" alt="Apache 2.0" /></a>
-  <a href="https://www.youtube.com/playlist?list=PLAFqTtP59fgE"><img src="https://img.shields.io/badge/video%20tutorials-YouTube-ff0000?logo=youtube&logoColor=white" alt="Video tutorials on YouTube" /></a>
-  <a href="vst3/README.md"><img src="https://img.shields.io/badge/in%20your%20DAW-Plenio%20VST3-d61cf5" alt="Plenio VST3: Plenio in your DAW" /></a>
+  <a href="https://github.com/jplenio/Plenio-Music-Production-System/releases"><img src="https://img.shields.io/github/v/release/jplenio/Plenio-Music-Production-System?label=release&color=0b0a09" alt="Latest release" /></a>
+  <img src="https://img.shields.io/badge/ComfyUI-0.41%2B-0b0a09" alt="ComfyUI 0.41 or newer" />
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-0b0a09" alt="Apache 2.0" /></a>
 </p>
 
 <p align="center">
-  <b><a href="#-quick-start">Quick start</a></b> ·
-  <a href="#-new-in-25">New in 2.5</a> ·
-  <a href="#-new-in-20">New in 2.0</a> ·
-  <a href="#-listen-first">Listen</a> ·
-  <a href="#-from-one-sentence-to-a-release">How it works</a> ·
-  <a href="#-in-comfyui">In ComfyUI</a> ·
-  <a href="#-the-plenio-player">The player</a> ·
-  <a href="#-plenio-in-your-daw">In your DAW</a> ·
-  <a href="#-for-your-own-programs">API</a> ·
-  <a href="#-watch-the-tutorials">Tutorials</a> ·
+  <b><a href="#quick-start">Quick start</a></b> ·
+  <a href="#new-in-252">New in 2.5.2</a> ·
+  <a href="#listen">Listen</a> ·
+  <a href="#from-one-sentence-to-a-release">What it does</a> ·
+  <a href="#in-comfyui">In ComfyUI</a> ·
+  <a href="#the-plenio-player">The player</a> ·
+  <a href="#plenio-in-your-daw">In your DAW</a> ·
+  <a href="#for-your-own-programs">API</a> ·
+  <a href="#watch-the-tutorials">Tutorials</a> ·
   <a href="https://jplenio.github.io/Plenio-Music-Production-System/guide/">Guide</a>
 </p>
 
 <p align="center">
-  <a href="https://jplenio.github.io/Plenio-Music-Production-System/#sound"><img src="assets/branding/readme/hero.webp" alt="Plenio in a few seconds: an idea typed into the Song Brief, the lyrics on the Song Sheet, the score in the score editor, and the finished song playing in the Plenio Player with its lyrics lit as they are sung - a real run, shown fast" width="92%" /></a>
-  <br /><sub>A real run, shown fast: the song in this picture was made by the run you see. 🔊 <a href="https://jplenio.github.io/Plenio-Music-Production-System/#sound"><b>Hear Plenio's songs</b></a> · ▶ <a href="https://jplenio.github.io/Plenio-Music-Production-System/go/spot-your-party/"><b>Watch the spot</b></a> (54 s)</sub>
+  <a href="https://jplenio.github.io/Plenio-Music-Production-System/"><img src="assets/branding/readme/score-play.webp" alt="Plenio's score editor in ComfyUI: a sung note is dragged to another pitch, then the score plays and the notes light up" width="92%" /></a>
+  <br /><sub>The score editor in ComfyUI, with a song Plenio wrote. Move a note, and the song sings it.</sub>
 </p>
 
 <table>
 <tr>
-<td width="33%" valign="top"><h3>🎚️ Finished, not generated</h3>A song comes out <b>mastered and tagged</b>, with cover art, its lyrics timed and its sheet music - ready to play, to share or to release. One brief can become a whole series.</td>
-<td width="33%" valign="top"><h3>🔍 Nothing is a black box</h3>The <b>Song Sheet</b> shows the text and the notes the model gets - and a real <b>score editor</b> changes every note and chord before it is sung. The record says how every song was made.</td>
-<td width="33%" valign="top"><h3>🎉 Music is for people</h3>The <b>Plenio Player</b> plays it to a room with visuals and the lyrics as they are sung - and at a party every guest makes a song of their own, <b>from their phone</b>.</td>
+<td width="33%" valign="top"><h3>Finished, not generated</h3>A song comes out <b>mastered and tagged</b>, with cover art, timed lyrics and sheet music. One brief can become a whole series.</td>
+<td width="33%" valign="top"><h3>Nothing is a black box</h3>The <b>Song Sheet</b> shows the text and the notes the model gets, and a real <b>score editor</b> changes them before anything is sung.</td>
+<td width="33%" valign="top"><h3>Music is for people</h3>The <b>Plenio Player</b> plays it to a room with visuals and the lyrics as they are sung. At a party, every guest makes a song <b>from their phone</b>.</td>
 </tr>
 </table>
 
-Everything runs on your own machine, inside ComfyUI's own nodes: **no cloud service, no account, no API key, no extra Python packages.** Plenio costs nothing and its code is Apache 2.0.
+No account, no API key, no extra Python packages: everything runs in your ComfyUI.
 
-## ⚡ Quick start
+<a id="install"></a>
+
+## Quick start
 
 **1 · Install** - in the ComfyUI Manager search for *Plenio Music Production System*, or:
 
@@ -68,9 +60,20 @@ comfy node install comfyui-plenio-music     # or: git clone https://github.com/j
   <img src="assets/branding/2.0.0/setup.jpg" alt="Plenio Setup in ComfyUI's sidebar: the model files that suit this computer's graphics card, each with its size, folder and licence, and Download all with the total size on the button" width="88%" />
 </p>
 
-Needs **ComfyUI <!--fact:comfyui.minimum-->0.41.0<!--/fact--> or newer** (tested with <!--fact:comfyui.tested-->0.41.0, 0.44.2, 0.49.0<!--/fact-->) and a graphics card ([what each size of card runs](#-built-for-different-computers)). More: [Getting started](docs/user/getting-started.md) · [two ways to install](docs/user/getting-started.md#two-ways-to-install) · [Models and downloads](docs/user/models.md) · [Troubleshooting](docs/user/troubleshooting.md).
+Needs **ComfyUI <!--fact:comfyui.minimum-->0.41.0<!--/fact--> or newer** (tested with <!--fact:comfyui.tested-->0.41.0, 0.44.2, 0.49.0<!--/fact-->) and a graphics card ([what each size of card runs](#built-for-different-computers)). More: [Getting started](docs/user/getting-started.md) · [two ways to install](docs/user/getting-started.md#two-ways-to-install) · [Models and downloads](docs/user/models.md) · [Troubleshooting](docs/user/troubleshooting.md).
 
-## 🆕 New in 2.5
+## New in 2.5.2
+
+- **HQ mastering in less than half the time.** The model that calms AI shimmer needs 0.65 s per second of music instead of 1.5 (RTX 5060 Ti). Separating stems takes half as long as before.
+- **Templates open with the one node you fill in.** The Song Brief stands first, the settings beside it, and a short note says how to get a song. The walls of text are gone.
+- **Videos in one click.** The player has four ready-made ones: *Cover*, *Lyrics*, *Visuals* and *Short*, an upright 30 seconds for Reels, Shorts and TikTok. They now work in a browser without a video encoder too.
+- **The right files for more cards.** The memory each music model needs is measured, down to 6 GB, instead of estimated.
+- **A Mac's GPU** counts as a graphics card.
+
+Everything: [CHANGELOG](CHANGELOG.md).
+
+<details>
+<summary><b>What came in 2.5: ACE writes the score, YuE2 sings it</b></summary>
 
 **Let ACE write the score. Let YuE2 perform it.** Every YuE2 song now has an **ABC composer**: **ACE Music v1 Flash** (the default) writes the notes and chords - from the same style and the same lyrics - while YuE2 still sings and plays them; or keep **YuE2** as before 2.5, which also writes the score wherever ACE is not set up. One choice in group 1, in App mode, in the Plenio Player, in Plenio VST3 and in the Song API (`score.composer`). Four **performance presets** - *Draft*, *Standard*, *High Quality*, *Ultra (experimental)* - set the ABC loop, YuE2's steps, the lyrics fidelity and HQ mastering in one choice. Composition by [ACE Music](https://acemusic.ai).
 
@@ -91,7 +94,10 @@ The ACE score lands in the Song Sheet like any other: change a note, approve, re
 
 **Since 2.5.1** the lyrics are heard by **Cohere Transcribe 2** - fewer wrong words in the subtitles, in covers and in the check of the sung lyrics - the **creativity slider** steers ACE Music v1 Flash as well, and a song can be released without any FLAC.
 
-## 🆕 New in 2.0
+</details>
+
+<details>
+<summary><b>What came in 2.0: Plenio Setup, Song API v2, People & access, the Director</b></summary>
 
 **Plenio 2.0 makes the first song easy - and opens Plenio to your household, your scripts and your AI assistant.**
 
@@ -112,7 +118,9 @@ The ACE score lands in the Song Sheet like any other: change a note, approve, re
 
 Also new: six **recipes**, *Approve* goes on with the run, the same **presets** in ComfyUI, the player and the API, a short *Make a song* form in the player, and a guide you can search. Everything: [release notes](docs/releases/2.0.0.md) · [CHANGELOG](CHANGELOG.md). Coming from 1.x? Nothing to migrate - [what changes](docs/user/from-1x-to-2.md).
 
-## 🎧 Listen first
+</details>
+
+## Listen
 
 **▶ [Songs made with Plenio, as videos](https://www.youtube.com/playlist?list=PLBZzzh1IMZzk)** - each made in ComfyUI with Plenio and turned into a music video by the Plenio Player (its visuals, the lyrics as they are sung):
 
@@ -121,9 +129,9 @@ Also new: six **recipes**, *Approve* goes on with the run, the same **presets** 
 <tr><td align="center" width="33%"><a href="https://jplenio.github.io/Plenio-Music-Production-System/go/song-4/"><img src="https://i.ytimg.com/vi/UoQnC7ceOl8/mqdefault.jpg" alt="Chrome Heartbeat City Glow - Synth-Pop, a song made with Plenio, as a Plenio Player video" width="100%" /></a><br /><b>Chrome Heartbeat City Glow</b><br /><sub>Synth-Pop</sub></td><td align="center" width="33%"><a href="https://jplenio.github.io/Plenio-Music-Production-System/go/song-5/"><img src="https://i.ytimg.com/vi/r-X1GWI-BR0/mqdefault.jpg" alt="The Brass Floor - Swing / Big Band, a song made with Plenio, as a Plenio Player video" width="100%" /></a><br /><b>The Brass Floor</b><br /><sub>Swing / Big Band</sub></td><td align="center" width="33%"><a href="https://jplenio.github.io/Plenio-Music-Production-System/go/song-6/"><img src="https://i.ytimg.com/vi/4A_jQsZj8B4/mqdefault.jpg" alt="Lonely Quiet Ascent - Solo Piano, a song made with Plenio, as a Plenio Player video" width="100%" /></a><br /><b>Lonely Quiet Ascent</b><br /><sub>Solo Piano</sub></td></tr>
 </table>
 
-**🎧 [The demo page](https://jplenio.github.io/Plenio-Music-Production-System/)** - [250 songs, one for each style template of PMPS 2.5.1](https://jplenio.github.io/Plenio-Music-Production-System/#pmps-251), Plenio 2.0 in 50 seconds, twelve genres with sound, the song videos and more than seventy songs and covers to play, each with everything the model received.
+**[The demo page](https://jplenio.github.io/Plenio-Music-Production-System/)** - [250 songs, one for each style template of PMPS 2.5.1](https://jplenio.github.io/Plenio-Music-Production-System/#pmps-251), with its cover over the whole screen and its notes lighting up as they sound; and [more](https://jplenio.github.io/Plenio-Music-Production-System/more.html): song videos, films and more than fifty earlier songs and covers, each with everything the model received.
 
-## ✨ From one sentence to a release
+## From one sentence to a release
 
 <p align="center">
   <img src="assets/branding/readme/pipeline.png" alt="One sentence in, a finished song out. First, once: Plenio Setup plans the model files for your graphics card. Then 1 Brief - one of 250 genre templates, an idea, or your own lyrics; 2 Write - a local language model writes title, style and lyrics; 3 Song Sheet - exactly what the music model will get, to read, edit and approve; 4 Score - melody and chords as real notation; 5 Sing - YuE2 or MiniMax Music 3, Best Take keeps the take that sings your words; 6 Master - Audio HQ, a tone match, -14 LUFS, stems; 7 Release - FLAC, MP3, cover art, timed lyrics, sheet music, the project inside. And then: the Plenio Player, party, videos, the Song API and MCP, your DAW, and back in ComfyUI by dropping the FLAC" width="100%" />
@@ -141,7 +149,7 @@ Also new: six **recipes**, *Approve* goes on with the run, the same **presets** 
 | **Listen and share** | The **Plenio Player**: visuals, the lyrics as they are sung, Live Play and party mode, music videos, one-file players to send. |
 | **Build on it** | The **Song API**, the **Player API** and an **MCP server** for your own programs and AI assistants; **[Plenio VST3](vst3/README.md)** for your DAW. |
 
-## 🎼 In ComfyUI
+## In ComfyUI
 
 <p align="center">
   <img src="assets/branding/readme/bento-comfyui.jpg" alt="In ComfyUI - a whole studio in your graph: the template in numbered sections from left to right, the Song Brief, Song Sheet · Text with the lyrics the model will sing, the score editor with piano roll and notation, the model blocks on auto, and Plenio Setup's Home" width="100%" />
@@ -188,7 +196,7 @@ Also new: six **recipes**, *Approve* goes on with the run, the same **presets** 
 
 </details>
 
-## 🔊 The Plenio Player
+## The Plenio Player
 
 <p align="center">
   <img src="assets/branding/readme/bento-player.jpg" alt="The Plenio Player - your songs deserve a stage: the library with its covers, a song playing full screen with a Plenio Nova visual and the lyrics lit as they are sung, a song's page, the short Make a song form, People & access, and a guest's phone ordering a song" width="100%" />
@@ -209,12 +217,12 @@ A program of its own: it runs without ComfyUI, opens at `http://127.0.0.1:8765/`
 - **Make songs from the player** - *What should the song be about?*, a style, *Generate*; or the full form with presets, covers and up to four takes. The player starts ComfyUI in the background, the way you last started it.
 - **Find anything** - search titles, lyrics and briefs, or `genre:jazz bpm:>110 key:Am`; filters, tags of your own, smart lists, playlists, crossfades and a sleep timer - quick with thousands of songs.
 - **A page per song** - its lyrics, notation, sheet music, every field of the brief, how it was made, your stars and the measured ones, its files and its other takes.
-- **Songs as videos** - an MP4 of the visual with karaoke lyrics and the notation, Full HD, 4K, square or upright for Shorts, made on your graphics card faster than the song lasts.
+- **Songs as videos** - one click for a video of the cover with the notes lighting up, a lyric video, a visual, or an upright short; or every setting yourself, up to 4K. Made faster than the song lasts.
 - **Share as a player** - one HTML file with the songs you choose: anyone double-clicks it and listens, with the lyrics and the visuals. No install, no server, no account.
 
 Guide: [Plenio Player](docs/user/player/README.md).
 
-## 🎹 Plenio in your DAW
+## Plenio in your DAW
 
 <table>
 <tr>
@@ -229,7 +237,7 @@ Guide: [Plenio Player](docs/user/player/README.md).
 
 ▶ [Teaser](https://jplenio.github.io/Plenio-Music-Production-System/go/vst3-teaser/) (72 s) · ▶ [Tutorial: your first song in your DAW](https://jplenio.github.io/Plenio-Music-Production-System/go/vst3-first-song/) (2:51) · [Plenio VST3: what it does, your DAW, the tutorial](vst3/README.md)
 
-## 🔌 For your own programs
+## For your own programs
 
 One request makes a song; a stream of events follows it; the files come back ([API guide](docs/api/README.md) · [OpenAPI](docs/api/openapi.json) · [a typed Python client in one file](docs/api/examples/plenio_client.py)):
 
@@ -245,7 +253,7 @@ curl "http://127.0.0.1:8188/plenio/api/v2/jobs/<id>?wait=30"      # answers the 
 - **Player API v1** - what plays, play, pause, queue, Live Play and events: for remote controls, stream decks and home automation ([guide](docs/api/player.md)).
 - **Plenio for AI assistants** - `plenio_mcp.py`, a Model Context Protocol server: an assistant such as Claude Desktop or Claude Code makes a song from a description, follows it and plays it in the Plenio Player ([setup](docs/api/mcp.md)).
 
-## 🧩 Under the hood
+## Under the hood
 
 <p align="center">
   <img src="assets/branding/readme/architecture.png" alt="Under the hood - plain parts, no magic. Inside ComfyUI: the custom node package with Plenio's nodes on the V3 node API, ComfyUI's native models with auto taking the file for your card, Plenio Setup with pinned and hashed files, exact budgets from the model's own tokenizer, workers for the lyrics ASR and llama.cpp, and the Song API v2. The release as files: FLAC, MP3, WAV with the project in a FLAC block, the .plenio.json record, timed .srt lyrics, the song's page and sheet music, the stems. The Plenio Player: a separate standard-library Python program with a Vue page, WebGL2 visuals and the Director, People & access, videos encoded by the browser, the Player API and a rate-limited party server. Around them: your program, AI assistants through MCP, the guests' phones, two packages, and the checks" width="100%" />
@@ -264,7 +272,7 @@ curl "http://127.0.0.1:8188/plenio/api/v2/jobs/<id>?wait=30"      # answers the 
 
 </details>
 
-## 💻 Built for different computers
+## Built for different computers
 
 Every model block of the templates says `auto`: Plenio takes the files that run on your card - one already on your computer if it is nearly as good -, and Plenio Setup shows the plan before anything is fetched. The writer writes before the music model and leaves the card free for it. Measured on a 16 GB RTX 5060 Ti: a 1:44 instrumental - writer, plan, take, master and export, models loaded fresh - in 2½ minutes. *4 · Enhance & Master* needs no GPU.
 
@@ -297,7 +305,7 @@ Plenio installs no Python packages. One package is optional: `python -m pip inst
 
 </details>
 
-## 📺 Watch the tutorials
+## Watch the tutorials
 
 **New in 2.0 - five tutorials** (English, a synthetic narrator, subtitles and chapters), recorded in the real program with songs made by Plenio:
 
@@ -328,7 +336,7 @@ Plenio installs no Python packages. One package is optional: `python -m pip inst
 
 **▶ [Your idea. Your song. Your party.](https://jplenio.github.io/Plenio-Music-Production-System/go/spot-your-party/)** - the spot (54 s) · **▶ [Your idea. Your song. Your control.](https://jplenio.github.io/Plenio-Music-Production-System/go/spot-your-control/)** - the first spot (54 s) · **▶ [Plenio VST3: your first song in your DAW](https://jplenio.github.io/Plenio-Music-Production-System/go/vst3-first-song/)** (2:51)
 
-## 📚 Documentation
+## Documentation
 
 **[The guide as a website](https://jplenio.github.io/Plenio-Music-Production-System/guide/)**, with search - or here:
 

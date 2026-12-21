@@ -2,855 +2,118 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Songs written, composed, sung and mastered locally in ComfyUI with the Plenio Music Production System - films, song videos and more than seventy songs and covers to play, each with everything the model received.">
-  <meta name="theme-color" content="#07060c">
-  <meta property="og:title" content="Plenio - songs made on your own PC">
-  <meta property="og:description" content="From a few words to a finished song, locally in ComfyUI. Listen to what it sounds like.">
-  <meta property="og:image" content="https://jplenio.github.io/Plenio-Music-Production-System/assets/media/plenio-2-0.jpg">
-  <title>Plenio · Songs made on your own PC</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Plenio - 250 styles of music, made on one PC</title>
+  <meta name="description" content="Turn the dial through 250 styles. Every song was written, composed, sung and mastered on one home PC with Plenio, the free music production system for ComfyUI. Look at it, listen to it, see its notes.">
+  <meta name="theme-color" content="#0b0a09">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="250 styles of music, made on one PC">
+  <meta property="og:description" content="Turn the dial. Every song written, composed, sung, mastered and painted locally with Plenio.">
+  <meta property="og:image" content="https://jplenio.github.io/Plenio-Music-Production-System/assets/site/share.jpg">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="assets/media/icon.png">
-  <style>
-    :root{
-      color-scheme:dark;
-      --bg:#07060c;--bg2:#0d0b14;--panel:#13111c;--panel2:#1a1726;--line:#262235;--line2:#3a3450;
-      --text:#f3f0fa;--soft:#cfc8e0;--muted:#9a92b0;--faint:#6b6482;
-      --accent:#c4b5fd;--accent2:#f9a8d4;--warm:#fcd34d;--ok:#86efac;
-      --grad:linear-gradient(92deg,#fde68a,#f472b6 45%,#a78bfa);
-      --radius:18px;--max:1180px;
-      --shadow:0 18px 50px rgba(0,0,0,.45);
-    }
-    *{box-sizing:border-box}
-    [hidden]{display:none!important}
-    html{scroll-behavior:smooth}
-    body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
-    a{color:inherit}
-    :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
-    .wrap{width:min(var(--max),calc(100% - 32px));margin-inline:auto}
-    .grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-
-    /* ---- the glow behind everything ---- */
-    .sky{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
-    .sky i{position:absolute;border-radius:50%;filter:blur(90px);opacity:.42}
-    .sky .a{width:56vmax;height:56vmax;left:-18vmax;top:-26vmax;background:#a21caf;animation:drift 18s ease-in-out infinite alternate}
-    .sky .b{width:46vmax;height:46vmax;right:-20vmax;top:-12vmax;background:#6d28d9;opacity:.38;animation:drift 22s ease-in-out infinite alternate-reverse}
-    .sky .c{width:40vmax;height:40vmax;right:-8vmax;top:42vh;background:#f97316;opacity:.14;animation:drift 26s ease-in-out infinite alternate}
-    @keyframes drift{to{transform:translate(6vmax,4vmax) scale(1.12)}}
-
-    /* ---- top bar ---- */
-    .top{display:flex;align-items:center;gap:14px;padding:18px 0}
-    .brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:800;letter-spacing:-.02em;font-size:1.05rem}
-    .brand img{width:34px;height:34px;border-radius:9px;box-shadow:0 0 22px rgba(217,70,239,.45)}
-    .top nav{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
-    .top nav a{padding:7px 11px;border-radius:10px;text-decoration:none;color:var(--soft);font-size:.9rem;font-weight:600}
-    .top nav a:hover{background:rgba(255,255,255,.06);color:#fff}
-
-    /* ---- hero ---- */
-    .hero{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:44px;align-items:center;padding:34px 0 30px}
-    .eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:.74rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);font-weight:800}
-    .eq{display:inline-flex;align-items:flex-end;gap:2px;height:14px}
-    .eq b{width:3px;border-radius:2px;background:var(--grad);animation:eq 1s ease-in-out infinite}
-    .eq b:nth-child(1){height:40%;animation-delay:-.2s}.eq b:nth-child(2){height:90%;animation-delay:-.5s}.eq b:nth-child(3){height:60%;animation-delay:-.1s}.eq b:nth-child(4){height:80%;animation-delay:-.7s}
-    @keyframes eq{50%{transform:scaleY(.35)}}
-    .eq b{transform-origin:bottom}
-    h1{margin:.6rem 0 .9rem;font-size:clamp(2.1rem,4.6vw,3.55rem);line-height:1.02;letter-spacing:-.045em;font-weight:850}
-    .lead{color:var(--soft);font-size:1.08rem;margin:0;max-width:620px}
-    .lead b{color:#fff}
-    .cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
-    .btn{display:inline-flex;align-items:center;gap:8px;padding:11px 17px;border:1px solid var(--line2);border-radius:13px;text-decoration:none;background:rgba(19,17,28,.8);font-size:.93rem;font-weight:700;color:var(--text);cursor:pointer;transition:border-color .15s,background .15s,transform .15s;font-family:inherit}
-    .btn:hover{border-color:#5b5277;background:var(--panel2);transform:translateY(-1px)}
-    .btn.primary{background:linear-gradient(135deg,#7c2d92,#5b21b6 55%,#9d174d);border-color:#a855f7;box-shadow:0 10px 30px rgba(168,85,247,.28)}
-    .btn svg{width:17px;height:17px;flex:none}
-    .pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
-    .pill{padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);font-size:.78rem;font-weight:700;color:var(--soft)}
-
-    /* ---- films ---- */
-    .film{position:relative;border-radius:20px;overflow:hidden;background:#000;border:1px solid var(--line2);box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 1px rgba(196,181,253,.08),0 0 60px rgba(168,85,247,.16);aspect-ratio:16/9}
-    .film video{display:block;width:100%;height:100%;object-fit:cover;background:#000}
-    .film .go{position:absolute;inset:0;display:grid;place-items:center;border:0;background:linear-gradient(180deg,rgba(7,6,12,0) 40%,rgba(7,6,12,.65));cursor:pointer;color:#fff;font:inherit}
-    .film .go span{display:inline-flex;align-items:center;gap:12px;padding:14px 22px 14px 16px;border-radius:999px;background:rgba(255,255,255,.95);color:#120f1c;font-weight:800;font-size:1rem;box-shadow:0 16px 40px rgba(0,0,0,.5);transition:transform .15s}
-    .film .go:hover span{transform:scale(1.05)}
-    .film .go svg{width:30px;height:30px;padding:6px;border-radius:50%;background:var(--grad);color:#120f1c}
-    .film .tag{position:absolute;left:14px;top:14px;padding:5px 10px;border-radius:999px;background:rgba(0,0,0,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-size:.74rem;font-weight:800;letter-spacing:.06em;color:#fff;border:1px solid rgba(255,255,255,.18)}
-    .film.playing .go,.film.playing .tag{display:none}
-
-    /* ---- sections ---- */
-    section.band{padding:56px 0 8px}
-    .kicker{font-size:.74rem;letter-spacing:.15em;text-transform:uppercase;color:var(--accent2);font-weight:800}
-    h2{margin:.35rem 0 .6rem;font-size:clamp(1.7rem,3.4vw,2.5rem);letter-spacing:-.035em;line-height:1.08}
-    .intro{color:var(--soft);max-width:760px;margin:0 0 22px;font-size:1rem}
-    .split{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:34px;align-items:center}
-    .genres{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}
-    .genres span{padding:7px 12px;border-radius:12px;background:var(--panel);border:1px solid var(--line);font-size:.86rem;font-weight:700}
-    .genres span:nth-child(3n+1){border-color:rgba(244,114,182,.35)}.genres span:nth-child(3n+2){border-color:rgba(167,139,250,.38)}.genres span:nth-child(3n){border-color:rgba(253,230,138,.3)}
-    .note{color:var(--muted);font-size:.86rem;margin-top:14px}
-
-    /* ---- song videos ---- */
-    .videos{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
-    .vcard{border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);overflow:hidden;transition:transform .16s,border-color .16s,box-shadow .16s}
-    .vcard:hover{transform:translateY(-3px);border-color:var(--line2);box-shadow:var(--shadow)}
-    .yt{position:relative;display:block;width:100%;aspect-ratio:16/9;border:0;padding:0;background:#000;cursor:pointer;overflow:hidden}
-    .yt img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s,filter .3s;filter:saturate(1.05)}
-    .yt:hover img{transform:scale(1.04)}
-    .yt .ring{position:absolute;inset:0;margin:auto;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.94);color:#120f1c;box-shadow:0 12px 30px rgba(0,0,0,.5);transition:transform .15s}
-    .yt:hover .ring{transform:scale(1.08)}
-    .yt .ring svg{width:26px;height:26px;margin-left:3px}
-    .yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-    .vbody{padding:13px 16px 15px}
-    .vbody h3{margin:0;font-size:1.04rem;letter-spacing:-.015em;line-height:1.25}
-    .vbody .sub{color:var(--muted);font-size:.84rem;margin-top:3px}
-    .vbody .sub .new{color:var(--ok);font-weight:800;margin-left:6px}
-    .more{margin-top:18px}
-
-    /* ---- new songs ---- */
-    .songs{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px}
-    .song{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);overflow:hidden}
-    .song .art{position:relative;aspect-ratio:1/1;background:var(--bg2)}
-    .song .art img{width:100%;height:100%;object-fit:cover;display:block}
-    .song .art .fallback{position:absolute;inset:0;display:flex;align-items:flex-end;padding:16px;font-weight:800;font-size:1.3rem;letter-spacing:-.02em;background:radial-gradient(circle at 28% 22%,rgba(244,114,182,.65),transparent 58%),radial-gradient(circle at 80% 85%,rgba(167,139,250,.6),transparent 55%),linear-gradient(160deg,#2a1840,#120d1c)}
-    .song .body{padding:14px 16px 6px}
-    .song h3{margin:0;font-size:1.08rem;letter-spacing:-.015em}
-    .song .facts{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0 10px}
-    .song .facts span{padding:2px 8px;border-radius:999px;border:1px solid var(--line2);background:var(--bg2);color:var(--soft);font-size:.74rem}
-    .song .note{margin:2px 0 10px;color:var(--soft);font-size:.88rem}
-    .song audio{width:100%;height:40px;margin:2px 0 8px}
-    .song .sc iframe{display:block;width:100%;height:120px;border:0;border-radius:12px}
-    .song .scplay{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg2);color:var(--text);font:inherit;font-weight:700;cursor:pointer;margin-bottom:8px}
-    .song .scplay:hover{border-color:var(--line2)}
-    .song details{margin:4px 16px 14px;border-top:1px solid var(--line);padding-top:10px}
-
-    /* ---- how ---- */
-    .steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-    .step{position:relative;padding:18px 18px 16px;border-radius:var(--radius);background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line)}
-    .step .n{font-size:.72rem;font-weight:800;letter-spacing:.12em;color:var(--muted)}
-    .step .i{font-size:1.6rem;line-height:1;margin:8px 0 6px}
-    .step h3{margin:0 0 4px;font-size:1.02rem;letter-spacing:-.01em}
-    .step p{margin:0;color:var(--soft);font-size:.88rem}
-    .step.player{grid-column:span 2;background:radial-gradient(500px 220px at 90% 0%,rgba(244,114,182,.18),transparent 70%),linear-gradient(180deg,#1b1328,#110d1a);border-color:#4a3566}
-    .techie{margin-top:16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-    .techie div{padding:14px 16px;border-radius:14px;border:1px dashed var(--line2);color:var(--soft);font-size:.86rem}
-    .techie b{color:#fff}
-    .techie code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.82rem;color:var(--warm)}
-
-    /* ---- archive (the three collections) ---- */
-    .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:8px 0 0}
-    .tab{position:relative;text-align:left;padding:16px 18px;border:1px solid var(--line);border-radius:var(--radius);background:linear-gradient(180deg,var(--panel),var(--bg2));color:var(--text);font:inherit;cursor:pointer;transition:border-color .15s,transform .15s}
-    .tab:hover{border-color:var(--line2);transform:translateY(-1px)}
-    .tab[aria-selected="true"]{border-color:#7c5cbf;background:linear-gradient(180deg,#1d1530,#140f20);box-shadow:0 0 0 1px rgba(196,181,253,.2),var(--shadow)}
-    .tab-kicker{font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
-    .tab-title{display:block;font-size:1.08rem;font-weight:700;margin-top:4px;letter-spacing:-.01em}
-    .tab-sub{display:block;font-size:.84rem;color:var(--muted);margin-top:2px}
-    .archive-main{padding:26px 0 40px}
-    .section-intro{display:grid;grid-template-columns:1fr auto;gap:18px;align-items:end;margin-bottom:16px}
-    .section-intro h2{margin:0;font-size:1.5rem;letter-spacing:-.03em}
-    .section-intro p{margin:.35rem 0 0;color:var(--soft);max-width:760px;font-size:.96rem}
-    .facts{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
-    .fact{padding:6px 11px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--soft);font-size:.8rem}
-    .fact b{color:var(--text);font-weight:700}
-    .controls{position:sticky;top:0;z-index:5;margin:18px 0 22px;padding:12px;background:rgba(7,6,12,.86);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:16px}
-    .filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-    .filters input,.filters select{min-height:40px;padding:8px 11px;border-radius:11px;border:1px solid var(--line);background:var(--bg2);color:var(--text);font:inherit;font-size:.92rem}
-    .filters input{flex:1 1 240px}.filters select{flex:0 1 190px}
-    .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
-    .chip{padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--soft);font:inherit;font-size:.82rem;cursor:pointer}
-    .chip:hover{border-color:var(--line2)}
-    .chip[aria-pressed="true"]{background:#271c3a;border-color:#7c5cbf;color:#fff}
-    .count{margin-left:auto;color:var(--muted);font-size:.86rem;font-variant-numeric:tabular-nums}
-    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(262px,1fr));gap:18px;align-items:start}
-    .album{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);overflow:hidden;transition:border-color .16s,transform .16s,box-shadow .16s}
-    .album:hover{border-color:var(--line2);transform:translateY(-3px);box-shadow:var(--shadow)}
-    .album .art{position:relative;aspect-ratio:1/1;background:var(--bg2);overflow:hidden}
-    .album .art img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}
-    .album:hover .art img{transform:scale(1.035)}
-    .art-fallback{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:18px;color:rgba(255,255,255,.92)}
-    .art-fallback .g{font-size:1.5rem;font-weight:800;letter-spacing:-.03em;line-height:1.05}
-    .art-fallback .s{font-size:.78rem;opacity:.75;margin-top:4px}
-    .album .art .num{position:absolute;top:12px;left:12px;padding:3px 8px;border-radius:8px;background:rgba(0,0,0,.55);backdrop-filter:blur(6px);font-size:.72rem;font-weight:700;font-variant-numeric:tabular-nums;color:#e6ebf2}
-    .play{position:absolute;right:14px;bottom:14px;width:52px;height:52px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;background:rgba(255,255,255,.94);color:#0b0d12;box-shadow:0 10px 26px rgba(0,0,0,.45);transition:transform .15s,background .15s}
-    .play:hover{transform:scale(1.07)}
-    .play svg{width:22px;height:22px;margin-left:3px}
-    .soon{position:absolute;right:12px;top:12px;padding:5px 10px;border-radius:999px;background:rgba(0,0,0,.6);backdrop-filter:blur(6px);font-size:.72rem;color:#d7dee8;border:1px solid rgba(255,255,255,.14)}
-    .player{background:#0d0b12;border-top:1px solid var(--line)}
-    .player iframe{display:block;width:100%;height:120px;border:0}
-    .album .body{padding:14px 16px 6px;flex:1;display:flex;flex-direction:column}
-    .album h3{margin:0;font-size:1.08rem;line-height:1.22;letter-spacing:-.015em}
-    .album h3 a{text-decoration:none}.album h3 a:hover{color:var(--accent)}
-    .album .sub{color:var(--muted);font-size:.82rem;margin-top:3px}
-    .badges{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
-    .badge{border:1px solid var(--line2);background:var(--bg2);color:var(--soft);padding:2px 8px;border-radius:999px;font-size:.72rem;white-space:nowrap}
-    .badge.type{border-color:transparent;background:rgba(196,181,253,.13);color:#ddd6fe}
-    .badge.type.inst{background:rgba(249,168,212,.13);color:#fbcfe8}
-    .desc{margin:6px 0 0;color:#b3abc6;font-size:.86rem;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-    details{margin:auto 16px 14px;border-top:1px solid var(--line);padding-top:10px}
-    details summary{cursor:pointer;color:var(--soft);font-size:.84rem;font-weight:600;user-select:none;list-style:none;display:flex;align-items:center;gap:6px}
-    details summary::-webkit-details-marker{display:none}
-    details summary::before{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s}
-    details[open] summary::before{transform:rotate(45deg)}
-    summary:hover{color:var(--accent)}
-    .dl{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;margin:11px 0 4px;font-size:.8rem}
-    .dl dt{color:var(--faint)}.dl dd{margin:0;color:var(--soft);overflow-wrap:anywhere}
-    .block{margin-top:9px;padding:10px 12px;border-radius:11px;background:var(--bg2);border:1px solid var(--line);color:#b3abc6;font-size:.8rem;white-space:pre-wrap;max-height:260px;overflow:auto}
-    .block strong{display:block;color:var(--soft);margin-bottom:4px;font-size:.76rem;letter-spacing:.06em;text-transform:uppercase}
-    .empty{padding:40px;text-align:center;color:var(--muted);border:1px dashed var(--line2);border-radius:var(--radius)}
-    .groups{display:flex;flex-direction:column;gap:22px}
-    .group{border:1px solid var(--line);border-radius:22px;background:linear-gradient(180deg,#15111f,#0f0c17);padding:20px}
-    .group-head{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline}
-    .group-eyebrow{font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700;width:100%}
-    .group-head h3{margin:0;font-size:1.4rem;letter-spacing:-.02em}
-    .group-meta{color:var(--muted);font-size:.84rem}
-    .group-comment{margin:12px 0 0;padding:11px 13px;border-left:3px solid #5b4a7a;background:var(--bg2);border-radius:0 10px 10px 0;color:var(--soft);font-size:.9rem;white-space:pre-wrap}
-    .source-player{margin-top:14px;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
-    .source-player iframe{display:block;width:100%;height:120px;border:0}
-    .placeholder{padding:13px 16px;color:var(--muted);font-size:.86rem;background:var(--bg2)}
-    .source-play{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border:0;background:var(--bg2);color:var(--text);font:inherit;font-weight:600;cursor:pointer;text-align:left}
-    .source-play:hover{background:var(--panel2)}
-    .source-play .play{position:static;width:40px;height:40px;box-shadow:none}
-    .source-play .play svg{width:18px;height:18px}
-    .cover-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-top:16px;align-items:start}
-
-    /* ---- PMPS 2.5.1: 250 styles, 250 songs ---- */
-    .s251{position:relative;padding:40px 0 10px}
-    .s251::before{content:"";position:absolute;inset:0 0 auto;height:620px;z-index:-1;pointer-events:none;background:radial-gradient(900px 420px at 50% 0%,rgba(244,114,182,.16),transparent 70%),radial-gradient(700px 360px at 85% 40%,rgba(167,139,250,.14),transparent 70%)}
-    .x-wall{display:flex;flex-direction:column;gap:10px;padding:6px 0 4px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);overflow:hidden}
-    .x-row{overflow:hidden}
-    .x-track{display:flex;gap:10px;width:max-content;animation:x-drift var(--speed,160s) linear infinite}
-    .x-row.rev .x-track{animation-direction:reverse}
-    .x-wall:hover .x-track{animation-play-state:paused}
-    @keyframes x-drift{to{transform:translateX(calc(-50% - 5px))}}
-    .x-tile{flex:none;width:112px;height:112px;padding:0;border:0;border-radius:14px;overflow:hidden;cursor:pointer;background:var(--bg2);box-shadow:0 8px 22px rgba(0,0,0,.45);transition:transform .2s,box-shadow .2s,filter .2s;filter:saturate(.92) brightness(.9)}
-    .x-tile img{width:100%;height:100%;object-fit:cover;display:block}
-    .x-tile:hover{transform:translateY(-4px) scale(1.06);filter:none;box-shadow:0 14px 34px rgba(0,0,0,.6),0 0 0 2px rgba(244,114,182,.7)}
-    .x-head{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:36px;align-items:end;margin-top:30px}
-    .x-head h2{font-size:clamp(2rem,4.4vw,3.3rem);letter-spacing:-.045em;line-height:1.02;margin:.4rem 0 .8rem}
-    .x-new{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;background:rgba(244,114,182,.12);border:1px solid rgba(244,114,182,.4);color:#fbcfe8;font-size:.74rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
-    .x-new i{width:7px;height:7px;border-radius:50%;background:#f472b6;box-shadow:0 0 10px #f472b6;animation:x-pulse 1.6s ease-in-out infinite}
-    @keyframes x-pulse{50%{opacity:.35}}
-    .x-how{padding:18px 20px;border-radius:var(--radius);border:1px solid var(--line2);background:linear-gradient(180deg,rgba(26,23,38,.85),rgba(13,11,20,.85));font-size:.9rem;color:var(--soft)}
-    .x-how h3{margin:0 0 8px;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--warm)}
-    .x-how ol{margin:0;padding-left:1.2em}.x-how li{margin:3px 0}.x-how b{color:#fff}
-    .x-settings{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;color:var(--muted);font-size:.8rem}
-    .x-settings span::before{content:"· ";color:var(--faint)}
-    .x-settings a{color:var(--accent)}
-    .x-pending{margin:10px 0 0;color:var(--warm);font-size:.86rem}
-    .x-explorer{margin-top:26px}
-    .chip .n{opacity:.6;font-variant-numeric:tabular-nums;margin-left:2px}
-    .x-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;align-items:start}
-    .x-card{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:16px;background:var(--panel);overflow:hidden;transition:border-color .16s,transform .16s,box-shadow .16s}
-    .x-card:hover{border-color:var(--line2);transform:translateY(-3px);box-shadow:var(--shadow)}
-    .x-card.now{border-color:#f472b6;box-shadow:0 0 0 1px rgba(244,114,182,.5),0 14px 40px rgba(244,114,182,.18)}
-    .x-art{position:relative;display:block;width:100%;aspect-ratio:1/1;padding:0;border:0;background:var(--bg2);cursor:pointer;overflow:hidden}
-    .x-art[disabled]{cursor:default}
-    .x-art img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}
-    .x-card:hover .x-art img{transform:scale(1.04)}
-    .x-num{position:absolute;top:10px;left:10px;padding:2px 7px;border-radius:7px;background:rgba(0,0,0,.55);backdrop-filter:blur(6px);font-size:.7rem;font-weight:700;font-variant-numeric:tabular-nums;color:#e6ebf2}
-    .x-go{position:absolute;right:10px;bottom:10px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.94);color:#0b0d12;box-shadow:0 10px 26px rgba(0,0,0,.45);transition:transform .15s;opacity:.92}
-    .x-go svg{width:19px;height:19px;margin-left:3px}
-    .x-art:hover .x-go{transform:scale(1.08);opacity:1}
-    .x-eq{position:absolute;left:10px;bottom:12px;display:none;align-items:flex-end;gap:3px;height:18px}
-    .x-eq b{width:4px;height:100%;border-radius:2px;background:#f472b6;transform-origin:bottom;animation:eq .9s ease-in-out infinite}
-    .x-eq b:nth-child(2){animation-delay:-.4s}.x-eq b:nth-child(3){animation-delay:-.2s}
-    .x-card.now .x-eq{display:flex}
-    .x-body{padding:11px 13px 13px}
-    .x-body h3{margin:0;font-size:.98rem;line-height:1.22;letter-spacing:-.015em}
-    .x-body h3 a{text-decoration:none}.x-body h3 a:hover{color:var(--accent)}
-    .x-tpl{color:var(--muted);font-size:.8rem;margin-top:3px}
-    .x-line{display:flex;align-items:center;gap:8px;margin-top:6px}
-    .x-fam{margin-left:auto;color:var(--faint);font-size:.74rem}
-    .x-stars{position:relative;display:inline-block;color:#3a3450;font-size:.86rem;letter-spacing:1px;line-height:1;white-space:nowrap}
-    .x-stars-on{position:absolute;inset:0 auto 0 0;overflow:hidden;color:var(--warm)}
-    .x-card .badges{margin:8px 0 0}
-    /* the docked player */
-    .dock{position:fixed;left:50%;bottom:14px;z-index:50;transform:translateX(-50%);width:min(980px,calc(100% - 20px));display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"art meta ctl" "sc sc sc";gap:8px 12px;align-items:center;padding:10px 12px;border-radius:18px;background:rgba(19,17,28,.92);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid #4a3566;box-shadow:0 24px 70px rgba(0,0,0,.65),0 0 40px rgba(244,114,182,.15)}
-    .dock-art{grid-area:art;width:46px;height:46px;border-radius:10px;object-fit:cover}
-    .dock-meta{grid-area:meta;min-width:0}
-    .dock-meta b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .dock-meta>span{display:block;color:var(--muted);font-size:.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .dock-ctl{grid-area:ctl;display:flex;gap:6px}
-    .dock-ctl button,.dock-ctl a{display:grid;place-items:center;width:38px;height:38px;border-radius:11px;border:1px solid var(--line2);background:var(--bg2);color:var(--text);cursor:pointer;text-decoration:none}
-    .dock-ctl button:hover,.dock-ctl a:hover{border-color:#7c5cbf;background:var(--panel2)}
-    .dock-ctl svg{width:17px;height:17px}
-    .dock-sc{grid-area:sc}
-    .dock-sc iframe{display:block;width:100%;height:120px;border:0;border-radius:10px}
-    body.docked footer{padding-bottom:230px}
-
-    footer{padding:26px 0 50px;color:var(--faint);font-size:.84rem;border-top:1px solid var(--line);margin-top:30px}
-    footer a{color:var(--muted)}
-
-    @media(max-width:900px){
-      .hero,.split,.x-head{grid-template-columns:1fr;gap:26px}
-      .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
-      .techie{grid-template-columns:1fr}
-    }
-    @media(max-width:760px){
-      .top nav{display:none}
-      .film .tag{display:none}
-      .hero{padding-top:14px}
-      .tabs{grid-template-columns:1fr;gap:8px}
-      .tab{padding:12px 14px}
-      .section-intro{grid-template-columns:1fr}
-      .controls{position:static}
-      .count{width:100%;margin-left:0}
-      .grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
-      .album h3{font-size:.98rem}
-      .desc{-webkit-line-clamp:2}
-      .play{width:44px;height:44px;right:10px;bottom:10px}
-      .videos,.songs{grid-template-columns:1fr}
-      .steps{grid-template-columns:1fr}
-      .step.player{grid-column:auto}
-      section.band{padding-top:40px}
-      .x-tile{width:84px;height:84px;border-radius:11px}
-      .x-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-      .x-body{padding:9px 10px 11px}.x-tpl,.x-fam{font-size:.74rem}
-      .x-card .badges .badge:not(.type){display:none}
-      .x-explorer .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-12px;padding:0 12px 2px}
-      .x-explorer .chip{flex:none}
-      .dock{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"art meta" "ctl ctl" "sc sc";bottom:8px}
-      .dock-ctl{justify-content:space-between}
-      .dock-sc iframe{height:110px}
-    }
-    @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
-  </style>
+  <link rel="preload" href="assets/site/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/site/site.css">
+  <script>
+    // the sections of the page before 2.5.2 live on more.html: old links go there
+    if (/^#(sound|videos|new|archive|plenio|songs|covers)$/.test(location.hash)) location.replace('more.html' + location.hash)
+  </script>
 </head>
 <body>
-<div class="sky" aria-hidden="true"><i class="a"></i><i class="b"></i><i class="c"></i></div>
+<a class="skip" href="#pmps-251">Skip to all styles</a>
 
-<div class="wrap top">
-  <a class="brand" href="https://github.com/jplenio/Plenio-Music-Production-System"><img src="assets/media/icon.png" alt="">Plenio</a>
-  <nav aria-label="On this page"><a href="#pmps-251">250 styles</a><a href="#sound">Twelve genres</a><a href="#videos">Song videos</a><a href="#new" id="nav-new" hidden>New songs</a><a href="#how">How</a><a href="#archive">All songs</a></nav>
-</div>
-
-<header class="wrap hero">
-  <div>
-    <div class="eyebrow"><span class="eq" aria-hidden="true"><b></b><b></b><b></b><b></b></span>Plenio Music Production System · for ComfyUI</div>
-    <h1>From a few words to a finished song - <span class="grad">on your own PC.</span></h1>
-    <p class="lead">Plenio writes, composes, sings and masters songs <b>locally in ComfyUI</b>: a local language model writes the lyrics, <b>YuE2</b> sings them, Plenio masters them to −14 LUFS and exports everything - and you can see and change every word and every note before a single one is rendered. Then the <b>Plenio Player</b> plays them: lyrics lit up as they are sung, visuals, a party mode, music videos.</p>
-    <div class="cta">
-      <button class="btn primary" type="button" data-play="trailer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>Play the 30-second film</button>
-      <a class="btn" href="https://github.com/jplenio/Plenio-Music-Production-System"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.23 1.88.87 2.34.67.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>GitHub</a>
-      <a class="btn" href="https://github.com/jplenio/Plenio-Music-Production-System#installation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>Install</a>
-    </div>
-    <a class="btn x-hero-link" href="#pmps-251" style="margin-top:12px"><span class="x-new" style="padding:2px 8px;font-size:.66rem"><i></i>New</span>250 styles, 250 songs - the PMPS 2.5.1 demo</a>
-    <div class="pills"><span class="pill">Free</span><span class="pill">100 % local</span><span class="pill">Apache-2.0</span><span class="pill">ComfyUI 0.41+</span><span class="pill">250 genre templates</span></div>
+<section class="stage" id="stage" aria-label="The song on the dial">
+  <div class="covers" id="covers" aria-hidden="true"></div>
+  <header class="top">
+    <a class="mark" href="https://github.com/jplenio/Plenio-Music-Production-System" aria-label="Plenio on GitHub"><svg viewBox="0 0 24 30" aria-hidden="true"><use href="assets/site/mark.svg#p"/></svg>Plenio</a>
+    <nav aria-label="This page"><a href="#pmps-251">All styles</a><a href="#how">How it works</a><a class="get" href="#get">Get it free</a></nav>
+  </header>
+  <h1 class="claim" id="claim">250 styles of music. Written, composed, sung and painted on one home PC.</h1>
+  <div class="name">
+    <p class="song"><span id="song-title" dir="auto"></span> <span id="song-facts"></span></p>
+    <h2 id="style" aria-live="polite"></h2>
   </div>
-  <figure class="film" id="film-trailer" style="margin:0">
-    <video preload="none" playsinline poster="assets/media/plenio-2-0.jpg" aria-label="Plenio 2.0 in 50 seconds - one real run, a film with sound">
-      <source src="assets/media/plenio-2-0.mp4" type="video/mp4">
-    </video>
-    <span class="tag">PLENIO 2.0 · ONE REAL RUN</span>
-    <button class="go" type="button" data-play="trailer" aria-label="Play the film with sound"><span><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play with sound</span></button>
-  </figure>
-</header>
+  <div class="controls">
+    <button class="block play" id="play" type="button" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M6 3.5v17L20.5 12z"/><path class="i-pause" d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z"/></svg><span>Play</span></button>
+    <button class="block quiet" id="next" type="button">Next style</button>
+    <button class="block quiet" id="whole" type="button" hidden>Whole song</button>
+  </div>
+  <canvas id="notes" role="img" aria-label="The song's notes, lighting up as they sound"></canvas>
+  <div class="dial" id="dial" role="slider" tabindex="0" aria-label="Style dial" aria-valuemin="1"><canvas id="ticks" aria-hidden="true"></canvas></div>
+</section>
 
 <main>
-  <section class="s251" id="pmps-251" aria-labelledby="x-title">
-    <div class="x-wall" id="x-wall" aria-hidden="true"></div>
+  <section class="all" id="pmps-251" aria-labelledby="all-title">
     <div class="wrap">
-      <div class="x-head">
+      <h2 id="all-title">Pick a cover. Hear a style.</h2>
+      <p class="lead">One song for every style template of PMPS 2.5.1. Each template made two songs, and Plenio's own measurement chose the better one. The covers are Plenio's too. Nobody edited anything.</p>
+      <p class="pending" id="x-pending" hidden></p>
+      <div class="find">
+        <input id="x-search" type="search" placeholder="Search a style, title, language or key" aria-label="Search the songs">
+        <div class="seg" role="group" aria-label="Sung or instrumental"><button type="button" data-type="" aria-pressed="true">All</button><button type="button" data-type="sung" aria-pressed="false">Sung</button><button type="button" data-type="instrumental" aria-pressed="false">Instrumental</button></div>
+        <button type="button" class="random" id="x-surprise">Surprise me</button>
+        <span id="x-count" aria-live="polite"></span>
+      </div>
+    </div>
+    <div class="wall" id="x-grid"></div>
+    <div class="wrap">
+      <button type="button" class="block more" id="x-more" hidden>Show all</button>
+      <p class="also"><a id="x-open" href="https://soundcloud.com/pelenio/sets/pmps-2-5-1-demo-250-styles">The whole playlist on SoundCloud</a> <a href="more.html">Song videos and earlier demos</a></p>
+    </div>
+  </section>
+
+  <section class="how" id="how" aria-labelledby="how-title">
+    <div class="wrap">
+      <h2 id="how-title">You see every note before you hear it.</h2>
+      <p class="lead">Most music generators hand you a file. Plenio hands you the song: the words, the melody, the chords. Change any of them, then let it play.</p>
+    </div>
+    <figure class="wide"><video id="score-film" muted loop playsinline preload="none" poster="assets/site/score.jpg" aria-label="Plenio's score editor: a song's melody plays, a note is dragged to another pitch"><source src="assets/site/score.mp4" type="video/mp4"></video><figcaption>The score editor in ComfyUI, with a song Plenio wrote.</figcaption></figure>
+    <ol class="steps wrap">
+      <li><h3>Type an idea.</h3><p>One sentence is enough. A language model on your PC writes the title, the style and the lyrics. Or bring your own words.</p></li>
+      <li><h3>Change what you like.</h3><p>Lyrics, notes, chords, form. The song stops for you when you want it to, or runs straight through.</p></li>
+      <li><h3>Keep the files.</h3><p>A mastered FLAC or MP3, the cover, timed lyrics, sheet music, stems. No account, no upload.</p></li>
+    </ol>
+  </section>
+
+  <section class="film" id="film" aria-label="The film">
+    <button type="button" class="watch" id="watch"><img src="assets/site/film.jpg" alt="" loading="lazy" width="1600" height="900"><span class="block">Play the film</span></button>
+  </section>
+
+  <section class="get-it" id="get" aria-labelledby="get-title">
+    <div class="wrap">
+      <h2 id="get-title">Free. Open source. Yours.</h2>
+      <div class="cols">
         <div>
-          <span class="x-new"><i></i>New · PMPS 2.5.1 demo</span>
-          <h2 id="x-title">250 styles. 250 songs.<br><span class="grad">Picked by numbers, not by ear.</span></h2>
-          <p class="intro">One song for every style template of PMPS 2.5.1 - from Afrobeat to Gamelan, Polka and Bossa nova, sung in fourteen languages or purely instrumental. Every one was written, composed, sung, mastered and painted on one PC, then uploaded as it came out: nothing edited, nothing mixed by hand.</p>
-          <div class="cta" style="margin-top:6px">
-            <button class="btn primary" type="button" id="x-all"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>Play all 250</button>
-            <button class="btn" type="button" id="x-surprise"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="M4 4l5 5"/></svg>Surprise me</button>
-            <a class="btn" id="x-open" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4 10 14"/><path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg>The playlist on SoundCloud</a>
-          </div>
-          <p class="x-pending" id="x-pending" hidden></p>
+          <h3>What you need</h3>
+          <p>ComfyUI 0.41 or newer and an NVIDIA graphics card. It is developed and measured on a 16 GB card. A Mac's GPU is recognised; nobody has measured one yet.</p>
+          <p>Plenio Setup picks the model files for your card and downloads them. A first song needs about 4 GB of music model and a language model.</p>
         </div>
-        <div class="x-how">
-          <h3>How each song was chosen</h3>
-          <ol>
-            <li>Every template made <b>two songs</b>: 500 in all, one take each.</li>
-            <li>Nobody listened. The <b>Plenio Player's measured rating</b> scored both - lyrics sung as written, harmony, clashing notes, one key, a steady beat; stars off for a cut-off ending, silent gaps, a song far shorter than asked, clipping or loudness off its aim.</li>
-            <li>The one with <b>more stars</b> is here. Each card shows its stars; hover them for the other take's.</li>
-          </ol>
-          <div class="x-settings" id="x-settings"></div>
+        <div>
+          <h3>Install it</h3>
+          <p>In ComfyUI Manager, search for <b>Plenio Music Production System</b>. Or clone it into <code>custom_nodes</code>:</p>
+          <pre><code>git clone https://github.com/jplenio/Plenio-Music-Production-System</code></pre>
+          <p class="links"><a class="block" href="https://github.com/jplenio/Plenio-Music-Production-System">GitHub</a> <a class="block quiet" href="guide/getting-started">Getting started</a></p>
         </div>
       </div>
-      <div class="facts" id="x-facts"></div>
-      <div class="x-explorer">
-        <div class="controls">
-          <div class="filters">
-            <input id="x-search" type="search" placeholder="Search a title, style, genre, language or key…" aria-label="Search the 250 songs">
-            <select id="x-type" aria-label="Sung or instrumental"><option value="">Sung + instrumental</option><option value="sung">Sung</option><option value="instrumental">Instrumental</option></select>
-            <select id="x-sort" aria-label="Order"><option value="playlist">Playlist order</option><option value="stars">Most stars first</option><option value="title">Title</option><option value="family">Style family</option></select>
-            <div class="count" id="x-count"></div>
-          </div>
-          <div class="chips" id="x-families" role="group" aria-label="Style families"></div>
-        </div>
-        <div class="x-grid" id="x-grid" aria-live="polite"></div>
-      </div>
-    </div>
-  </section>
-  <section class="band" id="sound">
-    <div class="wrap split">
-      <figure class="film" id="film-genres" style="margin:0">
-        <video preload="none" playsinline poster="assets/media/plenio-twelve-genres.jpg" aria-label="Twelve genres in thirty seconds - a film with sound">
-          <source src="assets/media/plenio-twelve-genres.mp4" type="video/mp4">
-        </video>
-        <span class="tag">12 GENRES · 30 SECONDS</span>
-        <button class="go" type="button" data-play="genres" aria-label="Play the twelve genres with sound"><span><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Hear them</span></button>
-      </figure>
-      <div>
-        <div class="kicker">The sound</div>
-        <h2>Twelve genres. <span class="grad">Thirty seconds.</span></h2>
-        <p class="intro">The strongest moment of twelve songs made with Plenio and YuE2 - as the Plenio Player played them, in its full-screen visual with the lyrics as they are sung. No edit on the music: what you hear is the exported song.</p>
-        <div class="genres"><span>Dance-pop</span><span>Big band</span><span>Power metal</span><span>Bossa nova</span><span>Psytrance</span><span>Vocal jazz</span><span>Reggaeton</span><span>Drum &amp; bass</span><span>Symphonic metal</span><span>Electro swing</span><span>Hyperpop</span><span>Broadway</span></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="band" id="videos">
-    <div class="wrap">
-      <div class="kicker">Song videos</div>
-      <h2>Songs as <span class="grad">music videos</span></h2>
-      <p class="intro">Each song was made in ComfyUI with Plenio and turned into a music video by the Plenio Player - its visuals and the lyrics as they are sung, rendered on the graphics card. A video loads only when you press play.</p>
-      <div class="videos" id="video-grid"></div>
-      <div class="more"><a class="btn" id="playlist" href="https://www.youtube.com/playlist?list=PLBZzzh1IMZzk"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.8 1.8c1.6.4 7.8.4 7.8.4s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8ZM10 15V9l5.2 3z"/></svg>All song videos on YouTube</a></div>
-    </div>
-  </section>
-
-  <section class="band" id="new" hidden>
-    <div class="wrap">
-      <div class="kicker">New songs</div>
-      <h2>Fresh from the <span class="grad">studio</span></h2>
-      <p class="intro">Songs added since this page last changed - each with its style, its lyrics and how it was made: when, how long it took and on which graphics card.</p>
-      <div class="songs" id="song-grid"></div>
-    </div>
-  </section>
-
-  <section class="band" id="how">
-    <div class="wrap">
-      <div class="kicker">How these songs were made</div>
-      <h2>One sentence in. <span class="grad">A release out.</span></h2>
-      <p class="intro">Seven steps in one ComfyUI workflow, every one of them a node you can open - and before anything is rendered, the Song Sheet shows exactly what the music model gets.</p>
-      <div class="steps">
-        <div class="step"><div class="n">1 · BRIEF</div><div class="i" aria-hidden="true">✍️</div><h3>Say what it is about</h3><p>A few words, or one of 250 genre templates in 31 families. A creativity slider from steady to experimental.</p></div>
-        <div class="step"><div class="n">2 · WRITE</div><div class="i" aria-hidden="true">🧠</div><h3>A local LLM writes</h3><p>Title, style and lyrics - Gemma 4 natively, or any GGUF, LM Studio, Ollama, llama.cpp, vLLM or Jan.</p></div>
-        <div class="step"><div class="n">3 · SONG SHEET</div><div class="i" aria-hidden="true">📄</div><h3>See and change it</h3><p>Exactly what the model will sing, with the exact token budget. Your edits always win.</p></div>
-        <div class="step"><div class="n">4 · SCORE</div><div class="i" aria-hidden="true">🎼</div><h3>Real notation</h3><p>Melody and chords in a score editor: piano roll, MIDI keyboard, MusicXML, sheet music as PDF.</p></div>
-        <div class="step"><div class="n">5 · RENDER</div><div class="i" aria-hidden="true">🎤</div><h3>YuE2 sings it</h3><p>Or MiniMax Music 3. Up to four LoRAs on YuE2; Best Take keeps the take that sings your words best.</p></div>
-        <div class="step"><div class="n">6 · MASTER</div><div class="i" aria-hidden="true">🎚️</div><h3>Release-ready sound</h3><p>Audio HQ, a gentle tone match, −14 LUFS with a true-peak limiter - stems if you like.</p></div>
-        <div class="step player"><div class="n">7 · RELEASE · AND THEN</div><div class="i" aria-hidden="true">📦 ▶️</div><h3>Files, a page per song - and the Plenio Player</h3><p>FLAC and MP3 with tags, cover art, timed lyrics, sheet music and a page beside every song. The player plays your library in the browser, on the phone and on the party's big screen: 77 visuals, guests who order songs from their phones and react, music videos.</p></div>
-      </div>
-      <div class="techie">
-        <div><b>For the curious:</b> everything runs inside ComfyUI's own nodes - no extra Python packages, no account, no telemetry. The FLAC carries the whole project: drop it on the canvas to open the song again.</div>
-        <div><b>Songs from your programs:</b> the Song API takes one <code>POST /plenio/api/v1/jobs</code> and hands back the files - the Plenio Player's <i>Make a song</i>, also on the guests' phones at a party, runs through it.</div>
-        <div><b>Measured, not guessed:</b> a 1:44 instrumental took 2½ minutes on an RTX 5060 Ti 16 GB, the loudness of every song is measured after mastering - and its page says what it was made on.</div>
-      </div>
-      <div class="cta"><a class="btn primary" href="https://github.com/jplenio/Plenio-Music-Production-System#installation">Install Plenio</a><a class="btn" href="https://youtu.be/myiZawtsja4">▶ The spot (54 s)</a><a class="btn" href="https://www.youtube.com/playlist?list=PLAFqTtP59fgE">Video tutorials</a><a class="btn" href="https://github.com/jplenio/Plenio-Music-Production-System">Read the README</a></div>
-    </div>
-  </section>
-
-  <section class="band" id="archive">
-    <div class="wrap">
-      <div class="kicker">More to listen to</div>
-      <h2>Over seventy songs and covers - <span class="grad">with what the model got</span></h2>
-      <p class="intro">One song per genre from Plenio 0.2.2, songs from MiniMax Music 3 and covers of existing tracks, each with the documents the model received. Audio streams from SoundCloud; a player loads only when you press play.</p>
-      <nav class="tabs" role="tablist" aria-label="Demo collections">
-        <button class="tab" role="tab" id="tab-plenio" data-cat="plenio" aria-controls="section-plenio" aria-selected="true">
-          <span class="tab-kicker">Plenio 0.2.2 · YuE2</span>
-          <span class="tab-title">Songs from Plenio</span>
-          <span class="tab-sub" id="sub-plenio"></span>
-        </button>
-        <button class="tab" role="tab" id="tab-songs" data-cat="songs" aria-controls="section-songs" aria-selected="false">
-          <span class="tab-kicker">MiniMax Music 3</span>
-          <span class="tab-title">Generated songs</span>
-          <span class="tab-sub" id="sub-songs"></span>
-        </button>
-        <button class="tab" role="tab" id="tab-covers" data-cat="covers" aria-controls="section-covers" aria-selected="false">
-          <span class="tab-kicker">YuE2 Cover</span>
-          <span class="tab-title">Cover songs</span>
-          <span class="tab-sub" id="sub-covers"></span>
-        </button>
-      </nav>
-    </div>
-    <div class="wrap archive-main">
-      <!-- Plenio 0.2.2 · YuE2 -->
-      <section id="section-plenio" role="tabpanel" aria-labelledby="tab-plenio">
-        <div class="section-intro">
-          <div>
-            <h2>Songs from Plenio 0.2.2</h2>
-            <p>Made with the <strong>1 · YuE2 · Song</strong> template in the mode <em>new song every run</em>: pick a genre template, set the number of runs, press Run once. Gemma 4 writes title, style and lyrics, YuE2 plans a score and renders it, Plenio masters to −14 LUFS and paints the cover with FLUX.2 Klein. No hand edits - the documents under “How it was made” are exactly what the model received.</p>
-          </div>
-          <a class="btn" id="playlist-link" href="#" hidden><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3 3.5v9l9-4.5z"/></svg><span>SoundCloud playlist</span></a>
-        </div>
-        <div class="facts" id="facts-plenio"></div>
-        <div class="controls">
-          <div class="filters">
-            <input id="p-search" type="search" placeholder="Search title, genre, style or lyrics…" aria-label="Search the Plenio songs">
-            <select id="p-type" aria-label="Vocal or instrumental"><option value="">Vocal + instrumental</option><option>Vocal</option><option>Instrumental</option></select>
-            <div class="count" id="p-count"></div>
-          </div>
-          <div class="chips" id="p-groups" role="group" aria-label="Genre families"></div>
-        </div>
-        <div class="grid" id="p-grid" aria-live="polite"></div>
-      </section>
-
-      <!-- MiniMax Music 3 (predecessor toolkit) -->
-      <section id="section-songs" role="tabpanel" aria-labelledby="tab-songs" hidden>
-        <div class="section-intro">
-          <div>
-            <h2>Generated with MiniMax Music 3</h2>
-            <p>Made with Plenio's predecessor, the <a href="https://github.com/jplenio/ComfyUI-MiniMax-Music-Production-Toolkit">Music Production Toolkit</a> (same music model; its own writer, restoration and mastering chain). Shared settings: up to 300 s · 40 steps · CFG 1.7 · Euler / simple · FlashSR restoration · 44.1 kHz release at −14 LUFS / −1 dBTP.</p>
-          </div>
-        </div>
-        <div class="facts" id="facts-songs"></div>
-        <div class="controls">
-          <div class="filters">
-            <input id="search" type="search" placeholder="Search title, album, genre or description…" aria-label="Search the MiniMax songs">
-            <select id="album" aria-label="Collection"><option value="">All collections</option></select>
-            <select id="genre" aria-label="Genre"><option value="">All genres</option></select>
-            <select id="type" aria-label="Vocal or instrumental"><option value="">Vocal + instrumental</option><option>Vocal</option><option>Instrumental</option></select>
-            <select id="sort" aria-label="Sort"><option value="showcase">Showcase order</option><option value="album">Collection</option><option value="title">Title</option><option value="genre">Genre</option></select>
-            <div id="count" class="count"></div>
-          </div>
-        </div>
-        <div class="grid" id="tracks" aria-live="polite"></div>
-      </section>
-
-      <!-- YuE2 Cover (predecessor toolkit) -->
-      <section id="section-covers" role="tabpanel" aria-labelledby="tab-covers" hidden>
-        <div class="section-intro">
-          <div>
-            <h2>Covers of existing tracks</h2>
-            <p>Each original was read by SheetSage2 into a score, and YuE2 rendered a new version in a chosen style (predecessor toolkit). Tempo and length are measured from the original audio; the cover settings are the ones each run recorded.</p>
-          </div>
-        </div>
-        <div class="controls">
-          <div class="filters">
-            <input id="cover-search" type="search" placeholder="Search original, genre, style template or instrument…" aria-label="Search the covers">
-            <div id="cover-count" class="count"></div>
-          </div>
-        </div>
-        <div id="cover-groups" class="groups" aria-live="polite"></div>
-      </section>
     </div>
   </section>
 </main>
 
 <footer class="wrap">
-  The films and song videos were made with Plenio and played by the Plenio Player; the archive's audio streams from SoundCloud, the song videos from YouTube (youtube-nocookie.com), each loading only when you press play. Model licences: YuE2 is CC BY-NC 4.0 (non-commercial), MiniMax Music 3 the MiniMax-Music3 Community License; the scores of the PMPS 2.5.1 demo were composed by <a href="https://acemusic.ai">ACE Music</a> v1 Flash. Created by <a href="https://github.com/jplenio">Johannes Plenio</a> · <a href="https://github.com/jplenio/Plenio-Music-Production-System">Plenio Music Production System</a> · Apache-2.0
+  <p>Plenio is Apache-2.0. The music models have licences of their own: YuE2 is CC BY-NC 4.0 (non-commercial), MiniMax Music 3 has the MiniMax-Music3 Community License. The scores of these 250 songs were composed by <a href="https://acemusic.ai">ACE Music</a> v1 Flash, the audio by YuE2, the covers by FLUX.2 Klein.</p>
+  <p>Excerpts play from this page; whole songs stream from SoundCloud, which is contacted only when you play one. Made by <a href="https://github.com/jplenio">Johannes Plenio</a>.</p>
 </footer>
 
-<div class="dock" id="dock" hidden role="region" aria-label="Player">
-  <img class="dock-art" id="dock-art" alt="" width="46" height="46">
-  <div class="dock-meta"><b id="dock-title" dir="auto"></b><span id="dock-sub"></span></div>
-  <div class="dock-ctl">
-    <button type="button" id="dock-prev" aria-label="Previous song"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
-    <button type="button" id="dock-next" aria-label="Next song"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
-    <button type="button" id="dock-shuffle" aria-label="Play a random song"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="M4 4l5 5"/></svg></button>
-    <a id="dock-link" href="#" target="_blank" rel="noopener" aria-label="Open on SoundCloud"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4 10 14"/><path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg></a>
-    <button type="button" id="dock-close" aria-label="Close the player"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-  </div>
-  <div class="dock-sc" id="dock-frame"></div>
-</div>
+<aside class="now" id="now" aria-label="Now playing" hidden>
+  <button type="button" class="play" id="now-play" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M6 3.5v17L20.5 12z"/><path class="i-pause" d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z"/></svg></button>
+  <a class="what" href="#stage"><b id="now-style"></b><span id="now-title" dir="auto"></span></a>
+  <div class="sc" id="sc" hidden></div>
+  <button type="button" id="now-next" aria-label="Next style"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3.5v17L15.5 12zM17 4h3.5v16H17z"/></svg></button>
+</aside>
 
-<script src="demo-showcase.js"></script><script src="demo-plenio.js"></script>
-<script src="demo-tracks.js"></script>
-<script src="demo-covers.js"></script>
-<script>
-(() => {
-  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const isSC=url=>!!url&&/^https:\/\/(www\.|on\.)?soundcloud\.com\//i.test(String(url).trim());
-  const scSrc=(url,autoplay)=>'https://w.soundcloud.com/player/?url='+encodeURIComponent(String(url).trim())
-    +`&color=%23c4b5fd&auto_play=${autoplay?'true':'false'}&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false&visual=false`;
-  const mmss=s=>{s=Math.round(Number(s)||0);return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
-  const PLAY='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>';
-  const assetUrl=p=>p?String(p).split('/').map(encodeURIComponent).join('/'):'';
-  const YT_ID=/^[A-Za-z0-9_-]{11}$/;
-
-  // ============================== the films ==============================
-  // a film plays with sound on a click (never by itself); one at a time
-  const films=[...document.querySelectorAll('.film')];
-  function playFilm(name){
-    const fig=document.getElementById(`film-${name}`);if(!fig)return;
-    const video=fig.querySelector('video');
-    for(const other of films)if(other!==fig)other.querySelector('video').pause();
-    fig.classList.add('playing');
-    const box=fig.getBoundingClientRect();
-    if(box.top<0||box.bottom>innerHeight)fig.scrollIntoView({behavior:'smooth',block:'center'});
-    video.play().catch(()=>fig.classList.remove('playing'));
-  }
-  document.querySelectorAll('[data-play]').forEach(b=>b.addEventListener('click',()=>playFilm(b.dataset.play)));
-  for(const fig of films){
-    const video=fig.querySelector('video');
-    // the video's own controls once it plays (before, the poster and the one button)
-    video.addEventListener('play',()=>{video.controls=true;fig.classList.add('playing');for(const other of films)if(other!==fig)other.querySelector('video').pause()});
-  }
-
-  // ============================== song videos and new songs ==============================
-  const show=window.PLENIO_SHOWCASE||{entries:[]};
-  if(show.playlist)document.getElementById('playlist').href=show.playlist;
-  const recent=e=>e.added&&(Date.now()-Date.parse(e.added))<45*864e5;
-  function lite(id,title){
-    const b=document.createElement('button');b.type='button';b.className='yt';b.setAttribute('aria-label',`Play ${title} (YouTube)`);
-    b.innerHTML=`<img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="" loading="lazy" decoding="async"><span class="ring">${PLAY}</span>`;
-    b.addEventListener('click',()=>{
-      const f=document.createElement('iframe');f.title=`${title} - YouTube video`;f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;
-      f.src=`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1`;
-      b.replaceChildren(f);b.style.cursor='default';
-    },{once:true});
-    return b;
-  }
-  const videos=show.entries.filter(e=>YT_ID.test(e.youtube||''));
-  const vgrid=document.getElementById('video-grid');
-  for(const e of videos){
-    const card=document.createElement('article');card.className='vcard';
-    card.append(lite(e.youtube,e.title));
-    const body=document.createElement('div');body.className='vbody';
-    body.innerHTML=`<h3 dir="auto">${esc(e.title)}</h3><div class="sub">${esc(e.genre||'')}${recent(e)?'<span class="new">NEW</span>':''}</div>`+(e.note?`<p class="note" style="margin:6px 0 0">${esc(e.note)}</p>`:'');
-    card.append(body);vgrid.append(card);
-  }
-  if(!videos.length)document.getElementById('videos').hidden=true;
-
-  const songs=show.entries.filter(e=>e.kind==='song'&&!YT_ID.test(e.youtube||'')&&(e.audio||isSC(e.soundcloud)));
-  if(songs.length){document.getElementById('new').hidden=false;document.getElementById('nav-new').hidden=false}
-  const sgrid=document.getElementById('song-grid');
-  for(const e of songs){
-    const card=document.createElement('article');card.className='song';
-    const art=document.createElement('div');art.className='art';
-    art.innerHTML=e.cover?`<img src="${assetUrl(e.cover)}" alt="Cover art for ${esc(e.title)}" loading="lazy" decoding="async">`:`<div class="fallback">${esc(e.genre||e.title)}</div>`;
-    card.append(art);
-    const body=document.createElement('div');body.className='body';
-    const facts=[e.genre,e.vocals==='instrumental'?'Instrumental':e.language,e.seconds?mmss(e.seconds):'',e.bpm?`${e.bpm} BPM`:'',e.key,e.model].filter(Boolean);
-    body.innerHTML=`<h3 dir="auto">${esc(e.title)}</h3><div class="facts">${facts.map(f=>`<span>${esc(f)}</span>`).join('')}</div>`+(e.note?`<p class="note">${esc(e.note)}</p>`:'');
-    if(e.audio){
-      const a=document.createElement('audio');a.controls=true;a.preload='none';a.src=assetUrl(e.audio);
-      a.addEventListener('play',()=>{document.querySelectorAll('audio').forEach(x=>{if(x!==a)x.pause()});films.forEach(f=>f.querySelector('video').pause())});
-      body.append(a);
-    }else{
-      const holder=document.createElement('div');holder.className='sc';
-      const b=document.createElement('button');b.type='button';b.className='scplay';b.innerHTML=`${PLAY}<span>Play on SoundCloud</span>`;
-      b.querySelector('svg').style.cssText='width:18px;height:18px';
-      b.addEventListener('click',()=>{const f=document.createElement('iframe');f.loading='lazy';f.allow='autoplay';f.title=`${e.title} - SoundCloud player`;f.src=scSrc(e.soundcloud,true);holder.replaceChildren(f)});
-      holder.append(b);body.append(holder);
-    }
-    card.append(body);
-    const made=e.made||{};
-    const rows=[made.date?['Made',made.date]:null,made.seconds?['Making took',`${Math.floor(made.seconds/60)} min ${Math.round(made.seconds%60)} s`]:null,made.on?['On',made.on]:null].filter(Boolean);
-    if(e.style||e.lyrics||rows.length){
-      const d=document.createElement('details');
-      d.innerHTML=`<summary>The style, the lyrics, how it was made</summary>`
-        +(rows.length?`<dl class="dl">${rows.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`:'')
-        +(e.style?`<div class="block" dir="auto"><strong>Style</strong>${esc(e.style)}</div>`:'')
-        +(e.lyrics?`<div class="block" dir="auto"><strong>Lyrics</strong>${esc(e.lyrics)}</div>`:'');
-      card.append(d);
-    }
-    sgrid.append(card);
-  }
-
-  // ============================== the archive ==============================
-  // Stable colour per genre family for the artwork fallback (until the cover image is uploaded).
-  const HUES={Pop:300,Rock:12,Alternative:275,Soul:330,Punk:350,African:32,Asian:190,World:160,Reggae:120,Ambient:245,Seasonal:0};
-  function hueOf(key){if(key in HUES)return HUES[key];let h=0;for(const c of String(key))h=(h*31+c.charCodeAt(0))%360;return h}
-
-  // Artwork of a SoundCloud track (oEmbed), for songs whose cover is not stored in the repository.
-  const artCache=new Map();
-  function soundcloudArtwork(url){
-    const key=String(url).trim();
-    if(!artCache.has(key))artCache.set(key,fetch('https://soundcloud.com/oembed?format=json&url='+encodeURIComponent(key))
-      .then(r=>r.ok?r.json():null).then(d=>d?.thumbnail_url?String(d.thumbnail_url).replace(/-(large|t\d+x\d+)\./,'-t500x500.'):'')
-      .catch(()=>''));
-    return artCache.get(key);
-  }
-
-  function iframe(url,title,autoplay){
-    const f=document.createElement('iframe');f.loading='lazy';f.allow='autoplay';f.title=`${title} - SoundCloud player`;f.src=scSrc(url,autoplay);return f;
-  }
-
-  /** One album card: artwork (image or gradient), play button that loads the SoundCloud player, text, details. */
-  function albumCard({num,title,titleLang,url,art,family,genre,sub,badges,desc,details}){
-    const card=document.createElement('article');card.className='album';
-    const artEl=document.createElement('div');artEl.className='art';
-    const hue=hueOf(family||genre);
-    const fb=document.createElement('div');fb.className='art-fallback';
-    fb.style.background=`radial-gradient(circle at 28% 22%,hsl(${hue} 70% 58% / .75),transparent 58%),radial-gradient(circle at 80% 85%,hsl(${(hue+50)%360} 65% 45% / .7),transparent 55%),linear-gradient(160deg,hsl(${hue} 35% 18%),hsl(${(hue+30)%360} 30% 9%))`;
-    fb.innerHTML=`<div class="g">${esc(genre)}</div><div class="s">${esc(family||'')}</div>`;
-    artEl.append(fb);
-    const showArt=src=>{const img=new Image();img.alt=`Cover art for ${title}`;img.loading='lazy';img.decoding='async';img.onload=()=>fb.remove();img.onerror=()=>img.remove();img.src=src;artEl.prepend(img)};
-    if(art)showArt(assetUrl(art));
-    else if(isSC(url))soundcloudArtwork(url).then(src=>{if(src)showArt(src)});
-    if(num){const n=document.createElement('span');n.className='num';n.textContent=num;artEl.append(n)}
-    const player=document.createElement('div');player.className='player';player.hidden=true;
-    if(isSC(url)){
-      const b=document.createElement('button');b.className='play';b.type='button';b.innerHTML=PLAY;b.setAttribute('aria-label',`Play ${title}`);
-      b.addEventListener('click',()=>{player.replaceChildren(iframe(url,title,true));player.hidden=false;b.remove()});
-      artEl.append(b);
-    }else{const s=document.createElement('span');s.className='soon';s.textContent='Coming to SoundCloud';artEl.append(s)}
-    card.append(artEl,player);
-    const body=document.createElement('div');body.className='body';
-    const t=isSC(url)?`<a href="${esc(String(url).trim())}" target="_blank" rel="noopener">${esc(title)}</a>`:esc(title);
-    body.innerHTML=`<h3 dir="auto"${titleLang?` lang="${esc(titleLang)}"`:''}>${t}</h3>`+(sub?`<div class="sub">${esc(sub)}</div>`:'')
-      +`<div class="badges">${badges.filter(Boolean).map(b=>typeof b==='string'?`<span class="badge">${esc(b)}</span>`:`<span class="badge ${esc(b.cls)}">${esc(b.text)}</span>`).join('')}</div>`
-      +(desc?`<p class="desc">${esc(desc)}</p>`:'');
-    card.append(body);
-    if(details){const d=document.createElement('details');d.innerHTML=details;card.append(d)}
-    return card;
-  }
-  const typeBadge=type=>type?{text:type,cls:type==='Instrumental'?'type inst':'type'}:'';
-  const LANG={Arabic:'ar',Japanese:'ja',German:'de',Hindi:'hi',Hinglish:'hi'};
-
-  // ---- Plenio 0.2.2 · YuE2
-  const pCfg=window.PLENIO_DEMO_CONFIG||{};
-  // Songs appear once they are on SoundCloud; the catalog keeps the others for later.
-  const pAll=[...(window.PLENIO_DEMO_SONGS||[])].filter(t=>isSC(t.soundcloudUrl)).sort((a,b)=>(a.showcaseOrder||999)-(b.showcaseOrder||999));
-  const pFamilies=[...new Set(pAll.map(t=>t.group).filter(Boolean))];
-  const pGenres=new Set(pAll.map(t=>t.genre));
-  const pVocal=pAll.filter(t=>t.type==='Vocal').length;
-  const pLangs=new Set(pAll.map(t=>t.language).filter(Boolean));
-  const pMinutes=Math.round(pAll.reduce((n,t)=>n+(t.seconds||0),0)/60);
-  document.getElementById('sub-plenio').textContent=`${pAll.length} songs · ${pGenres.size} genres`;
-  document.getElementById('facts-plenio').innerHTML=[
-    `<b>${pAll.length}</b> songs`,`<b>${pGenres.size}</b> genres`,`<b>${pVocal}</b> vocal · <b>${pAll.length-pVocal}</b> instrumental`,
-    `<b>${pLangs.size}</b> languages`,`<b>${pMinutes}</b> minutes`,'YuE2 3B int8 · Gemma 4 E4B · FLUX.2 Klein','−14 LUFS / −1 dBTP'
-  ].map(x=>`<span class="fact">${x}</span>`).join('');
-
-  let pFamily='';
-  const chipsEl=document.getElementById('p-groups');
-  for(const fam of ['',...pFamilies]){
-    const b=document.createElement('button');b.type='button';b.className='chip';b.dataset.family=fam;
-    b.textContent=fam||'All genres';b.setAttribute('aria-pressed',String(fam===''));
-    b.addEventListener('click',()=>{pFamily=fam;chipsEl.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',String(c.dataset.family===fam)));renderPlenio()});
-    chipsEl.append(b);
-  }
-  function plenioDetails(t){
-    const seeds=[t.draftSeed!=null?`draft ${t.draftSeed}`:'',t.planSeed!=null?`plan ${t.planSeed}`:'',t.takeSeed!=null?`take ${t.takeSeed}`:''].filter(Boolean).join(' · ');
-    const l=t.loudness||{};
-    return `<summary>How it was made</summary><dl class="dl">`
-      +`<dt>Template</dt><dd>${esc(t.template)}</dd>`
-      +`<dt>Mode</dt><dd>${esc(t.mode)} · ${esc(t.length)}</dd>`
-      +(t.sections?.length?`<dt>Form</dt><dd>${esc(t.sections.join(' → '))}</dd>`:'')
-      +(seeds?`<dt>Seeds</dt><dd>${esc(seeds)}</dd>`:'')
-      +`<dt>Master</dt><dd>${esc(l.integratedLufs)} LUFS · true peak ${esc(l.truePeakDbtp)} dBTP · LRA ${esc(l.loudnessRangeLu)} LU</dd>`
-      +`<dt>Plenio</dt><dd>${esc(t.plenioVersion)}</dd>`
-      +(t.licence?`<dt>Licence</dt><dd>${esc(t.licence)}</dd>`:'')
-      +`</dl>`
-      +(t.style?`<div class="block" dir="auto"><strong>Style (what YuE2 received)</strong>${esc(t.style)}</div>`:'')
-      +(t.lyrics?`<div class="block" dir="auto"><strong>Lyrics</strong>${esc(t.lyrics)}</div>`:'')
-      +(t.templateDescription?`<div class="block"><strong>Genre template</strong>${esc(t.templateDescription)}</div>`:'')
-      +(t.artworkPrompt?`<div class="block"><strong>Cover prompt</strong>${esc(t.artworkPrompt)}</div>`:'');
-  }
-  function plenioCard(t){
-    return albumCard({
-      num:String(pAll.indexOf(t)+1).padStart(2,'0'),title:t.title,titleLang:LANG[t.language]||'',url:t.soundcloudUrl,art:t.coverArt,
-      family:t.group,genre:t.genre,sub:`${t.genre} · ${t.group}`,
-      badges:[typeBadge(t.type),t.language,t.bpm?`${t.bpm} BPM`:'',t.key?`Key ${t.key}`:'',t.seconds?mmss(t.seconds):''],
-      desc:t.comment||'',details:plenioDetails(t)});
-  }
-  const pSearch=document.getElementById('p-search'),pType=document.getElementById('p-type'),pGrid=document.getElementById('p-grid'),pCount=document.getElementById('p-count');
-  function renderPlenio(){
-    const q=pSearch.value.trim().toLowerCase();
-    const list=pAll.filter(t=>(!pFamily||t.group===pFamily)&&(!pType.value||t.type===pType.value)
-      &&(!q||[t.title,t.genre,t.group,t.style,t.lyrics,t.template,t.language].join(' ').toLowerCase().includes(q)));
-    pGrid.replaceChildren(...(list.length?list.map(plenioCard):[Object.assign(document.createElement('div'),{className:'empty',textContent:'No song matches the filter.'})]));
-    pCount.textContent=`${list.length} of ${pAll.length} songs`;
-  }
-  pSearch.addEventListener('input',renderPlenio);pType.addEventListener('change',renderPlenio);
-  renderPlenio();
-
-  // ---- MiniMax Music 3
-  const cfg=window.MINIMAX_DEMO_CONFIG||{};
-  const all=[...(window.MINIMAX_DEMO_TRACKS||[])];
-  const albums=[...new Set(all.map(x=>x.album).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
-  const genres=[...new Set(all.map(x=>x.genre).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
-  const albumSel=document.getElementById('album'),genreSel=document.getElementById('genre');
-  for(const v of albums){const o=document.createElement('option');o.value=o.textContent=v;albumSel.append(o)}
-  for(const v of genres){const o=document.createElement('option');o.value=o.textContent=v;genreSel.append(o)}
-  const vocalCount=all.filter(x=>x.type==='Vocal').length;
-  document.getElementById('sub-songs').textContent=`${all.length} songs · ${albums.length} collections`;
-  document.getElementById('facts-songs').innerHTML=[`<b>${all.length}</b> songs`,`<b>${albums.length}</b> collections`,`<b>${genres.length}</b> genres`,`<b>${vocalCount}</b> vocal · <b>${all.length-vocalCount}</b> instrumental`].map(x=>`<span class="fact">${x}</span>`).join('');
-  function minimaxCard(t){
-    const keyScale=[t.key,t.scale].filter(Boolean).join(' · ');
-    return albumCard({
-      num:String(t.showcaseOrder??'').padStart(2,'0'),title:t.title,url:t.soundcloudUrl,art:t.cover,family:t.album,genre:t.genre,
-      sub:`${t.album} · ${t.artist}`,
-      badges:[typeBadge(t.type),t.language&&t.language!=='—'?t.language:'',t.bpm?`${t.bpm} BPM`:'',keyScale],
-      desc:t.description,
-      details:`<summary>Generation details</summary><dl class="dl"><dt>Collection</dt><dd>${esc(t.album)}</dd><dt>Style</dt><dd>${esc(t.style||t.genre)}</dd><dt>Seed</dt><dd>${esc(t.seed)}</dd><dt>MiniMax</dt><dd>${esc(t.steps)} steps · CFG ${esc(t.samplerCfg)} · ${esc(t.sampler)} / ${esc(t.scheduler)} · max ${esc(t.maxDurationSeconds)} s</dd><dt>Release</dt><dd>${esc(t.release?.sampleRate)} Hz · ${esc(t.release?.targetLufs)} LUFS / ${esc(t.release?.targetTruePeakDbtp)} dBTP</dd></dl><div class="block"><strong>Starting prompt</strong>${esc(t.startingPrompt)}</div><div class="block"><strong>Cover concept</strong>${esc(t.coverConcept)}</div>`});
-  }
-  const root=document.getElementById('tracks'),search=document.getElementById('search'),typeSel=document.getElementById('type'),sortSel=document.getElementById('sort'),count=document.getElementById('count');
-  function render(){
-    const q=search.value.trim().toLowerCase();
-    const list=all.filter(t=>(!albumSel.value||t.album===albumSel.value)&&(!genreSel.value||t.genre===genreSel.value)&&(!typeSel.value||t.type===typeSel.value)&&(!q||[t.title,t.album,t.genre,t.style,t.description,t.startingPrompt].join(' ').toLowerCase().includes(q)));
-    const cmp={showcase:(a,b)=>(a.showcaseOrder||999)-(b.showcaseOrder||999),album:(a,b)=>a.album.localeCompare(b.album)||a.title.localeCompare(b.title),title:(a,b)=>a.title.localeCompare(b.title),genre:(a,b)=>a.genre.localeCompare(b.genre)||a.title.localeCompare(b.title)}[sortSel.value];
-    list.sort(cmp);root.replaceChildren(...list.map(minimaxCard));count.textContent=`${list.length} of ${all.length} songs`;
-  }
-  for(const el of [search,albumSel,genreSel,typeSel,sortSel])el.addEventListener(el===search?'input':'change',render);
-  render();
-
-  // ---- YuE2 covers
-  const coverGroups=[...(window.DEMO_COVER_GROUPS||[])];
-  const coverCount=coverGroups.reduce((n,g)=>n+((g.covers||[]).length),0);
-  document.getElementById('sub-covers').textContent=`${coverCount} covers · ${coverGroups.length} originals`;
-  const humanTemplate=p=>String(p).split('/').pop().replace(/\.(txt|md|prompt)$/i,'').replace(/[-_]+/g,' ').replace(/\b\w/g,m=>m.toUpperCase());
-  function coverCard(c){
-    return albumCard({
-      num:c.variant||'',title:c.title,url:c.soundcloudUrl,art:c.coverArt,family:c.genre,genre:c.genre||'Cover',
-      sub:c.styleTemplate?`Style: ${humanTemplate(c.styleTemplate)}`:'',
-      badges:[c.lyricsMode,c.leadInstrument,c.coverMode?`${c.coverMode} conditioning`:'',c.tempoLabel,(c.freedom!==''&&c.freedom!=null)?`freedom ${c.freedom}`:''],
-      desc:'',
-      details:`<summary>Run details</summary><dl class="dl"><dt>Model</dt><dd>${esc(c.model||'—')}</dd>`
-        +(c.file?`<dt>File</dt><dd>${esc(c.file)}</dd>`:'')+(c.seed!=null?`<dt>Seed</dt><dd>${esc(c.seed)}</dd>`:'')
-        +(c.steps!=null?`<dt>Sampler</dt><dd>${esc(c.steps)} steps · CFG ${esc(c.cfg)} · ${esc(c.sampler)} / ${esc(c.scheduler)}</dd>`:'')
-        +(c.targetDurationSeconds?`<dt>Target</dt><dd>up to ${esc(c.targetDurationSeconds)} s · ${esc(c.outputSampleRate)} Hz</dd>`:'')
-        +(c.styleTemplate?`<dt>Template</dt><dd>${esc(c.styleTemplate)}</dd>`:'')
-        +((c.scoreChanges||[]).length?`<dt>Score edits</dt><dd>${esc(c.scoreChanges.join(' · '))}</dd>`:'')+`</dl>`});
-  }
-  function groupBlock(g){
-    const sec=document.createElement('article');sec.className='group';
-    const facts=[g.sourceBpm?`${g.sourceBpm} BPM measured`:'',g.sourceDurationSeconds?mmss(g.sourceDurationSeconds):''].filter(Boolean).join(' · ');
-    sec.innerHTML=`<div class="group-head"><div class="group-eyebrow">Original track</div><h3>${esc(g.title)}</h3><div class="group-meta">${esc(facts)}</div></div>`;
-    if(g.comment&&String(g.comment).trim()){const n=document.createElement('p');n.className='group-comment';n.textContent=g.comment;sec.append(n)}
-    const src=document.createElement('div');src.className='source-player';
-    if(isSC(g.soundcloudUrl)){
-      const b=document.createElement('button');b.type='button';b.className='source-play';
-      b.innerHTML=`<span class="play" aria-hidden="true">${PLAY}</span><span>Play the original</span>`;
-      b.addEventListener('click',()=>src.replaceChildren(iframe(g.soundcloudUrl,g.title,true)));src.append(b);
-    }else{src.classList.add('placeholder');src.textContent='The original is coming to SoundCloud.'}
-    sec.append(src);
-    const grid=document.createElement('div');grid.className='cover-grid';for(const c of (g.covers||[]))grid.append(coverCard(c));sec.append(grid);
-    return sec;
-  }
-  const coverGroupsEl=document.getElementById('cover-groups'),coverSearch=document.getElementById('cover-search'),coverCountEl=document.getElementById('cover-count');
-  function renderCovers(){
-    const q=coverSearch.value.trim().toLowerCase();let shown=0;const blocks=[];
-    for(const g of coverGroups){
-      const covers=q?(g.covers||[]).filter(c=>[g.title,g.sourceFile,c.title,c.variant,c.genre,c.styleTemplate,c.leadInstrument,c.tempoLabel].filter(Boolean).join(' ').toLowerCase().includes(q)):(g.covers||[]);
-      if(q&&!covers.length)continue;shown+=covers.length;blocks.push(groupBlock({...g,covers}));
-    }
-    coverGroupsEl.replaceChildren(...blocks);
-    coverCountEl.textContent=q?`${shown} of ${coverCount} covers`:`${coverCount} covers from ${coverGroups.length} originals`;
-  }
-  coverSearch.addEventListener('input',renderCovers);renderCovers();
-
-  // ---- the collections' tabs: #plenio, #songs and #covers open one (other anchors scroll as usual)
-  const CATS=['plenio','songs','covers'];
-  const playlists={plenio:pCfg.soundcloudPlaylistUrl,songs:cfg.soundcloudPlaylistUrl,covers:''};
-  const pl=document.getElementById('playlist-link');
-  function select(cat,push){
-    if(!CATS.includes(cat))return false;
-    for(const c of CATS){
-      document.getElementById(`section-${c}`).hidden=c!==cat;
-      document.getElementById(`tab-${c}`).setAttribute('aria-selected',String(c===cat));
-    }
-    const url=playlists[cat];pl.hidden=!isSC(url);if(isSC(url))pl.href=url;
-    if(push)history.replaceState(null,'',`#${cat}`);
-    return true;
-  }
-  document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>select(t.dataset.cat,true)));
-  document.querySelector('.tabs').addEventListener('keydown',e=>{
-    if(!['ArrowLeft','ArrowRight'].includes(e.key))return;
-    const i=CATS.indexOf(document.querySelector('.tab[aria-selected="true"]').dataset.cat);
-    const next=CATS[(i+(e.key==='ArrowRight'?1:CATS.length-1))%CATS.length];select(next,true);document.getElementById(`tab-${next}`).focus();
-  });
-  if(!coverCount)document.getElementById('tab-covers').hidden=true;
-  function fromHash(){const cat=location.hash.slice(1);if(select(cat,false))document.getElementById('archive').scrollIntoView()}
-  addEventListener('hashchange',fromHash);
-  select('plenio',false);fromHash();
-})();
-</script>
-<script src="demo-251.js"></script>
-<script src="demo-251-view.js"></script>
+<noscript><p class="wrap">This page plays music with JavaScript. The songs are also <a href="https://soundcloud.com/pelenio/sets/pmps-2-5-1-demo-250-styles">on SoundCloud</a>.</p></noscript>
+<script src="demo-251.js" defer></script>
+<script src="demo-notes.js" defer></script>
+<script src="assets/site/site.js" defer></script>
 </body>
 </html>

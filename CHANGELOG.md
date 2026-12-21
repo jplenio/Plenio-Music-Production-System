@@ -4,8 +4,30 @@ All notable changes of the current version and the one before. Versions follow s
 
 ## 2.5.2 - unreleased
 
+**HQ mastering takes less than half the time and stems half; templates open with the brief and a short note; the Plenio Player makes four ready-made videos, in every browser; and model files are chosen by measured memory, down to 6 GB.**
+
+### Added
+
+- **Four ready-made videos in the Plenio Player.** *Save as a video* opened with some fifty settings and a visual chosen at random. **Cover**, **Lyrics**, **Visuals** and **Short** now each set all of them in one click; the settings stay there under *Every setting*. *Short* takes 30 seconds from the first chorus, upright and with large words, for Shorts, Reels and TikTok.
+- **The cover as the video's picture.** It fills the frame and slowly comes closer, and the song's own notes run along the foot, each lit in a colour of the cover as it sounds.
+- **The record names the slowest nodes.** A song's timings (`timings.slowest`) list the nodes that took the most time, so "finishing took four minutes" can be answered with which step it was.
+
+### Changed
+
+- **HQ mastering in less than half the time.** *HQ 2 · Regenerate Highs* ran its conditioning network again in every pass although nothing in it changes. On an RTX 5060 Ti it now takes 0.65 s per second of music instead of 1.5, with the same model, steps and noise; the result is as close to the full-precision one as before. It has not been compared by ear.
+- **Stems and the lyrics' vocal stem in about half the time.** The separation runs in half precision on an NVIDIA card (a minute of music in 3.5 s instead of 6.4 s), and where only the voice is needed only the voice is made. The stems differ from before by less than -57 dB.
+- **HQ 1 · Stereo Cleanup in half the time**, on several processor cores, with the same numbers.
+- **Templates open with the Song Brief.** The one node a song needs stood under four settings and began below the first screen, beside two notes of up to 9 700 characters. Now a short note says how to get a song and links the guide, the brief comes first, and the settings stand beside it. Nothing else changed: node ids, App mode and the Song API are as they were, and a workflow you saved keeps its layout.
+- **More cards get the files they can run.** The memory YuE2 needs was an estimate. Measured, a three-minute song with the int8 file stays on a card held to 6 GB, and the bf16 file on 8 GB. Plenio still proposes bf16 from 20 GB only, because it takes about half as long again; set `prefer = "quality"` under `[models]` to get it on a smaller card.
+- **The score editor's piano roll fills a third of the window** until you drag it. It was 280 pixels on every screen.
+- **The page's code ships readable.** The builds for ComfyUI's page and the player are no longer minified, so anyone can read what they install. The package gate fails on a minified file and on code that evaluates text.
+- **A new demo site.** One style fills the screen with its cover and starts at once; a dial and a wall of covers lead to the others. The song videos, films and earlier songs moved to a second page; old links lead there.
+
 ### Fixed
 
+- **A video without the browser's encoder.** A browser gives a page its video encoder on `localhost` and https only: opened by the computer's network address, the player said that this browser cannot make videos. The page now sends such a video's pictures to the player, which encodes them. The same way rescues a video whose encoder fails on the graphics card. A Python without PyAV is named before the first picture is drawn, not after the last.
+- **Large pictures no longer stop a 4K video.** One encoded picture of more than 4 MB was refused.
+- **The preview of an upright video** showed its upper part only.
 - **A Mac's GPU counts as a graphics card.** On Apple silicon Plenio saw none. The System Check warned that the music models are not practical on the CPU, and Plenio Setup planned the files for a computer without a graphics card: YuE2 in its int8 build, marked *very slow*. A song's details also said *made on the processor alone*, although ComfyUI ran the models on the Mac's GPU. Plenio now counts the GPU (PyTorch's `mps`) with the memory it shares with the computer, as ComfyUI does. *auto* chooses the files for that memory: YuE2's bf16 build from 20 GB. Songs made before name the GPU on their details too. Not tried on a Mac: how fast songs are made there is not measured. The lyrics ASR still runs on a Mac's processor.
 - **Transcribe Lyrics with an older transformers.** Cohere Transcribe 2 and Qwen3-ASR need transformers 5.5 or newer. With an older one they stopped the song with *… must be a dataclass before applying @strict*. Plenio now says the package is too old and hands the song to the next model, as it does where a package is missing: to Whisper when that is installed, else the message names what to install.
 

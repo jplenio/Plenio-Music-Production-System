@@ -10,7 +10,7 @@ The notes are made for a reader of the release page: the banner, the section's i
 then every change, part by part, folded so that the page stays short and nothing is left out. The CHANGELOG is the
 one source of the words; ``docs/releases/<version>.json`` (optional) says how the page looks:
 
-    {"banner": "assets/branding/banner-large.png",
+    {"banner": "assets/branding/banner-large.jpg",
      "watch": [{"key": "film-hero", "label": "Plenio in 50 seconds"}],     # videos by their key in media.toml
      "pictures": {"Plenio Setup": "assets/branding/2.0.0/setup.jpg"}}      # by the highlight's bold lead-in
 
