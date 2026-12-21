@@ -56631,7 +56631,7 @@ const _sfc_main$i = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const VideoDialog = /* @__PURE__ */ _export_sfc(_sfc_main$i, [["__scopeId", "data-v-3f55ce23"]]);
+const VideoDialog = /* @__PURE__ */ _export_sfc(_sfc_main$i, [["__scopeId", "data-v-c1f1b4f2"]]);
 const collator = new Intl.Collator(void 0, { numeric: true, sensitivity: "base" });
 function trackOf(song) {
   const found = /^\s*(\d+)/.exec(String(song.tags?.track ?? song.tags?.tracknumber ?? ""));

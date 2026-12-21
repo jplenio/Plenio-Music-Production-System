@@ -191,6 +191,8 @@ class VideoJobs:
         encoder = self._encoders.get(job)
         if encoder is not None:
             with self._lock:
+                if stream.stat().st_size > MAX_STREAM:
+                    raise ValueError("the video is too large")
                 for picture in pictures_of(data):
                     encoder.add(picture)
             return stream.stat().st_size

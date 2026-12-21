@@ -696,8 +696,8 @@ export interface Progress {
 const PIECE = 2 * 2 ** 20
 
 /** The video on its way to the player: pieces one after the other, the drawing waiting while many are under way (a
- * slow disk, a busy computer) instead of piling the video up in the page. A piece that did not arrive because the
- * connection broke is sent once more. */
+ * slow disk, a busy computer) instead of piling the video up in the page. A piece that does not
+ * arrive ends this try: sent again, it could stand in the video twice. */
 class Sender {
   failure: unknown = null
   private pending: Uint8Array[] = []

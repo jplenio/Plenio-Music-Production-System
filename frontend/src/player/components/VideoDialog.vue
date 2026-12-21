@@ -694,4 +694,25 @@ input[type='checkbox'] {
 .error {
   color: #ff9a9a;
 }
+.primary {
+  white-space: nowrap;
+  flex: none;
+}
+/* a phone: the picture above the settings, not under them */
+@media (max-width: 820px) {
+  .body {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 14px;
+  }
+  .shot {
+    max-height: 34vh;
+  }
+  footer {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  footer .hint {
+    flex: 1 1 100%;
+  }
+}
 </style>
