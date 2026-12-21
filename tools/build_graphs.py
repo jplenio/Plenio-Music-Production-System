@@ -554,7 +554,7 @@ def master() -> Blueprint:
         "Plenio/Mastering",
         "Finishes a song: Stems (with the block's stems switch on: Separate Stems and the Stem Mixer, set the mix "
         "inside the block) - Audio HQ: HQ 1 · Stereo Cleanup runs, HQ 2 · Regenerate Highs (UniverSR) with HQ "
-        "mastering on (fewer AI shimmer and artifacts, about twice the time), HQ 3 · De-Reverb is bypassed; their "
+        "mastering on (fewer AI shimmer and artifacts, about half as long again), HQ 3 · De-Reverb is bypassed; their "
         "presets follow the brief's genre - then a gentle tone match (EQ) "
         "and loudness for streaming (-14 LUFS, -1 dBTP true peak) with gentle compression. Open the block to "
         "mix the stems, change a preset, bypass a stage (Ctrl+B), the EQ curve or the compression style.",
@@ -2665,7 +2665,7 @@ def models_note_text(template: str) -> str:
             "",
             "## Your computer",
             "",
-            "Enhance & Master runs on the CPU. HQ mastering (UniverSR) is faster on a graphics card: about 1.5 s per "
+            "Enhance & Master runs on the CPU. HQ mastering (UniverSR) is faster on a graphics card: about 0.65 s per "
             "second of music on an RTX 5060 Ti; switched off, the mastering needs no model at all.",
         ]
     else:

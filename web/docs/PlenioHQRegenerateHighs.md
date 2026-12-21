@@ -23,7 +23,7 @@ Every profile regenerates from 8.2 kHz with UniverSR's 16 kHz condition - the se
 
 *custom* shows the three fields. *standard* is the proposal's setting, accepted in the listening test with UniverSR (2026-10-22: better than with the FlashSR model the proposal named, which Plenio does not offer); the other profiles are **provisional** until they have been listened to.
 
-**model_steps** (advanced, default 4) - UniverSR's flow steps. **Time** on an RTX 5060 Ti: 4 steps about 1.5 s per second of music (a four-minute song: about six minutes), 3 steps about 1.1 s, 2 steps about 0.75 s; much longer on the CPU. Fewer steps give other, somewhat quieter highs (-15 dB and -6 dB from the four-step highs); only 4 steps were listened to. The model runs in bfloat16 on a GPU that has it (the same result as float32 within -25 dB, a quarter faster).
+**model_steps** (advanced, default 4) - UniverSR's flow steps. **Time** on an RTX 5060 Ti: 4 steps about 0.65 s per second of music (a four-minute song: about two and a half minutes), fewer steps in proportion; much longer on the CPU. Fewer steps give other, somewhat quieter highs (-15 dB and -6 dB from the four-step highs); only 4 steps were listened to. The model runs in bfloat16 on a GPU that has it (the same result as float32 within -25 dB, a quarter faster).
 
 **What it changes, measured (2026-10-21, YuE2 takes, standard):** the highs above 8.2 kHz are new (their similarity to the original's is about 0.3), 1-3 dB quieter between 6 and 10 kHz and 3-7 dB between 10 and 16 kHz, with more air above 16 kHz; UniverSR generates both channels alike, so the highs get narrower (side -4 to -13 dB above 10.5 kHz, more with HQ 1 before it).
 

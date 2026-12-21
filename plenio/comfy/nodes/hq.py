@@ -63,7 +63,7 @@ class PlenioHQMastering(io.ComfyNode):
             category="Plenio/Mastering",
             description=(
                 "Two switches at the start of a template. HQ mastering: on, HQ 2 · Regenerate Highs (UniverSR) "
-                "runs in Plenio · Master - less AI shimmer and fewer artifacts, about twice the time; off (default; "
+                "runs in Plenio · Master - less AI shimmer and fewer artifacts, about half as long again; off (default; "
                 "on in Enhance & Master), UniverSR is neither run nor needed. "
                 "Cover Art (on where its image model, an optional download, is installed): paints the song's "
                 "cover - off, the template's cover nodes are bypassed."
@@ -232,7 +232,7 @@ class PlenioHQRegenerateHighs(io.ComfyNode):
                     label_off="off - the song passes unchanged",
                     tooltip="Off: skipped, the model is not even loaded. In the templates the HQ Mastering switch "
                     "at the start sets it (off by default, on in Enhance & Master): on, fewer AI shimmer and "
-                    "artifacts, about twice the time.",
+                    "artifacts, about half as long again.",
                 ),
                 # lazy: with HQ mastering off the loader never runs (and a missing model file is no error)
                 AudioModelType.Input("model", lazy=True, tooltip="Load Audio Model (super-resolution)."),
@@ -283,8 +283,8 @@ class PlenioHQRegenerateHighs(io.ComfyNode):
                     max=8,
                     optional=True,
                     advanced=True,
-                    tooltip="UniverSR's flow steps: 4 (default) about 1.5 s per second of music on an RTX 5060 "
-                    "Ti, 3 about 1.1 s, 2 about 0.75 s - fewer steps, other and quieter highs.",
+                    tooltip="UniverSR's flow steps: 4 (default) about 0.65 s per second of music on an RTX 5060 "
+                    "Ti, fewer are quicker - and give other, quieter highs.",
                 ),
             ],
             outputs=[

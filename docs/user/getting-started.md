@@ -71,17 +71,17 @@ Every template reads from left to right in numbered groups, with the same anatom
 ```text
                                                        COVER ART (above the render)
 1 · SONG / SOURCE  ->  2 · WRITE  ->  3 · SHEET(S)  ->  4 · RENDER  ->  5 · FINISH
-   the two cards,      the draft      what the model    take seed,     Master (stems, Audio HQ,
-   the writer model,                  receives          the render     EQ, loudness) -> Export
-   the brief
+   the brief first,    the draft      what the model    take seed,     Master (stems, Audio HQ,
+   the settings                       receives          the render     EQ, loudness) -> Export
+   beside it
    MUSIC MODEL (collapsed, below): the model files
 ```
 
 The numbered sections stand in one row: they start at the same top and end at the same bottom.
 
-- **About this template** (the note on the left) explains the path in a few steps.
+- **About this template** (the note on the left) says how to get a song and links the guide; the note under it lists the model files.
 - **Song Sheets** show exactly what the music model receives; you can edit every document there ([Song Sheet](concepts/song-sheet.md)).
-- **HQ Mastering & Cover Art** (the two cards at the top): click a card to switch it - HQ mastering (off by default, on in Enhance & Master; on: fewer AI artifacts, about twice the time) and the song's cover (on where its image model is installed, an optional part of Plenio Setup; locked without it). Under them, the **Writer model** for every writing step.
+- **HQ Mastering & Cover Art** (two cards, beside the brief): click a card to switch it - HQ mastering (off by default, on in Enhance & Master; on: fewer AI artifacts, about half as long again) and the song's cover (on where its image model is installed, an optional part of Plenio Setup; locked without it). Under them, the **Writer model** for every writing step.
 - **Nodes and grey groups marked *(optional)*** are switched off (bypassed). Select the nodes and press **Ctrl+B** to switch them on.
 - **Seeds** follow the brief's mode: *new song every run* starts with every seed on 🎲 (something new every run), *one song, stop to review* keeps the song's seeds on 🔒 while you review it.
 - The **MUSIC MODEL** group: in the YuE2 templates *checkpoint* chooses the YuE2 file - the original or a [finetune](models.md#yue2-finetunes). In the MiniMax template the block is collapsed: expand it (the dot at its top left, or right-click > *Expand*), then open it with the icon at its top right to change the model files.

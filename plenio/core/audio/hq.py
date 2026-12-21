@@ -55,7 +55,7 @@ PROFILES = (STANDARD, GENTLE, STRONG, WIDE)
 
 HQ_MASTERING_HINT = (
     "Highest mastering quality: UniverSR (HQ 2) regenerates the highs - clearly fewer AI shimmer and artifacts, "
-    "but the song takes about twice as long. Off (default; on in Enhance & Master): UniverSR is not needed."
+    "but the song takes about half as long again. Off (default; on in Enhance & Master): UniverSR is not needed."
 )
 """The HQ Mastering switch's hint (on, HQ 2 runs; off by default - the owner's request 2026-10-22 -, on in Enhance
 & Master since 2026-10-24): the node, its tooltip and the templates' notes say the same."""

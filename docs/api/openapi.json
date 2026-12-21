@@ -3934,7 +3934,7 @@
        "finish.hq_mastering": {
         "type": "boolean",
         "title": "HQ mastering",
-        "description": "Highest mastering quality: UniverSR (HQ 2) regenerates the highs - clearly fewer AI shimmer and artifacts, but the song takes about twice as long. Off (default; on in Enhance & Master): UniverSR is not needed.",
+        "description": "Highest mastering quality: UniverSR (HQ 2) regenerates the highs - clearly fewer AI shimmer and artifacts, but the song takes about half as long again. Off (default; on in Enhance & Master): UniverSR is not needed.",
         "default": false
        },
        "finish.cover_art": {
@@ -4715,7 +4715,7 @@
        "finish.hq_mastering": {
         "type": "boolean",
         "title": "HQ mastering",
-        "description": "Highest mastering quality: UniverSR (HQ 2) regenerates the highs - clearly fewer AI shimmer and artifacts, but the song takes about twice as long. Off (default; on in Enhance & Master): UniverSR is not needed.",
+        "description": "Highest mastering quality: UniverSR (HQ 2) regenerates the highs - clearly fewer AI shimmer and artifacts, but the song takes about half as long again. Off (default; on in Enhance & Master): UniverSR is not needed.",
         "default": false
        },
        "finish.cover_art": {
@@ -5527,7 +5527,7 @@
        "finish.hq_mastering": {
         "type": "boolean",
         "title": "HQ mastering",
-        "description": "Highest mastering quality: UniverSR (HQ 2) regenerates the highs - clearly fewer AI shimmer and artifacts, but the song takes about twice as long. Off (default; on in Enhance & Master): UniverSR is not needed.",
+        "description": "Highest mastering quality: UniverSR (HQ 2) regenerates the highs - clearly fewer AI shimmer and artifacts, but the song takes about half as long again. Off (default; on in Enhance & Master): UniverSR is not needed.",
         "default": false
        },
        "finish.cover_art": {
@@ -5840,7 +5840,7 @@
        "finish.hq_mastering": {
         "type": "boolean",
         "title": "HQ mastering",
-        "description": "Highest mastering quality: UniverSR (HQ 2) regenerates the highs - clearly fewer AI shimmer and artifacts, but the song takes about twice as long. Off (default; on in Enhance & Master): UniverSR is not needed.",
+        "description": "Highest mastering quality: UniverSR (HQ 2) regenerates the highs - clearly fewer AI shimmer and artifacts, but the song takes about half as long again. Off (default; on in Enhance & Master): UniverSR is not needed.",
         "default": true
        },
        "source.audio": {
@@ -5958,7 +5958,7 @@
         "minimum": 2.0,
         "maximum": 8.0,
         "title": "model steps",
-        "description": "UniverSR's flow steps: 4 (default) about 1.5 s per second of music on an RTX 5060 Ti, 3 about 1.1 s, 2 about 0.75 s - fewer steps, other and quieter highs.",
+        "description": "UniverSR's flow steps: 4 (default) about 0.65 s per second of music on an RTX 5060 Ti, fewer are quicker - and give other, quieter highs.",
         "default": 4
        },
        "h_q_de_reverb.preset": {
@@ -6939,7 +6939,7 @@
        "finish.hq_mastering": {
         "type": "boolean",
         "title": "HQ mastering",
-        "description": "Highest mastering quality: UniverSR (HQ 2) regenerates the highs - clearly fewer AI shimmer and artifacts, but the song takes about twice as long. Off (default; on in Enhance & Master): UniverSR is not needed.",
+        "description": "Highest mastering quality: UniverSR (HQ 2) regenerates the highs - clearly fewer AI shimmer and artifacts, but the song takes about half as long again. Off (default; on in Enhance & Master): UniverSR is not needed.",
         "default": false
        },
        "finish.cover_art": {
@@ -7715,7 +7715,7 @@
        "finish.hq_mastering": {
         "type": "boolean",
         "title": "HQ mastering",
-        "description": "Highest mastering quality: UniverSR (HQ 2) regenerates the highs - clearly fewer AI shimmer and artifacts, but the song takes about twice as long. Off (default; on in Enhance & Master): UniverSR is not needed.",
+        "description": "Highest mastering quality: UniverSR (HQ 2) regenerates the highs - clearly fewer AI shimmer and artifacts, but the song takes about half as long again. Off (default; on in Enhance & Master): UniverSR is not needed.",
         "default": false
        },
        "finish.cover_art": {
@@ -8476,7 +8476,7 @@
        "finish.hq_mastering": {
         "type": "boolean",
         "title": "HQ mastering",
-        "description": "Highest mastering quality: UniverSR (HQ 2) regenerates the highs - clearly fewer AI shimmer and artifacts, but the song takes about twice as long. Off (default; on in Enhance & Master): UniverSR is not needed.",
+        "description": "Highest mastering quality: UniverSR (HQ 2) regenerates the highs - clearly fewer AI shimmer and artifacts, but the song takes about half as long again. Off (default; on in Enhance & Master): UniverSR is not needed.",
         "default": false
        },
        "finish.cover_art": {
@@ -9288,7 +9288,7 @@
        "finish.hq_mastering": {
         "type": "boolean",
         "title": "HQ mastering",
-        "description": "Highest mastering quality: UniverSR (HQ 2) regenerates the highs - clearly fewer AI shimmer and artifacts, but the song takes about twice as long. Off (default; on in Enhance & Master): UniverSR is not needed.",
+        "description": "Highest mastering quality: UniverSR (HQ 2) regenerates the highs - clearly fewer AI shimmer and artifacts, but the song takes about half as long again. Off (default; on in Enhance & Master): UniverSR is not needed.",
         "default": false
        },
        "finish.cover_art": {

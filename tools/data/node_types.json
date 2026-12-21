@@ -3646,7 +3646,7 @@
       "PLENIO_FINISH_SWITCH",
       {
        "display_name": "HQ mastering",
-       "tooltip": "Highest mastering quality: UniverSR (HQ 2) regenerates the highs - clearly fewer AI shimmer and artifacts, but the song takes about twice as long. Off (default; on in Enhance & Master): UniverSR is not needed.",
+       "tooltip": "Highest mastering quality: UniverSR (HQ 2) regenerates the highs - clearly fewer AI shimmer and artifacts, but the song takes about half as long again. Off (default; on in Enhance & Master): UniverSR is not needed.",
        "default": false,
        "socketless": true
       }
@@ -3768,7 +3768,7 @@
       "BOOLEAN",
       {
        "display_name": "HQ mastering",
-       "tooltip": "Off: skipped, the model is not even loaded. In the templates the HQ Mastering switch at the start sets it (off by default, on in Enhance & Master): on, fewer AI shimmer and artifacts, about twice the time.",
+       "tooltip": "Off: skipped, the model is not even loaded. In the templates the HQ Mastering switch at the start sets it (off by default, on in Enhance & Master): on, fewer AI shimmer and artifacts, about half as long again.",
        "default": true,
        "label_on": "on - UniverSR regenerates the highs",
        "label_off": "off - the song passes unchanged"
@@ -3793,7 +3793,7 @@
      "model_steps": [
       "INT",
       {
-       "tooltip": "UniverSR's flow steps: 4 (default) about 1.5 s per second of music on an RTX 5060 Ti, 3 about 1.1 s, 2 about 0.75 s - fewer steps, other and quieter highs.",
+       "tooltip": "UniverSR's flow steps: 4 (default) about 0.65 s per second of music on an RTX 5060 Ti, fewer are quicker - and give other, quieter highs.",
        "advanced": true,
        "default": 4,
        "min": 2,
