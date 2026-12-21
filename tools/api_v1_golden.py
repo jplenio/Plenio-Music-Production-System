@@ -280,6 +280,14 @@ DELTAS: list[tuple[str, str, str]] = [
         r"/body/progress/nodes: ",
         "3.3, 4.6: the templates hold Model Choice nodes and the Preset field - the prompt has more nodes",
     ),
+    *(
+        (
+            case,
+            r"/body/fields/\d+/description: \"Highest mastering quality",
+            "2.5.2: the text of finish.hq_mastering says what it costs now (its model runs in less than half the time)",
+        )
+        for case in ("template_song", "template_cover")
+    ),
     (
         "job_create",
         r"/body/(status|queue_position|started_at): ",
