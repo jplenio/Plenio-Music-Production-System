@@ -43,9 +43,10 @@ resampling to 24 kHz - the condition for MiniMax material, whose useful band end
 CHUNK_SECONDS = 5.0
 OVERLAP_SECONDS = 0.5
 ODE_STEPS = 4
-"""Midpoint steps of the flow (two network passes each, both twice with guidance). Measured on an RTX 5060 Ti,
-30 s stereo at the 16 kHz condition (2026-10-22): 4 steps 1.5 s per second of audio in bf16, 3 steps 1.1 s (the
-highs -15 dB from 4 steps), 2 steps 0.75 s (-6 dB, 3.5 dB quieter); Euler with 4 steps is 19 dB too quiet."""
+"""Midpoint steps of the flow (two network passes each, both twice with guidance). On an RTX 5060 Ti, stereo at the
+16 kHz condition, 4 steps take 0.64 s per second of audio in bf16 (2026-12-21; 1.5 s before ``universr_fast``).
+Fewer steps change the sound (2026-10-22): with 3 the highs are -15 dB from 4 steps, with 2 -6 dB and 3.5 dB
+quieter; Euler with 4 steps is 19 dB too quiet."""
 GUIDANCE_SCALE = 1.5
 CONFIG_NAME = "audio_config.yaml"
 VENDOR = Path(__file__).resolve().parents[1] / "third_party" / "universr"
@@ -188,9 +189,9 @@ def load(path: Path) -> UniverSREngine:
 
     substitutes = vendor.ensure_dependencies()
     from ..third_party.universr.flow.path import OriginalCFMPath
-    from ..third_party.universr.inference import UniverSR
     from ..third_party.universr.models.unet import ConvNeXtUNetCond
     from ..third_party.universr.utils.spectral_ops import AmplitudeCompressedComplexSTFT
+    from .universr_fast import FastUniverSR
 
     state, config = _config_for(path, torch)
     try:
@@ -205,7 +206,9 @@ def load(path: Path) -> UniverSREngine:
     model = model.to(device).eval()
     transform = AmplitudeCompressedComplexSTFT(**config["transform"]).to(device)
     path_args = dict(config.get("path", {}).get("init_args") or {"sigma_min": 1e-4})
-    engine = UniverSR(model=model, transform=transform, path=OriginalCFMPath(**path_args), device=str(device))
+    engine = FastUniverSR(
+        model=model, transform=transform, path=OriginalCFMPath(**path_args), device=str(device)
+    )
     _free_gpu_memory()
     return UniverSREngine(
         model=engine,
