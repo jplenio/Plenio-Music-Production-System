@@ -293,3 +293,17 @@ def test_settings_are_checked() -> None:
         hq.regenerate_highs(song(0.5), RATE, FakeEngine(), hq.RegenerateHighs(8200.0, 2.0))
     with pytest.raises(PlenioUserError, match="phase lock"):
         hq.dereverb(song(0.5), RATE, hq.DeReverb(0.4, -1.0))
+
+
+def test_the_median_on_several_cores_is_scipys(monkeypatch: pytest.MonkeyPatch) -> None:
+    from scipy import ndimage
+
+    values = np.random.default_rng(1).random((40, 3000), dtype=np.float32)
+    monkeypatch.setattr(hq.os, "cpu_count", lambda: 5)
+    for size in ((21, 5), (15, 1), (3, 9)):
+        expected = ndimage.median_filter(values, size=size, mode="nearest")
+        assert np.array_equal(hq._median(values, size), expected), size
+        assert np.array_equal(
+            hq._median(values[:, :700], size),
+            ndimage.median_filter(values[:, :700], size=size, mode="nearest"),
+        )

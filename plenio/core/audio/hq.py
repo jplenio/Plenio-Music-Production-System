@@ -28,9 +28,11 @@ the profile from the song's genre (``profile_for``), or *custom* (the node's fie
 from __future__ import annotations
 
 import math
+import os
 import re
 import time
 from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass
 from fractions import Fraction
 from typing import Any, Protocol, cast
@@ -393,12 +395,40 @@ def _exciter(samples: np.ndarray, drive: float) -> np.ndarray:
     return np.asarray(signal.resample_poly(saturated, 1, 2, axis=-1))[..., :length]
 
 
+MEDIAN_THREADS = 8
+MEDIAN_SPAN = 512
+"""A span of frames below this is not worth a thread."""
+
+
+def _median(values: np.ndarray, size: tuple[int, int]) -> np.ndarray:
+    """``scipy.ndimage.median_filter(values, size, mode="nearest")`` of a spectrogram, its frames in spans side by
+    side on the processor's cores: the same numbers (each span sees the frames its window reaches beyond it). SciPy
+    filters on one core; that was more than half of HQ 1's time."""
+    ndimage = _ndimage()
+    frames = values.shape[1]
+    spans = min(MEDIAN_THREADS, os.cpu_count() or 1, frames // MEDIAN_SPAN)
+    if spans < 2:
+        return np.asarray(ndimage.median_filter(values, size=size, mode="nearest"))
+    reach = size[1] // 2
+    edges = [round(frames * i / spans) for i in range(spans + 1)]
+    out = np.empty_like(values)
+
+    def one(start: int, end: int) -> None:
+        low, high = max(0, start - reach), min(frames, end + reach)
+        found = ndimage.median_filter(values[:, low:high], size=size, mode="nearest")
+        out[:, start:end] = found[:, start - low : end - low]
+
+    with ThreadPoolExecutor(spans) as pool:
+        list(pool.map(one, edges[:-1], edges[1:]))
+    return out
+
+
 def _side_cleanup(side: np.ndarray, rate: int, strength: float) -> np.ndarray:
     ndimage = _ndimage()
     size, hop = 2048, 512
     spectrum = stft(side, size, hop)
     magnitude = np.abs(spectrum)
-    bed = ndimage.median_filter(magnitude, size=(21, 5), mode="nearest")
+    bed = _median(magnitude, (21, 5))
     freqs = np.linspace(0.0, rate / 2.0, size // 2 + 1, dtype=np.float32)[:, None]
     weight = np.clip((freqs - 2000.0) / 4000.0, 0.0, 1.0)
     gain = np.clip(1.0 - strength * 0.75 * weight * (bed / (magnitude + 1e-12)), 0.25, 1.0)
@@ -678,7 +708,7 @@ def _dereverb_channel(channel: np.ndarray, rate: int, options: DeReverb) -> np.n
         delayed = np.pad(magnitude, ((0, 0), (6, 0)), mode="edge")[:, :-6]
         late = ndimage.gaussian_filter1d(delayed, sigma=5.0, axis=1)
         del delayed
-        late = 0.6 * late + 0.4 * ndimage.median_filter(late, size=(15, 1), mode="nearest")
+        late = 0.6 * late + 0.4 * _median(late, (15, 1))
         mask = np.clip((freqs - 600.0) / 2500.0, 0.0, 1.0)
         gain = np.clip(1.0 - options.dereverb * 0.65 * mask * (late / (fast + 1e-12)), 0.30, 1.0)
         del fast, late
