@@ -433,7 +433,7 @@ def _check_template(
     problems.extend(f"{where}: {clash}" for clash in id_clashes(definitions))
     _check_layout(where, data, problems)
     if not recipe and not path.with_suffix(".jpg").is_file():  # a recipe is opened from Home, not the browser
-        problems.append(f"{where}: thumbnail {path.stem}.jpg missing (tools/build_thumbnails.py)")
+        problems.append(f"{where}: thumbnail {path.stem}.jpg missing (400 x 400, films/styles/stills.mjs in Plenio-Media)")
 
 
 def load_blueprints(folder: Path) -> dict[str, dict[str, Any]]:
