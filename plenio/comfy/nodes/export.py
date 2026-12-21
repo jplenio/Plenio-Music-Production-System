@@ -1009,8 +1009,10 @@ def vocal_stem(samples: Any, rate: int) -> tuple[Any | None, str]:
     host.raise_if_interrupted()
     try:
         engine = audio_models.load("separation", SEPARATION, path).engine
-        if hasattr(engine, "chunk_frames") and hasattr(engine, "overlap_frames"):
-            engine = replace(engine, overlap_frames=int(engine.chunk_frames) // TIMING_OVERLAP)
+        if (
+            hasattr(engine, "alone") and "vocals" in engine.stems
+        ):  # the vocals are all it needs, with a short overlap
+            engine = engine.alone("vocals", overlap_frames=int(engine.chunk_frames) // TIMING_OVERLAP)
         stems = engine.separate(samples, rate)
     except PlenioCancelledError:
         raise

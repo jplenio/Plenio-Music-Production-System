@@ -119,7 +119,10 @@ class PlenioSungPitch(io.ComfyNode):
         host.raise_if_interrupted()
         try:
             model = audio_models.load("separation", separation, path)
-            stems = model.engine.separate(samples, rate)
+            engine = model.engine
+            if hasattr(engine, "alone") and "vocals" in engine.stems:
+                engine = engine.alone("vocals")  # the other stems are not needed here
+            stems = engine.separate(samples, rate)
         except Exception as error:  # display only: a failed separation must not stop the cover
             LOG.warning("Sung Pitch: the separation failed: %s", error)
             return missing(

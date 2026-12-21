@@ -85,11 +85,11 @@ class FakeModel:
         self.calls = 0
         self.last_shape: tuple[int, ...] | None = None
 
-    def __call__(self, tensor: Any) -> Any:
+    def __call__(self, tensor: Any, active_stem_ids: list[int] | None = None) -> Any:
         self.calls += 1
         self.last_shape = tuple(tensor.shape)
-        stems = torch.stack([tensor * share for share in self.shares], dim=1)
-        return stems
+        shares = self.shares if active_stem_ids is None else [self.shares[i] for i in active_stem_ids]
+        return torch.stack([tensor * share for share in shares], dim=1)
 
 
 def test_separate_keeps_the_input_rate_length_and_channels() -> None:
@@ -110,6 +110,32 @@ def test_separate_keeps_the_input_rate_length_and_channels() -> None:
     container = make_stems(audio, rate, stems, source=separator.name)
     assert container.residual.shape == audio.shape
     assert model.calls >= 2  # 0.25 s at 44.1 kHz is longer than one 1024-frame chunk
+
+
+def test_one_stem_alone_is_the_stem_of_the_whole_separation() -> None:
+    names = ("drums", "bass", "other", "vocals")  # the released checkpoint's order
+    whole = msst.BSRoformerSeparator(model=FakeModel(), chunk_frames=1024, overlap_frames=256, stems=names)
+    audio = np.random.default_rng(3).normal(0, 0.1, (2, 6000))
+    alone = whole.alone("vocals")
+    assert (alone.model, alone.overlap_frames, whole.only) == (whole.model, 256, "")
+    found = alone.separate(audio, 44100)
+    assert list(found) == ["vocals"]
+    assert np.array_equal(found["vocals"], whole.separate(audio, 44100)["vocals"])
+    assert whole.alone("vocals", overlap_frames=128).overlap_frames == 128
+    with pytest.raises(PlenioModelError, match="separates no 'guitar'"):
+        whole.alone("guitar")
+
+
+def test_a_transformer_whose_half_precision_overflows_runs_again_in_full() -> None:
+    calls: list[bool] = []
+
+    def full(x: Any) -> Any:
+        half = torch.is_autocast_enabled("cuda") if torch.cuda.is_available() else not calls
+        calls.append(bool(half))
+        return x * float("inf") if half else x * 2
+
+    out = msst._Half(torch, full)(torch.ones(2, 3))
+    assert calls == [True, False] and torch.equal(out, torch.full((2, 3), 2.0))
 
 
 def test_separate_handles_mono_and_short_inputs() -> None:
