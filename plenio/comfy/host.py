@@ -8,6 +8,7 @@ ComfyUI API change is fixed in one place.
 from __future__ import annotations
 
 import importlib.metadata
+import ipaddress
 import logging
 import os
 import platform
@@ -346,6 +347,25 @@ def server_port() -> int:
     except ImportError:
         return 8188
     return int(getattr(args, "port", 8188) or 8188)
+
+
+def reached_from_the_network(listen: str | None = None) -> bool:
+    """Other computers reach this ComfyUI: one of the addresses it listens on (``--listen``, several by commas) is no
+    loopback address. A name other than ``localhost`` counts as one of the network's."""
+    if listen is None:
+        try:
+            from comfy.cli_args import args
+        except ImportError:
+            return False
+        listen = str(getattr(args, "listen", "") or "127.0.0.1")
+    for address in filter(None, (part.strip().strip("[]") for part in listen.split(","))):
+        try:
+            if not ipaddress.ip_address(address).is_loopback:
+                return True
+        except ValueError:
+            if address.lower() != "localhost":
+                return True
+    return False
 
 
 def tls_enabled() -> bool:

@@ -18,7 +18,8 @@ download from GitHub carries it ([ADR-0012](../adr/0012-two-artefacts.md)).
 
 `tools/package_gate.py` reads every Python file of the packed zip by its syntax tree and fails the build on any other
 launch site, `shell=`, `os.system`/`os.startfile`/`os.exec*`, `eval`/`exec`, `pip`, `pickle`, or a script or binary
-file. On {version}:
+file. Since 2.5.2 it reads the page's code too (`web/js`, the player's pages): the builds ship **unminified**, and a
+minified file, `eval` or `new Function` in them fails the build. On {version}:
 
 {findings}
 
@@ -43,7 +44,9 @@ request names a place on this computer:
   files by their names. **System Check** (the first template) writes its report through
   `core/problem_report.py: for_the_network` - every folder by its last two parts (`…/models/vae`), the home folder as
   `~`, the user's name as `<user>` - and its full report leaves out this computer's settings and folders (`config`,
-  `models_root`, `asset_root`, `asset_folders`, misplaced files); Plenio Setup shows them, on this computer only. A
+  `models_root`, `asset_root`, `asset_folders`, misplaced files); where ComfyUI
+  listens on more than loopback, it leaves out the raw facts altogether (`host.reached_from_the_network`). Plenio
+  Setup shows them, on this computer only. A
   node that goes on after an unexpected error (Export Release's quality and song page, the arrangement, the lyrics
   fit, the song form, the sung pitch) names it by `public_reason`: its kind and its text without a place.
 - **A node's error** (ComfyUI keeps `str(error)` as `exception_message` in `/history` and sends it to every page in
