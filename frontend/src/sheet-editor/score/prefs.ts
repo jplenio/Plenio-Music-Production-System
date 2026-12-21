@@ -88,6 +88,12 @@ export function recordOf(value: unknown): RecordSettings {
 
 const KEY = 'plenio.score-editor.prefs'
 
+/** The piano roll's height before anybody dragged it: a good third of the window, so that a large screen shows more
+ * than the same two octaves (until 2.5.2: 280 px on every screen). */
+export function firstRollHeight(windowHeight: number = typeof window === 'undefined' ? 0 : window.innerHeight): number {
+  return Math.round(Math.min(460, Math.max(280, windowHeight * 0.36)))
+}
+
 export function defaultPrefs(): EditorPrefs {
   return {
     layout: 'review',
@@ -99,7 +105,7 @@ export function defaultPrefs(): EditorPrefs {
     speed: 1,
     roll: true,
     rollZoom: 48,
-    rollHeight: 280,
+    rollHeight: firstRollHeight(),
     notationShare: 0.6,
     sideWidth: 230,
     metronome: false,

@@ -252,3 +252,10 @@ describe('SheetDialog: a cover text sheet edits the score it shows', () => {
     expect(host.textContent).toContain('from the other sheet (read-only)')
   })
 })
+
+describe('the piano roll before anybody dragged it', () => {
+  it('takes a good third of the window, within bounds', async () => {
+    const { firstRollHeight } = await import('../src/sheet-editor/score/prefs')
+    expect([600, 900, 1080, 2160].map(firstRollHeight)).toEqual([280, 324, 389, 460])
+  })
+})

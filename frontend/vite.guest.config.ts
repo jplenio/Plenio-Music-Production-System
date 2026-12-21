@@ -19,7 +19,8 @@ export default defineConfig({
     outDir: fileURLToPath(new URL('../plenio/player/guest_static', import.meta.url)),
     emptyOutDir: true,
     target: 'es2022',
-    minify: true,
+    // readable: the Comfy Registry prohibits obfuscated code, and nobody can review a minified bundle (package_gate.py)
+    minify: false,
     sourcemap: false,
     // the page's own scripts only (the guests' server allows nothing else): no inlined data: scripts
     assetsInlineLimit: 0,

@@ -16,6 +16,10 @@ alias (``import subprocess as sp``, ``from os import system``) is followed. It i
 scanner would have to guess: a command must be a list written in the same function, and its first element must be
 ``sys.executable``.
 
+The page's code (``web/js``, the player's pages) ships as a reader can read it: the Registry's standards prohibit
+obfuscated code, and a minified bundle is one long line to a reviewer. It evaluates no text as code either
+(``eval``, ``new Function``).
+
 Standard library only (it runs in the CI's packaging job, which installs nothing else).
 """
 
@@ -26,6 +30,7 @@ import ast
 import fnmatch
 import io
 import json
+import re
 import subprocess
 import sys
 import zipfile
@@ -261,6 +266,26 @@ def findings(path: str, source: str) -> list[Finding]:
 # --- a whole package ----------------------------------------------------------------------------------------------
 
 
+PAGE_CODE = (".js", ".mjs", ".cjs")
+LONG_LINE = 1000
+UNREADABLE = 0.4
+"""A page's file with more than this share of its text in lines longer than ``LONG_LINE`` is minified."""
+PAGE_EVAL = re.compile(r"(?<![\w.$])(?:eval\s*\(|new\s+Function\s*\()")
+
+
+def page_findings(path: str, source: str) -> list[Finding]:
+    """The findings of one script file of a page."""
+    found = [
+        Finding(path, number, "page-eval", "the page's code evaluates text as code")
+        for number, line in enumerate(source.splitlines(), 1)
+        if PAGE_EVAL.search(line)
+    ]
+    lengths = [len(line) for line in source.splitlines()]
+    if sum(n for n in lengths if n > LONG_LINE) > UNREADABLE * max(1, sum(lengths)):
+        found.append(Finding(path, 0, "minified", "a reviewer cannot read it: build it without minifying"))
+    return found
+
+
 def check(files: Mapping[str, bytes]) -> list[Finding]:
     """The findings of a package given as ``{path: content}``."""
     found: list[Finding] = []
@@ -270,6 +295,8 @@ def check(files: Mapping[str, bytes]) -> list[Finding]:
             found.append(Finding(path, 0, "script-file", "a script or binary is part of the package"))
         elif lower.endswith(".py"):
             found += findings(path, files[path].decode("utf-8", errors="replace"))
+        elif lower.endswith(PAGE_CODE):
+            found += page_findings(path, files[path].decode("utf-8", errors="replace"))
     return sorted(found)
 
 

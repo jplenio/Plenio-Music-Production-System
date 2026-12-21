@@ -22,7 +22,8 @@ export default defineConfig({
     outDir: fileURLToPath(new URL('../web/js', import.meta.url)),
     emptyOutDir: true,
     target: 'es2022',
-    minify: true,
+    // readable: the Comfy Registry prohibits obfuscated code, and nobody can review a minified bundle (package_gate.py)
+    minify: false,
     sourcemap: false,
     lib: {
       entry: fileURLToPath(new URL('./src/extension/main.ts', import.meta.url)),

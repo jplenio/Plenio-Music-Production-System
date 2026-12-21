@@ -18,7 +18,8 @@ export default defineConfig({
     outDir: fileURLToPath(new URL('../plenio/player/static', import.meta.url)),
     emptyOutDir: true,
     target: 'es2022',
-    minify: true,
+    // readable: the Comfy Registry prohibits obfuscated code, and nobody can review a minified bundle (package_gate.py)
+    minify: false,
     sourcemap: false,
     // one script on purpose: a shared (portable) player inlines it into a single HTML file, so no lazy chunks;
     // abcjs (the notation) is half of it - about 360 kB gzipped in all, cached a day

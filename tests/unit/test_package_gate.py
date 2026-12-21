@@ -136,6 +136,20 @@ def test_scripts_and_binaries_are_not_part_of_the_package() -> None:
     ]
 
 
+def test_the_pages_code_is_readable_and_evaluates_nothing() -> None:
+    files = {
+        "web/js/readable.js": b"\n".join([b"const a = 1", b"// eval is not used"] * 200),
+        "web/js/data.js": b"\n".join([b"const line = 1"] * 300 + [b"const path = '" + b"M0 0" * 400 + b"'"]),
+        "web/js/minified.js": b"var a=1;" * 900,
+        "web/js/evaluates.mjs": b"const run = new Function('return 1')\nretrieval(1)\nx.eval(2)\neval('1')\n",
+    }
+    assert [(f.path, f.line, f.rule) for f in gate.check(files)] == [
+        ("web/js/evaluates.mjs", 1, "page-eval"),
+        ("web/js/evaluates.mjs", 4, "page-eval"),
+        ("web/js/minified.js", 0, "minified"),
+    ]
+
+
 def test_comfyignore_patterns_are_read_as_comfy_cli_reads_them() -> None:
     patterns = (ROOT / ".comfyignore").read_text(encoding="utf-8").splitlines()
     left_out = [
