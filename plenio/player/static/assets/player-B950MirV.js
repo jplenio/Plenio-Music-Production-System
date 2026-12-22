@@ -7881,8 +7881,8 @@ function avatarUrl(account) {
   return account?.avatar ? `/api/users/${account.id}/avatar?v=${avatarStamp.value}` : "";
 }
 function initials(name) {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  return (parts.length > 1 ? parts[0][0] + parts[parts.length - 1][0] : (parts[0] ?? "?").slice(0, 2)).toUpperCase();
+  const parts2 = name.trim().split(/\s+/).filter(Boolean);
+  return (parts2.length > 1 ? parts2[0][0] + parts2[parts2.length - 1][0] : (parts2[0] ?? "?").slice(0, 2)).toUpperCase();
 }
 async function answer$1(response) {
   const data = await response.json().catch(() => null);
@@ -8673,13 +8673,13 @@ function linesFor(detail2, version2) {
   return sung ? sung.lines : detail2?.lines ?? [];
 }
 function sungNote(sung) {
-  const parts = [];
-  if (typeof sung.written_heard === "number") parts.push(`sings ${Math.round(sung.written_heard * 100)} % of its lyrics' words as written`);
-  if (typeof sung.extra_words === "number" && sung.extra_words > 0) parts.push(`${sung.extra_words} word${sung.extra_words === 1 ? "" : "s"} they do not have`);
+  const parts2 = [];
+  if (typeof sung.written_heard === "number") parts2.push(`sings ${Math.round(sung.written_heard * 100)} % of its lyrics' words as written`);
+  if (typeof sung.extra_words === "number" && sung.extra_words > 0) parts2.push(`${sung.extra_words} word${sung.extra_words === 1 ? "" : "s"} they do not have`);
   const missing2 = sung.not_sung.length;
-  if (missing2) parts.push(`${missing2} line${missing2 === 1 ? "" : "s"} not heard`);
+  if (missing2) parts2.push(`${missing2} line${missing2 === 1 ? "" : "s"} not heard`);
   const fixed = sung.corrected ?? [];
-  const said = parts.length ? `This take ${parts.join(", ")}.` : "";
+  const said = parts2.length ? `This take ${parts2.join(", ")}.` : "";
   if (!fixed.length) return said;
   const words2 = fixed.slice(0, 4).map((c) => `“${c.heard}” → “${c.word}”`).join(", ");
   return `${said} ${fixed.length} misheard word${fixed.length === 1 ? "" : "s"} corrected by the writer model: ${words2}${fixed.length > 4 ? " …" : ""}.`.trim();
@@ -11389,15 +11389,15 @@ function compilePreset(file, id = `drop-${slug(file.name ?? "")}`) {
   const base2 = Object.entries(file.base ?? {}).map(([k, v]) => [k, compileValue(listValue(k, v), known, `base.${k}`)]);
   const frame = Object.entries(file.frame ?? {}).map(([k, v]) => [k, compileValue(listValue(k, v), known, `frame.${k}`)]);
   const local = /* @__PURE__ */ new Set([...known, "i", "n"]);
-  const parts = (list, fields, defaults, kind) => (list ?? []).map((item, k) => {
+  const parts2 = (list, fields, defaults, kind) => (list ?? []).map((item, k) => {
     for (const key2 of Object.keys(item)) if (key2 !== "repeat" && !fields.includes(key2)) throw new FormulaError(`${kind}[${k}]: "${key2}" is not a field (${fields.join(", ")}, repeat)`);
     const repeat = Math.max(1, Math.min(64, Math.round(Number(item.repeat ?? 1)) || 1));
     const compiled = fields.map((f) => [f, item[f] === void 0 ? () => defaults[f] : compileValue(listValue(f, item[f]), local, `${kind}[${k}].${f}`)]);
     return { repeat, compiled };
   });
-  const waves = parts(file.waves, WAVE_FIELDS, WAVE_DEFAULTS, "waves");
-  const shapes = parts(file.shapes, SHAPE_FIELDS, SHAPE_DEFAULTS, "shapes");
-  const sprites = parts(file.sprites, SPRITE_FIELDS, SPRITE_DEFAULTS, "sprites");
+  const waves = parts2(file.waves, WAVE_FIELDS, WAVE_DEFAULTS, "waves");
+  const shapes = parts2(file.shapes, SHAPE_FIELDS, SHAPE_DEFAULTS, "shapes");
+  const sprites = parts2(file.sprites, SPRITE_FIELDS, SPRITE_DEFAULTS, "sprites");
   return {
     id,
     name: file.name,
@@ -15023,11 +15023,11 @@ const AGAIN_TEXT = {
 };
 function summary(draft) {
   const f = draft.fields;
-  const parts = [f.genre, draft.kind === "song" ? f.length?.replace(/^.*\(about ([^)]*)\).*$/, "about $1") : `cover of ${draft.source?.title || "your song"}`];
-  if (applies("voice", draft) && f.voice) parts.push(f.voice);
-  else if (f.vocals === "instrumental") parts.push("instrumental");
-  if (applies("language", draft) && f.language) parts.push(f.language);
-  return parts.filter(Boolean).join(" · ");
+  const parts2 = [f.genre, draft.kind === "song" ? f.length?.replace(/^.*\(about ([^)]*)\).*$/, "about $1") : `cover of ${draft.source?.title || "your song"}`];
+  if (applies("voice", draft) && f.voice) parts2.push(f.voice);
+  else if (f.vocals === "instrumental") parts2.push("instrumental");
+  if (applies("language", draft) && f.language) parts2.push(f.language);
+  return parts2.filter(Boolean).join(" · ");
 }
 function clock(seconds) {
   const s = Math.max(0, Math.floor(seconds));
@@ -16189,10 +16189,10 @@ const REFERENCE_SAMPLING = {
   ace_take: { temperature: 1, top_p: 0.95, top_k: 100 }
 };
 function describeSampling(values) {
-  const parts = [`temperature ${values.temperature}`];
-  if (values.top_p !== void 0) parts.push(`top-p ${values.top_p}`);
-  if (values.top_k !== void 0) parts.push(`top-k ${values.top_k}`);
-  return parts.join(" · ");
+  const parts2 = [`temperature ${values.temperature}`];
+  if (values.top_p !== void 0) parts2.push(`top-p ${values.top_p}`);
+  if (values.top_k !== void 0) parts2.push(`top-k ${values.top_k}`);
+  return parts2.join(" · ");
 }
 function isReference(stage, values) {
   const reference = REFERENCE_SAMPLING[stage];
@@ -16568,13 +16568,13 @@ function chipFilter(chips) {
   const rows2 = /* @__PURE__ */ new Map();
   const every = [];
   for (const chip of chips) {
-    const parts = chipParts(chip);
+    const parts2 = chipParts(chip);
     const terms = parseQuery(chip);
-    if (!parts || parts.exclude) {
+    if (!parts2 || parts2.exclude) {
       every.push(...terms);
       continue;
     }
-    const row = rowOf(parts.key, parts.value);
+    const row = rowOf(parts2.key, parts2.value);
     rows2.set(row, [...rows2.get(row) ?? [], ...terms]);
   }
   return { rows: [...rows2.values()], every };
@@ -16598,17 +16598,17 @@ function filterRows(songs, query, chips, context, found = matching(songs, query,
   const rows2 = [];
   for (const def2 of [...FACETS, PLENIO_ROW]) {
     const own = chips.filter((chip) => {
-      const parts = chipParts(chip);
-      return !!parts && parts.key === def2.key && !parts.exclude && rowOf(parts.key, parts.value) === def2.id;
+      const parts2 = chipParts(chip);
+      return !!parts2 && parts2.key === def2.key && !parts2.exclude && rowOf(parts2.key, parts2.value) === def2.id;
     });
     const pool = own.length ? matching(songs, query, chips.filter((c) => !own.includes(c)), context) : found;
     const all = def2.values ? facetValues(pool, def2, context) : versionSteps(pool);
     let on = false;
     for (const chip of chips) {
-      const parts = chipParts(chip);
-      if (!parts || parts.key !== def2.key || rowOf(parts.key, parts.value) !== def2.id) continue;
+      const parts2 = chipParts(chip);
+      if (!parts2 || parts2.key !== def2.key || rowOf(parts2.key, parts2.value) !== def2.id) continue;
       on = true;
-      if (!all.some(([v]) => v === parts.value)) all.push([parts.value, 0]);
+      if (!all.some(([v]) => v === parts2.value)) all.push([parts2.value, 0]);
     }
     if (on || all.length > 1 || all.length === 1 && all[0][1] < pool.length) rows2.push({ id: def2.id, key: def2.key, label: def2.label, top: def2.top, all, total: pool.length });
   }
@@ -16999,7 +16999,7 @@ const _hoisted_4$L = ["stop-color"];
 const _hoisted_5$J = ["stop-color"];
 const _hoisted_6$H = ["id"];
 const _hoisted_7$G = ["stop-color"];
-const _hoisted_8$C = ["fill"];
+const _hoisted_8$D = ["fill"];
 const _hoisted_9$z = ["fill"];
 const _hoisted_10$v = { class: "waves" };
 const _hoisted_11$v = ["d", "stroke", "stroke-width", "opacity"];
@@ -17084,7 +17084,7 @@ const _sfc_main$U = /* @__PURE__ */ defineComponent({
             width: "100",
             height: "100",
             fill: `url(#g${__props.song.id})`
-          }, null, 8, _hoisted_8$C),
+          }, null, 8, _hoisted_8$D),
           createBaseVNode("rect", {
             width: "100",
             height: "100",
@@ -17199,7 +17199,7 @@ const _hoisted_5$I = {
 };
 const _hoisted_6$G = { class: "tags" };
 const _hoisted_7$F = ["title", "onClick"];
-const _hoisted_8$B = {
+const _hoisted_8$C = {
   key: 0,
   class: "tag new",
   title: "Made while Live Play was on"
@@ -17322,7 +17322,7 @@ const _sfc_main$T = /* @__PURE__ */ defineComponent({
                 onClick: withModifiers(($event) => emit2("tag", t), ["stop"])
               }, "#" + toDisplayString(t), 9, _hoisted_7$F);
             }), 128)),
-            unref(isNew)(__props.song.id) ? (openBlock(), createElementBlock("span", _hoisted_8$B, "new")) : createCommentVNode("", true),
+            unref(isNew)(__props.song.id) ? (openBlock(), createElementBlock("span", _hoisted_8$C, "new")) : createCommentVNode("", true),
             __props.song.other ? (openBlock(), createElementBlock("span", _hoisted_9$y, "other music")) : createCommentVNode("", true),
             __props.song.model ? (openBlock(), createElementBlock("span", _hoisted_10$u, toDisplayString(__props.song.model.replace("MiniMax Music 3", "MiniMax")), 1)) : createCommentVNode("", true),
             __props.song.kind === "cover" ? (openBlock(), createElementBlock("span", _hoisted_11$u, "cover")) : createCommentVNode("", true),
@@ -17438,7 +17438,7 @@ async function makeZip(entries, progress = () => {
   if (total >= ZIP_LIMIT) throw new Error("More than 4 GB: save fewer songs at a time (a playlist, the favourites) or the songs one by one");
   const encoder = new TextEncoder();
   const [time2, date] = dosTime(when);
-  const parts = [];
+  const parts2 = [];
   const central = [];
   let offset = 0;
   for (let k = 0; k < entries.length; k++) {
@@ -17457,7 +17457,7 @@ async function makeZip(entries, progress = () => {
     local.setUint32(22, data.size, true);
     local.setUint16(26, bytes2.length, true);
     local.setUint16(28, 0, true);
-    parts.push(local.buffer, bytes2, data);
+    parts2.push(local.buffer, bytes2, data);
     const entry = new DataView(new ArrayBuffer(46));
     entry.setUint32(0, 33639248, true);
     entry.setUint16(4, 20, true);
@@ -17485,7 +17485,7 @@ async function makeZip(entries, progress = () => {
   end.setUint16(10, entries.length, true);
   end.setUint32(12, size, true);
   end.setUint32(16, offset, true);
-  return new Blob([...parts, ...central, end.buffer], { type: "application/zip" });
+  return new Blob([...parts2, ...central, end.buffer], { type: "application/zip" });
 }
 function saveBlob(blob, name) {
   const url = URL.createObjectURL(blob);
@@ -17901,7 +17901,7 @@ const _hoisted_6$E = {
   "aria-label": "Which songs"
 };
 const _hoisted_7$D = ["onClick"];
-const _hoisted_8$A = {
+const _hoisted_8$B = {
   key: 3,
   class: "welcome"
 };
@@ -18111,11 +18111,11 @@ const _sfc_main$Q = /* @__PURE__ */ defineComponent({
     const moreRows = computed(() => facets.value.filter((f) => !FIRST_ROWS.has(f.id) && !f.on));
     const shownRows = computed(() => settings.moreFilters || isPhone.value ? [...firstRows.value, ...moreRows.value] : firstRows.value);
     function chipLabel(chip) {
-      const parts = chipParts(chip);
-      if (!parts) return chip;
-      const facet = facetOf(parts.key, parts.value);
-      const label = parts.key === "plenio" ? "Plenio version" : facet?.label ?? parts.key;
-      return `${parts.exclude ? "not " : ""}${label}: ${valueLabel(facet, parts.value)}`;
+      const parts2 = chipParts(chip);
+      if (!parts2) return chip;
+      const facet = facetOf(parts2.key, parts2.value);
+      const label = parts2.key === "plenio" ? "Plenio version" : facet?.label ?? parts2.key;
+      return `${parts2.exclude ? "not " : ""}${label}: ${valueLabel(facet, parts2.value)}`;
     }
     function toggleChip(key2, value, exclude = false) {
       chips.value.splice(0, chips.value.length, ...toggleFilterChip(chips.value, key2, value, exclude));
@@ -18286,7 +18286,7 @@ const _sfc_main$Q = /* @__PURE__ */ defineComponent({
             }, toDisplayString(label), 11, _hoisted_7$D);
           }), 64))
         ])) : createCommentVNode("", true),
-        welcome.value ? (openBlock(), createElementBlock("section", _hoisted_8$A, [
+        welcome.value ? (openBlock(), createElementBlock("section", _hoisted_8$B, [
           _cache[48] || (_cache[48] = createBaseVNode("h2", null, "Welcome to the Plenio Player", -1)),
           createBaseVNode("div", _hoisted_9$x, [
             createBaseVNode("article", null, [
@@ -19013,9 +19013,9 @@ function qrModules(text2) {
   return qr.modules;
 }
 function qrPath(modules, border = 4) {
-  const parts = [];
-  modules.forEach((row, y) => row.forEach((dark, x) => dark && parts.push(`M${x + border},${y + border}h1v1h-1z`)));
-  return parts.join("");
+  const parts2 = [];
+  modules.forEach((row, y) => row.forEach((dark, x) => dark && parts2.push(`M${x + border},${y + border}h1v1h-1z`)));
+  return parts2.join("");
 }
 function rawModules(version2) {
   let result = (16 * version2 + 128) * version2 + 64;
@@ -19574,7 +19574,7 @@ const _hoisted_4$F = {
 const _hoisted_5$F = { class: "effects" };
 const _hoisted_6$D = ["title", "onClick"];
 const _hoisted_7$C = { class: "colors" };
-const _hoisted_8$z = ["title", "onClick"];
+const _hoisted_8$A = ["title", "onClick"];
 const _hoisted_9$w = { class: "row" };
 const _sfc_main$L = /* @__PURE__ */ defineComponent({
   __name: "LyricsPanel",
@@ -19683,7 +19683,7 @@ const _sfc_main$L = /* @__PURE__ */ defineComponent({
                 style: normalizeStyle({ background: swatch(c.value) })
               }, null, 4),
               createTextVNode(" " + toDisplayString(c.label), 1)
-            ], 10, _hoisted_8$z);
+            ], 10, _hoisted_8$A);
           }), 128))
         ]),
         createBaseVNode("label", _hoisted_9$w, [
@@ -19731,7 +19731,7 @@ const _hoisted_7$B = {
   key: 2,
   class: "note"
 };
-const _hoisted_8$y = {
+const _hoisted_8$z = {
   key: 3,
   class: "note"
 };
@@ -19803,7 +19803,7 @@ const _sfc_main$K = /* @__PURE__ */ defineComponent({
             onClick: _cache[1] || (_cache[1] = ($event) => unref(settings).lyricsFor = {})
           }, "Follow the rule again")
         ])) : createCommentVNode("", true),
-        __props.details && !asText.value && note.value ? (openBlock(), createElementBlock("p", _hoisted_8$y, [
+        __props.details && !asText.value && note.value ? (openBlock(), createElementBlock("p", _hoisted_8$z, [
           createTextVNode(toDisplayString(note.value), 1),
           notSung.value.length ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
             createTextVNode(" Not sung as written: " + toDisplayString(notSung.value.map((t) => `[${t}]`).join(", ")) + ".", 1)
@@ -19990,16 +19990,16 @@ function requireAbc_timing_callbacks() {
       if (irregularMeter) {
         var measureLength = self2.noteTimings[self2.noteTimings.length - 1].millisecondsPerMeasure;
         var numMeasures = self2.lastMoment / measureLength;
-        var parts = irregularMeter.split("+");
-        for (var i = 0; i < parts.length; i++)
-          parts[i] = parseInt(parts[i], 10) / 2;
+        var parts2 = irregularMeter.split("+");
+        for (var i = 0; i < parts2.length; i++)
+          parts2[i] = parseInt(parts2[i], 10) / 2;
         var currentTs = 0;
         var beatNumber = 0;
         for (var measureNumber = 0; measureNumber < numMeasures; measureNumber++) {
           var measureStartTs = measureNumber * measureLength;
           var subBeatCounter = 0;
-          for (var kk = 0; kk < parts.length; kk++) {
-            var beatLength = parts[kk];
+          for (var kk = 0; kk < parts2.length; kk++) {
+            var beatLength = parts2[kk];
             if (self2.beatSubdivisions === 1) {
               if (self2.beatSubdivisions === 1) {
                 if (currentTs < self2.lastMoment) {
@@ -20021,7 +20021,7 @@ function requireAbc_timing_callbacks() {
             beatNumber++;
           }
         }
-        self2.beatStarts.push({ b: numMeasures * parts.length, ts: self2.lastMoment });
+        self2.beatStarts.push({ b: numMeasures * parts2.length, ts: self2.lastMoment });
         self2.totalBeats = self2.beatStarts.length;
       } else {
         self2.totalBeats = Math.round(self2.lastMoment / self2.millisecondsPerBeat);
@@ -26287,8 +26287,8 @@ function requireChordGrid$1() {
       } else if (section2.staff) {
         nonSubtitle = true;
         const staves = section2.staff;
-        const parts = flattenVoices(staves);
-        chartLines = chartLines.concat(parts);
+        const parts2 = flattenVoices(staves);
+        chartLines = chartLines.concat(parts2);
       }
     });
     collapseIdenticalEndings(chartLines);
@@ -26298,7 +26298,7 @@ function requireChordGrid$1() {
   }
   const breakSynonyms = ["break", "(break)", "no chord", "n.c.", "tacet"];
   function flattenVoices(staves) {
-    const parts = [];
+    const parts2 = [];
     let partName = "";
     let measures = [];
     let currentBar = { chord: ["", "", "", ""] };
@@ -26313,7 +26313,7 @@ function requireChordGrid$1() {
             if (element.el_type === "part") {
               if (measures.length > 0) {
                 if (staffNum === 0 && voiceNum === 0) {
-                  parts.push({
+                  parts2.push({
                     type: "part",
                     name: partName,
                     lines: [measures]
@@ -26391,12 +26391,12 @@ function requireChordGrid$1() {
                 else {
                   let index2 = measureNum;
                   let partIndex = 0;
-                  while (index2 >= parts[partIndex].lines[0].length && partIndex < parts.length) {
-                    index2 -= parts[partIndex].lines[0].length;
+                  while (index2 >= parts2[partIndex].lines[0].length && partIndex < parts2.length) {
+                    index2 -= parts2[partIndex].lines[0].length;
                     partIndex++;
                   }
-                  if (partIndex < parts.length && index2 < parts[partIndex].lines[0].length) {
-                    const bar = parts[partIndex].lines[0][index2];
+                  if (partIndex < parts2.length && index2 < parts2[partIndex].lines[0].length) {
+                    const bar = parts2[partIndex].lines[0][index2];
                     if (!bar.chord[0] && currentBar.chord[0])
                       bar.chord[0] = currentBar.chord[0];
                     if (!bar.chord[1] && currentBar.chord[1])
@@ -26421,7 +26421,7 @@ function requireChordGrid$1() {
             } else if (element.el_type === "tempo") ;
           });
           if (staffNum === 0 && voiceNum === 0) {
-            parts.push({
+            parts2.push({
               type: "part",
               name: partName,
               lines: [measures]
@@ -26432,7 +26432,7 @@ function requireChordGrid$1() {
     });
     if (!lastChord)
       throw new Error("noChords");
-    return parts;
+    return parts2;
   }
   function findLastChord(measures) {
     for (let m = measures.length - 1; m >= 0; m--) {
@@ -27355,9 +27355,9 @@ function requireAbc_midi_sequencer() {
         case "specified":
           let num = 0;
           if (element.value && element.value.length > 0 && element.value[0].num.indexOf("+") > 0) {
-            var parts = element.value[0].num.split("+");
-            for (var i = 0; i < parts.length; i++)
-              num += parseInt(parts[i], 10);
+            var parts2 = element.value[0].num.split("+");
+            for (var i = 0; i < parts2.length; i++)
+              num += parseInt(parts2[i], 10);
           } else
             num = parseInt(element.value[0].num, 10);
           meter = { el_type: "meter", num, den: element.value[0].den };
@@ -29433,10 +29433,10 @@ function requireAbc_tune() {
       if (meter) {
         if (meter.type === "specified") {
           if (meter.value && meter.value.length > 0 && meter.value[0].num.indexOf("+") > 0) {
-            var parts = meter.value[0].num.split("+");
+            var parts2 = meter.value[0].num.split("+");
             num = 0;
-            for (var i = 0; i < parts.length; i++)
-              num += parseInt(parts[i], 10);
+            for (var i = 0; i < parts2.length; i++)
+              num += parseInt(parts2[i], 10);
           } else
             num = parseInt(meter.value[0].num, 10);
           den = parseInt(meter.value[0].den, 10);
@@ -36495,21 +36495,21 @@ function requireSvg() {
       if (i !== 0)
         line.setAttribute("dy", "1.2em");
       if (lines2[i].indexOf("") !== -1) {
-        var parts = lines2[i].split("");
-        line.textContent = parts[0];
-        if (parts[1]) {
+        var parts2 = lines2[i].split("");
+        line.textContent = parts2[0];
+        if (parts2[1]) {
           var ts2 = document.createElementNS(svgNS2, "tspan");
           ts2.setAttribute("dy", "-0.3em");
           ts2.setAttribute("style", "font-size:0.7em");
-          ts2.textContent = parts[1];
+          ts2.textContent = parts2[1];
           line.appendChild(ts2);
         }
-        if (parts[2]) {
-          var dist = parts[1] ? "0.4em" : "0.1em";
+        if (parts2[2]) {
+          var dist = parts2[1] ? "0.4em" : "0.1em";
           var ts3 = document.createElementNS(svgNS2, "tspan");
           ts3.setAttribute("dy", dist);
           ts3.setAttribute("style", "font-size:0.7em");
-          ts3.textContent = parts[2];
+          ts3.textContent = parts2[2];
           line.appendChild(ts3);
         }
       } else {
@@ -40775,7 +40775,7 @@ function requireChordGrid() {
   hasRequiredChordGrid = 1;
   const printSymbol = requirePrintSymbol();
   const printStem = requirePrintStem();
-  function drawChordGrid(renderer2, parts, leftMargin, pageWidth, fonts) {
+  function drawChordGrid(renderer2, parts2, leftMargin, pageWidth, fonts) {
     const chordFont = fonts.gchordfont;
     fonts.partsfont;
     const annotationFont = fonts.annotationfont;
@@ -40789,7 +40789,7 @@ function requireChordGrid() {
     const PART_MARGIN_BOTTOM = 20;
     const TEXT_MARGIN = 16;
     renderer2.paper.openGroup({ klass: "abcjs-chord-grid" });
-    parts.forEach((part) => {
+    parts2.forEach((part) => {
       switch (part.type) {
         case "text":
           {
@@ -42489,10 +42489,10 @@ function requireCreateSynth() {
           var audioBuffer = activeAudioContext().createBuffer(2, totalSamples, activeAudioContext().sampleRate);
           for (var key2 = 0; key2 < Object.keys(uniqueSounds).length; key2++) {
             var k = Object.keys(uniqueSounds)[key2];
-            var parts = k.split(":");
-            var cents = parts[6] !== void 0 ? parseFloat(parts[6]) : 0;
-            parts = { instrument: parts[0], pitch: parseInt(parts[1], 10), volume: parseInt(parts[2], 10), len: parseFloat(parts[3]), pan: parseFloat(parts[4]), tempoMultiplier: parseFloat(parts[5]), cents };
-            allPromises.push(placeNote(audioBuffer, activeAudioContext().sampleRate, parts, uniqueSounds[k], self2.soundFontVolumeMultiplier, self2.programOffsets[parts.instrument], fadeTimeSec, self2.noteEnd / 1e3, self2.debugCallback));
+            var parts2 = k.split(":");
+            var cents = parts2[6] !== void 0 ? parseFloat(parts2[6]) : 0;
+            parts2 = { instrument: parts2[0], pitch: parseInt(parts2[1], 10), volume: parseInt(parts2[2], 10), len: parseFloat(parts2[3]), pan: parseFloat(parts2[4]), tempoMultiplier: parseFloat(parts2[5]), cents };
+            allPromises.push(placeNote(audioBuffer, activeAudioContext().sampleRate, parts2, uniqueSounds[k], self2.soundFontVolumeMultiplier, self2.programOffsets[parts2.instrument], fadeTimeSec, self2.noteEnd / 1e3, self2.debugCallback));
           }
           self2.audioBuffers = [audioBuffer];
           if (self2.debugCallback) {
@@ -44472,8 +44472,8 @@ const _sfc_main$I = /* @__PURE__ */ defineComponent({
       return mark ? Number(mark.slice("abcjs-mm".length)) : -1;
     }
     function rectOf(elements) {
-      const parts = elements.flatMap((el) => el.tagName.toLowerCase() === "text" ? [el] : [...el.children].filter((c) => c.tagName.toLowerCase() !== "text"));
-      const rects = (parts.length ? parts : elements).map((el) => el.getBoundingClientRect()).filter((r) => r.width || r.height);
+      const parts2 = elements.flatMap((el) => el.tagName.toLowerCase() === "text" ? [el] : [...el.children].filter((c) => c.tagName.toLowerCase() !== "text"));
+      const rects = (parts2.length ? parts2 : elements).map((el) => el.getBoundingClientRect()).filter((r) => r.width || r.height);
       if (!rects.length) return null;
       const left = Math.min(...rects.map((r) => r.left));
       const right = Math.max(...rects.map((r) => r.right));
@@ -45063,8 +45063,8 @@ class NotationStrip {
         const ms = Math.round(event.milliseconds * scale);
         const moment = byMs.get(ms) ?? { ms, line, bar: barOf(elements[0]), notes: [] };
         for (const note of notes) {
-          const parts = [...note.children].filter((c) => c.tagName.toLowerCase() !== "text");
-          for (const part of parts.length ? parts : [note]) moment.notes.push(box(part));
+          const parts2 = [...note.children].filter((c) => c.tagName.toLowerCase() !== "text");
+          for (const part of parts2.length ? parts2 : [note]) moment.notes.push(box(part));
         }
         byMs.set(ms, moment);
       }
@@ -45510,12 +45510,12 @@ function karaokeLine(ctx, line, t, cx, y, size, maxWidth, look, dim) {
   ctx.textAlign = "left";
   const chunks = chunksAt(line, t);
   const text2 = chunks.map((c) => c.text).join("");
-  const parts = rows(ctx, text2, maxWidth);
+  const parts2 = rows(ctx, text2, maxWidth);
   const lastReached = chunks.reduce((at2, chunk, k) => chunk.fill > 0 ? k : at2, -1);
   ctx.save();
   if (look.effect === "beat") {
     const scale = 1 + 0.07 * look.pulse;
-    const middle = y - size * 0.35 + (parts.length - 1) * size * 1.18 / 2;
+    const middle = y - size * 0.35 + (parts2.length - 1) * size * 1.18 / 2;
     ctx.translate(cx, middle);
     ctx.scale(scale, scale);
     ctx.translate(-cx, -middle);
@@ -45523,7 +45523,7 @@ function karaokeLine(ctx, line, t, cx, y, size, maxWidth, look, dim) {
   let offset = 0;
   let row = 0;
   let letters = 0;
-  for (const part of parts) {
+  for (const part of parts2) {
     const width2 = ctx.measureText(part).width;
     const rowX = cx - width2 / 2;
     let x = rowX;
@@ -45543,7 +45543,7 @@ function karaokeLine(ctx, line, t, cx, y, size, maxWidth, look, dim) {
     row += 1;
   }
   ctx.restore();
-  return parts.length;
+  return parts2.length;
 }
 function rowCount(ctx, text2, size, width2, look) {
   ctx.font = `${look.weight} ${size}px ${look.stack}`;
@@ -47224,7 +47224,7 @@ const _hoisted_5$B = {
 };
 const _hoisted_6$z = { class: "row energy" };
 const _hoisted_7$z = ["value"];
-const _hoisted_8$x = { class: "note tight" };
+const _hoisted_8$y = { class: "note tight" };
 const _hoisted_9$u = ["aria-label"];
 const _hoisted_10$s = ["title", "onClick"];
 const _hoisted_11$s = { class: "fine" };
@@ -47569,7 +47569,7 @@ const _sfc_main$G = /* @__PURE__ */ defineComponent({
           }, null, 40, _hoisted_7$z),
           _cache[35] || (_cache[35] = createBaseVNode("span", { class: "ends" }, "intense", -1))
         ]),
-        createBaseVNode("p", _hoisted_8$x, toDisplayString(energyName.value) + ": sensitivity, how often it changes and the crossfade, together.", 1),
+        createBaseVNode("p", _hoisted_8$y, toDisplayString(energyName.value) + ": sensitivity, how often it changes and the crossfade, together.", 1),
         pictures2.value.length ? (openBlock(), createElementBlock("div", {
           key: 0,
           class: "pictures",
@@ -48238,7 +48238,7 @@ const _hoisted_7$y = {
   key: 0,
   class: "cover-col"
 };
-const _hoisted_8$w = { class: "facts" };
+const _hoisted_8$x = { class: "facts" };
 const _hoisted_9$t = { key: 0 };
 const _hoisted_10$r = { key: 1 };
 const _hoisted_11$r = { key: 2 };
@@ -48535,7 +48535,7 @@ const _sfc_main$E = /* @__PURE__ */ defineComponent({
                 nowPlayingOpen.value = false;
               })
             }, toDisplayString(unref(current).title), 1),
-            createBaseVNode("p", _hoisted_8$w, [
+            createBaseVNode("p", _hoisted_8$x, [
               unref(current).genre ? (openBlock(), createElementBlock("span", _hoisted_9$t, toDisplayString(unref(current).genre), 1)) : createCommentVNode("", true),
               unref(current).mood ? (openBlock(), createElementBlock("span", _hoisted_10$r, toDisplayString(unref(current).mood), 1)) : createCommentVNode("", true),
               unref(current).bpm ? (openBlock(), createElementBlock("span", _hoisted_11$r, toDisplayString(unref(current).bpm) + " BPM", 1)) : createCommentVNode("", true),
@@ -48803,7 +48803,7 @@ const _hoisted_6$x = {
   class: "song empty"
 };
 const _hoisted_7$x = { class: "centre" };
-const _hoisted_8$v = { class: "controls" };
+const _hoisted_8$w = { class: "controls" };
 const _hoisted_9$s = ["title"];
 const _hoisted_10$q = { key: 0 };
 const _hoisted_11$q = { class: "progress" };
@@ -48906,7 +48906,7 @@ const _sfc_main$D = /* @__PURE__ */ defineComponent({
           ], 2)
         ])) : (openBlock(), createElementBlock("div", _hoisted_6$x, "Choose a song: ▶ on its cover plays it, a click on it opens its page.")),
         createBaseVNode("div", _hoisted_7$x, [
-          createBaseVNode("div", _hoisted_8$v, [
+          createBaseVNode("div", _hoisted_8$w, [
             createBaseVNode("button", {
               class: normalizeClass(["icon-btn", { on: unref(settings).shuffle }]),
               title: "Shuffle (S)",
@@ -49052,7 +49052,7 @@ const _hoisted_4$y = ["value"];
 const _hoisted_5$y = { class: "meta" };
 const _hoisted_6$w = { key: 0 };
 const _hoisted_7$w = { class: "actions" };
-const _hoisted_8$u = ["disabled"];
+const _hoisted_8$v = ["disabled"];
 const _hoisted_9$r = ["disabled"];
 const _hoisted_10$p = ["disabled"];
 const _hoisted_11$p = {
@@ -49207,7 +49207,7 @@ const _sfc_main$C = /* @__PURE__ */ defineComponent({
               }, [
                 createVNode(_sfc_main$W, { name: "play" }),
                 _cache[12] || (_cache[12] = createTextVNode(" Play", -1))
-              ], 8, _hoisted_8$u),
+              ], 8, _hoisted_8$v),
               createBaseVNode("button", {
                 class: "ghost",
                 disabled: !songs.value.length,
@@ -49407,7 +49407,7 @@ const _hoisted_4$x = { class: "mosaic smart" };
 const _hoisted_5$x = ["disabled", "onClick"];
 const _hoisted_6$v = { class: "grid" };
 const _hoisted_7$v = ["onClick"];
-const _hoisted_8$t = ["disabled", "onClick"];
+const _hoisted_8$u = ["disabled", "onClick"];
 const _hoisted_9$q = { class: "mosaic" };
 const _sfc_main$B = /* @__PURE__ */ defineComponent({
   __name: "PlaylistsView",
@@ -49508,7 +49508,7 @@ const _sfc_main$B = /* @__PURE__ */ defineComponent({
                   name: "play",
                   size: 20
                 })
-              ], 8, _hoisted_8$t),
+              ], 8, _hoisted_8$u),
               createBaseVNode("b", null, toDisplayString(p2.name), 1),
               createBaseVNode("small", null, toDisplayString(unref(countOf)(songs.length, "song")) + " · " + toDisplayString(unref(formatTime)(seconds(songs))), 1)
             ], 12, _hoisted_7$v);
@@ -49555,7 +49555,7 @@ const _hoisted_7$u = {
   key: 1,
   class: "empty"
 };
-const _hoisted_8$s = {
+const _hoisted_8$t = {
   key: 2,
   class: "empty"
 };
@@ -49653,7 +49653,7 @@ const _sfc_main$A = /* @__PURE__ */ defineComponent({
               ]);
             }), 128)),
             at2.value?.path && !at2.value.dirs.length ? (openBlock(), createElementBlock("li", _hoisted_7$u, "No folders inside.")) : createCommentVNode("", true),
-            !at2.value?.path ? (openBlock(), createElementBlock("li", _hoisted_8$s, "Start from a place above, or type a path.")) : createCommentVNode("", true)
+            !at2.value?.path ? (openBlock(), createElementBlock("li", _hoisted_8$t, "Start from a place above, or type a path.")) : createCommentVNode("", true)
           ], 2),
           createBaseVNode("footer", null, [
             createBaseVNode("code", null, toDisplayString(at2.value?.path ?? ""), 1),
@@ -49690,7 +49690,7 @@ const _hoisted_4$v = {
 const _hoisted_5$v = { class: "row-buttons" };
 const _hoisted_6$t = ["disabled"];
 const _hoisted_7$t = ["disabled"];
-const _hoisted_8$r = ["href"];
+const _hoisted_8$s = ["href"];
 const _hoisted_9$o = {
   key: 3,
   class: "hint warn"
@@ -49864,7 +49864,7 @@ const _sfc_main$z = /* @__PURE__ */ defineComponent({
               size: 16
             }),
             _cache[12] || (_cache[12] = createTextVNode(" Open ComfyUI", -1))
-          ], 8, _hoisted_8$r)) : createCommentVNode("", true)
+          ], 8, _hoisted_8$s)) : createCommentVNode("", true)
         ]),
         launches.value && !studio2.value.can_start ? (openBlock(), createElementBlock("p", _hoisted_9$o, toDisplayString(studio2.value.why), 1)) : createCommentVNode("", true),
         !launches.value ? (openBlock(), createElementBlock("div", _hoisted_10$o, [
@@ -50144,7 +50144,7 @@ const _hoisted_6$s = {
   value: "favorites"
 };
 const _hoisted_7$s = ["value"];
-const _hoisted_8$q = { class: "row" };
+const _hoisted_8$r = { class: "row" };
 const _hoisted_9$n = ["value", "disabled"];
 const _hoisted_10$n = { class: "check" };
 const _hoisted_11$n = ["disabled"];
@@ -50229,7 +50229,7 @@ const _sfc_main$x = /* @__PURE__ */ defineComponent({
             ])
           ])
         ]),
-        createBaseVNode("div", _hoisted_8$q, [
+        createBaseVNode("div", _hoisted_8$r, [
           (openBlock(true), createElementBlock(Fragment, null, renderList(unref(FILE_KINDS), (k) => {
             return openBlock(), createElementBlock("label", {
               key: k.kind,
@@ -50296,7 +50296,7 @@ const _hoisted_6$r = {
   "aria-label": "How much to show"
 };
 const _hoisted_7$r = ["aria-selected"];
-const _hoisted_8$p = ["aria-selected"];
+const _hoisted_8$q = ["aria-selected"];
 const _hoisted_9$m = {
   key: 0,
   class: "index",
@@ -50684,7 +50684,7 @@ const _sfc_main$w = /* @__PURE__ */ defineComponent({
                 tab.value = "all";
                 query.value = "";
               })
-            }, "Everything", 10, _hoisted_8$p)
+            }, "Everything", 10, _hoisted_8$q)
           ]),
           withDirectives(createBaseVNode("input", {
             "onUpdate:modelValue": _cache[2] || (_cache[2] = ($event) => query.value = $event),
@@ -51400,7 +51400,7 @@ const _hoisted_7$q = {
   key: 0,
   class: "url"
 };
-const _hoisted_8$o = { class: "choice" };
+const _hoisted_8$p = { class: "choice" };
 const _hoisted_9$l = ["checked"];
 const _hoisted_10$l = ["checked"];
 const _hoisted_11$l = { class: "choice" };
@@ -51504,7 +51504,7 @@ const _sfc_main$v = /* @__PURE__ */ defineComponent({
                 })
               ])
             ])) : createCommentVNode("", true),
-            createBaseVNode("div", _hoisted_8$o, [
+            createBaseVNode("div", _hoisted_8$p, [
               _cache[17] || (_cache[17] = createBaseVNode("span", null, "Guests may", -1)),
               createBaseVNode("label", null, [
                 createBaseVNode("input", {
@@ -51671,7 +51671,7 @@ const _hoisted_4$q = {
 const _hoisted_5$q = { class: "head-right" };
 const _hoisted_6$p = { class: "head-buttons" };
 const _hoisted_7$p = ["disabled"];
-const _hoisted_8$n = {
+const _hoisted_8$o = {
   key: 0,
   class: "start"
 };
@@ -51858,7 +51858,7 @@ const _sfc_main$u = /* @__PURE__ */ defineComponent({
             createVNode(GuestWayIn)
           ])
         ]),
-        !unref(live).on ? (openBlock(), createElementBlock("section", _hoisted_8$n, [
+        !unref(live).on ? (openBlock(), createElementBlock("section", _hoisted_8$o, [
           _cache[25] || (_cache[25] = createBaseVNode("h3", null, "Start", -1)),
           createBaseVNode("div", _hoisted_9$k, [
             createBaseVNode("button", {
@@ -52220,7 +52220,7 @@ const _hoisted_4$p = { class: "list" };
 const _hoisted_5$p = { class: "main" };
 const _hoisted_6$o = { class: "title" };
 const _hoisted_7$o = { class: "what" };
-const _hoisted_8$m = { class: "state" };
+const _hoisted_8$n = { class: "state" };
 const _hoisted_9$j = {
   key: 1,
   class: "parts"
@@ -52313,7 +52313,7 @@ const _sfc_main$t = /* @__PURE__ */ defineComponent({
                     style: normalizeStyle({ width: `${Math.max(2, unref(progressOf)(job) * 100)}%` })
                   }, null, 4)
                 ], 2)) : createCommentVNode("", true),
-                createBaseVNode("p", _hoisted_8$m, [
+                createBaseVNode("p", _hoisted_8$n, [
                   createTextVNode(toDisplayString(unref(progressText)(job)) + " ", 1),
                   job.kind === "video" && job.state === "working" && job.speed ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
                     createTextVNode(" · " + toDisplayString(job.speed.toFixed(1)) + "× as fast as it plays · " + toDisplayString(unref(formatTime)(job.left)) + " left", 1)
@@ -52421,7 +52421,7 @@ const _hoisted_5$o = {
 };
 const _hoisted_6$n = ["value", "placeholder", "maxlength", "aria-label"];
 const _hoisted_7$n = ["title"];
-const _hoisted_8$l = { class: "hint" };
+const _hoisted_8$m = { class: "hint" };
 const OWN = "own";
 const _sfc_main$s = /* @__PURE__ */ defineComponent({
   __name: "ComboField",
@@ -52511,7 +52511,7 @@ const _sfc_main$s = /* @__PURE__ */ defineComponent({
             onClick: back
           }, "List", 8, _hoisted_7$n)
         ])) : createCommentVNode("", true),
-        createBaseVNode("small", _hoisted_8$l, toDisplayString(__props.hint), 1)
+        createBaseVNode("small", _hoisted_8$m, toDisplayString(__props.hint), 1)
       ], 2);
     };
   }
@@ -52527,7 +52527,7 @@ const _hoisted_4$n = {
 const _hoisted_5$n = { class: "grid" };
 const _hoisted_6$m = ["title"];
 const _hoisted_7$m = { class: "name" };
-const _hoisted_8$k = {
+const _hoisted_8$l = {
   key: 0,
   class: "toggle"
 };
@@ -52656,7 +52656,7 @@ const _sfc_main$r = /* @__PURE__ */ defineComponent({
                       title: field.description
                     }, [
                       createBaseVNode("span", _hoisted_7$m, toDisplayString(label(field)), 1),
-                      field.type === "boolean" ? (openBlock(), createElementBlock("span", _hoisted_8$k, [
+                      field.type === "boolean" ? (openBlock(), createElementBlock("span", _hoisted_8$l, [
                         createBaseVNode("input", {
                           type: "checkbox",
                           checked: unref(studioValue)(field, __props.values[group.part]) === true,
@@ -53062,7 +53062,7 @@ const _hoisted_4$m = {
 const _hoisted_5$m = ["aria-checked", "onClick"];
 const _hoisted_6$l = { class: "columns" };
 const _hoisted_7$l = { "aria-label": "Families" };
-const _hoisted_8$j = ["onClick"];
+const _hoisted_8$k = ["onClick"];
 const _hoisted_9$h = ["data-family"];
 const _hoisted_10$h = { class: "grid" };
 const _hoisted_11$h = ["aria-pressed", "title", "onClick"];
@@ -53182,7 +53182,7 @@ const _sfc_main$q = /* @__PURE__ */ defineComponent({
                 }, [
                   createTextVNode(toDisplayString(name) + " ", 1),
                   createBaseVNode("span", null, toDisplayString(styles.length), 1)
-                ], 8, _hoisted_8$j);
+                ], 8, _hoisted_8$k);
               }), 128))
             ]),
             createBaseVNode("div", {
@@ -53324,7 +53324,7 @@ const _hoisted_7$k = {
   role: "radiogroup",
   "aria-label": "What to make of it"
 };
-const _hoisted_8$i = ["aria-checked", "disabled", "title", "onClick"];
+const _hoisted_8$j = ["aria-checked", "disabled", "title", "onClick"];
 const _hoisted_9$g = { class: "badge" };
 const _hoisted_10$g = {
   key: 1,
@@ -53855,7 +53855,7 @@ const _sfc_main$o = /* @__PURE__ */ defineComponent({
                   createBaseVNode("b", null, toDisplayString(unref(AGAIN_TEXT)[mode].title), 1),
                   createBaseVNode("small", null, toDisplayString(__props.remake.can[mode] ? unref(AGAIN_TEXT)[mode].text : `Not for this song: ${__props.remake.why[mode]}`), 1)
                 ])
-              ], 10, _hoisted_8$i);
+              ], 10, _hoisted_8$j);
             }), 64))
           ])) : createCommentVNode("", true)
         ])) : createCommentVNode("", true),
@@ -54449,7 +54449,7 @@ const _hoisted_7$j = {
   key: 1,
   class: "hint"
 };
-const _hoisted_8$h = ["disabled", "title"];
+const _hoisted_8$i = ["disabled", "title"];
 const _sfc_main$n = /* @__PURE__ */ defineComponent({
   __name: "QuickMake",
   props: /* @__PURE__ */ mergeModels({
@@ -54563,7 +54563,7 @@ const _sfc_main$n = /* @__PURE__ */ defineComponent({
             size: 16
           }),
           createTextVNode(" " + toDisplayString(sending.value ? "Ordering …" : "Generate"), 1)
-        ], 8, _hoisted_8$h)
+        ], 8, _hoisted_8$i)
       ], 32);
     };
   }
@@ -54585,7 +54585,7 @@ const _hoisted_7$i = {
   key: 0,
   class: "tag"
 };
-const _hoisted_8$g = {
+const _hoisted_8$h = {
   key: 0,
   class: "desc"
 };
@@ -54655,7 +54655,7 @@ const _sfc_main$m = /* @__PURE__ */ defineComponent({
                 job.kind === "cover" ? (openBlock(), createElementBlock("span", _hoisted_7$i, "cover")) : createCommentVNode("", true),
                 createTextVNode(toDisplayString(unref(titleOf)(job)), 1)
               ], 8, _hoisted_6$i),
-              job.description && job.status !== "done" ? (openBlock(), createElementBlock("p", _hoisted_8$g, "“" + toDisplayString(job.description) + "”", 1)) : createCommentVNode("", true),
+              job.description && job.status !== "done" ? (openBlock(), createElementBlock("p", _hoisted_8$h, "“" + toDisplayString(job.description) + "”", 1)) : createCommentVNode("", true),
               createBaseVNode("p", _hoisted_9$f, [
                 __props.owners ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
                   createTextVNode(toDisplayString(job.owner.name) + toDisplayString(job.owner.kind === "guest" ? "" : ` (${job.owner.kind})`) + " · ", 1)
@@ -54817,7 +54817,7 @@ const _hoisted_7$h = {
   key: 0,
   class: "banner"
 };
-const _hoisted_8$f = {
+const _hoisted_8$g = {
   key: 1,
   class: "banner bad"
 };
@@ -55106,7 +55106,7 @@ const _sfc_main$l = /* @__PURE__ */ defineComponent({
             }, "Switch it on in Settings"),
             _cache[19] || (_cache[19] = createTextVNode(".", -1))
           ])
-        ])) : status.value && !status.value.may ? (openBlock(), createElementBlock("p", _hoisted_8$f, [
+        ])) : status.value && !status.value.may ? (openBlock(), createElementBlock("p", _hoisted_8$g, [
           createVNode(_sfc_main$W, {
             name: "info",
             size: 16
@@ -55491,7 +55491,7 @@ const _hoisted_7$g = {
   key: 0,
   class: "gpu"
 };
-const _hoisted_8$e = { class: "tiles" };
+const _hoisted_8$f = { class: "tiles" };
 const _hoisted_9$d = { class: "dice" };
 const _hoisted_10$d = { class: "tiles" };
 const _hoisted_11$d = ["title", "onClick"];
@@ -55681,7 +55681,7 @@ const _sfc_main$k = /* @__PURE__ */ defineComponent({
             ref: grid,
             class: normalizeClass(["grid-scroll", { large: large.value }])
           }, [
-            createBaseVNode("div", _hoisted_8$e, [
+            createBaseVNode("div", _hoisted_8$f, [
               createBaseVNode("button", {
                 class: normalizeClass(["tile special", { on: !__props.chosen }]),
                 onClick: _cache[2] || (_cache[2] = ($event) => emit2("pick", ""))
@@ -55748,7 +55748,7 @@ const _hoisted_4$g = {
 const _hoisted_5$g = ["title", "onClick"];
 const _hoisted_6$f = { class: "label" };
 const _hoisted_7$f = { class: "what" };
-const _hoisted_8$d = {
+const _hoisted_8$e = {
   key: 0,
   class: "row"
 };
@@ -55909,7 +55909,7 @@ const _sfc_main$j = /* @__PURE__ */ defineComponent({
             ], 14, _hoisted_5$g);
           }), 128))
         ], 2),
-        __props.options.change !== "never" ? (openBlock(), createElementBlock("div", _hoisted_8$d, [
+        __props.options.change !== "never" ? (openBlock(), createElementBlock("div", _hoisted_8$e, [
           createBaseVNode("button", {
             type: "button",
             class: "ghost small",
@@ -55996,7 +55996,7 @@ const _hoisted_7$e = {
   key: 0,
   class: "hint"
 };
-const _hoisted_8$c = { class: "hint" };
+const _hoisted_8$d = { class: "hint" };
 const _hoisted_9$b = {
   key: 1,
   class: "hint"
@@ -56399,7 +56399,7 @@ const _sfc_main$i = /* @__PURE__ */ defineComponent({
                   }, null, 4)
                 ]),
                 job.value.speed ? (openBlock(), createElementBlock("p", _hoisted_7$e, toDisplayString(job.value.speed.toFixed(1)) + "× as fast as it plays · " + toDisplayString(unref(formatTime)(job.value.left)) + " left", 1)) : createCommentVNode("", true),
-                createBaseVNode("p", _hoisted_8$c, [
+                createBaseVNode("p", _hoisted_8$d, [
                   _cache[57] || (_cache[57] = createTextVNode("It goes on in the background when you close this - see ", -1)),
                   createBaseVNode("a", {
                     class: "link",
@@ -57328,7 +57328,7 @@ const _hoisted_4$e = {
 const _hoisted_5$e = ["aria-pressed"];
 const _hoisted_6$d = ["aria-pressed"];
 const _hoisted_7$d = ["aria-pressed"];
-const _hoisted_8$b = ["aria-pressed", "onClick"];
+const _hoisted_8$c = ["aria-pressed", "onClick"];
 const _hoisted_9$a = { class: "ticks" };
 const _hoisted_10$a = { class: "hint" };
 const _hoisted_11$a = ["disabled"];
@@ -57456,8 +57456,8 @@ const _sfc_main$h = /* @__PURE__ */ defineComponent({
     const picked = computed(() => order.value.map((id) => byId.value.get(id)).filter((s) => !!s));
     const seconds = computed(() => picked.value.reduce((t, s) => t + (s.seconds || 0), 0));
     const megabytes = computed(() => seconds.value * bitrate.value * 1e3 / 8 / 2 ** 20 * 1.34 + 1.2);
-    const parts = computed({ get: () => partMb.value ?? (megabytes.value > 600 ? 500 : 0), set: (v) => partMb.value = v });
-    const partCount = computed(() => parts.value ? Math.max(1, Math.ceil(megabytes.value / (parts.value - 1.2))) : 1);
+    const parts2 = computed({ get: () => partMb.value ?? (megabytes.value > 600 ? 500 : 0), set: (v) => partMb.value = v });
+    const partCount = computed(() => parts2.value ? Math.max(1, Math.ceil(megabytes.value / (parts2.value - 1.2))) : 1);
     function toggle(id) {
       order.value = chosen.value.has(id) ? order.value.filter((i) => i !== id) : [...order.value, id];
     }
@@ -57486,7 +57486,7 @@ const _sfc_main$h = /* @__PURE__ */ defineComponent({
           presets: presets2.value ? myPresetTexts.value : [],
           playlists: playlists.value ? state.playlists.map((p2) => ({ name: p2.name, songs: p2.songs.filter((id) => chosen.value.has(id)) })).filter((p2) => p2.songs.length) : [],
           tags: tags.value ? Object.fromEntries(ids.filter((id) => state.tags[id]?.length).map((id) => [id, state.tags[id]])) : {},
-          part_mb: parts.value,
+          part_mb: parts2.value,
           ordered: ordered.value
         });
         jobId.value = queued.id;
@@ -57551,7 +57551,7 @@ const _sfc_main$h = /* @__PURE__ */ defineComponent({
                     class: normalizeClass(["chip", { on: pool.value === `playlist:${p2.id}` }]),
                     "aria-pressed": pool.value === `playlist:${p2.id}`,
                     onClick: ($event) => choosePool(`playlist:${p2.id}`, p2.name)
-                  }, toDisplayString(p2.name), 11, _hoisted_8$b);
+                  }, toDisplayString(p2.name), 11, _hoisted_8$c);
                 }), 128))
               ]),
               withDirectives(createBaseVNode("input", {
@@ -57763,7 +57763,7 @@ const _sfc_main$h = /* @__PURE__ */ defineComponent({
               createBaseVNode("label", null, [
                 _cache[41] || (_cache[41] = createTextVNode("Files ", -1)),
                 withDirectives(createBaseVNode("select", {
-                  "onUpdate:modelValue": _cache[20] || (_cache[20] = ($event) => parts.value = $event)
+                  "onUpdate:modelValue": _cache[20] || (_cache[20] = ($event) => parts2.value = $event)
                 }, [
                   createBaseVNode("option", _hoisted_33$2, "one file" + toDisplayString(megabytes.value > 1e3 ? " - for a computer" : ""), 1),
                   _cache[38] || (_cache[38] = createBaseVNode("option", { value: 250 }, "parts of at most 250 MB - for any phone", -1)),
@@ -57772,7 +57772,7 @@ const _sfc_main$h = /* @__PURE__ */ defineComponent({
                 ], 512), [
                   [
                     vModelSelect,
-                    parts.value,
+                    parts2.value,
                     void 0,
                     { number: true }
                   ]
@@ -57890,7 +57890,7 @@ const _hoisted_4$d = { key: 0 };
 const _hoisted_5$d = { class: "opts" };
 const _hoisted_6$c = ["onClick"];
 const _hoisted_7$c = { class: "t" };
-const _hoisted_8$a = { class: "len" };
+const _hoisted_8$b = { class: "len" };
 const _hoisted_9$9 = {
   key: 1,
   class: "row now"
@@ -58020,7 +58020,7 @@ const _sfc_main$g = /* @__PURE__ */ defineComponent({
                 createTextVNode(toDisplayString(song.title), 1),
                 createBaseVNode("small", null, toDisplayString(song.genre), 1)
               ]),
-              createBaseVNode("span", _hoisted_8$a, toDisplayString(unref(formatTime)(song.seconds)), 1)
+              createBaseVNode("span", _hoisted_8$b, toDisplayString(unref(formatTime)(song.seconds)), 1)
             ], 8, _hoisted_6$c);
           }), 128))
         ], 64)) : createCommentVNode("", true),
@@ -58116,7 +58116,7 @@ const _hoisted_6$b = {
   class: "error"
 };
 const _hoisted_7$b = { class: "foot" };
-const _hoisted_8$9 = ["disabled"];
+const _hoisted_8$a = ["disabled"];
 const _sfc_main$f = /* @__PURE__ */ defineComponent({
   __name: "RemoveDialog",
   props: {
@@ -58218,7 +58218,7 @@ const _sfc_main$f = /* @__PURE__ */ defineComponent({
               class: "ghost",
               disabled: busy.value,
               onClick: _cache[2] || (_cache[2] = ($event) => emit2("close"))
-            }, "Keep the song", 8, _hoisted_8$9)
+            }, "Keep the song", 8, _hoisted_8$a)
           ])
         ])
       ]);
@@ -58251,7 +58251,7 @@ const _hoisted_4$b = { class: "name" };
 const _hoisted_5$b = { key: 0 };
 const _hoisted_6$a = ["title"];
 const _hoisted_7$a = ["onClick"];
-const _hoisted_8$8 = {
+const _hoisted_8$9 = {
   key: 0,
   class: "on-air"
 };
@@ -58331,8 +58331,8 @@ const _sfc_main$e = /* @__PURE__ */ defineComponent({
       }
     }
     function shortFolder(path) {
-      const parts = path.split(/[\\/]+/).filter(Boolean);
-      return parts.slice(-2).join(" › ") || path;
+      const parts2 = path.split(/[\\/]+/).filter(Boolean);
+      return parts2.slice(-2).join(" › ") || path;
     }
     return (_ctx, _cache) => {
       return openBlock(), createElementBlock("nav", _hoisted_1$d, [
@@ -58399,7 +58399,7 @@ const _sfc_main$e = /* @__PURE__ */ defineComponent({
               size: 18
             }, null, 8, ["name"]),
             createTextVNode(" " + toDisplayString(label) + " ", 1),
-            path === "/live" && unref(settings).live.on ? (openBlock(), createElementBlock("small", _hoisted_8$8, "LIVE")) : (openBlock(), createElementBlock("small", _hoisted_9$8, toDisplayString(counts.value[path] || ""), 1))
+            path === "/live" && unref(settings).live.on ? (openBlock(), createElementBlock("small", _hoisted_8$9, "LIVE")) : (openBlock(), createElementBlock("small", _hoisted_9$8, toDisplayString(counts.value[path] || ""), 1))
           ], 10, _hoisted_7$a);
         }), 64)),
         unref(makeShown) ? (openBlock(), createElementBlock("a", {
@@ -58876,7 +58876,7 @@ const _hoisted_6$9 = {
   title: "The guests' reactions while it played at a party - apart from your favourite heart"
 };
 const _hoisted_7$9 = { class: "rating" };
-const _hoisted_8$7 = {
+const _hoisted_8$8 = {
   key: 0,
   class: "mine"
 };
@@ -59298,7 +59298,7 @@ const _sfc_main$c = /* @__PURE__ */ defineComponent({
                 editable: "",
                 onRate: rate
               }, null, 8, ["rating", "measured"]),
-              myStars.value !== null ? (openBlock(), createElementBlock("span", _hoisted_8$7, toDisplayString(myStars.value) + " - your stars", 1)) : quality.value?.stars != null ? (openBlock(), createElementBlock("span", _hoisted_9$7, "rate it by ear")) : createCommentVNode("", true),
+              myStars.value !== null ? (openBlock(), createElementBlock("span", _hoisted_8$8, toDisplayString(myStars.value) + " - your stars", 1)) : quality.value?.stars != null ? (openBlock(), createElementBlock("span", _hoisted_9$7, "rate it by ear")) : createCommentVNode("", true),
               quality.value?.stars != null ? (openBlock(), createElementBlock("span", _hoisted_10$7, [
                 createVNode(Stars, {
                   rating: null,
@@ -59942,7 +59942,7 @@ const _hoisted_7$8 = {
   key: 0,
   class: "hint"
 };
-const _hoisted_8$6 = {
+const _hoisted_8$7 = {
   key: 1,
   class: "hint"
 };
@@ -60047,7 +60047,7 @@ const _sfc_main$b = /* @__PURE__ */ defineComponent({
                 [vModelText, again.value]
               ])
             ]),
-            secret.value && secret.value.length < 4 ? (openBlock(), createElementBlock("p", _hoisted_7$8, "At least four characters.")) : again.value && secret.value !== again.value ? (openBlock(), createElementBlock("p", _hoisted_8$6, "The two are not the same yet.")) : pin.value ? (openBlock(), createElementBlock("p", _hoisted_9$6, "A PIN: four digits, easy to type on a phone.")) : createCommentVNode("", true),
+            secret.value && secret.value.length < 4 ? (openBlock(), createElementBlock("p", _hoisted_7$8, "At least four characters.")) : again.value && secret.value !== again.value ? (openBlock(), createElementBlock("p", _hoisted_8$7, "The two are not the same yet.")) : pin.value ? (openBlock(), createElementBlock("p", _hoisted_9$6, "A PIN: four digits, easy to type on a phone.")) : createCommentVNode("", true),
             createBaseVNode("button", {
               class: "primary",
               type: "submit",
@@ -60076,7 +60076,7 @@ const _hoisted_4$8 = ["disabled"];
 const _hoisted_5$8 = { class: "edit" };
 const _hoisted_6$7 = { class: "who" };
 const _hoisted_7$7 = { class: "hint" };
-const _hoisted_8$5 = { class: "row" };
+const _hoisted_8$6 = { class: "row" };
 const _hoisted_9$5 = ["disabled"];
 const _hoisted_10$5 = ["disabled"];
 const _hoisted_11$5 = ["disabled"];
@@ -60219,7 +60219,7 @@ const _sfc_main$a = /* @__PURE__ */ defineComponent({
                 createBaseVNode("small", null, toDisplayString(groupOf(unref(me))), 1)
               ]),
               createBaseVNode("p", _hoisted_7$7, toDisplayString(unref(me).admin ? "The player’s own playlists, likes and settings - and the users below." : unref(me).helper ? "Your playlists, likes and plays, the same on every device - and the admin’s rights: the users below, approvals, the party’s settings." : "Your playlists, likes and plays: the same on every device you log in on."), 1),
-              createBaseVNode("div", _hoisted_8$5, [
+              createBaseVNode("div", _hoisted_8$6, [
                 unref(me).avatar ? (openBlock(), createElementBlock("button", {
                   key: 0,
                   class: "ghost small",
@@ -60413,7 +60413,7 @@ const _hoisted_4$7 = { class: "check" };
 const _hoisted_5$7 = ["checked", "disabled"];
 const _hoisted_6$6 = { class: "check" };
 const _hoisted_7$6 = ["checked", "disabled"];
-const _hoisted_8$4 = { class: "check" };
+const _hoisted_8$5 = { class: "check" };
 const _hoisted_9$4 = ["checked", "disabled"];
 const _hoisted_10$4 = { class: "field" };
 const _hoisted_11$4 = ["value", "disabled"];
@@ -60491,7 +60491,7 @@ const _sfc_main$9 = /* @__PURE__ */ defineComponent({
             }, null, 40, _hoisted_7$6),
             _cache[15] || (_cache[15] = createTextVNode(" guests - in the network without an account, and the party's phones (Live Play's guests' page)", -1))
           ]),
-          createBaseVNode("label", _hoisted_8$4, [
+          createBaseVNode("label", _hoisted_8$5, [
             createBaseVNode("input", {
               type: "checkbox",
               checked: settings2.value.covers,
@@ -60632,7 +60632,7 @@ const _hoisted_6$5 = {
   class: "grid"
 };
 const _hoisted_7$5 = { class: "qr" };
-const _hoisted_8$3 = {
+const _hoisted_8$4 = {
   key: 1,
   class: "hint"
 };
@@ -60743,7 +60743,7 @@ const _sfc_main$8 = /* @__PURE__ */ defineComponent({
                 key: 0,
                 text: status.value.url,
                 size: 160
-              }, null, 8, ["text"])) : (openBlock(), createElementBlock("span", _hoisted_8$3, "No network address found - is this computer in a network?"))
+              }, null, 8, ["text"])) : (openBlock(), createElementBlock("span", _hoisted_8$4, "No network address found - is this computer in a network?"))
             ]),
             createBaseVNode("div", _hoisted_9$3, [
               _cache[11] || (_cache[11] = createBaseVNode("p", { class: "label" }, "The player", -1)),
@@ -60829,7 +60829,7 @@ const _hoisted_4$5 = { class: "cards" };
 const _hoisted_5$5 = { class: "card" };
 const _hoisted_6$4 = { class: "state" };
 const _hoisted_7$4 = { class: "card" };
-const _hoisted_8$2 = { class: "state" };
+const _hoisted_8$3 = { class: "state" };
 const _hoisted_9$2 = { class: "row" };
 const _hoisted_10$2 = ["disabled"];
 const _hoisted_11$2 = ["disabled"];
@@ -61054,7 +61054,7 @@ const _sfc_main$7 = /* @__PURE__ */ defineComponent({
               ]),
               _cache[21] || (_cache[21] = createBaseVNode("p", null, "Guests scan a code and join in - no account. They see what plays, react, and (as you decide) add and make songs.", -1)),
               party.value ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
-                createBaseVNode("p", _hoisted_8$2, toDisplayString(party.value.name) + " - since " + toDisplayString(new Date(party.value.since).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })), 1),
+                createBaseVNode("p", _hoisted_8$3, toDisplayString(party.value.name) + " - since " + toDisplayString(new Date(party.value.since).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })), 1),
                 createBaseVNode("div", _hoisted_9$2, [
                   createBaseVNode("button", {
                     class: "ghost",
@@ -61345,7 +61345,7 @@ const _hoisted_4$4 = ["disabled", "onClick"];
 const _hoisted_5$4 = ["src"];
 const _hoisted_6$3 = { class: "name" };
 const _hoisted_7$3 = ["disabled"];
-const _hoisted_8$1 = ["src"];
+const _hoisted_8$2 = ["src"];
 const _hoisted_9$1 = { class: "name" };
 const _hoisted_10$1 = ["src"];
 const _hoisted_11$1 = { class: "who" };
@@ -61451,7 +61451,7 @@ const _sfc_main$6 = /* @__PURE__ */ defineComponent({
                   key: 0,
                   src: unref(avatarUrl)(admin.value),
                   alt: ""
-                }, null, 8, _hoisted_8$1)) : (openBlock(), createElementBlock(Fragment, { key: 1 }, [
+                }, null, 8, _hoisted_8$2)) : (openBlock(), createElementBlock(Fragment, { key: 1 }, [
                   createTextVNode(toDisplayString(unref(initials)(admin.value.name)), 1)
                 ], 64)),
                 _cache[4] || (_cache[4] = createBaseVNode("span", { class: "key" }, "🔑", -1))
@@ -61935,7 +61935,7 @@ const _hoisted_6$1 = {
   "aria-label": "Video tutorials"
 };
 const _hoisted_7$1 = { key: 0 };
-const _hoisted_8 = {
+const _hoisted_8$1 = {
   key: 1,
   class: "shelf"
 };
@@ -62058,7 +62058,7 @@ const _sfc_main$3 = /* @__PURE__ */ defineComponent({
               key: group.title
             }, [
               group.items.length ? (openBlock(), createElementBlock("h2", _hoisted_7$1, toDisplayString(group.title), 1)) : createCommentVNode("", true),
-              group.items.length ? (openBlock(), createElementBlock("div", _hoisted_8, [
+              group.items.length ? (openBlock(), createElementBlock("div", _hoisted_8$1, [
                 (openBlock(true), createElementBlock(Fragment, null, renderList(group.items, (t) => {
                   return openBlock(), createElementBlock("button", {
                     key: t.id,
@@ -62447,6 +62447,17 @@ if (!isPortable && typeof window !== "undefined" && true) {
     stop2();
   });
 }
+function parts(version2) {
+  const found = /^(\d+)\.(\d+)\.(\d+)/.exec(version2);
+  return found ? found.slice(1).map(Number) : null;
+}
+function outdatedNote(running, page = version) {
+  const [is, wanted] = [parts(running ?? ""), parts(page)];
+  if (!is || !wanted) return "";
+  const at2 = wanted.findIndex((n, i) => n !== is[i]);
+  if (at2 < 0 || is[at2] > wanted[at2]) return "";
+  return `Plenio was updated to ${page}, but this player still runs ${running}. Some pictures and functions are missing until you stop it and start it again.`;
+}
 const _hoisted_1 = ["title"];
 const _hoisted_2 = {
   key: 0,
@@ -62464,12 +62475,19 @@ const _hoisted_6 = {
 };
 const _hoisted_7 = {
   key: 0,
+  class: "outdated",
+  role: "status"
+};
+const _hoisted_8 = {
+  key: 0,
   class: "toast"
 };
 const _sfc_main = /* @__PURE__ */ defineComponent({
   __name: "App",
   setup(__props) {
     const queueOpen = /* @__PURE__ */ ref(false);
+    const outdatedSeen = /* @__PURE__ */ ref(false);
+    const outdated = computed(() => isPortable || outdatedSeen.value || info.value?.remote ? "" : outdatedNote(info.value?.version));
     const help = /* @__PURE__ */ ref(false);
     const barBox = /* @__PURE__ */ ref(null);
     const barHeight2 = /* @__PURE__ */ ref(96);
@@ -62717,7 +62735,7 @@ const _sfc_main = /* @__PURE__ */ defineComponent({
           key: 1,
           onDone: loggedIn
         })) : createCommentVNode("", true),
-        _cache[17] || (_cache[17] = createBaseVNode("div", { class: "ambient" }, null, -1)),
+        _cache[19] || (_cache[19] = createBaseVNode("div", { class: "ambient" }, null, -1)),
         unref(settings).sidebar || unref(layout) !== "desktop" ? (openBlock(), createBlock(Sidebar, {
           key: 2,
           class: normalizeClass(["sidebar", { open: drawer.value }])
@@ -62748,7 +62766,7 @@ const _sfc_main = /* @__PURE__ */ defineComponent({
           class: "main"
         }, [
           unref(loading) && !unref(library).length ? (openBlock(), createElementBlock("div", _hoisted_2, [
-            _cache[12] || (_cache[12] = createBaseVNode("span", { class: "logo" }, [
+            _cache[14] || (_cache[14] = createBaseVNode("span", { class: "logo" }, [
               createBaseVNode("i"),
               createBaseVNode("i"),
               createBaseVNode("i"),
@@ -62763,7 +62781,7 @@ const _sfc_main = /* @__PURE__ */ defineComponent({
             ])) : createCommentVNode("", true)
           ])) : unref(loadError) ? (openBlock(), createElementBlock("div", _hoisted_6, [
             createBaseVNode("p", null, "The player’s server does not answer: " + toDisplayString(unref(loadError)), 1),
-            _cache[13] || (_cache[13] = createBaseVNode("p", { class: "hint" }, [
+            _cache[15] || (_cache[15] = createBaseVNode("p", { class: "hint" }, [
               createTextVNode("Start it with "),
               createBaseVNode("code", null, "python -m plenio.player"),
               createTextVNode(".")
@@ -62854,7 +62872,7 @@ const _sfc_main = /* @__PURE__ */ defineComponent({
                 onClick: _cache[9] || (_cache[9] = withModifiers(() => {
                 }, ["stop"]))
               }, [
-                _cache[15] || (_cache[15] = createBaseVNode("h3", null, "Keys", -1)),
+                _cache[17] || (_cache[17] = createBaseVNode("h3", null, "Keys", -1)),
                 createBaseVNode("dl", null, [
                   (openBlock(), createElementBlock(Fragment, null, renderList(KEYS, ([k, what]) => {
                     return openBlock(), createElementBlock(Fragment, { key: k }, [
@@ -62865,7 +62883,7 @@ const _sfc_main = /* @__PURE__ */ defineComponent({
                     ], 64);
                   }), 64))
                 ]),
-                _cache[16] || (_cache[16] = createBaseVNode("p", { class: "hint" }, [
+                _cache[18] || (_cache[18] = createBaseVNode("p", { class: "hint" }, [
                   createTextVNode("Search: words find titles, lyrics, genres, moods; fields narrow it - "),
                   createBaseVNode("code", null, "genre:jazz"),
                   createTextVNode(),
@@ -62901,7 +62919,7 @@ const _sfc_main = /* @__PURE__ */ defineComponent({
                     name: "help",
                     size: 16
                   }),
-                  _cache[14] || (_cache[14] = createTextVNode(" All the help and the video tutorials", -1))
+                  _cache[16] || (_cache[16] = createTextVNode(" All the help and the video tutorials", -1))
                 ])
               ])
             ])) : createCommentVNode("", true)
@@ -62920,7 +62938,30 @@ const _sfc_main = /* @__PURE__ */ defineComponent({
         !unref(isPortable) ? (openBlock(), createBlock(Reactions, { key: 6 })) : createCommentVNode("", true),
         createVNode(Transition, { name: "fade" }, {
           default: withCtx(() => [
-            unref(toast) ? (openBlock(), createElementBlock("div", _hoisted_7, toDisplayString(unref(toast)), 1)) : createCommentVNode("", true)
+            outdated.value ? (openBlock(), createElementBlock("div", _hoisted_7, [
+              createBaseVNode("p", null, toDisplayString(outdated.value), 1),
+              createBaseVNode("button", {
+                class: "primary",
+                onClick: _cache[11] || (_cache[11] = ($event) => {
+                  outdatedSeen.value = true;
+                  unref(go)("/settings/player");
+                })
+              }, "Show me where"),
+              createBaseVNode("button", {
+                class: "icon-btn",
+                title: "Close",
+                "aria-label": "Close",
+                onClick: _cache[12] || (_cache[12] = ($event) => outdatedSeen.value = true)
+              }, [
+                createVNode(_sfc_main$W, { name: "close" })
+              ])
+            ])) : createCommentVNode("", true)
+          ]),
+          _: 1
+        }),
+        createVNode(Transition, { name: "fade" }, {
+          default: withCtx(() => [
+            unref(toast) ? (openBlock(), createElementBlock("div", _hoisted_8, toDisplayString(unref(toast)), 1)) : createCommentVNode("", true)
           ]),
           _: 1
         }),
@@ -62929,7 +62970,7 @@ const _sfc_main = /* @__PURE__ */ defineComponent({
             unref(removing) ? (openBlock(), createBlock(RemoveDialog, {
               key: 0,
               song: unref(removing),
-              onClose: _cache[11] || (_cache[11] = ($event) => removing.value = null),
+              onClose: _cache[13] || (_cache[13] = ($event) => removing.value = null),
               onDone: unref(say)
             }, null, 8, ["song", "onDone"])) : createCommentVNode("", true)
           ]),
@@ -62945,7 +62986,7 @@ const _sfc_main = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const App = /* @__PURE__ */ _export_sfc(_sfc_main, [["__scopeId", "data-v-5c12084f"]]);
+const App = /* @__PURE__ */ _export_sfc(_sfc_main, [["__scopeId", "data-v-b09903d2"]]);
 if (location.hash === "#/posters") {
   void renderPosters().then((posters) => window.__plenioPosters = posters);
 } else {

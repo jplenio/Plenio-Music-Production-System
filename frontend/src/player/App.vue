@@ -43,6 +43,7 @@ import { paletteStyle, toggleLyrics } from './now'
 import {
   current,
   go,
+  info,
   library,
   load,
   loadError,
@@ -69,9 +70,13 @@ import { loadJobs, videosAtWork } from './jobs'
 import './live'
 import './remote'
 import { isPortable } from './portable'
+import { outdatedNote } from './outdated'
 import { pollMake } from './make/state'
 
 const queueOpen = ref(false)
+/** The player kept running through an update (shown on its own computer: only there can it be stopped and started). */
+const outdatedSeen = ref(false)
+const outdated = computed(() => (isPortable || outdatedSeen.value || info.value?.remote ? '' : outdatedNote(info.value?.version)))
 const help = ref(false)
 /** The bar's height: the queue ends above it (the slim player and the tab bar of a phone are its height there). */
 const barBox = ref<HTMLElement | null>(null)
@@ -389,6 +394,13 @@ onBeforeUnmount(() => {
     </Transition>
     <Transition name="fade"><GuestWayIn v-if="guestBig" big /></Transition>
     <Reactions v-if="!isPortable" />
+    <Transition name="fade">
+      <div v-if="outdated" class="outdated" role="status">
+        <p>{{ outdated }}</p>
+        <button class="primary" @click="outdatedSeen = true; go('/settings/player')">Show me where</button>
+        <button class="icon-btn" title="Close" aria-label="Close" @click="outdatedSeen = true"><Icon name="close" /></button>
+      </div>
+    </Transition>
     <Transition name="fade"><div v-if="toast" class="toast">{{ toast }}</div></Transition>
     <Transition name="fade"><RemoveDialog v-if="removing" :song="removing" @close="removing = null" @done="say" /></Transition>
     <Transition name="fade"><FolderNote v-if="folderNote" /></Transition>
@@ -534,6 +546,39 @@ code {
   background: rgba(255, 255, 255, 0.08);
   border-radius: 5px;
   padding: 1px 6px;
+}
+.outdated {
+  position: fixed;
+  left: 50%;
+  top: calc(14px + env(safe-area-inset-top, 0px));
+  transform: translateX(-50%);
+  z-index: 94;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: min(760px, calc(100vw - 32px));
+  box-sizing: border-box;
+  padding: 12px 14px 12px 18px;
+  border-radius: 14px;
+  background: rgb(38, 30, 14);
+  border: 1px solid rgba(240, 195, 106, 0.5);
+  box-shadow: 0 16px 50px rgba(0, 0, 0, 0.5);
+  font: 500 14px/1.45 var(--font);
+}
+.outdated p {
+  flex: 1;
+  margin: 0;
+}
+.outdated button {
+  flex: none;
+}
+@media (max-width: 560px) {
+  .outdated {
+    flex-wrap: wrap;
+  }
+  .outdated p {
+    flex-basis: 100%;
+  }
 }
 .toast {
   position: fixed;

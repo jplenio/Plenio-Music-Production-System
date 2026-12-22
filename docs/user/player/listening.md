@@ -81,6 +81,9 @@ New songs show up when you click **Look for new songs** in the sidebar, or reloa
 
 ### Stop the player
 
+**After an update of Plenio, stop the player and start it again.** It keeps the program it started with; restarting ComfyUI
+does not restart it. A page newer than its player says so at its top.
+
 Closing the browser tab leaves the player running. Any of these stops it:
 
 - **Settings › Stop the player**, on this computer.
