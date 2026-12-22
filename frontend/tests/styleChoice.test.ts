@@ -26,6 +26,12 @@ describe('a style', () => {
     expect([shortName(BEBOP), factsOf(BEBOP)]).toEqual(['Bebop', 'Jazz · instrumental · 175-200 BPM'])
     expect(nameOf('pop/singer-songwriter-acoustic-vocal')).toBe('Singer songwriter acoustic')
   })
+  it('is spelled as people write it, and found either way', () => {
+    const kpop: StyleInfo = { id: 'asian/kpop-vocal', name: 'Kpop', group: 'Asian' }
+    expect(shortName(kpop)).toBe('K-pop')
+    expect([wall([kpop], 'kpop').length, wall([kpop], 'k-pop').length]).toEqual([1, 1])
+    expect(shortName({ ...MINE, name: 'my uk mix' })).toBe('my uk mix') // one's own names stay as written
+  })
   it('is found by its words, sung or not', () => {
     expect(wall(STYLES, 'jazz 40')).toEqual([['Jazz', [CROONER]]])
     expect(wall(STYLES, '', 'instrumental')).toEqual([['Jazz', [BEBOP]]])

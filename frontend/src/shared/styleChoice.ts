@@ -45,8 +45,17 @@ export function nameOf(id: string): string {
   return words.charAt(0).toUpperCase() + words.slice(1)
 }
 
-/** The name without *(instrumental)*: whether it is sung stands beside it. */
-export const shortName = (style: StyleInfo): string => style.name.replace(/\s*\(instrumental\)\s*$/i, '')
+/** Words the server's names carry over from their ids, as they are written (the API's names stay as they are). */
+const SPELLING: Record<string, string> = {
+  children: "Children's", dnb: 'DnB', ebm: 'EBM', german: 'German', idm: 'IDM', jamaican: 'Jamaican', jrpg: 'JRPG', kpop: 'K-pop', norteno: 'Norteño', rnb: 'R&B', uk: 'UK'
+}
+const spelled = (name: string): string => name.replace(/[A-Za-z]+/g, (word) => SPELLING[word.toLowerCase()] ?? word)
+
+/** The name as it is shown: spelled right, without *(instrumental)* - whether it is sung stands beside it. */
+export function shortName(style: StyleInfo): string {
+  const name = style.name.replace(/\s*\(instrumental\)\s*$/i, '')
+  return hasDemo(style.id) ? spelled(name) : name
+}
 
 export const isInstrumental = (style: StyleInfo): boolean => style.vocals === 'instrumental' || (!style.vocals && /-instrumental$/.test(style.id))
 
@@ -67,7 +76,7 @@ export function wall(styles: readonly StyleInfo[], query = '', sung: Sung = 'all
   const out = new Map<string, StyleInfo[]>()
   for (const style of styles) {
     if (sung !== 'all' && (sung === 'instrumental') !== isInstrumental(style)) continue
-    const text = [style.name, style.group, style.genre, style.tempo].join(' ').toLowerCase()
+    const text = [style.name, shortName(style), style.group, style.genre, style.tempo].join(' ').toLowerCase()
     if (!words.every((word) => text.includes(word))) continue
     const list = out.get(style.group)
     if (list) list.push(style)

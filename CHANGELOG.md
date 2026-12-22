@@ -23,6 +23,7 @@ All notable changes of the current version and the one before. Versions follow s
 
 ### Changed
 
+- **Style names are written as people write them**: K-pop, UK garage, R&B, Norteño corrido - in ComfyUI, the player and the plug-in. The search finds *kpop* and *k-pop*. The Song API's names stay as they are.
 - **HQ mastering in less than half the time.** *HQ 2 · Regenerate Highs* ran its conditioning network again in every pass although nothing in it changes. On an RTX 5060 Ti it now takes 0.65 s per second of music instead of 1.5, with the same model, steps and noise; the result is as close to the full-precision one as before. It has not been compared by ear.
 - **Stems and the lyrics' vocal stem in about half the time.** The separation runs in half precision on an NVIDIA card (a minute of music in 3.5 s instead of 6.4 s), and where only the voice is needed only the voice is made. The stems differ from before by less than -57 dB.
 - **HQ 1 · Stereo Cleanup in half the time**, on several processor cores, with the same numbers.

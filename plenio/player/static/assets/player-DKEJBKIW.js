@@ -15638,13 +15638,13 @@ const allTags = computed(() => {
   }
   return [...counts.values()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
 });
-function spelled(tag) {
+function spelled$1(tag) {
   const clean = cleanTag(tag);
   return allTags.value.find(([known]) => known.toLowerCase() === clean.toLowerCase())?.[0] ?? clean;
 }
 const songTags = (id) => state.tags[id] ?? [];
 function addTag(ids, text2) {
-  const tag = spelled(text2);
+  const tag = spelled$1(text2);
   if (!tag) return "";
   for (const id of ids) {
     const list = state.tags[id] ?? [];
@@ -53009,7 +53009,24 @@ function coverStyle(id, sheet) {
     backgroundPosition: `${share(i % COVER_COLUMNS, COVER_COLUMNS)} ${share(Math.floor(i / COVER_COLUMNS), COVER_ROWS)}`
   };
 }
-const shortName = (style) => style.name.replace(/\s*\(instrumental\)\s*$/i, "");
+const SPELLING = {
+  children: "Children's",
+  dnb: "DnB",
+  ebm: "EBM",
+  german: "German",
+  idm: "IDM",
+  jamaican: "Jamaican",
+  jrpg: "JRPG",
+  kpop: "K-pop",
+  norteno: "Norteño",
+  rnb: "R&B",
+  uk: "UK"
+};
+const spelled = (name) => name.replace(/[A-Za-z]+/g, (word) => SPELLING[word.toLowerCase()] ?? word);
+function shortName(style) {
+  const name = style.name.replace(/\s*\(instrumental\)\s*$/i, "");
+  return hasDemo(style.id) ? spelled(name) : name;
+}
 const isInstrumental = (style) => style.vocals === "instrumental" || !style.vocals && /-instrumental$/.test(style.id);
 const pace = (tempo2) => /\(([^)]*BPM)\)/.exec(tempo2 ?? "")?.[1] ?? tempo2 ?? "";
 function factsOf(style) {
@@ -53021,7 +53038,7 @@ function wall(styles, query = "", sung = "all") {
   const out = /* @__PURE__ */ new Map();
   for (const style of styles) {
     if (sung !== "all" && sung === "instrumental" !== isInstrumental(style)) continue;
-    const text2 = [style.name, style.group, style.genre, style.tempo].join(" ").toLowerCase();
+    const text2 = [style.name, shortName(style), style.group, style.genre, style.tempo].join(" ").toLowerCase();
     if (!words2.every((word) => text2.includes(word))) continue;
     const list = out.get(style.group);
     if (list) list.push(style);

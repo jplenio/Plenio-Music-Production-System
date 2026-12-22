@@ -1097,7 +1097,7 @@ function installRecordDrop(host, target = window) {
 }
 async function openContinueSong(host) {
   const stale2 = () => codeIsStale(import.meta.url, loadFresh);
-  const { openContinueDialog } = await importOrReload(() => import("./openContinue-71QGmQ8O.mjs"), stale2);
+  const { openContinueDialog } = await importOrReload(() => import("./openContinue-BRw4pWxI.mjs"), stale2);
   openContinueDialog(host.fetcher, (request) => continueSong(host, request));
 }
 const DYNAMIC_COMBO = "COMFY_DYNAMICCOMBO_V3";
@@ -4462,7 +4462,7 @@ function installSetupTab(host) {
     type: "custom",
     iconBadge: () => host.lacksFiles() ? "•" : null,
     render: (element2) => {
-      void import("./mount-CyH6_A5Z.mjs").then(({ mountSetup }) => {
+      void import("./mount-CvduI-sq.mjs").then(({ mountSetup }) => {
         mounted = mountSetup(element2, setupHost, focus);
       });
     },
@@ -4684,7 +4684,7 @@ function setFetcher(value) {
 }
 const sheetStateWidget = (node, inputName, inputData) => {
   let value = typeof inputData?.[1]?.default === "string" ? inputData[1].default : "";
-  preloadOnIdle(() => import("./open-CoMG08OS.mjs"));
+  preloadOnIdle(() => import("./open-DD0Q429u.mjs"));
   const element2 = document.createElement("div");
   element2.className = "plenio-sheet-state";
   const summary = document.createElement("div");
@@ -4757,7 +4757,7 @@ const sheetStateWidget = (node, inputName, inputData) => {
     const setting = String(node.widgets?.find((w) => w.name === "review")?.value ?? "continue");
     const review = setting === "as the brief says" ? payload?.review ?? "continue" : setting;
     const stale2 = () => codeIsStale(import.meta.url, loadFresh);
-    const { openSheetDialog } = await importOrReload(() => import("./open-CoMG08OS.mjs"), stale2);
+    const { openSheetDialog } = await importOrReload(() => import("./open-DD0Q429u.mjs"), stale2);
     const { parseGuide, serializeGuide } = await importOrReload(() => import("./tracks-DK8CO-6J.mjs"), stale2);
     const { parseShift: parseShift2, parseSpans: parseSpans2 } = await importOrReload(() => Promise.resolve().then(() => lyricPlacement), stale2);
     const { parseBarSources } = await importOrReload(() => import("./barSources-CD5EhpIt.mjs"), stale2);
@@ -5125,7 +5125,24 @@ function nameOf(id) {
   const words = (id.split("/").pop() ?? id).replace(/-(vocal|instrumental)$/, "").replace(/-/g, " ");
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
-const shortName = (style) => style.name.replace(/\s*\(instrumental\)\s*$/i, "");
+const SPELLING = {
+  children: "Children's",
+  dnb: "DnB",
+  ebm: "EBM",
+  german: "German",
+  idm: "IDM",
+  jamaican: "Jamaican",
+  jrpg: "JRPG",
+  kpop: "K-pop",
+  norteno: "Norteño",
+  rnb: "R&B",
+  uk: "UK"
+};
+const spelled = (name) => name.replace(/[A-Za-z]+/g, (word) => SPELLING[word.toLowerCase()] ?? word);
+function shortName(style) {
+  const name = style.name.replace(/\s*\(instrumental\)\s*$/i, "");
+  return hasDemo(style.id) ? spelled(name) : name;
+}
 const isInstrumental = (style) => style.vocals === "instrumental" || !style.vocals && /-instrumental$/.test(style.id);
 const pace = (tempo) => /\(([^)]*BPM)\)/.exec(tempo ?? "")?.[1] ?? tempo ?? "";
 function factsOf(style) {
@@ -5137,7 +5154,7 @@ function wall(styles2, query = "", sung = "all") {
   const out = /* @__PURE__ */ new Map();
   for (const style of styles2) {
     if (sung !== "all" && sung === "instrumental" !== isInstrumental(style)) continue;
-    const text2 = [style.name, style.group, style.genre, style.tempo].join(" ").toLowerCase();
+    const text2 = [style.name, shortName(style), style.group, style.genre, style.tempo].join(" ").toLowerCase();
     if (!words.every((word) => text2.includes(word))) continue;
     const list2 = out.get(style.group);
     if (list2) list2.push(style);
@@ -5218,7 +5235,7 @@ ${value}`;
     look();
   }
   async function open() {
-    const { openStyleWall } = await import("./openStyleWall-Cp_yb3Z3.mjs");
+    const { openStyleWall } = await import("./openStyleWall--crqibR-.mjs");
     const all = await styles(true).catch(() => /* @__PURE__ */ new Map());
     const offered = [...all.values()].filter((style) => !options.length || options.includes(style.id));
     openStyleWall({ styles: offered, chosen: value, sheet: sheetUrl() }, (id) => {

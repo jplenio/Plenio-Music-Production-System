@@ -24,7 +24,8 @@
 .plenio-styles .surprise:hover, .plenio-styles .none:hover { background: #242424; }
 .plenio-styles .none.on { border-color: #fff; }
 .plenio-styles .columns { flex: 1; min-height: 0; display: grid; grid-template-columns: 190px minmax(0, 1fr); border-top: 1px solid #262626; }
-.plenio-styles nav { overflow-y: auto; padding: 12px 10px 20px 18px; scrollbar-width: thin; }
+.plenio-styles nav, .plenio-styles .list { scrollbar-width: thin; scrollbar-color: #4a4a4a transparent; }
+.plenio-styles nav { overflow-y: auto; padding: 12px 10px 20px 18px; }
 .plenio-styles nav button { display: flex; justify-content: space-between; gap: 8px; width: 100%; padding: 5px 8px; border: 0; border-radius: 6px; background: transparent; color: #c9c9c9; text-align: left; font-size: 13px; }
 .plenio-styles nav button:hover { background: #242424; color: #fff; }
 .plenio-styles nav span { color: #8a8a8a; font-variant-numeric: tabular-nums; }
