@@ -1088,7 +1088,7 @@ function installRecordDrop(host, target = window) {
 }
 async function openContinueSong(host) {
   const stale2 = () => codeIsStale(import.meta.url, loadFresh);
-  const { openContinueDialog } = await importOrReload(() => import("./openContinue-Bg9PNHeQ.mjs"), stale2);
+  const { openContinueDialog } = await importOrReload(() => import("./openContinue-llMNFGsB.mjs"), stale2);
   openContinueDialog(host.fetcher, (request) => continueSong(host, request));
 }
 const DYNAMIC_COMBO = "COMFY_DYNAMICCOMBO_V3";
@@ -2516,7 +2516,7 @@ function installRunStatus(nodeType, host) {
     if (state === "waiting") {
       host.toast(
         `Stopped at ${this.title || "the Song Sheet"}`,
-        "Waiting for your approval: open it with its Edit button, check the documents, press Approve, then run again."
+        `Waiting for your approval: open it with its Edit button, check the documents and press Approve${approveContinues ? ": the run goes on by itself." : ", then run again."}`
       );
     }
   });
@@ -4453,7 +4453,7 @@ function installSetupTab(host) {
     type: "custom",
     iconBadge: () => host.lacksFiles() ? "•" : null,
     render: (element2) => {
-      void import("./mount-DhotK45c.mjs").then(({ mountSetup }) => {
+      void import("./mount-BXHyXY5j.mjs").then(({ mountSetup }) => {
         mounted = mountSetup(element2, setupHost, focus);
       });
     },
@@ -4675,7 +4675,7 @@ function setFetcher(value) {
 }
 const sheetStateWidget = (node, inputName, inputData) => {
   let value = typeof inputData?.[1]?.default === "string" ? inputData[1].default : "";
-  preloadOnIdle(() => import("./open-rRIhGCrZ.mjs"));
+  preloadOnIdle(() => import("./open-CNoETHVw.mjs"));
   const element2 = document.createElement("div");
   element2.className = "plenio-sheet-state";
   const summary = document.createElement("div");
@@ -4748,7 +4748,7 @@ const sheetStateWidget = (node, inputName, inputData) => {
     const setting = String(node.widgets?.find((w) => w.name === "review")?.value ?? "continue");
     const review = setting === "as the brief says" ? payload?.review ?? "continue" : setting;
     const stale2 = () => codeIsStale(import.meta.url, loadFresh);
-    const { openSheetDialog } = await importOrReload(() => import("./open-rRIhGCrZ.mjs"), stale2);
+    const { openSheetDialog } = await importOrReload(() => import("./open-CNoETHVw.mjs"), stale2);
     const { parseGuide, serializeGuide } = await importOrReload(() => import("./tracks-DK8CO-6J.mjs"), stale2);
     const { parseShift: parseShift2, parseSpans: parseSpans2 } = await importOrReload(() => Promise.resolve().then(() => lyricPlacement), stale2);
     const { parseBarSources } = await importOrReload(() => import("./barSources-CD5EhpIt.mjs"), stale2);
@@ -5209,7 +5209,7 @@ ${value}`;
     look();
   }
   async function open() {
-    const { openStyleWall } = await import("./openStyleWall-CK3bzqhe.mjs");
+    const { openStyleWall } = await import("./openStyleWall-CmZT9NfF.mjs");
     const all = await styles(true).catch(() => /* @__PURE__ */ new Map());
     const offered = [...all.values()].filter((style) => !options.length || options.includes(style.id));
     openStyleWall({ styles: offered, chosen: value, sheet: sheetUrl() }, (id) => {

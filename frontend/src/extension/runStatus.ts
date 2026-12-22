@@ -249,7 +249,7 @@ export function installRunStatus(nodeType: ComfyNodeType, host: StatusHost): voi
     if (state === 'waiting') {
       host.toast(
         `Stopped at ${this.title || 'the Song Sheet'}`,
-        'Waiting for your approval: open it with its Edit button, check the documents, press Approve, then run again.'
+        `Waiting for your approval: open it with its Edit button, check the documents and press Approve${approveContinues ? ': the run goes on by itself.' : ', then run again.'}`
       )
     }
   })
