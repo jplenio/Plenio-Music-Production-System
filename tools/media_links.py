@@ -124,7 +124,12 @@ def with_series(text: str, data: dict[str, Any]) -> str:
     def block(m: re.Match[str]) -> str:
         what = m.group(2)
         if what == "readme":
-            inner = f"\n{_cells(data, 'docs/assets/tutorials')}\n"
+            playlist = next(p["youtube"] for p in data["playlist"] if p["key"] == "tutorials")
+            inner = (
+                f"\n{_cells(data, 'docs/assets/tutorials')}\n\n**▶ [All of them as a playlist]"
+                f"(https://www.youtube.com/playlist?list={playlist})** - in English, with subtitles and chapters; "
+                "the narrator's voice is synthetic.\n"
+            )
         elif what == "site":
             inner = f"\n{_site(data)}\n"
         else:
