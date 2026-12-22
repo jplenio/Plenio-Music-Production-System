@@ -102,7 +102,7 @@ log = logging.getLogger("plenio.player")
 TYPES = {".mp4": "video/mp4", ".htm": "text/html; charset=utf-8", ".flac": "audio/flac", ".mp3": "audio/mpeg", ".wav": "audio/wav", ".srt": "text/plain; charset=utf-8",
          ".json": "application/json", ".pdf": "application/pdf", ".jpg": "image/jpeg", ".js": "text/javascript",
          ".mjs": "text/javascript", ".css": "text/css", ".html": "text/html; charset=utf-8", ".svg": "image/svg+xml",
-         ".png": "image/png", ".woff2": "font/woff2", ".webmanifest": "application/manifest+json"}  # fmt: skip
+         ".png": "image/png", ".webp": "image/webp", ".woff2": "font/woff2", ".webmanifest": "application/manifest+json"}  # fmt: skip
 APP = "plenio-player"
 COMFYUI_PORTS = (8188, 8000)  # ComfyUI, ComfyUI Desktop
 LOOPBACK_URL = re.compile(r"https?://(127\.0\.0\.1|localhost|\[::1\]):\d{2,5}/?")
