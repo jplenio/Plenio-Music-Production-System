@@ -40,6 +40,7 @@ All notable changes of the current version and the one before. Versions follow s
 - **The lyrics on a song's page are in sight from the first second.** While a song played, its first lines stood below the window, so an intro showed an empty page.
 - **The player's short song form** said *Reading the styles …* below itself for ever, and forgot the chosen style when the full form was opened.
 - **Tooltips** of the model fields read *the file of the The …*; a few others named internals.
+- **Two lyric lines the writer ran together** (*for gold andThe crew*) are parted again.
 - **Large pictures no longer stop a 4K video.** One encoded picture of more than 4 MB was refused.
 - **The preview of an upright video** showed its upper part only.
 - **A Mac's GPU counts as a graphics card.** On Apple silicon Plenio saw none. The System Check warned that the music models are not practical on the CPU, and Plenio Setup planned the files for a computer without a graphics card: YuE2 in its int8 build, marked *very slow*. A song's details also said *made on the processor alone*, although ComfyUI ran the models on the Mac's GPU. Plenio now counts the GPU (PyTorch's `mps`) with the memory it shares with the computer, as ComfyUI does. *auto* chooses the files for that memory: YuE2's bf16 build from 20 GB. Songs made before name the GPU on their details too. Not tried on a Mac: how fast songs are made there is not measured. The lyrics ASR still runs on a Mac's processor.

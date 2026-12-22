@@ -484,6 +484,15 @@ def test_a_section_the_writer_filled_with_what_the_band_plays_is_played_not_sung
     assert sum("Stage direction" in w for w in warnings) == 4
 
 
+def test_lines_the_writer_ran_together_are_parted() -> None:
+    notes: list[str] = []
+    text = writing._clean_lyrics(
+        "[Verse]\nWe looked for gold andThe crew sang\nMcCoy called on my iPhone", notes
+    )
+    assert text.split("\n")[1:4] == ["We looked for gold and", "The crew sang", "McCoy called on my iPhone"]
+    assert any("run together" in note for note in notes)
+
+
 def test_export_release_says_how_long_each_step_took(monkeypatch: pytest.MonkeyPatch) -> None:
     """Owner's report 2026-10-30: Export Release took minutes - its summary says where they went."""
     from plenio.core import step_clock

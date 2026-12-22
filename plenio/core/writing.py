@@ -797,7 +797,14 @@ def _infer_without_lyrics(head: list[str]) -> dict[str, str]:
     return blocks
 
 
+_LOST_BREAK = re.compile(r"(?<![^\W\d_])([a-z]{2,})(?=[A-Z][a-z]+)")
+"""``andThe``: a word in small letters with a capitalised one glued to it - the writer lost the line break between."""
+
+
 def _clean_lyrics(text: str, notes: list[str]) -> str:
+    text, parted = _LOST_BREAK.subn(r"\1\n", text)
+    if parted:
+        notes.append(f"{parted} line(s) the writer had run together, such as 'andThe', were parted")
     lines = []
     directions: list[str] = []
     converted = repeated = 0
