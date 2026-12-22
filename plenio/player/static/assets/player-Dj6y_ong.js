@@ -19394,7 +19394,8 @@ const _sfc_main$K = /* @__PURE__ */ defineComponent({
     lines: {},
     time: {},
     plain: {},
-    compact: { type: Boolean }
+    compact: { type: Boolean },
+    top: { type: Boolean }
   },
   setup(__props) {
     const props = __props;
@@ -19406,7 +19407,7 @@ const _sfc_main$K = /* @__PURE__ */ defineComponent({
       const el = host?.querySelector(`[data-line="${Math.max(0, active2.value)}"]`);
       if (!host || !el) return;
       const top = el.getBoundingClientRect().top - host.getBoundingClientRect().top + host.scrollTop;
-      const target = top - host.clientHeight * (props.compact ? 0.35 : 0.4) + el.offsetHeight / 2;
+      const target = top - host.clientHeight * (props.top ? 0.22 : props.compact ? 0.35 : 0.4) + el.offsetHeight / 2;
       host.scrollTo({ top: Math.max(0, target), behavior: smooth ? "smooth" : "auto" });
     }
     watch(active2, async () => {
@@ -19430,7 +19431,7 @@ const _sfc_main$K = /* @__PURE__ */ defineComponent({
       return openBlock(), createElementBlock("div", {
         ref_key: "box",
         ref: box,
-        class: normalizeClass(["karaoke", { compact: __props.compact }])
+        class: normalizeClass(["karaoke", { compact: __props.compact, top: __props.top }])
       }, [
         __props.lines.length ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
           _cache[0] || (_cache[0] = createBaseVNode("div", { class: "pad" }, null, -1)),
@@ -19469,7 +19470,7 @@ const _sfc_main$K = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const Karaoke = /* @__PURE__ */ _export_sfc(_sfc_main$K, [["__scopeId", "data-v-7a388a15"]]);
+const Karaoke = /* @__PURE__ */ _export_sfc(_sfc_main$K, [["__scopeId", "data-v-b1d15236"]]);
 const _hoisted_1$H = { class: "preview" };
 const _hoisted_2$H = { class: "fonts" };
 const _hoisted_3$F = ["title", "onClick"];
@@ -58882,6 +58883,7 @@ const _sfc_main$c = /* @__PURE__ */ defineComponent({
             ])) : createCommentVNode("", true)
           ])) : isCurrent.value && lyricsLines.value.length ? (openBlock(), createElementBlock("div", _hoisted_34$1, [
             createVNode(Karaoke, {
+              top: "",
               lines: lyricsLines.value,
               time: Math.max(0, songTime.value),
               plain: song.value.lyrics
@@ -59190,7 +59192,7 @@ const _sfc_main$c = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const SongView = /* @__PURE__ */ _export_sfc(_sfc_main$c, [["__scopeId", "data-v-38ece80b"]]);
+const SongView = /* @__PURE__ */ _export_sfc(_sfc_main$c, [["__scopeId", "data-v-5fd4b1d0"]]);
 const ROLES = [
   { id: "guest", name: "Party guest", how: "scans the party’s code - no account; their phone remembers their songs" },
   { id: "listener", name: "Listener", group: "listener", how: "an account: listens, keeps their own playlists" },

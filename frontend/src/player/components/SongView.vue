@@ -332,7 +332,7 @@ function timingSourceText(source: string, note?: string): string {
         </details>
       </div>
       <div v-else-if="isCurrent && lyricsLines.length" class="karaoke-box">
-        <Karaoke :lines="lyricsLines" :time="Math.max(0, songTime)" :plain="song.lyrics" />
+        <Karaoke top :lines="lyricsLines" :time="Math.max(0, songTime)" :plain="song.lyrics" />
       </div>
       <ol v-else-if="lyricsLines.length" class="timed">
         <li v-for="(line, i) in lyricsLines" :key="i" :class="{ now: isCurrent && lineIndex === i }" @click="playFrom(line.start)">

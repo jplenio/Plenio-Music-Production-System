@@ -12,13 +12,14 @@ import { settings } from '../store'
 import { lineAt, lineOn } from '../timing'
 import LyricLine from './LyricLine.vue'
 
-const props = defineProps<{ lines: TimedLine[]; time: number; plain?: string; compact?: boolean }>()
+const props = defineProps<{ lines: TimedLine[]; time: number; plain?: string; compact?: boolean; top?: boolean }>()
 
 const box = ref<HTMLElement | null>(null)
 const active = computed(() => lineAt(props.lines, props.time))
 const on = computed(() => lineOn(props.lines, active.value, props.time))
 
-/** Scroll the line sung now to its place in the box (40 % down, 35 % when compact). Measured against the
+/** Scroll the line sung now to its place in the box (40 % down, 35 % when compact; 22 % with `top`,
+ * for a box that reaches below the window: the lines after it stay in sight). Measured against the
  * box itself: offsetTop counts from the nearest positioned ancestor - on the song's page that is the whole
  * page, header included, and the line slid out of view. */
 function center(smooth = true): void {
@@ -26,7 +27,7 @@ function center(smooth = true): void {
   const el = host?.querySelector<HTMLElement>(`[data-line="${Math.max(0, active.value)}"]`)
   if (!host || !el) return
   const top = el.getBoundingClientRect().top - host.getBoundingClientRect().top + host.scrollTop
-  const target = top - host.clientHeight * (props.compact ? 0.35 : 0.4) + el.offsetHeight / 2
+  const target = top - host.clientHeight * (props.top ? 0.22 : props.compact ? 0.35 : 0.4) + el.offsetHeight / 2
   host.scrollTo({ top: Math.max(0, target), behavior: smooth ? 'smooth' : 'auto' })
 }
 
@@ -52,7 +53,7 @@ const stanzas = computed(() => (props.plain ?? '').split(/\n\s*\n/).map((s) => s
 </script>
 
 <template>
-  <div ref="box" class="karaoke" :class="{ compact }">
+  <div ref="box" class="karaoke" :class="{ compact, top }">
     <template v-if="lines.length">
       <div class="pad" />
       <p
@@ -91,6 +92,9 @@ const stanzas = computed(() => (props.plain ?? '').split(/\n\s*\n/).map((s) => s
 }
 .pad {
   height: 40%;
+}
+.top .pad:first-child {
+  height: 16%;
 }
 .line {
   font-family: var(--lyrics-font, var(--font));
