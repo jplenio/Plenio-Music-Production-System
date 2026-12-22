@@ -99,6 +99,11 @@ def test_a_file_that_asks_more_than_memory_is_suggested_from_a_larger_card_on() 
     # installed, it is taken - and nothing says that it would run slowly here
     have = file(15.9, installed={"large.safetensors": 9_000})
     assert have.file == "large.safetensors" and have.warning == "" and "runs on the card" in have.reason
+    # with both files installed, the card keeps the faster one: what is on the disk does not slow a song down
+    both = {"large.safetensors": 9_000, "small.safetensors": 2_000}
+    assert file(15.9, installed=both).file == "small.safetensors"
+    assert file(20.0, installed=both).file == "large.safetensors"
+    assert file(15.9, "quality", installed=both).file == "large.safetensors"
 
 
 def test_an_installed_file_one_rank_below_the_best_is_kept_but_not_two() -> None:

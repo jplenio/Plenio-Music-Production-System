@@ -53,7 +53,7 @@ Template 6, a song of 3:00: 190 s held to 6 GiB, 171 s held to 8.
 | File | Full speed from, before | Now | Proposed by *balanced* |
 |---|---|---|---|
 | YuE2 int8 | 9 GB (estimate) | 6 GB | wherever bf16 is not |
-| YuE2 bf16 | 20 GB (estimate) | 8 GB | from 20 GB, as before: it asks for time, not memory |
+| YuE2 bf16 | 20 GB (estimate) | 8 GB | from 20 GB, as before: it asks for time, not memory; below, only where it is the one installed |
 | ACE Music v1 Flash int8 | 12 GB (estimate) | 6 GB | - |
 | MiniMax fp16 | 15.5 GB (estimate) | 11.5 GB | from 15.5 GB, as before |
 | MiniMax int8, text encoder | 7.5 and 11.5 GB (estimates) | the same, measured | - |

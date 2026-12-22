@@ -89,7 +89,7 @@ def pick(
     2. Variants that run fully on the card are candidates; if none does, those that run at all; if none, the
        one that needs the least (it will be slow, and the reason says so).
     3. Among the candidates the preference orders them; ``balanced`` leaves out a file the card runs but that is
-       suggested for larger ones (``suggested_from_gib``), unless it is installed.
+       suggested for larger ones (``suggested_from_gib``), unless it is the only one installed.
     4. A candidate that is installed is kept when it is at most one quality rank below the best (``quality``:
        only when it is the best).
     5. ``auto`` never stops a run for a file it can do without: when the pick is not installed but another variant
@@ -126,8 +126,11 @@ def pick(
         full or runs or [min(sorted(variants, key=lambda v: v.id), key=lambda v: (v.vram_min_gib, v.bytes))]
     )
     if prefer == "balanced":
-        fitting = [v for v in pool if vram >= v.suggested_from_gib or is_installed(v, installed)]
-        pool = fitting or pool
+        fitting = [v for v in pool if vram >= v.suggested_from_gib]
+        larger_only = not any(is_installed(v, installed) for v in fitting) and any(
+            is_installed(v, installed) for v in pool
+        )
+        pool = pool if larger_only else fitting or pool
     best = _best(prefer, pool)
     have = [v for v in pool if is_installed(v, installed)]
     kept = False
