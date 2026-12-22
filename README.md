@@ -64,6 +64,8 @@ Needs **ComfyUI <!--fact:comfyui.minimum-->0.41.0<!--/fact--> or newer** (tested
 
 ## New in 2.5.2
 
+<p align="center"><img src="assets/branding/2.5.2/styles.jpg" alt="Choose a style: the 250 styles as a wall of covers, by family, with a search, sung or instrumental, and a song to hear for each" width="88%"></p>
+
 - **Choose a style by its cover, and hear it first.** The style shapes a song more than any other setting. It is now the first thing the brief shows: its cover, its name, *Change style* with all 250 on one wall, and *Hear this style*, which opens a song made in it on the [demo page](https://jplenio.github.io/Plenio-Music-Production-System/#pmps-251).
 - **HQ mastering in less than half the time.** The model that calms AI shimmer needs 0.65 s per second of music instead of 1.5 (RTX 5060 Ti). Separating stems takes half as long as before.
 - **Templates open with the one node you fill in.** The Song Brief stands first, the settings beside it, and a short note says how to get a song. The walls of text are gone.

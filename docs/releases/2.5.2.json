@@ -1,6 +1,7 @@
 {
  "banner": "assets/branding/banner-large.jpg",
  "pictures": {
+  "Choose a style by its cover, and hear it first.": "assets/branding/2.5.2/styles.jpg",
   "Start with the brief.": "assets/branding/2.5.2/template.jpg",
   "A video in one click.": "assets/branding/2.5.2/videos.jpg",
   "A new demo site.": "docs/assets/site/film.jpg"
