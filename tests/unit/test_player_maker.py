@@ -1309,6 +1309,11 @@ def test_the_guests_hear_the_partys_songs_again_on_their_phones(servers: Any) ->
     assert call(guest_port, "GET", f"/{token}/song/{old.id}")[0] == 404
     page = call(guest_port, "GET", f"/{token}/")
     assert "media-src 'self'" in page[1]["Content-Security-Policy"]
+    # the song form - sound: this server's songs, and the styles' samples on the project's page; scripts from here only
+    form = call(guest_port, "GET", f"/{token}/make/")
+    policy = form[1]["Content-Security-Policy"]
+    assert "media-src 'self' blob: https://jplenio.github.io;" in policy
+    assert "script-src 'self';" in policy and policy.count("https:") == 1
     # the host switches it off - and a new party starts with nothing to hear again
     call(port, "PUT", "/api/guests", {"replay": False})
     assert call(guest_port, "GET", f"/{token}/api/party")[2] == {"on": False, "songs": []}

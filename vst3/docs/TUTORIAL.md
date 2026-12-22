@@ -80,7 +80,7 @@ Click **New song**.
 
 ![Plenio before the first song: New song, New cover, Open a song](media/screens/welcome.png)
 
-The **style** shapes the song more than anything else. On the left are all 250 with their covers, grouped by genre; *All styles with covers* shows them as one wall, and *Hear this style* opens a song made in the chosen one in your browser ([all of them](https://jplenio.github.io/Plenio-Music-Production-System/#pmps-251)); type to find one (*synth* finds *Synth pop*). A style fills
+The **style** shapes the song more than anything else. On the left are all 250 with their covers, grouped by genre; *All styles with covers* shows them as one wall, *Listen* plays twenty seconds of a song made in the chosen one (through your computer's sound output, not through the DAW), and *All 250 songs* opens the [demo page](https://jplenio.github.io/Plenio-Music-Production-System/#pmps-251) with a whole song for each; type to find one (*synth* finds *Synth pop*). A style fills
 the fields on the right: the description of the sound, genre, mood, tempo, length, voice, theme. Change any of them.
 
 ![The new song: a style and its fields](media/screens/brief.png)

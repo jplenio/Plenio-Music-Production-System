@@ -61,7 +61,10 @@ describe('the card in the brief', () => {
     widget.value = BEBOP.id
     await vi.waitFor(() => expect(text(widget, 'facts')).toBe('Jazz · instrumental · 175-200 BPM'))
     expect([widget.value, text(widget, 'name'), text(widget, 'choose')]).toEqual([BEBOP.id, 'Bebop', 'Change style'])
-    expect(widget.element?.querySelector('a')?.href).toBe(hearUrl(BEBOP.id))
+    // a sample here, and the way to the songs of all styles
+    expect([text(widget, 'listen'), widget.element?.querySelector('a')?.href]).toEqual(['▶ Listen', hearUrl()])
+    widget.value = MINE.id // one's own style has no song
+    expect((widget.element?.querySelector('.listen') as HTMLElement).hidden).toBe(true)
   })
   it('takes a style from the wall and tells the brief', async () => {
     const { widget } = briefNode()

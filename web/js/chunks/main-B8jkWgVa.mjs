@@ -233,9 +233,9 @@ function raiseLlmLimits(graph2) {
       const values = node?.widgets_values;
       const limits = LIMITS[String(node?.type)];
       if (!limits || !Array.isArray(values)) continue;
-      for (const [index, old, now] of limits) {
+      for (const [index, old, now2] of limits) {
         if (typeof values[index] === "number" && old.includes(values[index])) {
-          values[index] = now;
+          values[index] = now2;
           raised = true;
         }
       }
@@ -983,8 +983,8 @@ function describe(plan, applied) {
   const kept = applied?.sheets ? " Its title, style, lyrics and score are kept in the Song Sheets (manual): a new take seed gives new takes of the same song, the editor changes the score, Back to auto lets the workflow write a document again." : "";
   if (plan.from === "record") return `"${plan.title}" opened in the workflow it was made with (${made}).${kept}`;
   if (plan.from === "template") {
-    const lost = plan.unplaced.length ? ` ${plan.unplaced.length} node(s) of the song have no place in today's template: ${plan.unplaced.join(", ")}.` : "";
-    return `"${plan.title}" (${made}) opened in today's template "${plan.template}" with the song's settings.${kept}${lost}`;
+    const lost2 = plan.unplaced.length ? ` ${plan.unplaced.length} node(s) of the song have no place in today's template: ${plan.unplaced.join(", ")}.` : "";
+    return `"${plan.title}" (${made}) opened in today's template "${plan.template}" with the song's settings.${kept}${lost2}`;
   }
   return `The workflow "${plan.title}" was made with cannot be rebuilt (a workflow of your own, from before records kept it).`;
 }
@@ -1097,7 +1097,7 @@ function installRecordDrop(host, target = window) {
 }
 async function openContinueSong(host) {
   const stale2 = () => codeIsStale(import.meta.url, loadFresh);
-  const { openContinueDialog } = await importOrReload(() => import("./openContinue-BRw4pWxI.mjs"), stale2);
+  const { openContinueDialog } = await importOrReload(() => import("./openContinue-B2K9uckL.mjs"), stale2);
   openContinueDialog(host.fetcher, (request) => continueSong(host, request));
 }
 const DYNAMIC_COMBO = "COMFY_DYNAMICCOMBO_V3";
@@ -2331,9 +2331,9 @@ function reviewNotice(brief, mode, queued, batch) {
   };
 }
 class ReviewQueue {
-  constructor(notify, now = Date.now) {
+  constructor(notify, now2 = Date.now) {
     this.notify = notify;
-    this.now = now;
+    this.now = now2;
   }
   notify;
   now;
@@ -2346,11 +2346,11 @@ class ReviewQueue {
   }
   /** A run of a brief in ``mode`` is being queued. */
   queuing(brief, mode) {
-    const now = this.now();
-    this.recent = [...this.recent.filter((t) => now - t < BATCH_MS), now];
+    const now2 = this.now();
+    this.recent = [...this.recent.filter((t) => now2 - t < BATCH_MS), now2];
     const notice = reviewNotice(brief, mode, this.queued, this.recent.length);
-    if (!notice || now - this.lastNotice < QUIET_MS) return;
-    this.lastNotice = now;
+    if (!notice || now2 - this.lastNotice < QUIET_MS) return;
+    this.lastNotice = now2;
     this.notify(notice);
   }
   /** Hear of every run queued with this brief node (its *mode* widget's ``beforeQueued``). */
@@ -3089,13 +3089,13 @@ function startVoice(ctx, out, id, midi, at2, { velocity = 0.8, level = 1 } = {})
       if (done) return;
       done = true;
       released = true;
-      const now = ctx.currentTime;
+      const now2 = ctx.currentTime;
       try {
-        envelope.gain.cancelScheduledValues(now);
-        envelope.gain.setValueAtTime(0, now);
+        envelope.gain.cancelScheduledValues(now2);
+        envelope.gain.setValueAtTime(0, now2);
       } catch {
       }
-      finish(now);
+      finish(now2);
       envelope.disconnect();
     }
   };
@@ -4342,8 +4342,8 @@ function testView(job, refused = null) {
   if (!job) return { state: "idle", text: "", audio: null, finding: null };
   if (job.status === "succeeded") {
     const seconds = job.started_at && job.finished_at ? Math.round(job.finished_at - job.started_at) : null;
-    const audio = job.result?.files?.find((f) => /\.(flac|mp3|wav)$/i.test(f.name))?.url ?? null;
-    return { state: "ok", text: `It works ✓${seconds !== null ? ` - the test song took ${formatSeconds(seconds)}` : ""}`, audio, finding: null };
+    const audio2 = job.result?.files?.find((f) => /\.(flac|mp3|wav)$/i.test(f.name))?.url ?? null;
+    return { state: "ok", text: `It works ✓${seconds !== null ? ` - the test song took ${formatSeconds(seconds)}` : ""}`, audio: audio2, finding: null };
   }
   if (job.status === "failed" || job.status === "cancelled") {
     const error = job.error;
@@ -4462,7 +4462,7 @@ function installSetupTab(host) {
     type: "custom",
     iconBadge: () => host.lacksFiles() ? "•" : null,
     render: (element2) => {
-      void import("./mount-CvduI-sq.mjs").then(({ mountSetup }) => {
+      void import("./mount-CwTtHJPr.mjs").then(({ mountSetup }) => {
         mounted = mountSetup(element2, setupHost, focus);
       });
     },
@@ -4684,7 +4684,7 @@ function setFetcher(value) {
 }
 const sheetStateWidget = (node, inputName, inputData) => {
   let value = typeof inputData?.[1]?.default === "string" ? inputData[1].default : "";
-  preloadOnIdle(() => import("./open-DD0Q429u.mjs"));
+  preloadOnIdle(() => import("./open-DKoOl1Bs.mjs"));
   const element2 = document.createElement("div");
   element2.className = "plenio-sheet-state";
   const summary = document.createElement("div");
@@ -4757,7 +4757,7 @@ const sheetStateWidget = (node, inputName, inputData) => {
     const setting = String(node.widgets?.find((w) => w.name === "review")?.value ?? "continue");
     const review = setting === "as the brief says" ? payload?.review ?? "continue" : setting;
     const stale2 = () => codeIsStale(import.meta.url, loadFresh);
-    const { openSheetDialog } = await importOrReload(() => import("./open-DD0Q429u.mjs"), stale2);
+    const { openSheetDialog } = await importOrReload(() => import("./open-DKoOl1Bs.mjs"), stale2);
     const { parseGuide, serializeGuide } = await importOrReload(() => import("./tracks-DK8CO-6J.mjs"), stale2);
     const { parseShift: parseShift2, parseSpans: parseSpans2 } = await importOrReload(() => Promise.resolve().then(() => lyricPlacement), stale2);
     const { parseBarSources } = await importOrReload(() => import("./barSources-CD5EhpIt.mjs"), stale2);
@@ -5162,6 +5162,59 @@ function wall(styles2, query = "", sung = "all") {
   }
   return [...out];
 }
+const SAMPLE_HINT = "Plays 20 seconds of a song in this style, from Plenio’s page on GitHub";
+const FAILED_HINT = "The sample could not be played here. Opens the demo page with this style’s song";
+const sampleUrl = (id) => `${DEMO_PAGE}assets/samples/${id}.webm`;
+let audio = null;
+let now = { id: "", state: "idle" };
+const failed = /* @__PURE__ */ new Set();
+const watchers = /* @__PURE__ */ new Set();
+const starters = /* @__PURE__ */ new Set();
+function be(id, state) {
+  now = { id, state };
+  for (const tell of [...watchers]) tell();
+}
+function watchSample(tell) {
+  watchers.add(tell);
+  return () => void watchers.delete(tell);
+}
+const sampleState = (id) => now.id === id && now.state !== "idle" ? now.state : failed.has(id) ? "failed" : "idle";
+const samplePlayed = () => audio && now.state === "playing" && audio.duration > 0 ? audio.currentTime / audio.duration : 0;
+function stopSample() {
+  if (!audio) return;
+  const old = audio;
+  audio = null;
+  old.pause();
+  old.removeAttribute("src");
+  old.load();
+  be("", "idle");
+}
+function lost(id) {
+  failed.add(id);
+  stopSample();
+}
+async function toggleSample(id) {
+  const again = now.id === id && now.state !== "idle";
+  stopSample();
+  if (again || !hasDemo(id)) return;
+  const mine = new Audio();
+  audio = mine;
+  mine.volume = 0.8;
+  mine.addEventListener("playing", () => audio === mine && be(id, "playing"));
+  mine.addEventListener("timeupdate", () => audio === mine && now.state === "playing" && be(id, "playing"));
+  mine.addEventListener("ended", () => audio === mine && stopSample());
+  mine.addEventListener("error", () => void (audio === mine && lost(id)));
+  failed.delete(id);
+  be(id, "loading");
+  for (const tell of starters) tell();
+  mine.src = sampleUrl(id);
+  try {
+    await mine.play();
+  } catch {
+    if (audio !== mine) return;
+    lost(id);
+  }
+}
 const STYLE_CARD_TYPE = "PLENIO_STYLE";
 const STYLE_CARD_HEIGHT = 132;
 let fetcher = null;
@@ -5197,11 +5250,23 @@ const styleCardWidget = (node, inputName, inputData) => {
   let info = null;
   const element2 = document.createElement("div");
   element2.className = "plenio-style-card";
-  element2.innerHTML = '<button type="button" class="art" tabindex="-1" aria-hidden="true"></button><div class="text"><span class="kicker"></span><b class="name"></b><span class="facts"></span><span class="actions"><button type="button" class="choose"></button><a class="hear" target="_blank" rel="noopener"></a></span></div>';
+  element2.innerHTML = '<button type="button" class="art" tabindex="-1" aria-hidden="true"></button><div class="text"><span class="top"><span class="kicker"></span><a class="hear" target="_blank" rel="noopener"></a></span><b class="name"></b><span class="facts"></span><span class="actions"><button type="button" class="choose"></button><button type="button" class="listen"></button></span></div>';
   const part = (name) => element2.querySelector(`.${name}`);
   const art = part("art");
   const choose = part("choose");
+  const listen = part("listen");
   const hear = part("hear");
+  hear.textContent = `All ${STYLE_COUNT} songs ↗`;
+  hear.title = "Opens Plenio’s demo page on GitHub: a whole song made from every style";
+  hear.href = hearUrl();
+  function sound() {
+    const state = sampleState(value);
+    listen.hidden = !hasDemo(value);
+    listen.className = `listen ${state}`;
+    listen.textContent = { idle: "▶ Listen", loading: "▶ …", playing: "■ Stop", failed: "▶ Demo page ↗" }[state];
+    listen.title = state === "failed" ? FAILED_HINT : SAMPLE_HINT;
+    listen.style.setProperty("--played", `${(samplePlayed() * 100).toFixed(1)}%`);
+  }
   function render() {
     const none = value === "none";
     const gone = !none && options.length > 0 && !options.includes(value);
@@ -5212,13 +5277,11 @@ const styleCardWidget = (node, inputName, inputData) => {
     art.textContent = none ? "?" : hasDemo(value) ? "" : "♪";
     part("kicker").textContent = none ? "Start here" : "Style";
     part("name").textContent = none ? "Choose a style" : shortName(style);
-    part("facts").textContent = none ? "It decides how your song sounds, more than any other field." : gone ? "This style is not installed here. Choose another one." : factsOf(style);
+    part("facts").textContent = none ? "It decides how your song sounds." : gone ? "This style is not installed here. Choose another one." : factsOf(style);
     part("name").title = none ? "" : `${style.name}
 ${value}`;
     choose.textContent = none ? `Choose from ${STYLE_COUNT} styles` : "Change style";
-    hear.textContent = none ? "Hear them all ↗" : hasDemo(value) ? "▶ Hear this style" : "Hear all styles ↗";
-    hear.href = hearUrl(none ? void 0 : value);
-    hear.title = none || !hasDemo(value) ? "Opens the demo page: a song in every style" : "Opens the demo page with a song in this style";
+    sound();
   }
   function look() {
     const asked = value;
@@ -5230,12 +5293,13 @@ ${value}`;
     }).catch(() => void 0);
   }
   function set(next) {
+    if (sampleState(value) === "playing" && value !== next) stopSample();
     value = String(next ?? "none") || "none";
     render();
     look();
   }
   async function open() {
-    const { openStyleWall } = await import("./openStyleWall--crqibR-.mjs");
+    const { openStyleWall } = await import("./openStyleWall-CmB0nEl1.mjs");
     const all = await styles(true).catch(() => /* @__PURE__ */ new Map());
     const offered = [...all.values()].filter((style) => !options.length || options.includes(style.id));
     openStyleWall({ styles: offered, chosen: value, sheet: sheetUrl() }, (id) => {
@@ -5251,6 +5315,18 @@ ${value}`;
     });
   }
   hear.addEventListener("click", (event) => event.stopPropagation());
+  listen.addEventListener("click", (event) => {
+    event.stopPropagation();
+    if (sampleState(value) === "failed") window.open(hearUrl(value), "_blank", "noopener");
+    else void toggleSample(value);
+  });
+  const unwatch = watchSample(sound);
+  const removed = node.onRemoved;
+  node.onRemoved = function() {
+    unwatch();
+    if (sampleState(value) === "playing") stopSample();
+    removed?.call(this);
+  };
   const widget2 = node.addDOMWidget(inputName, STYLE_CARD_TYPE, element2, {
     getValue: () => value,
     setValue: set,
@@ -5395,9 +5471,9 @@ const finishSwitchWidget = (node, inputName, inputData) => {
   const draw = node.onDrawForeground;
   node.onDrawForeground = function(ctx) {
     draw?.call(this, ctx);
-    const now = coverOn(host.graph);
-    if (now !== shown) {
-      shown = now;
+    const now2 = coverOn(host.graph);
+    if (now2 !== shown) {
+      shown = now2;
       holdCover(host.graph);
     }
   };
@@ -6011,23 +6087,27 @@ const CSS = `
 .plenio-style-card .art { flex: none; height: 100%; aspect-ratio: 1; padding: 0; border: 0; border-radius: 6px; background: #2b2b2b no-repeat;
   color: #fff; font: 800 44px/1 Inter, sans-serif; cursor: pointer; }
 .plenio-style-card .text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.plenio-style-card .top { display: flex; justify-content: space-between; gap: 10px; }
 .plenio-style-card .kicker { color: #a9a9a9; font-size: 11px; }
+.plenio-style-card .hear { flex: none; color: #fff; font: 700 12px/1.3 Inter, sans-serif; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.plenio-style-card .hear:hover { text-decoration-thickness: 2px; }
 .plenio-style-card .name { font-size: 21px; line-height: 1.08; font-weight: 800; letter-spacing: -0.03em; display: -webkit-box;
   -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
 .plenio-style-card .facts { margin-top: 3px; color: #c4c4c4; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .plenio-style-card.none .facts { white-space: normal; }
 .plenio-style-card .actions { display: flex; gap: 6px; margin-top: auto; }
-.plenio-style-card .choose, .plenio-style-card .hear { padding: 5px 11px; border: 1px solid #fff; border-radius: 6px; background: #fff; color: #111;
+.plenio-style-card .choose, .plenio-style-card .listen { padding: 5px 11px; border: 1px solid #fff; border-radius: 6px; background: #fff; color: #111;
   font: 700 12px/1.3 Inter, sans-serif; text-decoration: none; white-space: nowrap; cursor: pointer; }
-.plenio-style-card .hear { background: transparent; color: #fff; border-color: #6a6a6a; }
+.plenio-style-card .listen { background: transparent; color: #fff; border-color: #6a6a6a; }
+.plenio-style-card .listen[hidden] { display: none; }
 .plenio-style-card .choose:hover { background: #dcdcdc; }
-.plenio-style-card .hear:hover { background: #2b2b2b; }
+.plenio-style-card .listen:hover { background: #2b2b2b; }
+.plenio-style-card .listen.playing { background: linear-gradient(90deg, #ffc94d var(--played, 0%), #fff var(--played, 0%)); color: #111; border-color: #fff; }
 .plenio-style-card.none { background: #ffc94d; color: #111; }
 .plenio-style-card.none .art { background: #111; color: #ffc94d; }
 .plenio-style-card.none .kicker, .plenio-style-card.none .facts { color: #3a2c00; }
 .plenio-style-card.none .choose { background: #111; color: #fff; border-color: #111; }
-.plenio-style-card.none .hear { color: #111; border-color: #111; }
-.plenio-style-card.none .hear:hover { background: #e8b233; }
+.plenio-style-card.none .hear { color: #111; }
 .plenio-brief-template { display: flex; flex-direction: column; gap: 3px; font: 11px/1.35 var(--font-family, sans-serif);
   color: var(--descrip-text, #999); padding: 2px 4px; overflow: hidden; }
 .plenio-brief-template .line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -6768,6 +6848,12 @@ export {
   NOTATION_MAX as b7,
   NOTATION_MIN as b8,
   startSession as b9,
+  shortName as bA,
+  factsOf as bB,
+  coverStyle as bC,
+  hasDemo as bD,
+  wall as bE,
+  EXTENSION_NAME as bF,
   getOwnTags as ba,
   loadGeometry as bb,
   getAsrNote$1 as bc,
@@ -6785,14 +6871,15 @@ export {
   arrangementLabel as bo,
   harmonyLabel as bp,
   saveOwnTags as bq,
-  hearUrl as br,
-  STYLE_COUNT as bs,
-  shortName as bt,
-  factsOf as bu,
-  coverStyle as bv,
-  hasDemo as bw,
-  wall as bx,
-  EXTENSION_NAME as by,
+  watchSample as br,
+  FAILED_HINT as bs,
+  hearUrl as bt,
+  toggleSample as bu,
+  SAMPLE_HINT as bv,
+  sampleState as bw,
+  samplePlayed as bx,
+  stopSample as by,
+  STYLE_COUNT as bz,
   planTotals as c,
   extraView as d,
   extrasShown as e,

@@ -634,10 +634,12 @@ MAKER_HEADERS = {
     "X-Content-Type-Options": "nosniff",
     "Content-Security-Policy": (
         "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; "
-        "media-src 'self' blob:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+        # the styles' samples (*Listen*) are sound files on the project's page, asked for by a click
+        "media-src 'self' blob: https://jplenio.github.io; "
+        "connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
     ),
 }
-"""The song form is a built page (its own scripts and styles from this server, nothing from elsewhere)."""
+"""The song form is a built page: its own scripts and styles from this server; from elsewhere only a style's sample."""
 PAGE_HEADERS = {
     # the token is in the address: it goes to no other site, and the page runs only its own code
     "Referrer-Policy": "no-referrer",

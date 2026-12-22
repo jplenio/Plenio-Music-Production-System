@@ -1,11 +1,13 @@
 <script setup lang="ts">
-/** The style of a song in the player's forms: its cover, its name, *Choose* and *Hear it* - the first step, since it
+/** The style of a song in the player's forms: its cover, its name, *Choose* and *Listen* - the first step, since it
  * decides more about the song than all fields below. The choice itself is the wall of covers (StyleWall.vue). */
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, ref } from 'vue'
 
+import ListenButton from '../../shared/ListenButton.vue'
 import StyleWall from '../../shared/StyleWall.vue'
 import '../../shared/styleWall.css'
 import { coverStyle, factsOf, hasDemo, hearUrl, shortName, STYLE_COUNT, type StyleInfo } from '../../shared/styleChoice'
+import { stopSample } from '../../shared/styleSample'
 import type { StyleTemplate } from './form'
 
 const props = defineProps<{ templates: readonly StyleTemplate[]; chosen: string; sheet: string }>()
@@ -14,6 +16,8 @@ const emit = defineEmits<{ pick: [id: string] }>()
 const open = ref(false)
 const styles = computed<StyleInfo[]>(() => props.templates.map((t) => ({ id: t.id, name: t.name, group: t.group, genre: t.fields.genre, vocals: t.fields.vocals, tempo: t.fields.tempo })))
 const style = computed(() => styles.value.find((s) => s.id === props.chosen) ?? null)
+
+onBeforeUnmount(stopSample)
 
 function pick(id: string): void {
   open.value = false
@@ -29,7 +33,8 @@ function pick(id: string): void {
       <span>{{ style ? factsOf(style) : 'It decides how your song sounds. Or describe it yourself below.' }}</span>
       <div class="do">
         <button type="button" class="choose" @click="open = true">{{ style ? 'Change style' : `Choose from ${templates.length || STYLE_COUNT} styles` }}</button>
-        <a :href="hearUrl(style?.id)" target="_blank" rel="noopener noreferrer" title="Opens the demo page: a song in every style">{{ style && hasDemo(style.id) ? '▶ Hear this style' : 'Hear them all ↗' }}</a>
+        <ListenButton v-if="style && hasDemo(style.id)" :id="style.id" :name="shortName(style)" />
+        <a :href="hearUrl()" target="_blank" rel="noopener noreferrer" title="Opens Plenio’s demo page on GitHub: a whole song made from every style">All {{ STYLE_COUNT }} songs ↗</a>
         <slot />
       </div>
     </div>

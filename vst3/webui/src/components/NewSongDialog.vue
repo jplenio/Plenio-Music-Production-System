@@ -7,7 +7,8 @@ import { fromStyle, grouped, missing, moreStart, request, summary, surprise, typ
 import { act, loadBriefs, loadTemplate, online, store } from '../store'
 import type { Brief, TemplateDetail } from '../types'
 import covers from '../../../../resources/styles/covers.webp'
-import { coverStyle, factsOf, hasDemo, hearUrl, shortName, type StyleInfo } from '../../../../frontend/src/shared/styleChoice'
+import ListenButton from '../../../../frontend/src/shared/ListenButton.vue'
+import { coverStyle, factsOf, hasDemo, hearUrl, shortName, STYLE_COUNT, type StyleInfo } from '../../../../frontend/src/shared/styleChoice'
 import StyleWall from '../../../../frontend/src/shared/StyleWall.vue'
 import '../../../../frontend/src/shared/styleWall.css'
 import BriefForm from './BriefForm.vue'
@@ -193,7 +194,8 @@ function key(e: KeyboardEvent): void {
               <span class="muted">{{ chosenStyle ? factsOf(chosenStyle) : 'It decides how your song sounds. Or write what you want below.' }}</span>
               <div class="do">
                 <button type="button" class="btn see-all" @click="wall = true">All styles with covers</button>
-                <a class="btn" :href="hearUrl(chosenStyle?.id)" title="Opens the demo page in your browser: a song in every style">{{ chosenStyle && hasDemo(chosenStyle.id) ? '▶ Hear this style' : 'Hear them all ↗' }}</a>
+                <ListenButton v-if="chosenStyle && hasDemo(chosenStyle.id)" :id="chosenStyle.id" class="btn" :name="shortName(chosenStyle)" />
+                <a class="btn" :href="hearUrl()" title="Opens Plenio’s demo page in your browser: a whole song made from every style">All {{ STYLE_COUNT }} songs ↗</a>
               </div>
             </div>
           </div>

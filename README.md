@@ -66,7 +66,7 @@ Needs **ComfyUI <!--fact:comfyui.minimum-->0.41.0<!--/fact--> or newer** (tested
 
 <p align="center"><img src="assets/branding/2.5.2/styles.jpg" alt="Choose a style: the 250 styles as a wall of covers, by family, with a search, sung or instrumental, and a song to hear for each" width="88%"></p>
 
-- **Choose a style by its cover, and hear it first.** The style shapes a song more than any other setting. It is now the first thing the brief shows: its cover, its name, *Change style* with all 250 on one wall, and *Hear this style*, which opens a song made in it on the [demo page](https://jplenio.github.io/Plenio-Music-Production-System/#pmps-251).
+- **Choose a style by its cover, and hear it first.** The style shapes a song more than any other setting. It is now the first thing the brief shows: its cover, its name, *Change style* with all 250 on one wall, and *Listen*, which plays twenty seconds of a song made in it. [All 250 songs](https://jplenio.github.io/Plenio-Music-Production-System/#pmps-251) are on the demo page.
 - **HQ mastering in less than half the time.** The model that calms AI shimmer needs 0.65 s per second of music instead of 1.5 (RTX 5060 Ti). Separating stems takes half as long as before.
 - **Templates open with the one node you fill in.** The Song Brief stands first, the settings beside it, and a short note says how to get a song. The walls of text are gone.
 - **Videos in one click.** The player has four ready-made ones: *Cover*, *Lyrics*, *Visuals* and *Short*, an upright 30 seconds for Reels, Shorts and TikTok. They now work in a browser without a video encoder too.
@@ -271,7 +271,7 @@ curl "http://127.0.0.1:8188/plenio/api/v2/jobs/<id>?wait=30"      # answers the 
 - **Two packages, one boundary.** The Comfy Registry package starts nothing but ComfyUI's own Python with Plenio's own modules; what starts another program - the player starting ComfyUI, a `llama-server`, the file manager - lives in the Studio add-on of the GitHub download, and a gate in the CI fails the build if that line is crossed ([SECURITY.md](SECURITY.md#programs-plenio-starts)).
 - **LoRAs, joined exactly.** ComfyUI's YuE2 fuses q/k/v and gate/up into one projection each; a LoRA trained on the separate ones is joined block-diagonally - `down = [A_q; A_k; A_v]`, `up = diag(B_q, B_k, B_v)` - so that `up · down` is exactly the stacked deltas ([plenio/comfy/loras.py](plenio/comfy/loras.py)).
 - **The player is plain.** A Python standard-library HTTP server and a Vue page: it reads the records, serves only the files a record lists, renders the song's page, muxes the browser's video with PyAV and runs a separate, rate-limited server for the party's phones behind a random 96-bit path. What it starts, writes and opens is listed in [SECURITY.md](SECURITY.md).
-- **Checked.** <!--fact:tests.all-->2 848<!--/fact--> test functions - unit, contract tests against ComfyUI in-process, host tests with real ComfyUI servers, frontend tests - run in CI on Linux and Windows, with mypy strict and ruff. [Architecture](docs/dev/architecture.md) · [Extending Plenio](docs/dev/extending.md) · [Testing](docs/dev/testing.md)
+- **Checked.** <!--fact:tests.all-->2 855<!--/fact--> test functions - unit, contract tests against ComfyUI in-process, host tests with real ComfyUI servers, frontend tests - run in CI on Linux and Windows, with mypy strict and ruff. [Architecture](docs/dev/architecture.md) · [Extending Plenio](docs/dev/extending.md) · [Testing](docs/dev/testing.md)
 
 </details>
 

@@ -72,6 +72,11 @@ request names a place on this computer:
   login): its answers to the network name folders and files by their names (`player/server.py: without_places`);
   the guests' page gets no record path of a party song (`player/maker.py: view`).
 
+- **What the pages load from elsewhere**: nothing by themselves. *Listen* in the style choice plays a twenty-second sound
+  file from the project's own page (`https://jplenio.github.io`, `frontend/src/shared/styleSample.ts`) after a click: an
+  `<audio>` source, no script, no identifier in the address. The guests' page allows that one origin for sound only
+  (`plenio/player/guest.py: MAKER_HEADERS`); under ComfyUI's `--disable-api-nodes` it is refused and the button is a link.
+
 Tests: `tests/unit/test_no_places_to_the_network.py`, `tests/host/test_foundation.py` (System Check), `tests/unit/test_route_access.py`,
 `tests/unit/test_player_maker.py`, `tests/host/test_sheet_music_export.py`.
 

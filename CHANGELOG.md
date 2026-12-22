@@ -8,7 +8,7 @@ All notable changes of the current version and the one before. Versions follow s
 
 ### Highlights
 
-- **Choose a style by its cover, and hear it first.** The choice that shapes a song most is the first thing you see: 250 styles on one wall, each with a song to hear.
+- **Choose a style by its cover, and hear it first.** The choice that shapes a song most is the first thing you see: 250 styles on one wall, and *Listen* plays each of them on the spot.
 - **Start with the brief.** A template opens on the one node a song needs, with a short note beside it. Type what the song is about, press Run.
 - **A video in one click.** *Cover*, *Lyrics*, *Visuals* or *Short*: the Plenio Player makes it in the background, also where the browser has no video encoder.
 - **Less waiting.** A three-minute song with HQ mastering and a cover is ready in 5:46 instead of 8:34; songs without HQ mastering take 13 % less time per second of music (RTX 5060 Ti, [medians of three runs](https://github.com/jplenio/Plenio-Music-Production-System/blob/v2.5.2/docs/test-reports/2026-12-22-bench-2.5.2.md)).
@@ -16,7 +16,7 @@ All notable changes of the current version and the one before. Versions follow s
 
 ### Added
 
-- **The style as a card, and a wall of 250 covers to choose it from.** The style shapes a song more than any other setting, and stood in a grey row, `template: pop/singer-songwriter-acoustic-vocal`, below twenty others. The brief now shows its cover, its name and its facts. *Change style* opens all 250 by family, with a search, sung or instrumental. *Hear this style* opens a song made in exactly this style on the [demo page](https://jplenio.github.io/Plenio-Music-Production-System/#pmps-251), and links to a style work there. The same card and wall are in the Plenio Player, on the guests' page and in Plenio VST3. Saved workflows and the Song API are as they were.
+- **The style as a card, and a wall of 250 covers to choose it from.** The style shapes a song more than any other setting, and stood in a grey row, `template: pop/singer-songwriter-acoustic-vocal`, below twenty others. The brief now shows its cover, its name and its facts. *Change style* opens all 250 by family, with a search, sung or instrumental. *Listen* plays twenty seconds of a song made in exactly this style, right there: a sound file from Plenio's page on GitHub, loaded only when you click. *All 250 songs* opens the [demo page](https://jplenio.github.io/Plenio-Music-Production-System/#pmps-251) with a whole song for every style. The same card and wall are in the Plenio Player, on the guests' page and in Plenio VST3. Saved workflows and the Song API are as they were.
 - **Four ready-made videos in the Plenio Player.** *Save as a video* opened with some fifty settings and a visual chosen at random. **Cover**, **Lyrics**, **Visuals** and **Short** now each set all of them in one click; the settings stay there under *Every setting*. *Short* takes 30 seconds from the first chorus, upright and with large words, for Shorts, Reels and TikTok.
 - **The cover as the video's picture.** It fills the frame and slowly comes closer, and the song's own notes run along the foot, each lit in a colour of the cover as it sounds.
 - **The record names the slowest nodes.** A song's timings (`timings.slowest`) list the nodes that took the most time, so "finishing took four minutes" can be answered with which step it was.

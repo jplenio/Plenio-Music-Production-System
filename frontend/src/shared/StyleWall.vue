@@ -1,11 +1,13 @@
 <script setup lang="ts">
 /**
  * The style choice at full size: the 250 styles as a wall of the covers Plenio painted for them, by family, with a
- * search, sung or instrumental, and a link to hear each. A click takes the style.
+ * search, sung or instrumental, and a sample of each to listen to. A click takes the style.
  */
-import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
 
+import ListenButton from './ListenButton.vue'
 import { coverStyle, factsOf, hasDemo, hearUrl, shortName, STYLE_COUNT, wall, type StyleInfo, type Sung } from './styleChoice'
+import { sampleState, stopSample, watchSample } from './styleSample'
 
 const props = defineProps<{
   styles: readonly StyleInfo[]
@@ -40,6 +42,11 @@ function key(event: KeyboardEvent): void {
   else emit('close')
 }
 
+/** The style whose sample plays: its cover then leads to the whole song. */
+const heard = shallowRef('')
+onBeforeUnmount(watchSample(() => (heard.value = props.styles.find((style) => sampleState(style.id) === 'playing')?.id ?? '')))
+onBeforeUnmount(stopSample)
+
 const before = document.activeElement as HTMLElement | null
 onMounted(async () => {
   await nextTick()
@@ -57,7 +64,7 @@ onBeforeUnmount(() => before?.focus?.({ preventScroll: true }))
           <h2>Choose a style</h2>
           <p>It decides how your song sounds, more than any other setting. It fills the brief; you can change every field after.</p>
         </div>
-        <a class="all" :href="hearUrl()" target="_blank" rel="noopener noreferrer">Hear all {{ STYLE_COUNT }} styles ↗</a>
+        <a class="all" :href="hearUrl()" target="_blank" rel="noopener noreferrer" title="Opens Plenio’s demo page on GitHub: a whole song made from every style">All {{ STYLE_COUNT }} songs ↗</a>
         <button type="button" class="close" aria-label="Close" title="Close" @click="emit('close')">✕</button>
       </header>
       <div class="tools">
@@ -82,7 +89,8 @@ onBeforeUnmount(() => before?.focus?.({ preventScroll: true }))
                   <b>{{ shortName(style) }}</b>
                   <small>{{ factsOf({ ...style, group: '' }) }}</small>
                 </button>
-                <a v-if="hasDemo(style.id)" class="hear" :href="hearUrl(style.id)" target="_blank" rel="noopener noreferrer" :aria-label="`Hear a song in the style ${shortName(style)}`" title="Hear a song in this style (opens the demo page)">▶<span>&nbsp;Hear it</span></a>
+                <ListenButton v-if="hasDemo(style.id)" :id="style.id" :name="shortName(style)" />
+                <a v-if="heard === style.id" class="whole" :href="hearUrl(style.id)" target="_blank" rel="noopener noreferrer" title="Opens Plenio’s demo page on GitHub with the whole song" @click="stopSample">Whole song ↗</a>
               </div>
             </div>
           </section>

@@ -7,10 +7,13 @@ The **style** in Song Brief and Cover Brief decides more about a song than any o
 The brief shows the style as a card: its cover, its name, whether it is sung, its tempo.
 
 - **Change style** opens the wall of all styles, by family. Search it (*jazz*, *90 BPM*, *choir*), show only sung or instrumental ones, or let *Surprise me* choose. One click takes a style.
-- **▶ Hear this style** opens the [demo page](https://jplenio.github.io/Plenio-Music-Production-System/#pmps-251) with a song made in exactly this style. *Hear all 250 styles* opens the wall there.
+- **▶ Listen** plays twenty seconds of a song made in exactly this style, on the card and on every cover of the wall. While it plays, *Whole song* on the cover leads to all of it.
+- **All 250 songs** opens the [demo page](https://jplenio.github.io/Plenio-Music-Production-System/#pmps-251) with a whole song for every style.
 - **No style**: you describe the song yourself in the fields.
 
 The Plenio Player's *Make a song* and Plenio VST3 have the same card and the same wall.
+
+The samples are sound files on Plenio's page on GitHub. Nothing is loaded before you click. Without the internet, and in a ComfyUI started with `--disable-api-nodes` (it lets nothing in from outside), the button becomes a link to the demo page.
 
 ## What you see
 

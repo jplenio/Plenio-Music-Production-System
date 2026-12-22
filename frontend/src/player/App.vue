@@ -72,6 +72,7 @@ import './remote'
 import { isPortable } from './portable'
 import { outdatedNote } from './outdated'
 import { pollMake } from './make/state'
+import { onSampleStart, stopSample } from '../shared/styleSample'
 
 const queueOpen = ref(false)
 /** The player kept running through an update (shown on its own computer: only there can it be stopped and started). */
@@ -301,6 +302,8 @@ function beforeLeave(event: BeforeUnloadEvent): void {
 
 // the listener's own Plenio Drop presets: read now, and again every few seconds (a file saved shows at once)
 let presetTimer: number | undefined
+// a style's sample and the song never play together: the later one is heard
+const offSample = [onSampleStart(() => engine.pause()), engine.on(() => engine.paused || stopSample())]
 onMounted(() => {
   window.addEventListener('keydown', onKey)
   window.addEventListener('beforeunload', beforeLeave)
@@ -334,6 +337,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', onKey)
   window.removeEventListener('beforeunload', beforeLeave)
+  for (const off of offSample) off()
   barWatch?.disconnect()
   clearInterval(presetTimer)
 })
