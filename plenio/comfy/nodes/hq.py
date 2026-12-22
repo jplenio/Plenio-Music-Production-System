@@ -231,7 +231,7 @@ class PlenioHQRegenerateHighs(io.ComfyNode):
                     label_on="on - UniverSR regenerates the highs",
                     label_off="off - the song passes unchanged",
                     tooltip="Off: skipped, the model is not even loaded. In the templates the HQ Mastering switch "
-                    "at the start sets it (off by default, on in Enhance & Master): on, fewer AI shimmer and "
+                    "at the start sets it (off by default, on in Enhance & Master): on, less AI shimmer, fewer "
                     "artifacts, about half as long again.",
                 ),
                 # lazy: with HQ mastering off the loader never runs (and a missing model file is no error)
@@ -319,7 +319,9 @@ class PlenioHQRegenerateHighs(io.ComfyNode):
                 "hq_regenerate_highs",
                 Status.SKIPPED,
                 summary,
-                ("the song passes unchanged; switch HQ mastering on for fewer AI shimmer and artifacts",),
+                (
+                    "the song passes unchanged; switch HQ mastering on for less AI shimmer and fewer artifacts",
+                ),
                 {"items": [], "hq_mastering": False},
             )
             return io.NodeOutput(

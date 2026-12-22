@@ -30,6 +30,7 @@ from ..player.launch import ensure_player
 from ..player.paths import state_dir
 from . import host
 from .shared import (
+    RESOURCES,
     preset_library,
     shipped_blocks,
     shipped_model_blocks,
@@ -395,6 +396,14 @@ async def templates_list(request: web.Request) -> web.StreamResponse:
     return web.json_response({"templates": library.listing(), "problems": dict(library.problems)})
 
 
+async def style_covers(request: web.Request) -> web.StreamResponse:
+    """The covers of the package's style templates in one picture (``tools/style_covers.py``), for the style choice."""
+    return web.FileResponse(
+        RESOURCES / "styles" / "covers.webp",
+        headers={"Content-Type": "image/webp", "Cache-Control": "max-age=86400"},
+    )
+
+
 async def template_get(request: web.Request) -> web.StreamResponse:
     return web.json_response(template_library().get(request.match_info["template_id"]).to_dict())
 
@@ -649,6 +658,7 @@ ROUTES: tuple[Route, ...] = (
     Route("POST", "/plenio/workflow/blocks", workflow_blocks, "compute"),
     # data: reads or writes inside ComfyUI's own folders, by names checked against them
     Route("GET", "/plenio/templates", templates_list, "data"),
+    Route("GET", "/plenio/styles/covers", style_covers, "data"),
     Route("GET", "/plenio/templates/{template_id:.+}", template_get, "data"),
     Route("POST", "/plenio/templates", template_save, "data"),
     Route("GET", "/plenio/asr/notes/{draft_sha256}", asr_note, "data"),

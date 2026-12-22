@@ -1,0 +1,66 @@
+/* The style choice (StyleWall.vue): the covers carry the picture, everything else stays quiet. */
+.plenio-styles { position: fixed; inset: 0; z-index: 10000; display: grid; place-items: center; padding: 24px; background: rgba(0, 0, 0, 0.72);
+  font: 14px/1.4 Inter, system-ui, -apple-system, 'Segoe UI', sans-serif; color: #fff; }
+.plenio-styles *, .plenio-styles { box-sizing: border-box; }
+.plenio-styles .box { width: min(1320px, 100%); height: min(900px, 100%); display: flex; flex-direction: column; overflow: hidden;
+  background: #111; border-radius: 14px; box-shadow: 0 24px 80px rgba(0, 0, 0, 0.6); }
+.plenio-styles header { display: flex; align-items: flex-start; gap: 20px; padding: 22px 26px 14px; }
+.plenio-styles .title { flex: 1; min-width: 0; }
+.plenio-styles h2 { margin: 0; font-size: 30px; line-height: 1.05; font-weight: 800; letter-spacing: -0.035em; color: #fff; }
+.plenio-styles header p { margin: 6px 0 0; color: #b5b5b5; font-size: 14px; }
+.plenio-styles button, .plenio-styles input { font: inherit; color: inherit; }
+.plenio-styles button { cursor: pointer; }
+.plenio-styles .all { flex: none; padding: 9px 14px; border-radius: 8px; background: #fff; color: #111; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.plenio-styles .all:hover { background: #e6e6e6; }
+.plenio-styles .close { flex: none; width: 38px; height: 38px; border: 0; border-radius: 8px; background: transparent; font-size: 17px; }
+.plenio-styles .close:hover { background: #2a2a2a; }
+.plenio-styles .tools { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 26px 14px; }
+.plenio-styles .tools > *, .plenio-styles .seg button { height: 38px; }
+.plenio-styles input[type='search'] { flex: 1 1 240px; min-width: 0; padding: 0 14px; border: 1px solid #3a3a3a; border-radius: 8px; background: #1b1b1b; outline: 0; }
+.plenio-styles .seg { display: flex; border: 1px solid #3a3a3a; border-radius: 8px; overflow: hidden; }
+.plenio-styles .seg button { height: 36px; padding: 0 14px; border: 0; background: transparent; color: #c9c9c9; }
+.plenio-styles .seg button.on { background: #fff; color: #111; font-weight: 700; }
+.plenio-styles .surprise, .plenio-styles .none { padding: 0 14px; border: 1px solid #3a3a3a; border-radius: 8px; background: transparent; white-space: nowrap; }
+.plenio-styles .surprise:hover, .plenio-styles .none:hover { background: #242424; }
+.plenio-styles .none.on { border-color: #fff; }
+.plenio-styles .columns { flex: 1; min-height: 0; display: grid; grid-template-columns: 190px minmax(0, 1fr); border-top: 1px solid #262626; }
+.plenio-styles nav { overflow-y: auto; padding: 12px 10px 20px 18px; scrollbar-width: thin; }
+.plenio-styles nav button { display: flex; justify-content: space-between; gap: 8px; width: 100%; padding: 5px 8px; border: 0; border-radius: 6px; background: transparent; color: #c9c9c9; text-align: left; font-size: 13px; }
+.plenio-styles nav button:hover { background: #242424; color: #fff; }
+.plenio-styles nav span { color: #8a8a8a; font-variant-numeric: tabular-nums; }
+.plenio-styles .list { overflow-y: auto; padding: 0 26px 26px 14px; }
+.plenio-styles h3 { position: sticky; top: 0; z-index: 1; margin: 0; padding: 16px 0 10px; background: #111; font-size: 18px; line-height: 1.1; font-weight: 750; letter-spacing: -0.02em; color: #fff; }
+.plenio-styles .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(138px, 1fr)); gap: 16px 12px; }
+.plenio-styles .tile { position: relative; min-width: 0; }
+.plenio-styles .take { display: block; width: 100%; padding: 0; border: 0; background: transparent; text-align: left; }
+.plenio-styles .art { display: grid; place-items: center; aspect-ratio: 1; margin-bottom: 7px; border-radius: 6px; background-color: #2a2a2a; background-repeat: no-repeat; }
+.plenio-styles .art i { font-style: normal; font-weight: 800; font-size: 34px; letter-spacing: -0.04em; color: #8a8a8a; }
+.plenio-styles .take b { display: block; font-size: 13.5px; line-height: 1.2; font-weight: 700; overflow-wrap: anywhere; }
+.plenio-styles .take small { display: block; margin-top: 2px; color: #a0a0a0; font-size: 12px; line-height: 1.25; }
+.plenio-styles .take:hover .art { outline: 2px solid #9a9a9a; outline-offset: 2px; }
+.plenio-styles .tile.on .art { outline: 3px solid #fff; outline-offset: 2px; }
+.plenio-styles .tile.on b::after { content: ' ✓'; }
+.plenio-styles :focus-visible { outline: 2px solid #6db3ff; outline-offset: 2px; }
+.plenio-styles .hear { position: absolute; left: 6px; top: 6px; padding: 4px 8px; border-radius: 5px; background: rgba(0, 0, 0, 0.74); color: #fff; font-size: 12px; font-weight: 700; text-decoration: none; opacity: 0.75; }
+.plenio-styles .hear span { display: none; }
+.plenio-styles .tile:hover .hear, .plenio-styles .hear:focus-visible { opacity: 1; }
+.plenio-styles .tile:hover .hear span, .plenio-styles .hear:focus-visible span { display: inline; }
+.plenio-styles .hear:hover { background: #fff; color: #111; }
+.plenio-styles .empty { padding: 40px 0; color: #b5b5b5; }
+@media (hover: none) { .plenio-styles .hear { opacity: 1; padding: 8px 11px; } }
+@media (max-width: 760px) {
+  .plenio-styles { padding: 0; }
+  .plenio-styles .box { height: 100%; border-radius: 0; }
+  .plenio-styles header { flex-wrap: wrap; gap: 10px; padding: 16px 16px 12px; }
+  .plenio-styles .title { flex: 1 1 calc(100% - 60px); }
+  .plenio-styles .close { order: 1; }
+  .plenio-styles .all { order: 2; }
+  .plenio-styles .title { order: 0; }
+  .plenio-styles h2 { font-size: 25px; }
+  .plenio-styles .tools { padding: 0 16px 12px; }
+  .plenio-styles .columns { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .plenio-styles nav { display: flex; gap: 4px; overflow-x: auto; padding: 8px 12px; border-bottom: 1px solid #262626; }
+  .plenio-styles nav button { width: auto; flex: none; border: 1px solid #333; }
+  .plenio-styles .list { padding: 0 16px 24px; }
+  .plenio-styles .grid { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 14px 10px; }
+}

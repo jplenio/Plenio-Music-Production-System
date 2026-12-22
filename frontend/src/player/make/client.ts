@@ -20,6 +20,8 @@ export interface MakeClient {
   discard(id: string): Promise<MakeJob>
   /** Where a waiting song is heard first, and its cover. */
   listen(id: string): string
+  /** The covers of the style templates in one picture (shared/styleChoice.ts). */
+  styles: string
   cover(id: string): string
 }
 
@@ -60,6 +62,7 @@ export function makeClient(base: string, uploadHeader: Record<string, string>): 
     settings: async (changes) => answer<{ settings: MakeStatus['settings'] }>(await send('PUT', '/settings', changes), 'the settings could not be saved'),
     release: async (id) => answer<MakeJob>(await send('POST', `/jobs/${id}/release`, {}), 'the song could not be released'),
     discard: async (id) => answer<MakeJob>(await send('POST', `/jobs/${id}/discard`, {}), 'the song could not be set aside'),
+    styles: `${base}/styles`,
     listen: (id) => `${base}/jobs/${id}/audio`,
     cover: (id) => `${base}/jobs/${id}/cover`,
   }

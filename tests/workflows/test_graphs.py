@@ -957,19 +957,29 @@ def test_a_template_opens_with_a_short_note_and_what_to_fill_in(name: str) -> No
     text = about["widgets_values"][0]
     assert len(text) <= ABOUT_LIMIT and "Press **Run**" in text, len(text)
     # every link leads to a page of the guide that is there (or to ACE Music, whose name is always a link)
-    for link in re.findall(r"\]\(([^)]+)\)", text):
-        if link == "https://acemusic.ai":
+    links = re.findall(r"\]\(([^)]+)\)", text)
+    for link in links:
+        if link in ("https://acemusic.ai", HEAR_STYLES):
             continue
         page = link.removeprefix("https://jplenio.github.io/Plenio-Music-Production-System/guide/")
         assert page != link and (PROJECT / "docs" / "user" / f"{page}.md").is_file(), link
+    # the style comes first, and one can hear them all before choosing (2.5.2)
+    if first_of(template)["type"] == "PlenioSongBrief" or "Cover" in name:
+        assert HEAR_STYLES in links and "**style**" in text
+        assert 'id="pmps-251"' in (PROJECT / "docs" / "index.html").read_text(encoding="utf-8")
     # the view opens on the note and the first section, side by side on a screen of 1920 x 1080
     scale, (dx, dy) = template["extra"]["ds"]["scale"], template["extra"]["ds"]["offset"]
     assert (about["pos"][0] + dx) * scale >= 56 and (about["pos"][1] + dy) * scale >= 90
-    first = next(n for n in template["nodes"] if n["type"] in FIRST_NODES)
+    first = first_of(template)
     assert (first["pos"][0] + first["size"][0] + dx) * scale < 1920
 
 
 FIRST_NODES = ("PlenioSongBrief", "LoadAudio", "PlenioSystemCheck")
+HEAR_STYLES = "https://jplenio.github.io/Plenio-Music-Production-System/#pmps-251"
+
+
+def first_of(template: dict[str, Any]) -> dict[str, Any]:
+    return next(n for n in template["nodes"] if n["type"] in FIRST_NODES)
 
 
 YUE2_TEMPLATES = ["1 · YuE2 · Song", "2 · YuE2 · Cover", "5 · YuE2 · DAW"]

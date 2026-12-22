@@ -13,7 +13,7 @@
    ],
    "size": [
     520,
-    590
+    605
    ],
    "flags": {},
    "order": 0,
@@ -25,7 +25,7 @@
     "Node name for S&R": "MarkdownNote"
    },
    "widgets_values": [
-    "# 7 · ACE Flash · Cover\n\nA new version of a recording you own or may use: Plenio reads its melody, chords and words, [ACE Music](https://acemusic.ai) v1 Flash performs them in the style you choose.\n\n1. Load the recording in **Source recording** (up to 5:00; *Excerpt* takes a part of it).\n2. Choose the new style in **Cover Brief** - and whether it keeps the *original lyrics*, gets *new lyrics* or becomes an *instrumental*.\n3. Press **Run**. The files are in `output/plenio`.\n\n**The first time?** Open **Plenio Setup** (*Plenio* in the sidebar): it fetches the model files that suit this computer. It needs a ComfyUI newer than 0.48.2.\n\n## Make it yours\n\n- **Check what was heard first:** set the brief's *mode* to *one cover, stop to review*. The run stops at the score (violet) and at the lyrics (teal) until you press *Approve*. Misheard words are quickest to correct there.\n- **Close or free:** *song flow closeness* and *lyrics closeness* with a creative mode in *arrangement*.\n- **Liked something?** Switch its seed from 🎲 to 🔒 and it stays.\n- **Faster, or better:** the *Performance Preset* beside the brief. *HQ Mastering* calms AI shimmer and takes longer; *Cover Art* paints a cover.\n- **Just a form:** switch *Graph / App* at the top left.\n\n**Read more:** [This template](https://jplenio.github.io/Plenio-Music-Production-System/guide/paths/ace-flash) · [Seeds](https://jplenio.github.io/Plenio-Music-Production-System/guide/concepts/seeds) · [Creative modes](https://jplenio.github.io/Plenio-Music-Production-System/guide/concepts/creative-modes) · [Help](https://jplenio.github.io/Plenio-Music-Production-System/guide/troubleshooting)\n\nACE Music v1 Flash: **ACE Music v1 Flash Community License**. SheetSage2: **CC BY-NC 4.0 (non-commercial)**. The rights to the original stay with their owners.\n"
+    "# 7 · ACE Flash · Cover\n\nA new version of a recording you own or may use: Plenio reads its melody, chords and words, [ACE Music](https://acemusic.ai) v1 Flash performs them in the style you choose.\n\n1. Load the recording in **Source recording** (up to 5:00; *Excerpt* takes a part of it).\n2. Choose the new **style** in *Cover Brief* ([hear all 250](https://jplenio.github.io/Plenio-Music-Production-System/#pmps-251)) - and whether it keeps the *original lyrics*, gets *new lyrics* or becomes an *instrumental*.\n3. Press **Run**. The files are in `output/plenio`.\n\n**The first time?** Open **Plenio Setup** (*Plenio* in the sidebar): it fetches the model files that suit this computer. It needs a ComfyUI newer than 0.48.2.\n\n## Make it yours\n\n- **Check what was heard first:** set the brief's *mode* to *one cover, stop to review*. The run stops at the score (violet) and at the lyrics (teal) until you press *Approve*. Misheard words are quickest to correct there.\n- **Close or free:** *song flow closeness* and *lyrics closeness* with a creative mode in *arrangement*.\n- **Liked something?** Switch its seed from 🎲 to 🔒 and it stays.\n- **Faster, or better:** the *Performance Preset* beside the brief. *HQ Mastering* calms AI shimmer and takes longer; *Cover Art* paints a cover.\n- **Just a form:** switch *Graph / App* at the top left.\n\n**Read more:** [This template](https://jplenio.github.io/Plenio-Music-Production-System/guide/paths/ace-flash) · [Seeds](https://jplenio.github.io/Plenio-Music-Production-System/guide/concepts/seeds) · [Creative modes](https://jplenio.github.io/Plenio-Music-Production-System/guide/concepts/creative-modes) · [Help](https://jplenio.github.io/Plenio-Music-Production-System/guide/troubleshooting)\n\nACE Music v1 Flash: **ACE Music v1 Flash Community License**. SheetSage2: **CC BY-NC 4.0 (non-commercial)**. The rights to the original stay with their owners.\n"
    ]
   },
   {
@@ -3273,7 +3273,7 @@
    "type": "MarkdownNote",
    "pos": [
     -600,
-    660
+    675
    ],
    "size": [
     520,
@@ -14553,7 +14553,7 @@
     ],
     "extra": {},
     "category": "Plenio/Mastering",
-    "description": "Finishes a song: Stems (with the block's stems switch on: Separate Stems and the Stem Mixer, set the mix inside the block) - Audio HQ: HQ 1 · Stereo Cleanup runs, HQ 2 · Regenerate Highs (UniverSR) with HQ mastering on (fewer AI shimmer and artifacts, about half as long again), HQ 3 · De-Reverb is bypassed; their presets follow the brief's genre - then a gentle tone match (EQ) and loudness for streaming (-14 LUFS, -1 dBTP true peak) with gentle compression. Open the block to mix the stems, change a preset, bypass a stage (Ctrl+B), the EQ curve or the compression style."
+    "description": "Finishes a song: Stems (with the block's stems switch on: Separate Stems and the Stem Mixer, set the mix inside the block) - Audio HQ: HQ 1 · Stereo Cleanup runs, HQ 2 · Regenerate Highs (UniverSR) with HQ mastering on (less AI shimmer, fewer artifacts, about half as long again), HQ 3 · De-Reverb is bypassed; their presets follow the brief's genre - then a gentle tone match (EQ) and loudness for streaming (-14 LUFS, -1 dBTP true peak) with gentle compression. Open the block to mix the stems, change a preset, bypass a stage (Ctrl+B), the EQ curve or the compression style."
    },
    {
     "id": "9dbb5617-ccf9-5537-b674-405adb29958c",

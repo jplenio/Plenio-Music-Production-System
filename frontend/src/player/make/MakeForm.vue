@@ -18,10 +18,11 @@ import { computed, nextTick, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import Icon from '../components/Icon.vue'
 import ComboField from './ComboField.vue'
 import StudioPanel from './StudioPanel.vue'
+import StylePick from './StylePick.vue'
 import type { MakeClient } from './client'
 import { makeCredit } from '../engineCredit'
 import { applyPreset, BUILT_IN_PRESETS, formatOf, matchingPreset, presetLine, presetMatters, presetModified, presetOf, type MakePreset } from './presets'
-import { AGAIN_TEXT, LABELS, LIST_FIELDS, LYRICS_IDEA, OWN_LYRICS, VOCALS_TEXT, againStudio, applies, clock, fieldsOf, fromTemplate, grouped, missing, optionsFor, ownAllowed, requestOf, studioStart, summary, surprise, timeOfDay, untilText } from './form'
+import { AGAIN_TEXT, LABELS, LIST_FIELDS, LYRICS_IDEA, OWN_LYRICS, VOCALS_TEXT, againStudio, applies, clock, fieldsOf, fromTemplate, missing, optionsFor, ownAllowed, requestOf, studioStart, summary, surprise, timeOfDay, untilText } from './form'
 import type { Again, Draft, FormData, Kind, MakeJob, MakeStatus, Remake, SongDocuments, StudioSpec, StudioValues, StyleTemplate } from './form'
 import { rememberOf, restoredFields, restoredKind, type Remembered } from './remember'
 import { MAX_OWN_TAGS, OWN_TAG_LENGTH, SECTION_TAGS, insertTag, ownTag } from '../../shared/lyricsTags'
@@ -41,6 +42,8 @@ const props = defineProps<{
   remembered?: Remembered | null
   /** Section tags of one's own for one's own lyrics (``undefined``: none kept here). */
   myTags?: string[]
+  /** A style chosen before the form opened (the short form's): it starts with it. */
+  styleFirst?: string
 }>()
 const emit = defineEmits<{
   made: [job: MakeJob, edited: boolean]
@@ -56,7 +59,6 @@ const AGAIN_ICON: Record<Again, 'refresh' | 'sparkles' | 'mic'> = { take: 'refre
 const NO_DOCUMENTS: SongDocuments = { title: '', style: '', lyrics: '' }
 const draft = reactive<Draft>({ kind: 'song', fields: {}, source: null, again: null, base: null, documents: { ...NO_DOCUMENTS }, studio: { fields: {}, release: {} } })
 const lit = ref<Set<string>>(new Set())
-const query = ref('')
 const sending = ref(false)
 const uploading = ref(false)
 const error = ref('')
@@ -68,7 +70,6 @@ const epoch = ref(0)
 let litTimer = 0
 
 const templates = computed(() => props.form.templates)
-const groups = computed(() => grouped(templates.value, query.value))
 const vibes = computed(() => [...new Set(templates.value.map((t) => t.group))])
 const chosen = computed<StyleTemplate | null>(() => templates.value.find((t) => t.id === draft.fields.template) ?? null)
 const shownFields = computed(() => LIST_FIELDS.filter((name) => applies(name, draft)))
@@ -268,7 +269,11 @@ function start(): void {
   draft.fields = fromTemplate(null, draft.kind, props.form)
   studioFor(draft.kind)
 }
-watch(() => [props.editing?.id, props.remake?.song.id, full.value, !!props.form.studio?.song], start, { immediate: true })
+function begin(): void {
+  start()
+  if (!props.editing && !props.remake && props.styleFirst && props.styleFirst !== 'none') pick(props.styleFirst)
+}
+watch(() => [props.editing?.id, props.remake?.song.id, full.value, !!props.form.studio?.song], begin, { immediate: true })
 function resetDocuments(): void {
   if (original.value) draft.documents = { ...original.value }
 }
@@ -481,21 +486,14 @@ onBeforeUnmount(() => {
     </section>
 
     <section v-if="!isTake" class="step">
-      <h3><i>{{ draft.kind === 'cover' && !draft.again ? 2 : 1 }}</i> Pick a style</h3>
+      <h3><i>{{ draft.kind === 'cover' && !draft.again ? 2 : 1 }}</i> The style <small>it shapes the song more than anything below</small></h3>
+      <StylePick :templates="templates" :chosen="draft.fields.template || 'none'" :sheet="client.styles" @pick="pick">
+        <button type="button" @click="surpriseMe"><Icon name="dice" :size="16" /> Surprise me</button>
+      </StylePick>
+      <p v-if="chosen" class="chosen">Every field below is filled from it; change what you like. Or let a word choose one:</p>
       <div class="vibes">
         <button v-for="g in vibes" :key="g" type="button" class="chip" :class="{ on: chosen?.group === g && lastGroup === g }" @click="vibe(g)">{{ g }}</button>
       </div>
-      <div class="pickrow">
-        <select :value="draft.fields.template || 'none'" aria-label="The style template" @change="pick(($event.target as HTMLSelectElement).value)">
-          <option value="none">No template - I describe it myself</option>
-          <optgroup v-for="[group, list] in groups" :key="group" :label="group">
-            <option v-for="t in list" :key="t.id" :value="t.id">{{ t.name }}</option>
-          </optgroup>
-        </select>
-        <input v-model="query" class="find" type="search" placeholder="Find a style …" aria-label="Find a style" />
-        <button type="button" class="ghost surprise" @click="surpriseMe"><Icon name="dice" :size="16" /> Surprise me</button>
-      </div>
-      <p v-if="chosen" class="chosen"><Icon name="sparkles" :size="14" /> <b>{{ chosen.name }}</b> <span>{{ chosen.group }}</span> - every field below is filled from it; change what you like.</p>
     </section>
 
     <section v-if="!isTake" class="step">
@@ -902,22 +900,6 @@ h3 small {
   flex-wrap: wrap;
   gap: 6px;
 }
-.pickrow {
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto;
-  gap: 8px;
-}
-.pickrow select,
-.pickrow .find {
-  height: 40px;
-  min-width: 0;
-  padding: 0 12px;
-  border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(10, 8, 18, 0.55);
-  color: #fff;
-  font: 500 14px var(--font);
-}
 .chosen {
   margin: 0;
   color: rgba(255, 255, 255, 0.82);
@@ -926,9 +908,6 @@ h3 small {
   gap: 6px;
   align-items: center;
   flex-wrap: wrap;
-}
-.chosen span {
-  color: var(--muted);
 }
 .describe {
   position: relative;
@@ -950,9 +929,7 @@ textarea {
   color: #fff;
   font: 14px/1.5 var(--font);
 }
-textarea:focus,
-.pickrow select:focus,
-.pickrow .find:focus {
+textarea:focus {
   outline: none;
   border-color: var(--accent);
 }
@@ -1203,12 +1180,6 @@ textarea:focus,
   }
   .preset {
     flex: none;
-  }
-  .pickrow {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-  .pickrow select {
-    grid-column: 1 / -1;
   }
   .fields {
     grid-template-columns: minmax(0, 1fr);

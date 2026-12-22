@@ -80,7 +80,7 @@ class PlenioModelChoice(io.ComfyNode):
                                     "file",
                                     options=_files(component),
                                     default=AUTO,
-                                    tooltip=f"auto: the file of the {component.title} for this computer "
+                                    tooltip=f"{component.title}. auto: the file for this computer "
                                     "(Plenio Setup shows which and why). Or any file in "
                                     f"models/{component.folder} - a finetune, too.",
                                 )

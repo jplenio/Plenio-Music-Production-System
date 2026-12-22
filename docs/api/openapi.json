@@ -3723,7 +3723,7 @@
          "world/turkish-folk-instrumental"
         ],
         "title": "template",
-        "description": "Optional starting point. Text fields you leave empty are taken from the template.",
+        "description": "The style: it shapes the song more than any other field. It fills the fields below - change any of them; one you leave empty takes the style's value. Every style has a song to hear on the demo page.",
         "default": "pop/singer-songwriter-acoustic-vocal"
        },
        "description": {
@@ -3819,7 +3819,7 @@
          "my own, sung as written below"
         ],
         "title": "lyrics",
-        "description": "written from the idea below: the writer writes the lyrics; the field says what they should be about (a template gives an idea). my own: the field holds your lyrics, sung exactly as written. Only when vocals is sung, sparse vocals.",
+        "description": "written from the idea below: the writer writes the lyrics; the field says what they should be about (a style gives an idea). my own: the field holds your lyrics, sung exactly as written. Only when vocals is sung, sparse vocals.",
         "default": "written from the idea below"
        },
        "lyrics": {
@@ -3934,7 +3934,7 @@
        "finish.hq_mastering": {
         "type": "boolean",
         "title": "HQ mastering",
-        "description": "Highest mastering quality: UniverSR (HQ 2) regenerates the highs - clearly fewer AI shimmer and artifacts, but the song takes about half as long again. Off (default; on in Enhance & Master): UniverSR is not needed.",
+        "description": "Highest mastering quality: UniverSR (HQ 2) regenerates the highs - clearly less AI shimmer and fewer artifacts, but the song takes about half as long again. Off (default; on in Enhance & Master): UniverSR is not needed.",
         "default": false
        },
        "finish.cover_art": {
@@ -4537,7 +4537,7 @@
          "world/turkish-folk-instrumental"
         ],
         "title": "template",
-        "description": "Optional target style. Style fields you leave empty are taken from the template.",
+        "description": "The style the cover is made in: it decides how the song sounds anew. It fills the fields below - change any of them; one you leave empty takes the style's value.",
         "default": "pop/dance-pop-vocal"
        },
        "description": {
@@ -4715,7 +4715,7 @@
        "finish.hq_mastering": {
         "type": "boolean",
         "title": "HQ mastering",
-        "description": "Highest mastering quality: UniverSR (HQ 2) regenerates the highs - clearly fewer AI shimmer and artifacts, but the song takes about half as long again. Off (default; on in Enhance & Master): UniverSR is not needed.",
+        "description": "Highest mastering quality: UniverSR (HQ 2) regenerates the highs - clearly less AI shimmer and fewer artifacts, but the song takes about half as long again. Off (default; on in Enhance & Master): UniverSR is not needed.",
         "default": false
        },
        "finish.cover_art": {
@@ -5332,7 +5332,7 @@
          "world/turkish-folk-instrumental"
         ],
         "title": "template",
-        "description": "Optional starting point. Text fields you leave empty are taken from the template.",
+        "description": "The style: it shapes the song more than any other field. It fills the fields below - change any of them; one you leave empty takes the style's value. Every style has a song to hear on the demo page.",
         "default": "pop/singer-songwriter-acoustic-vocal"
        },
        "description": {
@@ -5428,7 +5428,7 @@
          "my own, sung as written below"
         ],
         "title": "lyrics",
-        "description": "written from the idea below: the writer writes the lyrics; the field says what they should be about (a template gives an idea). my own: the field holds your lyrics, sung exactly as written. Only when vocals is sung, sparse vocals.",
+        "description": "written from the idea below: the writer writes the lyrics; the field says what they should be about (a style gives an idea). my own: the field holds your lyrics, sung exactly as written. Only when vocals is sung, sparse vocals.",
         "default": "written from the idea below"
        },
        "lyrics": {
@@ -5527,7 +5527,7 @@
        "finish.hq_mastering": {
         "type": "boolean",
         "title": "HQ mastering",
-        "description": "Highest mastering quality: UniverSR (HQ 2) regenerates the highs - clearly fewer AI shimmer and artifacts, but the song takes about half as long again. Off (default; on in Enhance & Master): UniverSR is not needed.",
+        "description": "Highest mastering quality: UniverSR (HQ 2) regenerates the highs - clearly less AI shimmer and fewer artifacts, but the song takes about half as long again. Off (default; on in Enhance & Master): UniverSR is not needed.",
         "default": false
        },
        "finish.cover_art": {
@@ -5840,7 +5840,7 @@
        "finish.hq_mastering": {
         "type": "boolean",
         "title": "HQ mastering",
-        "description": "Highest mastering quality: UniverSR (HQ 2) regenerates the highs - clearly fewer AI shimmer and artifacts, but the song takes about half as long again. Off (default; on in Enhance & Master): UniverSR is not needed.",
+        "description": "Highest mastering quality: UniverSR (HQ 2) regenerates the highs - clearly less AI shimmer and fewer artifacts, but the song takes about half as long again. Off (default; on in Enhance & Master): UniverSR is not needed.",
         "default": true
        },
        "source.audio": {
@@ -6736,7 +6736,7 @@
          "world/turkish-folk-instrumental"
         ],
         "title": "template",
-        "description": "Optional starting point. Text fields you leave empty are taken from the template.",
+        "description": "The style: it shapes the song more than any other field. It fills the fields below - change any of them; one you leave empty takes the style's value. Every style has a song to hear on the demo page.",
         "default": "pop/singer-songwriter-acoustic-vocal"
        },
        "description": {
@@ -6832,7 +6832,7 @@
          "my own, sung as written below"
         ],
         "title": "lyrics",
-        "description": "written from the idea below: the writer writes the lyrics; the field says what they should be about (a template gives an idea). my own: the field holds your lyrics, sung exactly as written. Only when vocals is sung, sparse vocals.",
+        "description": "written from the idea below: the writer writes the lyrics; the field says what they should be about (a style gives an idea). my own: the field holds your lyrics, sung exactly as written. Only when vocals is sung, sparse vocals.",
         "default": "written from the idea below"
        },
        "lyrics": {
@@ -6939,7 +6939,7 @@
        "finish.hq_mastering": {
         "type": "boolean",
         "title": "HQ mastering",
-        "description": "Highest mastering quality: UniverSR (HQ 2) regenerates the highs - clearly fewer AI shimmer and artifacts, but the song takes about half as long again. Off (default; on in Enhance & Master): UniverSR is not needed.",
+        "description": "Highest mastering quality: UniverSR (HQ 2) regenerates the highs - clearly less AI shimmer and fewer artifacts, but the song takes about half as long again. Off (default; on in Enhance & Master): UniverSR is not needed.",
         "default": false
        },
        "finish.cover_art": {
@@ -7520,7 +7520,7 @@
          "world/turkish-folk-instrumental"
         ],
         "title": "template",
-        "description": "Optional starting point. Text fields you leave empty are taken from the template.",
+        "description": "The style: it shapes the song more than any other field. It fills the fields below - change any of them; one you leave empty takes the style's value. Every style has a song to hear on the demo page.",
         "default": "pop/singer-songwriter-acoustic-vocal"
        },
        "description": {
@@ -7616,7 +7616,7 @@
          "my own, sung as written below"
         ],
         "title": "lyrics",
-        "description": "written from the idea below: the writer writes the lyrics; the field says what they should be about (a template gives an idea). my own: the field holds your lyrics, sung exactly as written. Only when vocals is sung, sparse vocals.",
+        "description": "written from the idea below: the writer writes the lyrics; the field says what they should be about (a style gives an idea). my own: the field holds your lyrics, sung exactly as written. Only when vocals is sung, sparse vocals.",
         "default": "written from the idea below"
        },
        "lyrics": {
@@ -7715,7 +7715,7 @@
        "finish.hq_mastering": {
         "type": "boolean",
         "title": "HQ mastering",
-        "description": "Highest mastering quality: UniverSR (HQ 2) regenerates the highs - clearly fewer AI shimmer and artifacts, but the song takes about half as long again. Off (default; on in Enhance & Master): UniverSR is not needed.",
+        "description": "Highest mastering quality: UniverSR (HQ 2) regenerates the highs - clearly less AI shimmer and fewer artifacts, but the song takes about half as long again. Off (default; on in Enhance & Master): UniverSR is not needed.",
         "default": false
        },
        "finish.cover_art": {
@@ -8306,7 +8306,7 @@
          "world/turkish-folk-instrumental"
         ],
         "title": "template",
-        "description": "Optional target style. Style fields you leave empty are taken from the template.",
+        "description": "The style the cover is made in: it decides how the song sounds anew. It fills the fields below - change any of them; one you leave empty takes the style's value.",
         "default": "pop/dance-pop-vocal"
        },
        "description": {
@@ -8476,7 +8476,7 @@
        "finish.hq_mastering": {
         "type": "boolean",
         "title": "HQ mastering",
-        "description": "Highest mastering quality: UniverSR (HQ 2) regenerates the highs - clearly fewer AI shimmer and artifacts, but the song takes about half as long again. Off (default; on in Enhance & Master): UniverSR is not needed.",
+        "description": "Highest mastering quality: UniverSR (HQ 2) regenerates the highs - clearly less AI shimmer and fewer artifacts, but the song takes about half as long again. Off (default; on in Enhance & Master): UniverSR is not needed.",
         "default": false
        },
        "finish.cover_art": {
@@ -9093,7 +9093,7 @@
          "world/turkish-folk-instrumental"
         ],
         "title": "template",
-        "description": "Optional starting point. Text fields you leave empty are taken from the template.",
+        "description": "The style: it shapes the song more than any other field. It fills the fields below - change any of them; one you leave empty takes the style's value. Every style has a song to hear on the demo page.",
         "default": "pop/singer-songwriter-acoustic-vocal"
        },
        "description": {
@@ -9189,7 +9189,7 @@
          "my own, sung as written below"
         ],
         "title": "lyrics",
-        "description": "written from the idea below: the writer writes the lyrics; the field says what they should be about (a template gives an idea). my own: the field holds your lyrics, sung exactly as written. Only when vocals is sung, sparse vocals.",
+        "description": "written from the idea below: the writer writes the lyrics; the field says what they should be about (a style gives an idea). my own: the field holds your lyrics, sung exactly as written. Only when vocals is sung, sparse vocals.",
         "default": "written from the idea below"
        },
        "lyrics": {
@@ -9288,7 +9288,7 @@
        "finish.hq_mastering": {
         "type": "boolean",
         "title": "HQ mastering",
-        "description": "Highest mastering quality: UniverSR (HQ 2) regenerates the highs - clearly fewer AI shimmer and artifacts, but the song takes about half as long again. Off (default; on in Enhance & Master): UniverSR is not needed.",
+        "description": "Highest mastering quality: UniverSR (HQ 2) regenerates the highs - clearly less AI shimmer and fewer artifacts, but the song takes about half as long again. Off (default; on in Enhance & Master): UniverSR is not needed.",
         "default": false
        },
        "finish.cover_art": {

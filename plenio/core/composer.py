@@ -30,6 +30,8 @@ ENGINE_OF = {YUE2: "yue2", ACE: ace.ENGINE_ID}
 LABEL = "ABC composer"
 HELPER = "Choose who writes the notes. YuE2 always renders the audio."
 LOCKED = "Using your existing score. Change the composer for the next new score."
+KEPT = "A score you already have stays in use: the choice counts for the next new score."
+"""The same as an explanation, for the nodes' descriptions."""
 DEFAULT_SECONDS = 180.0
 """The length ACE plans for when the workflow gives none (an older brief): a standard song."""
 

@@ -1,21 +1,25 @@
 <script setup lang="ts">
 /**
- * *Make a song*, short first (phase 6.5): what should the song be about, a style chip, *Generate* (quick.ts). The
+ * *Make a song*, short first (phase 6.5): the style, what the song should be about, *Generate* (quick.ts). The
  * song has the chosen style's values; *More options* below opens the full form.
  */
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 
 import Icon from '../components/Icon.vue'
+import StylePick from './StylePick.vue'
 import type { MakeClient } from './client'
 import type { FormData, MakeJob, StyleTemplate } from './form'
 import { quickMissing, quickRequest, styleGroups, templateOf } from './quick'
 
 const props = defineProps<{ client: MakeClient; form: FormData; may: boolean; why?: string }>()
 const emit = defineEmits<{ made: [job: MakeJob] }>()
+/** The style chosen here (``none``: none yet): the full form goes on with it. */
+const chosen = defineModel<string>('chosen', { default: 'none' })
 
 const about = ref('')
-const group = ref('')
-const template = ref<StyleTemplate | null>(null)
+const group = ref(props.form.templates.find((t) => t.id === chosen.value)?.group ?? '')
+const template = ref<StyleTemplate | null>(props.form.templates.find((t) => t.id === chosen.value) ?? null)
+watch(template, (t) => (chosen.value = t?.id ?? 'none'))
 const sending = ref(false)
 const error = ref('')
 const groups = computed(() => styleGroups(props.form.templates))
@@ -30,6 +34,12 @@ function choose(name: string): void {
   }
   group.value = name
   template.value = templateOf(name, props.form.templates, template.value?.id ?? '')
+}
+
+/** A style taken from the wall (``none``: without one). */
+function take(id: string): void {
+  template.value = props.form.templates.find((t) => t.id === id) ?? null
+  group.value = template.value?.group ?? ''
 }
 
 function another(): void {
@@ -54,14 +64,16 @@ async function generate(): Promise<void> {
 
 <template>
   <form class="quick" @submit.prevent="generate">
+    <StylePick :templates="form.templates" :chosen="template?.id ?? 'none'" :sheet="client.styles" @pick="take">
+      <button v-if="template" type="button" :title="`Another ${template.group} style`" @click="another">Another {{ template.group }}</button>
+    </StylePick>
+    <div class="chips" role="radiogroup" aria-label="Style">
+      <button v-for="name in groups" :key="name" type="button" role="radio" class="chip" :class="{ on: group === name }" :aria-checked="group === name" @click="choose(name)">{{ name }}</button>
+    </div>
     <label class="about">
       <span>What should the song be about?</span>
       <textarea v-model="about" rows="3" :maxlength="limit" placeholder="a night drive through a rainy city, missing someone" @keydown.ctrl.enter="generate" />
     </label>
-    <div class="chips" role="radiogroup" aria-label="Style">
-      <button v-for="name in groups" :key="name" type="button" role="radio" class="chip" :class="{ on: group === name }" :aria-checked="group === name" @click="choose(name)">{{ name }}</button>
-    </div>
-    <p v-if="template" class="style"><Icon name="music" :size="14" /> {{ template.name }}<template v-if="template.fields.genre"> · {{ template.fields.genre }}</template> - <a @click="another">another one</a></p>
     <p v-if="error" class="error">{{ error }}</p>
     <p v-if="!may && why" class="hint">{{ why }}</p>
     <button class="primary" type="submit" :disabled="!!lacking || sending || !may" :title="lacking ? `First ${lacking}` : ''">
@@ -83,8 +95,16 @@ async function generate(): Promise<void> {
 .about textarea {
   width: 100%;
   resize: vertical;
-  font: inherit;
-  font-weight: 400;
+  padding: 12px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  background: rgba(10, 8, 18, 0.55);
+  color: #fff;
+  font: 400 15px/1.5 var(--font);
+}
+.about textarea:focus {
+  outline: none;
+  border-color: var(--accent);
 }
 .chips {
   display: flex;
@@ -95,7 +115,6 @@ async function generate(): Promise<void> {
   border-color: var(--accent);
   background: color-mix(in srgb, var(--accent) 18%, transparent);
 }
-.style,
 .hint {
   margin: 0;
   color: var(--muted);

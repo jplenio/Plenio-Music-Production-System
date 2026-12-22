@@ -1,10 +1,20 @@
-# Brief templates: what a template fills, and what it never touches
+# Styles: the choice that shapes a song, and what it fills
 
-The **template** in Song Brief and Cover Brief is a starting point: it sets a style and the settings that go with it (for example *pop/singer-songwriter-acoustic-vocal* or *cinematic/epic-orchestral-instrumental*). Everything you change yourself always wins.
+The **style** in Song Brief and Cover Brief decides more about a song than any other setting. Plenio brings 250, from *Acid house* to *Wedding first dance*, each written as a *brief template*: a description of the sound and the settings that go with it. Everything you change yourself always wins.
+
+## Choose one, and hear it first
+
+The brief shows the style as a card: its cover, its name, whether it is sung, its tempo.
+
+- **Change style** opens the wall of all styles, by family. Search it (*jazz*, *90 BPM*, *choir*), show only sung or instrumental ones, or let *Surprise me* choose. One click takes a style.
+- **▶ Hear this style** opens the [demo page](https://jplenio.github.io/Plenio-Music-Production-System/#pmps-251) with a song made in exactly this style. *Hear all 250 styles* opens the wall there.
+- **No style**: you describe the song yourself in the fields.
+
+The Plenio Player's *Make a song* and Plenio VST3 have the same card and the same wall.
 
 ## What you see
 
-Choose a template and its values **appear in the fields**: the description, genre, mood, tempo, key, meter, language, voice, theme, the lyrics idea and the lead instrument - and the template's vocals (sung, sparse vocals or instrumental), length and melody. Change any of them; the rest stays the template's.
+Choose a style and its values **appear in the fields**: the description, genre, mood, tempo, key, meter, language, voice, theme, the lyrics idea and the lead instrument - and the template's vocals (sung, sparse vocals or instrumental), length and melody. Change any of them; the rest stays the template's.
 
 - **Another template** replaces every value a template put there - the fields you changed keep your value, so changing the template cannot destroy an edit. A choice follows the same way: a length you set yourself (for short test songs) stays.
 - **An empty field** is filled with the template's value again (an empty field always meant "the template's value" - the run reads it the same way).
@@ -33,12 +43,12 @@ Switching to *my own* empties the field if it still holds the template's idea. A
 
 The template's **description** says how the song **sounds** - character, instruments, arrangement; what it is **about** is in its lyrics idea (since 1.5.0 the shipped templates keep the two apart).
 
-## The panel under the template selector
+## The panel at the foot of the brief
 
-- **From the template: genre, tempo, … · your own: mood** - which fields show the template's value and which hold yours;
-- **The template suggests: length = short (about 1:30)** - choice fields where the template differs from the widget value;
-- **Use template choices** - sets length, vocals and melody to the template's values;
-- **Refill from template** - puts the template's value back into every text field you changed (with a confirmation);
+- **From the style: genre, tempo, … · your own: mood** - which fields show the template's value and which hold yours;
+- **The style suggests: length = short (about 1:30)** - choice fields where the template differs from the widget value;
+- **Use the style's choices** - sets length, vocals and melody to the template's values;
+- **Refill from the style** - puts the template's value back into every text field you changed (with a confirmation);
 - **↻** asks again.
 
 The panel asks the backend for the template's values (`/plenio/brief/fields`), so what it shows is exactly what the brief resolves to - there is no second copy of the rule.

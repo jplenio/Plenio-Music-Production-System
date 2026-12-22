@@ -154,17 +154,17 @@ export function originsLine(node: ComfyNode, answer: BriefFields | null, answere
   if (!answered || !answer || answer.template === 'none') return null
   const { template, own } = fieldOrigins(node, answer)
   const parts = [
-    template.length ? `From the template: ${template.join(', ')}` : '',
+    template.length ? `From the style: ${template.join(', ')}` : '',
     own.length ? `your own: ${own.join(', ')}` : ''
   ].filter(Boolean)
-  return parts.length ? parts.join(' · ') : 'The template has no text for these fields.'
+  return parts.length ? parts.join(' · ') : 'The style has no text for these fields.'
 }
 
 /** The *the template suggests other choices* line, or ``null``. */
 export function choicesLine(answer: BriefFields | null): string | null {
   const plan = answer ? choicePlan(answer) : []
   if (!plan.length) return null
-  return `The template suggests: ${plan.map((item) => `${item.field} = ${item.value}`).join(', ')}`
+  return `The style suggests: ${plan.map((item) => `${item.field} = ${item.value}`).join(', ')}`
 }
 
 export function notesLine(answer: BriefFields | null): string | null {
@@ -280,27 +280,27 @@ export function addBriefTemplatePanel(node: ComfyNode, fetcher: Fetcher): Templa
     buttons.append(button)
     return button
   }
-  const choices = make('Use template choices', 'Set length, vocals and melody to the template’s choices', () => {
+  const choices = make('Use the style’s choices', 'Set length, vocals and melody to the style’s choices', () => {
     if (!current) return
     const plan = choicePlan(current)
     write(plan)
     for (const item of plan) own.delete(item.field) // the template's choices, taken on purpose
     render()
   })
-  const refill = make('Refill from template', 'Put the template’s value back into every text field you changed', () => {
+  const refill = make('Refill from the style', 'Put the style’s value back into every text field you changed', () => {
     if (!current) return
     const plan = refillPlan(node, current)
     if (!plan.length) return
     const names = plan.map((item) => item.field).join(', ')
-    if (!window.confirm(`Replace your values in ${names} with the template's?`)) return
+    if (!window.confirm(`Replace your values in ${names} with the style's?`)) return
     write(plan)
     for (const item of plan) own.delete(item.field) // the template's values again, on purpose
     render()
   })
-  const again = make('↻', 'Ask again what the template fills', () => void refresh())
+  const again = make('↻', 'Ask again what the style fills', () => void refresh())
 
   const render = (): void => {
-    line.textContent = problem ?? originsLine(node, current, answered) ?? 'No template: the fields hold your values only.'
+    line.textContent = problem ?? originsLine(node, current, answered) ?? 'No style: the fields hold your values only.'
     line.dataset.state = problem ? 'error' : answered && current ? 'ok' : 'empty'
     const suggestions = choicesLine(current)
     const notes = notesLine(current)
@@ -374,7 +374,7 @@ export function addBriefTemplatePanel(node: ComfyNode, fetcher: Fetcher): Templa
       fill(current)
     } catch (error) {
       current = null
-      problem = `The template fields could not be read: ${error instanceof Error ? error.message : String(error)}`
+      problem = `The style’s fields could not be read: ${error instanceof Error ? error.message : String(error)}`
     }
     answered = true
     render()

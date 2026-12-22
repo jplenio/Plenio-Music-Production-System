@@ -149,11 +149,11 @@ describe('the actions', () => {
 describe('the lines', () => {
   it('says which fields show the template\'s value and which hold the user\'s, and what it suggests', () => {
     const target = node({ genre: 'indie pop', tempo: '88 BPM' })
-    expect(originsLine(target, ANSWER, true)).toBe('From the template: tempo · your own: genre')
+    expect(originsLine(target, ANSWER, true)).toBe('From the style: tempo · your own: genre')
     expect(originsLine(target, ANSWER, false)).toBeNull() // the answer is still on its way
     expect(originsLine(target, { ...ANSWER, template: 'none' }, true)).toBeNull()
-    expect(originsLine(node(), ANSWER, true)).toBe('The template has no text for these fields.')
-    expect(choicesLine(ANSWER)).toBe('The template suggests: length = short (about 1:30)')
+    expect(originsLine(node(), ANSWER, true)).toBe('The style has no text for these fields.')
+    expect(choicesLine(ANSWER)).toBe('The style suggests: length = short (about 1:30)')
     expect(choicesLine({ ...ANSWER, choices: [] })).toBeNull()
     expect(notesLine({ ...ANSWER, notes: ["'custom' is the predecessor toolkit's placeholder"] })).toContain('custom')
     expect(notesLine(ANSWER)).toBeNull()

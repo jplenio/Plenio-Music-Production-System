@@ -827,6 +827,8 @@ class TemplateLibrary:
                 "name": self.templates()[i].name,
                 "group": self.templates()[i].group,
                 "source": self.templates()[i].source,
+                # what the style choice shows and searches (since 2.5.2)
+                **{name: self.templates()[i].fields.get(name, "") for name in ("genre", "tempo", "vocals")},
             }
             for i in self.ids()
         ]

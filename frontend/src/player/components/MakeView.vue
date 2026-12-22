@@ -23,6 +23,8 @@ const props = defineProps<{ from?: string }>()
 const editing = ref<MakeJob | null>(null)
 /** *More options*: the full form under the short one (a song being changed or made again opens it by itself). */
 const more = ref(false)
+/** The style chosen in the short form: *More options* goes on with it. */
+const quickStyle = ref('none')
 const remake = shallowRef<Remake | null>(null)
 const remakeError = ref('')
 const reading = ref(false)
@@ -239,7 +241,7 @@ const cover = (job: MakeJob): string | null =>
           <Icon name="info" :size="16" /> {{ remakeError }} <a @click="go('/make')">Make a new song instead</a>
         </p>
         <template v-if="makeForm && !from && !editing">
-          <QuickMake v-if="!more" :client="makeApi" :form="makeForm" :may="!!status && (status.may || !!status.me.full)" :why="status?.why" @made="(job) => made(job, false)" />
+          <QuickMake v-if="!more" v-model:chosen="quickStyle" :client="makeApi" :form="makeForm" :may="!!status && (status.may || !!status.me.full)" :why="status?.why" @made="(job) => made(job, false)" />
           <button class="link more-options" type="button" :aria-expanded="more" @click="more = !more">{{ more ? 'Fewer options - the short form' : 'More options - every field, presets, covers, several takes' }}</button>
         </template>
         <MakeForm
@@ -252,6 +254,7 @@ const cover = (job: MakeJob): string | null =>
           :cover-of="coverOf"
           :presets="settings.makePresets"
           :remembered="settings.makeLast"
+          :style-first="quickStyle"
           :my-tags="settings.makeTags"
           @remember="(values) => (settings.makeLast = values)"
           @tags="(tags) => (settings.makeTags = tags)"
@@ -260,7 +263,7 @@ const cover = (job: MakeJob): string | null =>
           @save-preset="savePreset"
           @delete-preset="deletePreset"
         />
-        <p v-else class="empty">{{ reading ? 'Reading the song …' : 'Reading the styles …' }}</p>
+        <p v-else-if="!makeForm || !!from" class="empty">{{ reading ? 'Reading the song …' : 'Reading the styles …' }}</p>
       </section>
       <section v-show="!isPhone || phoneTab === 'songs'" class="card songs">
         <template v-if="status?.approvals?.length">

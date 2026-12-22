@@ -29,8 +29,10 @@ song*):
 
 1. **A new song**, or **a cover** - then drop the original song (MP3, FLAC, WAV, M4A …; its melody, form, tempo and
    key stay).
-2. **Pick a style**: a vibe (*Pop*, *Rock*, *Latin*, *EDM* … - each click another template of it), any of the style
-   templates by name, or **Surprise me**. The style fills every field below - and the description.
+2. **The style**: it shapes the song more than anything below. *Choose* opens the wall of all 250 with their covers
+   (search, sung or instrumental); *Hear this style* opens a song made in it on the [demo page](https://jplenio.github.io/Plenio-Music-Production-System/#pmps-251). Or click a
+   vibe (*Pop*, *Rock*, *Latin*, *EDM* … - each click another style of it), or **Surprise me**. The style fills every
+   field below - and the description.
 3. **How it should sound - and what it is about**: the description (how it sounds), filled from the style, and for a
    sung song the lyrics: **The writer writes them from an idea** (the style's idea, or yours) or **My own lyrics, sung
    as written** - one line per sung line, a blank line between verse and chorus; the title then comes from your words.

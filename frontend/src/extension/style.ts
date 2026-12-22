@@ -77,6 +77,28 @@ const CSS = `
 .plenio-eq-editor input.number { background: var(--comfy-input-bg, #333); color: var(--input-text, #ddd);
   border: 1px solid var(--border-color, #555); border-radius: 4px; font: inherit; }
 .plenio-eq-hint { color: var(--descrip-text, #999); }
+.plenio-style-card { display: flex; gap: 14px; height: 100%; padding: 8px; box-sizing: border-box; overflow: hidden; border-radius: 10px;
+  background: #0c0c0c; color: #fff; font: 13px/1.3 Inter, var(--font-family, sans-serif); }
+.plenio-style-card .art { flex: none; height: 100%; aspect-ratio: 1; padding: 0; border: 0; border-radius: 6px; background: #2b2b2b no-repeat;
+  color: #fff; font: 800 44px/1 Inter, sans-serif; cursor: pointer; }
+.plenio-style-card .text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.plenio-style-card .kicker { color: #a9a9a9; font-size: 11px; }
+.plenio-style-card .name { font-size: 21px; line-height: 1.08; font-weight: 800; letter-spacing: -0.03em; display: -webkit-box;
+  -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.plenio-style-card .facts { margin-top: 3px; color: #c4c4c4; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.plenio-style-card.none .facts { white-space: normal; }
+.plenio-style-card .actions { display: flex; gap: 6px; margin-top: auto; }
+.plenio-style-card .choose, .plenio-style-card .hear { padding: 5px 11px; border: 1px solid #fff; border-radius: 6px; background: #fff; color: #111;
+  font: 700 12px/1.3 Inter, sans-serif; text-decoration: none; white-space: nowrap; cursor: pointer; }
+.plenio-style-card .hear { background: transparent; color: #fff; border-color: #6a6a6a; }
+.plenio-style-card .choose:hover { background: #dcdcdc; }
+.plenio-style-card .hear:hover { background: #2b2b2b; }
+.plenio-style-card.none { background: #ffc94d; color: #111; }
+.plenio-style-card.none .art { background: #111; color: #ffc94d; }
+.plenio-style-card.none .kicker, .plenio-style-card.none .facts { color: #3a2c00; }
+.plenio-style-card.none .choose { background: #111; color: #fff; border-color: #111; }
+.plenio-style-card.none .hear { color: #111; border-color: #111; }
+.plenio-style-card.none .hear:hover { background: #e8b233; }
 .plenio-brief-template { display: flex; flex-direction: column; gap: 3px; font: 11px/1.35 var(--font-family, sans-serif);
   color: var(--descrip-text, #999); padding: 2px 4px; overflow: hidden; }
 .plenio-brief-template .line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

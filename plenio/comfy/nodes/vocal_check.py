@@ -67,8 +67,7 @@ class PlenioVocalCheck(io.ComfyNode):
                     max=60.0,
                     step=0.5,
                     advanced=True,
-                    tooltip="Seconds of vocal-like notes still accepted. 0 = any vocal note fails (calibrated "
-                    "against the owner's listening, Phase 4A).",
+                    tooltip="Seconds of vocal-like notes still accepted. 0 = any vocal note fails.",
                 ),
             ],
             outputs=[

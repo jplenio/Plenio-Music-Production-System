@@ -336,4 +336,19 @@
   addEventListener('resize', () => { fit(); frame() })
   document.fonts?.ready.then(() => { fit(); frame() })
   list(); show(current)
+
+  // ---- a link to a style (``#style=jazz/bebop-instrumental``: Plenio's "Hear this style")
+  function linked() {
+    const id = /^#style=([\w/-]+)$/.exec(decodeURIComponent(location.hash))?.[1]
+    if (!id) return
+    const t = data.tracks.find((x) => x.id === id)
+    if (!t) return
+    if (!t.url) {  // its song is not online yet: the family's others
+      search.value = t.family; list(); $('pmps-251').scrollIntoView(); return
+    }
+    if (playing) pause()
+    mode = 'all'; source = ''; $('claim').classList.add('gone'); show(t); scrollTo(0, 0)
+    $('play').focus({ preventScroll: true })
+  }
+  addEventListener('hashchange', linked); linked()
 })()

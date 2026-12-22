@@ -5,7 +5,7 @@ The intent of a cover. Melody, song form and tempo come from the source recordin
 - **mode**
   - *new cover every run* (default) - no stops; every run writes a new version (title, style and - with *new lyrics* - the lyrics) and renders it, so queued covers run through. The transcription of the source is reused. The batch count next to **Run** makes a series.
   - *one cover, stop to review* - Song Sheets set to *as the brief says* stop for review (the score, then the lyrics); after approval every run is a new take. A run queued this way waits at the sheet - in a queue of covers nothing is rendered until you approve.
-- **template** - an optional target style. Style fields you leave empty are taken from the template (never the language).
+- **template** - the **style** the cover is made in, shown as a card with its cover. *Change style* opens all 250; *Hear this style* opens a song made in it on the [demo page](https://jplenio.github.io/Plenio-Music-Production-System/#pmps-251). Style fields you leave empty are taken from it (never the language).
 - **description, genre, mood** - the target style. At least a genre or a description is needed.
 - **vocals**
   - *instrumental* (default) - an instrument plays the vocal melody (*instrument plays the lead*, optional **lead instrument**) or *accompaniment only*.

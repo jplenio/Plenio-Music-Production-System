@@ -50,6 +50,7 @@ from .library import Library
 
 PAGE = Path(__file__).resolve().parent / "guest_page.html"
 MAKER_PAGE = Path(__file__).resolve().parent / "guest_static"
+STYLE_COVERS = Path(__file__).resolve().parents[2] / "resources" / "styles" / "covers.webp"
 LOCALES = Path(__file__).resolve().parent / "guest_locales"
 LANGUAGES = ("en", "de", "es", "fr", "it", "pt", "ja")
 """The languages of the guests' page (ADR-0013): English, German, Spanish, French, Italian, Portuguese, Japanese."""
@@ -729,6 +730,11 @@ def serve_guests(hub: GuestHub, host: str, port: int) -> ThreadingHTTPServer:
                 if method == "GET" and waiting and waiting.group(2) in ("audio", "cover"):
                     # their own song, to hear it first on their phone (owner's request 2026-10-29)
                     return self._media(maker.listen(who, waiting.group(1), waiting.group(2)))
+                if method == "GET" and route == "/api/make/styles":
+                    # the style templates' covers, one picture (the package's own file)
+                    return self._send(
+                        200, STYLE_COVERS.read_bytes(), "image/webp", {"Cache-Control": "max-age=86400"}
+                    )
                 if method == "GET" and route == "/api/make":
                     return self._json(maker.status(who), cookie=cookie)
                 if method == "GET" and route == "/api/make/form":

@@ -555,7 +555,7 @@ def master() -> Blueprint:
         "Plenio/Mastering",
         "Finishes a song: Stems (with the block's stems switch on: Separate Stems and the Stem Mixer, set the mix "
         "inside the block) - Audio HQ: HQ 1 · Stereo Cleanup runs, HQ 2 · Regenerate Highs (UniverSR) with HQ "
-        "mastering on (fewer AI shimmer and artifacts, about half as long again), HQ 3 · De-Reverb is bypassed; their "
+        "mastering on (less AI shimmer, fewer artifacts, about half as long again), HQ 3 · De-Reverb is bypassed; their "
         "presets follow the brief's genre - then a gentle tone match (EQ) "
         "and loudness for streaming (-14 LUFS, -1 dBTP true peak) with gentle compression. Open the block to "
         "mix the stems, change a preset, bypass a stage (Ctrl+B), the EQ curve or the compression style.",
@@ -3163,6 +3163,8 @@ def tags_note(g: Graph, pos: tuple[float, float]) -> Node:
 
 
 GUIDE = "https://jplenio.github.io/Plenio-Music-Production-System/guide"
+HEAR_STYLES = "https://jplenio.github.io/Plenio-Music-Production-System/#pmps-251"
+"""The demo page's wall: a song in every style template."""
 
 
 def _guide(*pages: tuple[str, str]) -> str:
@@ -3198,9 +3200,9 @@ ABOUT_YUE2 = f"""# 1 · YuE2 · Song
 
 A few words in, a finished song out: a language model writes the lyrics, ACE Music writes the score, YuE2 sings and plays it, Plenio masters it.
 
-1. Say what the song is about in **Song Brief** - or choose a *template* and leave the rest.
-2. Press **Run**.
-3. Listen in *Preview*. The files are in `output/plenio`.
+1. Choose a **style** in *Song Brief*. It shapes the song more than anything else: [hear all 250]({HEAR_STYLES}).
+2. Say what the song is about, or leave the style's idea.
+3. Press **Run** and listen in *Preview*. The files are in `output/plenio`.
 
 {NOTE_FILES}
 
@@ -3417,7 +3419,7 @@ ABOUT_COVER = f"""# 2 · YuE2 · Cover
 A new version of a recording you own or may use: Plenio reads its melody, chords and words, YuE2 performs them in the style you choose.
 
 1. Load the recording in **Source recording** (up to 5:00; *Excerpt* takes a part of it).
-2. Choose the new style in **Cover Brief** - and whether it keeps the *original lyrics*, gets *new lyrics* or becomes an *instrumental*.
+2. Choose the new **style** in *Cover Brief* ([hear all 250]({HEAR_STYLES})) - and whether it keeps the *original lyrics*, gets *new lyrics* or becomes an *instrumental*.
 3. Press **Run**. The files are in `output/plenio`.
 
 {NOTE_FILES}
@@ -3688,7 +3690,7 @@ ABOUT_ACE_COVER = f"""# 7 · ACE Flash · Cover
 A new version of a recording you own or may use: Plenio reads its melody, chords and words, [ACE Music](https://acemusic.ai) v1 Flash performs them in the style you choose.
 
 1. Load the recording in **Source recording** (up to 5:00; *Excerpt* takes a part of it).
-2. Choose the new style in **Cover Brief** - and whether it keeps the *original lyrics*, gets *new lyrics* or becomes an *instrumental*.
+2. Choose the new **style** in *Cover Brief* ([hear all 250]({HEAR_STYLES})) - and whether it keeps the *original lyrics*, gets *new lyrics* or becomes an *instrumental*.
 3. Press **Run**. The files are in `output/plenio`.
 
 {NOTE_FILES} It needs a ComfyUI newer than 0.48.2.
@@ -3906,9 +3908,9 @@ ABOUT_MINIMAX = f"""# 3 · MiniMax · Song
 
 A few words in, a finished song out: a language model writes the lyrics and a detailed caption, MiniMax Music 3 renders the song, Plenio masters it. There is no score to edit in this one.
 
-1. Say what the song is about in **Song Brief** - or choose a *template* and leave the rest.
-2. Press **Run**.
-3. Listen in *Preview*. The files are in `output/plenio`.
+1. Choose a **style** in *Song Brief*. It shapes the song more than anything else: [hear all 250]({HEAR_STYLES}).
+2. Say what the song is about, or leave the style's idea.
+3. Press **Run** and listen in *Preview*. The files are in `output/plenio`.
 
 {NOTE_FILES}
 
@@ -4004,9 +4006,9 @@ ABOUT_ACE = f"""# 6 · ACE Flash · Song
 
 A few words in, a finished song out: a language model writes the lyrics, [ACE Music](https://acemusic.ai) v1 Flash writes the score and performs it, Plenio masters it.
 
-1. Say what the song is about in **Song Brief** - or choose a *template* and leave the rest.
-2. Press **Run**.
-3. Listen in *Preview*. The files are in `output/plenio`.
+1. Choose a **style** in *Song Brief*. It shapes the song more than anything else: [hear all 250]({HEAR_STYLES}).
+2. Say what the song is about, or leave the style's idea.
+3. Press **Run** and listen in *Preview*. The files are in `output/plenio`.
 
 {NOTE_FILES} It needs a ComfyUI newer than 0.48.2.
 
@@ -4132,7 +4134,7 @@ ABOUT_DAW = f"""# 5 · YuE2 · DAW
 
 You write the melody and the chords, YuE2 sings and plays them. The lyrics come from the writer, or from you.
 
-1. Describe the song in **Song Brief**: length, tempo, key and metre set up the empty score.
+1. Choose a **style** in *Song Brief* ([hear all 250]({HEAR_STYLES})): it shapes the sound. Length, tempo, key and metre set up the empty score.
 2. Press **Run**. It stops at **Song Sheet · DAW** (blue).
 3. Open it and compose: draw notes in the piano roll or import a MIDI file, set chords, name the sections. Then *Approve* it and *Song Sheet · Text*.
 4. YuE2 performs the score you approved. The files are in `output/plenio`.
@@ -4276,7 +4278,7 @@ ABOUT_ACE_DAW = f"""# 8 · ACE Flash · DAW
 
 You write the melody and the chords, [ACE Music](https://acemusic.ai) v1 Flash performs them. The lyrics come from the writer, or from you.
 
-1. Describe the song in **Song Brief**: length, tempo, key and metre set up the empty score.
+1. Choose a **style** in *Song Brief* ([hear all 250]({HEAR_STYLES})): it shapes the sound. Length, tempo, key and metre set up the empty score.
 2. Press **Run**. It stops at **Song Sheet · DAW** (blue).
 3. Open it and compose: draw notes in the piano roll or import a MIDI file, set chords, name the sections. Then *Approve* it and *Song Sheet · Text*.
 4. ACE performs the score you approved. The files are in `output/plenio`.

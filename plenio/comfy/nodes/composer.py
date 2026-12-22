@@ -33,7 +33,7 @@ class PlenioAbcComposer(io.ComfyNode):
             description=(
                 f"{rules.HELPER} YuE2 plans the score as before; ACE Music v1 Flash writes it instead, from the "
                 "same style and lyrics and with the same seed - only its score goes on, to the Song Sheet and to "
-                f"YuE2. {rules.LOCKED}"
+                f"YuE2. {rules.KEPT}"
             ),
             inputs=[
                 io.Combo.Input(
@@ -169,7 +169,7 @@ class PlenioComposerChoice(io.ComfyNode):
             display_name="Composer Choice",
             category="Plenio/Score",
             description=(
-                f"{rules.HELPER} Link it to the YuE2 Plan block's ABC composer. {rules.LOCKED} Planning off: neither "
+                f"{rules.HELPER} Link it to the YuE2 Plan block's ABC composer. {rules.KEPT} Planning off: neither "
                 "composer runs."
             ),
             inputs=[

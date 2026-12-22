@@ -49,6 +49,8 @@ from .video import AUDIO_BITRATE, PICTURE_LIMIT, VideoError, VideoJobs, videos_d
 from .visuals import list_presets, prepare_folder, save_copy, show_folder, visuals_dir
 
 STATIC = Path(__file__).resolve().parent / "static"
+STYLE_COVERS = Path(__file__).resolve().parents[2] / "resources" / "styles" / "covers.webp"
+"""The covers of the style templates in one picture (``tools/style_covers.py``), for the song forms' style choice."""
 MEDIA_KINDS = {
     "audio",
     "original",
@@ -484,6 +486,8 @@ def make_handler(
                     return self._file(maker.listen(who, waiting.group(1), waiting.group(2)))
                 if method == "GET" and route == "/api/make":
                     return self._json(maker.status(who, everyone=query.get("all") == "1"), cookie=cookie)
+                if method == "GET" and route == "/api/make/styles":
+                    return self._file(STYLE_COVERS, cache=True)
                 if method == "GET" and route == "/api/make/form":
                     return self._json(maker.form(who), cookie=cookie)
                 again = re.fullmatch(r"/api/make/from/([0-9a-f]{6,64})", route)

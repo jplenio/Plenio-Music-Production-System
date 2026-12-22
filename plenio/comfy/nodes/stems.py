@@ -138,7 +138,7 @@ class PlenioStemMixer(io.ComfyNode):
                     default="",
                     multiline=True,
                     tooltip=(
-                        f"The mixer settings ({MIX_SCHEMA} JSON); empty: neutral.  The widget under the node "
+                        f"The mixer settings ({MIX_SCHEMA} JSON); empty: neutral. The widget under the node "
                         "writes the same value (a 'save' flag per strip included)."
                     ),
                 ),

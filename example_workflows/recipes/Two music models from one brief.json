@@ -13,7 +13,7 @@
    ],
    "size": [
     520,
-    530
+    545
    ],
    "flags": {},
    "order": 0,
@@ -25,7 +25,7 @@
     "Node name for S&R": "MarkdownNote"
    },
    "widgets_values": [
-    "# 1 · YuE2 · Song\n\nA few words in, a finished song out: a language model writes the lyrics, ACE Music writes the score, YuE2 sings and plays it, Plenio masters it.\n\n1. Say what the song is about in **Song Brief** - or choose a *template* and leave the rest.\n2. Press **Run**.\n3. Listen in *Preview*. The files are in `output/plenio`.\n\n**The first time?** Open **Plenio Setup** (*Plenio* in the sidebar): it fetches the model files that suit this computer.\n\n## Make it yours\n\n- **Check words and notes first:** set the brief's *mode* to *one song, stop to review*. The run stops at each **Song Sheet** until you press *Approve* - teal for the words, violet for the score. After that, every run is a new take of the same song.\n- **Ten songs:** set the number beside *Run* to 10. Every run writes a new song.\n- **Liked something?** Switch its seed from 🎲 to 🔒 and it stays.\n- **Faster, or better:** the *Performance Preset* beside the brief. *HQ Mastering* calms AI shimmer and takes longer; *Cover Art* paints a cover.\n- **Just a form:** switch *Graph / App* at the top left.\n\n**Read more:** [This template](https://jplenio.github.io/Plenio-Music-Production-System/guide/paths/yue2-song) · [Seeds](https://jplenio.github.io/Plenio-Music-Production-System/guide/concepts/seeds) · [Creative modes](https://jplenio.github.io/Plenio-Music-Production-System/guide/concepts/creative-modes) · [Help](https://jplenio.github.io/Plenio-Music-Production-System/guide/troubleshooting)\n\nComposition by [ACE Music](https://acemusic.ai) (ACE Music v1 Flash Community License) · Audio generation by YuE2 (**CC BY-NC 4.0, non-commercial**)\n"
+    "# 1 · YuE2 · Song\n\nA few words in, a finished song out: a language model writes the lyrics, ACE Music writes the score, YuE2 sings and plays it, Plenio masters it.\n\n1. Choose a **style** in *Song Brief*. It shapes the song more than anything else: [hear all 250](https://jplenio.github.io/Plenio-Music-Production-System/#pmps-251).\n2. Say what the song is about, or leave the style's idea.\n3. Press **Run** and listen in *Preview*. The files are in `output/plenio`.\n\n**The first time?** Open **Plenio Setup** (*Plenio* in the sidebar): it fetches the model files that suit this computer.\n\n## Make it yours\n\n- **Check words and notes first:** set the brief's *mode* to *one song, stop to review*. The run stops at each **Song Sheet** until you press *Approve* - teal for the words, violet for the score. After that, every run is a new take of the same song.\n- **Ten songs:** set the number beside *Run* to 10. Every run writes a new song.\n- **Liked something?** Switch its seed from 🎲 to 🔒 and it stays.\n- **Faster, or better:** the *Performance Preset* beside the brief. *HQ Mastering* calms AI shimmer and takes longer; *Cover Art* paints a cover.\n- **Just a form:** switch *Graph / App* at the top left.\n\n**Read more:** [This template](https://jplenio.github.io/Plenio-Music-Production-System/guide/paths/yue2-song) · [Seeds](https://jplenio.github.io/Plenio-Music-Production-System/guide/concepts/seeds) · [Creative modes](https://jplenio.github.io/Plenio-Music-Production-System/guide/concepts/creative-modes) · [Help](https://jplenio.github.io/Plenio-Music-Production-System/guide/troubleshooting)\n\nComposition by [ACE Music](https://acemusic.ai) (ACE Music v1 Flash Community License) · Audio generation by YuE2 (**CC BY-NC 4.0, non-commercial**)\n"
    ]
   },
   {
@@ -5078,7 +5078,7 @@
    "type": "MarkdownNote",
    "pos": [
     -600.0,
-    610
+    625
    ],
    "size": [
     520,
@@ -16658,7 +16658,7 @@
     ],
     "extra": {},
     "category": "Plenio/Mastering",
-    "description": "Finishes a song: Stems (with the block's stems switch on: Separate Stems and the Stem Mixer, set the mix inside the block) - Audio HQ: HQ 1 · Stereo Cleanup runs, HQ 2 · Regenerate Highs (UniverSR) with HQ mastering on (fewer AI shimmer and artifacts, about half as long again), HQ 3 · De-Reverb is bypassed; their presets follow the brief's genre - then a gentle tone match (EQ) and loudness for streaming (-14 LUFS, -1 dBTP true peak) with gentle compression. Open the block to mix the stems, change a preset, bypass a stage (Ctrl+B), the EQ curve or the compression style."
+    "description": "Finishes a song: Stems (with the block's stems switch on: Separate Stems and the Stem Mixer, set the mix inside the block) - Audio HQ: HQ 1 · Stereo Cleanup runs, HQ 2 · Regenerate Highs (UniverSR) with HQ mastering on (less AI shimmer, fewer artifacts, about half as long again), HQ 3 · De-Reverb is bypassed; their presets follow the brief's genre - then a gentle tone match (EQ) and loudness for streaming (-14 LUFS, -1 dBTP true peak) with gentle compression. Open the block to mix the stems, change a preset, bypass a stage (Ctrl+B), the EQ curve or the compression style."
    },
    {
     "id": "9dbb5617-ccf9-5537-b674-405adb29958c",

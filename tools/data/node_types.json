@@ -2198,7 +2198,8 @@
      "template": [
       "COMBO",
       {
-       "tooltip": "Optional target style. Style fields you leave empty are taken from the template.",
+       "tooltip": "The style the cover is made in: it decides how the song sounds anew. It fills the fields below - change any of them; one you leave empty takes the style's value.",
+       "widgetType": "PLENIO_STYLE",
        "default": "none",
        "multiselect": false,
        "options": [
@@ -3646,7 +3647,7 @@
       "PLENIO_FINISH_SWITCH",
       {
        "display_name": "HQ mastering",
-       "tooltip": "Highest mastering quality: UniverSR (HQ 2) regenerates the highs - clearly fewer AI shimmer and artifacts, but the song takes about half as long again. Off (default; on in Enhance & Master): UniverSR is not needed.",
+       "tooltip": "Highest mastering quality: UniverSR (HQ 2) regenerates the highs - clearly less AI shimmer and fewer artifacts, but the song takes about half as long again. Off (default; on in Enhance & Master): UniverSR is not needed.",
        "default": false,
        "socketless": true
       }
@@ -3768,7 +3769,7 @@
       "BOOLEAN",
       {
        "display_name": "HQ mastering",
-       "tooltip": "Off: skipped, the model is not even loaded. In the templates the HQ Mastering switch at the start sets it (off by default, on in Enhance & Master): on, fewer AI shimmer and artifacts, about half as long again.",
+       "tooltip": "Off: skipped, the model is not even loaded. In the templates the HQ Mastering switch at the start sets it (off by default, on in Enhance & Master): on, less AI shimmer, fewer artifacts, about half as long again.",
        "default": true,
        "label_on": "on - UniverSR regenerates the highs",
        "label_off": "off - the song passes unchanged"
@@ -4633,7 +4634,7 @@
            "file": [
             "COMBO",
             {
-             "tooltip": "auto: the file of the YuE2 music model for this computer (Plenio Setup shows which and why). Or any file in models/checkpoints - a finetune, too.",
+             "tooltip": "YuE2 music model. auto: the file for this computer (Plenio Setup shows which and why). Or any file in models/checkpoints - a finetune, too.",
              "default": "auto",
              "multiselect": false,
              "options": [
@@ -4653,7 +4654,7 @@
            "file": [
             "COMBO",
             {
-             "tooltip": "auto: the file of the YuE2 instrumental adapter (LoRA) for this computer (Plenio Setup shows which and why). Or any file in models/loras - a finetune, too.",
+             "tooltip": "YuE2 instrumental adapter (LoRA). auto: the file for this computer (Plenio Setup shows which and why). Or any file in models/loras - a finetune, too.",
              "default": "auto",
              "multiselect": false,
              "options": [
@@ -4672,7 +4673,7 @@
            "file": [
             "COMBO",
             {
-             "tooltip": "auto: the file of the SheetSage2 transcription for this computer (Plenio Setup shows which and why). Or any file in models/audio_encoders - a finetune, too.",
+             "tooltip": "SheetSage2 transcription. auto: the file for this computer (Plenio Setup shows which and why). Or any file in models/audio_encoders - a finetune, too.",
              "default": "auto",
              "multiselect": false,
              "options": [
@@ -4691,7 +4692,7 @@
            "file": [
             "COMBO",
             {
-             "tooltip": "auto: the file of the UniverSR audio super-resolution for this computer (Plenio Setup shows which and why). Or any file in models/audio_sr - a finetune, too.",
+             "tooltip": "UniverSR audio super-resolution. auto: the file for this computer (Plenio Setup shows which and why). Or any file in models/audio_sr - a finetune, too.",
              "default": "auto",
              "multiselect": false,
              "options": [
@@ -4710,7 +4711,7 @@
            "file": [
             "COMBO",
             {
-             "tooltip": "auto: the file of the BS-RoFormer stem separation for this computer (Plenio Setup shows which and why). Or any file in models/audio_separation - a finetune, too.",
+             "tooltip": "BS-RoFormer stem separation. auto: the file for this computer (Plenio Setup shows which and why). Or any file in models/audio_separation - a finetune, too.",
              "default": "auto",
              "multiselect": false,
              "options": [
@@ -4729,7 +4730,7 @@
            "file": [
             "COMBO",
             {
-             "tooltip": "auto: the file of the The writer as a ComfyUI text model (Gemma 4) for this computer (Plenio Setup shows which and why). Or any file in models/text_encoders - a finetune, too.",
+             "tooltip": "The writer as a ComfyUI text model (Gemma 4). auto: the file for this computer (Plenio Setup shows which and why). Or any file in models/text_encoders - a finetune, too.",
              "default": "auto",
              "multiselect": false,
              "options": [
@@ -4750,7 +4751,7 @@
            "file": [
             "COMBO",
             {
-             "tooltip": "auto: the file of the MiniMax Music 3 diffusion model for this computer (Plenio Setup shows which and why). Or any file in models/diffusion_models - a finetune, too.",
+             "tooltip": "MiniMax Music 3 diffusion model. auto: the file for this computer (Plenio Setup shows which and why). Or any file in models/diffusion_models - a finetune, too.",
              "default": "auto",
              "multiselect": false,
              "options": [
@@ -4770,7 +4771,7 @@
            "file": [
             "COMBO",
             {
-             "tooltip": "auto: the file of the MiniMax Music 3 text encoder for this computer (Plenio Setup shows which and why). Or any file in models/text_encoders - a finetune, too.",
+             "tooltip": "MiniMax Music 3 text encoder. auto: the file for this computer (Plenio Setup shows which and why). Or any file in models/text_encoders - a finetune, too.",
              "default": "auto",
              "multiselect": false,
              "options": [
@@ -4789,7 +4790,7 @@
            "file": [
             "COMBO",
             {
-             "tooltip": "auto: the file of the MiniMax Music 3 audio VAE for this computer (Plenio Setup shows which and why). Or any file in models/vae - a finetune, too.",
+             "tooltip": "MiniMax Music 3 audio VAE. auto: the file for this computer (Plenio Setup shows which and why). Or any file in models/vae - a finetune, too.",
              "default": "auto",
              "multiselect": false,
              "options": [
@@ -4808,7 +4809,7 @@
            "file": [
             "COMBO",
             {
-             "tooltip": "auto: the file of the ACE Music v1 Flash music model for this computer (Plenio Setup shows which and why). Or any file in models/checkpoints - a finetune, too.",
+             "tooltip": "ACE Music v1 Flash music model. auto: the file for this computer (Plenio Setup shows which and why). Or any file in models/checkpoints - a finetune, too.",
              "default": "auto",
              "multiselect": false,
              "options": [
@@ -4827,7 +4828,7 @@
            "file": [
             "COMBO",
             {
-             "tooltip": "auto: the file of the FLUX.2 Klein image model (cover art) for this computer (Plenio Setup shows which and why). Or any file in models/diffusion_models - a finetune, too.",
+             "tooltip": "FLUX.2 Klein image model (cover art). auto: the file for this computer (Plenio Setup shows which and why). Or any file in models/diffusion_models - a finetune, too.",
              "default": "auto",
              "multiselect": false,
              "options": [
@@ -4847,7 +4848,7 @@
            "file": [
             "COMBO",
             {
-             "tooltip": "auto: the file of the FLUX.2 Klein text encoder (Qwen3 4B) for this computer (Plenio Setup shows which and why). Or any file in models/text_encoders - a finetune, too.",
+             "tooltip": "FLUX.2 Klein text encoder (Qwen3 4B). auto: the file for this computer (Plenio Setup shows which and why). Or any file in models/text_encoders - a finetune, too.",
              "default": "auto",
              "multiselect": false,
              "options": [
@@ -4867,7 +4868,7 @@
            "file": [
             "COMBO",
             {
-             "tooltip": "auto: the file of the FLUX.2 image VAE for this computer (Plenio Setup shows which and why). Or any file in models/vae - a finetune, too.",
+             "tooltip": "FLUX.2 image VAE. auto: the file for this computer (Plenio Setup shows which and why). Or any file in models/vae - a finetune, too.",
              "default": "auto",
              "multiselect": false,
              "options": [
@@ -5382,7 +5383,8 @@
      "template": [
       "COMBO",
       {
-       "tooltip": "Optional starting point. Text fields you leave empty are taken from the template.",
+       "tooltip": "The style: it shapes the song more than any other field. It fills the fields below - change any of them; one you leave empty takes the style's value. Every style has a song to hear on the demo page.",
+       "widgetType": "PLENIO_STYLE",
        "default": "none",
        "multiselect": false,
        "options": [
@@ -5731,7 +5733,7 @@
             "COMBO",
             {
              "display_name": "lyrics",
-             "tooltip": "written from the idea below: the writer writes the lyrics; the field says what they should be about (a template gives an idea). my own: the field holds your lyrics, sung exactly as written.",
+             "tooltip": "written from the idea below: the writer writes the lyrics; the field says what they should be about (a style gives an idea). my own: the field holds your lyrics, sung exactly as written.",
              "default": "written from the idea below",
              "multiselect": false,
              "options": [
@@ -5786,7 +5788,7 @@
             "COMBO",
             {
              "display_name": "lyrics",
-             "tooltip": "written from the idea below: the writer writes the lyrics; the field says what they should be about (a template gives an idea). my own: the field holds your lyrics, sung exactly as written.",
+             "tooltip": "written from the idea below: the writer writes the lyrics; the field says what they should be about (a style gives an idea). my own: the field holds your lyrics, sung exactly as written.",
              "default": "written from the idea below",
              "multiselect": false,
              "options": [
@@ -6296,7 +6298,7 @@
      "mix": [
       "STRING",
       {
-       "tooltip": "The mixer settings (plenio.stem_mix/1 JSON); empty: neutral.  The widget under the node writes the same value (a 'save' flag per strip included).",
+       "tooltip": "The mixer settings (plenio.stem_mix/1 JSON); empty: neutral. The widget under the node writes the same value (a 'save' flag per strip included).",
        "default": "",
        "multiline": true
       }
@@ -6616,7 +6618,7 @@
      "tolerance_seconds": [
       "FLOAT",
       {
-       "tooltip": "Seconds of vocal-like notes still accepted. 0 = any vocal note fails (calibrated against the owner's listening, Phase 4A).",
+       "tooltip": "Seconds of vocal-like notes still accepted. 0 = any vocal note fails.",
        "advanced": true,
        "default": 0.0,
        "min": 0.0,

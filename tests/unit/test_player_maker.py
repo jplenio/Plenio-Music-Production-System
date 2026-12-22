@@ -8,6 +8,7 @@ from __future__ import annotations
 import http.client
 import json
 import threading
+import urllib.request
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
@@ -919,6 +920,9 @@ def test_the_players_routes(servers: Any) -> None:
     # changes only as JSON from the page; a recording only with the page's header
     assert call(port, "POST", "/api/make/jobs", raw=b"{}", **{"Content-Type": "text/plain"})[0] == 403
     assert call(port, "POST", "/api/make/sources?name=a.mp3", raw=b"ID3x")[0] == 403
+    # the styles' covers, one picture for the style choice (2.5.2)
+    with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/make/styles", timeout=10) as sheet:  # noqa: S310
+        assert sheet.headers["Content-Type"] == "image/webp" and sheet.read(4) == b"RIFF"
     source = call(port, "POST", "/api/make/sources?name=a.mp3", raw=b"ID3x", **{"X-Plenio-Player": "1"})
     assert source[0] == 201 and source[2]["name"] == "a.mp3"
     job_id = made[2]["id"]

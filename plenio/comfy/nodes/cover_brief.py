@@ -32,6 +32,7 @@ from ..types import Brief
 from .brief import (
     CREATIVITY_TOOLTIP,
     SONG_SEED_TOOLTIP,
+    STYLE_WIDGET,
     UNDER_SINGING_TOOLTIP,
     arrangement_line,
     check_arrangement,
@@ -66,8 +67,8 @@ LYRICS_CLOSENESS_TOOLTIP = (
 )
 
 COVER_FIELD_OUTPUTS: tuple[tuple[str, str, str], ...] = (
-    ("template", "STRING", "The brief template ('' for none)."),
-    ("genre", "STRING", "The genre (the template's when the field is empty)."),
+    ("template", "STRING", "The style (its template's id; '' for none)."),
+    ("genre", "STRING", "The genre (the style's when the field is empty)."),
     ("mood", "STRING", "The mood."),
     ("vocals", "STRING", "original lyrics, new lyrics or instrumental."),
     ("language", "STRING", "The language of the lyrics ('' for an instrumental)."),
@@ -163,7 +164,9 @@ class PlenioCoverBrief(io.ComfyNode):
                     "template",
                     options=options(template_library()),
                     default="none",
-                    tooltip="Optional target style. Style fields you leave empty are taken from the template.",
+                    tooltip="The style the cover is made in: it decides how the song sounds anew. It fills the fields "
+                    "below - change any of them; one you leave empty takes the style's value.",
+                    extra_dict={"widgetType": STYLE_WIDGET},
                 ),
                 io.String.Input(
                     "description",

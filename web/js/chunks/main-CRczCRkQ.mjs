@@ -459,15 +459,15 @@ function originsLine(node, answer, answered) {
   if (!answered || !answer || answer.template === "none") return null;
   const { template, own } = fieldOrigins(node, answer);
   const parts = [
-    template.length ? `From the template: ${template.join(", ")}` : "",
+    template.length ? `From the style: ${template.join(", ")}` : "",
     own.length ? `your own: ${own.join(", ")}` : ""
   ].filter(Boolean);
-  return parts.length ? parts.join(" · ") : "The template has no text for these fields.";
+  return parts.length ? parts.join(" · ") : "The style has no text for these fields.";
 }
 function choicesLine(answer) {
   const plan = answer ? choicePlan(answer) : [];
   if (!plan.length) return null;
-  return `The template suggests: ${plan.map((item) => `${item.field} = ${item.value}`).join(", ")}`;
+  return `The style suggests: ${plan.map((item) => `${item.field} = ${item.value}`).join(", ")}`;
 }
 function notesLine(answer) {
   return answer?.notes.length ? answer.notes.join("; ") : null;
@@ -542,26 +542,26 @@ function addBriefTemplatePanel(node, fetcher2) {
     buttons.append(button2);
     return button2;
   };
-  const choices = make("Use template choices", "Set length, vocals and melody to the template’s choices", () => {
+  const choices = make("Use the style’s choices", "Set length, vocals and melody to the style’s choices", () => {
     if (!current) return;
     const plan = choicePlan(current);
     write(plan);
     for (const item of plan) own.delete(item.field);
     render();
   });
-  const refill = make("Refill from template", "Put the template’s value back into every text field you changed", () => {
+  const refill = make("Refill from the style", "Put the style’s value back into every text field you changed", () => {
     if (!current) return;
     const plan = refillPlan(node, current);
     if (!plan.length) return;
     const names = plan.map((item) => item.field).join(", ");
-    if (!window.confirm(`Replace your values in ${names} with the template's?`)) return;
+    if (!window.confirm(`Replace your values in ${names} with the style's?`)) return;
     write(plan);
     for (const item of plan) own.delete(item.field);
     render();
   });
-  const again = make("↻", "Ask again what the template fills", () => void refresh());
+  const again = make("↻", "Ask again what the style fills", () => void refresh());
   const render = () => {
-    line.textContent = problem ?? originsLine(node, current, answered) ?? "No template: the fields hold your values only.";
+    line.textContent = problem ?? originsLine(node, current, answered) ?? "No style: the fields hold your values only.";
     line.dataset.state = problem ? "error" : answered && current ? "ok" : "empty";
     const suggestions = choicesLine(current);
     const notes = notesLine(current);
@@ -618,7 +618,7 @@ function addBriefTemplatePanel(node, fetcher2) {
       fill(current);
     } catch (error) {
       current = null;
-      problem = `The template fields could not be read: ${error instanceof Error ? error.message : String(error)}`;
+      problem = `The style’s fields could not be read: ${error instanceof Error ? error.message : String(error)}`;
     }
     answered = true;
     render();
@@ -715,18 +715,18 @@ async function unpack(packed) {
 }
 async function projectOfFlac(file) {
   if (!startsWith(await read(file, 0, 4), new TextEncoder().encode("fLaC"))) throw new FlacProjectError("it is not a FLAC file");
-  let at = 4;
+  let at2 = 4;
   for (; ; ) {
-    const header = await read(file, at, 4);
+    const header = await read(file, at2, 4);
     if (header.length < 4) throw new FlacProjectError("the file ends inside its metadata");
     const length = header[1] << 16 | header[2] << 8 | header[3];
     if ((header[0] & 127) === APPLICATION && length >= 4) {
-      const head = await read(file, at + 4, Math.min(length, PREFIX.length));
+      const head = await read(file, at2 + 4, Math.min(length, PREFIX.length));
       if (startsWith(head, PREFIX.subarray(0, 4))) {
         if (!startsWith(head, PREFIX)) throw new FlacProjectError("it holds a Plenio project of an unknown layout (made by a newer Plenio)");
         let text2;
         try {
-          text2 = await unpack(file.slice(at + 4 + PREFIX.length, at + 4 + length));
+          text2 = await unpack(file.slice(at2 + 4 + PREFIX.length, at2 + 4 + length));
         } catch (error) {
           if (error instanceof FlacProjectError) throw error;
           throw new FlacProjectError(`its Plenio project is damaged (${error instanceof Error ? error.message : String(error)})`);
@@ -744,7 +744,7 @@ async function projectOfFlac(file) {
       }
     }
     if (header[0] & 128) return null;
-    at += 4 + length;
+    at2 += 4 + length;
   }
 }
 function isFlac(file) {
@@ -1088,7 +1088,7 @@ function installRecordDrop(host, target = window) {
 }
 async function openContinueSong(host) {
   const stale2 = () => codeIsStale(import.meta.url, loadFresh);
-  const { openContinueDialog } = await importOrReload(() => import("./openContinue-BhZV3D_3.mjs"), stale2);
+  const { openContinueDialog } = await importOrReload(() => import("./openContinue-Bg9PNHeQ.mjs"), stale2);
   openContinueDialog(host.fetcher, (request) => continueSong(host, request));
 }
 const DYNAMIC_COMBO = "COMFY_DYNAMICCOMBO_V3";
@@ -2028,8 +2028,8 @@ const TAG_FIELDS_BEFORE_0_8_1 = 8;
 const EXPORT_VALUES_BEFORE_0_8_1 = 18;
 function migrateExportTags(values) {
   if (values[TAGS_INDEX] !== "tags" || values.length > EXPORT_VALUES_BEFORE_0_8_1) return values;
-  const at = TAGS_INDEX + 1 + TAG_FIELDS_BEFORE_0_8_1;
-  return [...values.slice(0, at), "", ...values.slice(at)];
+  const at2 = TAGS_INDEX + 1 + TAG_FIELDS_BEFORE_0_8_1;
+  return [...values.slice(0, at2), "", ...values.slice(at2)];
 }
 function migrateWidgetValues(nodeData, info) {
   if (nodeData.name === "PlenioExportRelease" && info && Array.isArray(info.widgets_values)) {
@@ -2579,18 +2579,18 @@ function sourceSegments(clock2, from, to) {
     const stop = Math.min(barEnd, end);
     if (stop <= start + TIME_TOLERANCE) continue;
     let offset = bar.source[0] + (start - bar.realStart) / bar.realDur * (bar.source[1] - bar.source[0]);
-    let at = start - begin;
+    let at2 = start - begin;
     let duration = stop - start;
     if (offset < 0) {
-      at -= offset;
+      at2 -= offset;
       duration += offset;
       offset = 0;
       if (duration <= TIME_TOLERANCE) continue;
     }
     const last = segments.at(-1);
-    if (last && Math.abs(last.at + last.duration - at) < TIME_TOLERANCE && Math.abs(last.offset + last.duration - offset) < 0.01) {
+    if (last && Math.abs(last.at + last.duration - at2) < TIME_TOLERANCE && Math.abs(last.offset + last.duration - offset) < 0.01) {
       last.duration += duration;
-    } else segments.push({ at, offset, duration });
+    } else segments.push({ at: at2, offset, duration });
   }
   return segments;
 }
@@ -2613,8 +2613,8 @@ function schedule(view, options) {
     for (const note of view.notes?.[voice] ?? []) {
       if (note.start_s < options.from - TIME_TOLERANCE || note.start_s >= end - TIME_TOLERANCE) continue;
       const stop = Math.min(note.start_s + note.duration_s, end);
-      const at = Math.max(0, real(note.start_s));
-      events.push({ at: at / speed, duration: (real(stop) - at) / speed, midi: note.midi, part: voice });
+      const at2 = Math.max(0, real(note.start_s));
+      events.push({ at: at2 / speed, duration: (real(stop) - at2) / speed, midi: note.midi, part: voice });
     }
   }
   if (options.voices.chords) {
@@ -2631,8 +2631,8 @@ function schedule(view, options) {
     for (const note of options.guide ?? []) {
       if (note.start_s < options.from - TIME_TOLERANCE || note.start_s >= end - TIME_TOLERANCE) continue;
       const stop = Math.min(note.start_s + note.duration_s, end);
-      const at = Math.max(0, real(note.start_s));
-      events.push({ at: at / speed, duration: (real(stop) - at) / speed, midi: note.midi, part: "guide" });
+      const at2 = Math.max(0, real(note.start_s));
+      events.push({ at: at2 / speed, duration: (real(stop) - at2) / speed, midi: note.midi, part: "guide" });
     }
   }
   if (options.metronome) {
@@ -2794,23 +2794,23 @@ function filter(ctx, type, f, q = 0.7) {
   node.Q.value = q;
   return node;
 }
-function vibrato(ctx, targets, at, rate, cents, delay) {
+function vibrato(ctx, targets, at2, rate, cents, delay) {
   const lfo = osc(ctx, "sine", rate);
   const depth = ctx.createGain();
-  depth.gain.setValueAtTime(0, at);
-  depth.gain.setValueAtTime(0, at + delay);
-  depth.gain.linearRampToValueAtTime(cents, at + delay + 0.4);
+  depth.gain.setValueAtTime(0, at2);
+  depth.gain.setValueAtTime(0, at2 + delay);
+  depth.gain.linearRampToValueAtTime(cents, at2 + delay + 0.4);
   lfo.connect(depth);
   for (const target of targets) depth.connect(target.detune);
   return lfo;
 }
-function burst(ctx, into, at, centre, level, length) {
+function burst(ctx, into, at2, centre, level, length) {
   const source = ctx.createBufferSource();
   source.buffer = noise(ctx);
   const band = filter(ctx, "bandpass", centre, 1.2);
   const env = ctx.createGain();
-  env.gain.setValueAtTime(level, at);
-  env.gain.setTargetAtTime(0, at, length);
+  env.gain.setValueAtTime(level, at2);
+  env.gain.setTargetAtTime(0, at2, length);
   source.connect(band).connect(env).connect(into);
   return source;
 }
@@ -2835,10 +2835,10 @@ const RECIPES = {
     sustain: 0,
     decay: 1.4,
     release: 0.09,
-    build(ctx, into, f, at, velocity, midi) {
+    build(ctx, into, f, at2, velocity, midi) {
       const wave = harmonics(ctx, "piano", [1, 0.62, 0.36, 0.27, 0.16, 0.12, 0.07, 0.06, 0.035, 0.02, 0.012, 8e-3]);
       const tone = filter(ctx, "lowpass", Math.min(f * (5 + 7 * velocity), 14e3), 0.5);
-      tone.frequency.setTargetAtTime(Math.max(f * 2.2, 400), at + 0.01, ring(midi, 0.35));
+      tone.frequency.setTargetAtTime(Math.max(f * 2.2, 400), at2 + 0.01, ring(midi, 0.35));
       tone.connect(into);
       const a = osc(ctx, wave, f, -1.5);
       const b = osc(ctx, wave, f, 1.5);
@@ -2846,7 +2846,7 @@ const RECIPES = {
       a.connect(pair);
       b.connect(pair);
       pair.connect(tone);
-      const hammer = burst(ctx, into, at, Math.min(f * 6, 7e3), 0.12 * velocity, 8e-3);
+      const hammer = burst(ctx, into, at2, Math.min(f * 6, 7e3), 0.12 * velocity, 8e-3);
       return [a, b, hammer];
     }
   },
@@ -2855,20 +2855,20 @@ const RECIPES = {
     sustain: 0,
     decay: 1.6,
     release: 0.12,
-    build(ctx, into, f, at, velocity, midi) {
+    build(ctx, into, f, at2, velocity, midi) {
       const carrier = osc(ctx, "sine", f);
       const modulator = osc(ctx, "sine", f);
       const index = ctx.createGain();
       const peak = f * (1.2 + 2.2 * velocity);
-      index.gain.setValueAtTime(peak, at);
-      index.gain.setTargetAtTime(f * 0.25, at, ring(midi, 0.25));
+      index.gain.setValueAtTime(peak, at2);
+      index.gain.setTargetAtTime(f * 0.25, at2, ring(midi, 0.25));
       modulator.connect(index).connect(carrier.frequency);
       const clean = filter(ctx, "highpass", 25, 0.7);
       clean.connect(into);
       const tine = osc(ctx, "sine", f * 4);
       const tineLevel = ctx.createGain();
-      tineLevel.gain.setValueAtTime(0.18 * velocity, at);
-      tineLevel.gain.setTargetAtTime(0, at, 0.06);
+      tineLevel.gain.setValueAtTime(0.18 * velocity, at2);
+      tineLevel.gain.setTargetAtTime(0, at2, 0.06);
       tine.connect(tineLevel).connect(clean);
       carrier.connect(clean);
       return [carrier, modulator, tine];
@@ -2879,12 +2879,12 @@ const RECIPES = {
     sustain: 0.9,
     decay: 0.6,
     release: 0.2,
-    build(ctx, into, f, at) {
+    build(ctx, into, f, at2) {
       const tone = filter(ctx, "lowpass", Math.min(f * 5 + 800, 6e3), 0.6);
       tone.connect(into);
       const voices = [-9, 0, 8].map((cents) => osc(ctx, "sawtooth", f, cents));
       for (const v of voices) v.connect(tone);
-      const lfo = vibrato(ctx, voices, at, 5.3, 7, 0.3);
+      const lfo = vibrato(ctx, voices, at2, 5.3, 7, 0.3);
       return [...voices, lfo];
     }
   },
@@ -2893,7 +2893,7 @@ const RECIPES = {
     sustain: 0.95,
     decay: 1,
     release: 0.45,
-    build(ctx, into, f, at) {
+    build(ctx, into, f, at2) {
       const cutoff = Math.min(f * 3 + 500, 4500);
       const tone = filter(ctx, "lowpass", cutoff, 0.8);
       tone.connect(into);
@@ -2910,15 +2910,15 @@ const RECIPES = {
     sustain: 1,
     decay: 1,
     release: 0.025,
-    build(ctx, into, f, at) {
+    build(ctx, into, f, at2) {
       const wave = harmonics(ctx, "organ", [1, 0.75, 0.55, 0.5, 0.18, 0.3, 0, 0.22, 0, 0.08, 0, 0.1]);
       const tone = osc(ctx, wave, f);
       const sub = osc(ctx, "sine", f / 2);
       const subLevel = gainOf(ctx, 0.35);
       sub.connect(subLevel).connect(into);
       tone.connect(into);
-      const lfo = vibrato(ctx, [tone, sub], at, 6.6, 4, 0);
-      const click = burst(ctx, into, at, 3e3, 0.05, 4e-3);
+      const lfo = vibrato(ctx, [tone, sub], at2, 6.6, 4, 0);
+      const click = burst(ctx, into, at2, 3e3, 0.05, 4e-3);
       return [tone, sub, lfo, click];
     }
   },
@@ -2927,7 +2927,7 @@ const RECIPES = {
     sustain: 0.85,
     decay: 0.5,
     release: 0.06,
-    build(ctx, into, f, at) {
+    build(ctx, into, f, at2) {
       const wave = harmonics(ctx, "flute", [1, 0.13, 0.06, 0.02]);
       const tone = osc(ctx, wave, f);
       tone.connect(into);
@@ -2937,7 +2937,7 @@ const RECIPES = {
       const band = filter(ctx, "bandpass", Math.min(f * 2, 8e3), 1.5);
       const air = gainOf(ctx, 0.06);
       breath.connect(band).connect(air).connect(into);
-      const lfo = vibrato(ctx, [tone], at, 4.9, 9, 0.25);
+      const lfo = vibrato(ctx, [tone], at2, 4.9, 9, 0.25);
       return [tone, breath, lfo];
     }
   },
@@ -2946,7 +2946,7 @@ const RECIPES = {
     sustain: 0.9,
     decay: 0.5,
     release: 0.09,
-    build(ctx, into, f, at) {
+    build(ctx, into, f, at2) {
       const source = osc(ctx, "sawtooth", f);
       const smooth = filter(ctx, "lowpass", 5e3, 0.5);
       source.connect(smooth);
@@ -2961,7 +2961,7 @@ const RECIPES = {
       }
       const body = gainOf(ctx, 0.15);
       smooth.connect(body).connect(into);
-      const lfo = vibrato(ctx, [source], at, 5.4, 18, 0.22);
+      const lfo = vibrato(ctx, [source], at2, 5.4, 18, 0.22);
       return [source, lfo];
     }
   },
@@ -2970,15 +2970,15 @@ const RECIPES = {
     sustain: 0,
     decay: 0.7,
     release: 0.07,
-    build(ctx, into, f, at, velocity, midi) {
+    build(ctx, into, f, at2, velocity, midi) {
       const tone = filter(ctx, "lowpass", Math.min(f * (6 + 6 * velocity), 9e3), 0.9);
-      tone.frequency.setTargetAtTime(Math.max(f * 1.5, 250), at + 5e-3, ring(midi, 0.12));
+      tone.frequency.setTargetAtTime(Math.max(f * 1.5, 250), at2 + 5e-3, ring(midi, 0.12));
       tone.connect(into);
       const a = osc(ctx, "sawtooth", f);
       const b = osc(ctx, "triangle", f, 4);
       a.connect(tone);
       b.connect(tone);
-      const pick = burst(ctx, into, at, Math.min(f * 8, 8e3), 0.1 * velocity, 5e-3);
+      const pick = burst(ctx, into, at2, Math.min(f * 8, 8e3), 0.1 * velocity, 5e-3);
       return [a, b, pick];
     }
   },
@@ -2987,15 +2987,15 @@ const RECIPES = {
     sustain: 0.8,
     decay: 0.3,
     release: 0.06,
-    build(ctx, into, f, at) {
+    build(ctx, into, f, at2) {
       const tone = filter(ctx, "lowpass", Math.min(f * 8, 7e3), 2);
-      tone.frequency.setTargetAtTime(Math.min(f * 4, 4e3), at + 0.02, 0.2);
+      tone.frequency.setTargetAtTime(Math.min(f * 4, 4e3), at2 + 0.02, 0.2);
       tone.connect(into);
       const a = osc(ctx, "square", f);
       const b = osc(ctx, "sawtooth", f, 6);
       a.connect(tone);
       b.connect(tone);
-      const lfo = vibrato(ctx, [a, b], at, 5.6, 10, 0.3);
+      const lfo = vibrato(ctx, [a, b], at2, 5.6, 10, 0.3);
       return [a, b, lfo];
     }
   },
@@ -3004,7 +3004,7 @@ const RECIPES = {
     sustain: 0.45,
     decay: 0.5,
     release: 0.06,
-    build(ctx, into, f, at) {
+    build(ctx, into, f, at2) {
       const round2 = osc(ctx, "sine", f);
       const body = osc(ctx, "triangle", f);
       const bodyLevel = gainOf(ctx, 0.5);
@@ -3012,7 +3012,7 @@ const RECIPES = {
       body.connect(bodyLevel).connect(into);
       const edge = osc(ctx, "sawtooth", f);
       const edgeTone = filter(ctx, "lowpass", Math.min(f * 6, 2500), 1);
-      edgeTone.frequency.setTargetAtTime(f * 2, at + 0.01, 0.12);
+      edgeTone.frequency.setTargetAtTime(f * 2, at2 + 0.01, 0.12);
       const edgeLevel = gainOf(ctx, 0.25);
       edge.connect(edgeTone).connect(edgeLevel).connect(into);
       return [round2, body, edge];
@@ -3023,12 +3023,12 @@ const RECIPES = {
     sustain: 0,
     decay: 0.8,
     release: 0.1,
-    build(ctx, into, f, at, velocity, midi) {
+    build(ctx, into, f, at2, velocity, midi) {
       const carrier = osc(ctx, "sine", f);
       const modulator = osc(ctx, "sine", f * 3.5);
       const index = ctx.createGain();
-      index.gain.setValueAtTime(f * (1 + 1.5 * velocity), at);
-      index.gain.setTargetAtTime(0, at, 0.05);
+      index.gain.setValueAtTime(f * (1 + 1.5 * velocity), at2);
+      index.gain.setTargetAtTime(0, at2, 0.05);
       modulator.connect(index).connect(carrier.frequency);
       carrier.connect(into);
       return [carrier, modulator];
@@ -3039,18 +3039,18 @@ function connect(node, into) {
   node.connect(into);
   return node;
 }
-function startVoice(ctx, out, id, midi, at, { velocity = 0.8, level = 1 } = {}) {
+function startVoice(ctx, out, id, midi, at2, { velocity = 0.8, level = 1 } = {}) {
   const recipe = RECIPES[id] ?? RECIPES.plain;
   const f = frequency(midi);
   const decay = recipe.sustain === 0 ? ring(midi, recipe.decay) : recipe.decay;
   const peak = level * GAIN[id] * (0.55 + 0.45 * Math.max(0, Math.min(1, velocity)));
   const envelope = ctx.createGain();
-  envelope.gain.setValueAtTime(0, at);
-  envelope.gain.linearRampToValueAtTime(peak, at + recipe.attack);
-  envelope.gain.setTargetAtTime(peak * recipe.sustain, at + recipe.attack, decay);
+  envelope.gain.setValueAtTime(0, at2);
+  envelope.gain.linearRampToValueAtTime(peak, at2 + recipe.attack);
+  envelope.gain.setTargetAtTime(peak * recipe.sustain, at2 + recipe.attack, decay);
   envelope.connect(out);
-  const sources = recipe.build(ctx, envelope, f, at, velocity, midi);
-  for (const source of sources) source.start(at);
+  const sources = recipe.build(ctx, envelope, f, at2, velocity, midi);
+  for (const source of sources) source.start(at2);
   let released = false;
   let done = false;
   const finish = (when) => {
@@ -3066,13 +3066,13 @@ function startVoice(ctx, out, id, midi, at, { velocity = 0.8, level = 1 } = {}) 
     envelope.disconnect();
   };
   if (recipe.sustain === 0) {
-    finish(at + recipe.attack + decay * 7);
+    finish(at2 + recipe.attack + decay * 7);
   }
   return {
     release(when) {
       if (released || done) return;
       released = true;
-      const from = Math.max(when, at + recipe.attack);
+      const from = Math.max(when, at2 + recipe.attack);
       envelope.gain.setTargetAtTime(0, from, recipe.release);
       finish(from + recipe.release * 7);
     },
@@ -3150,10 +3150,10 @@ function placedLines(layout, block, lines, range, _beat) {
   const placed = [];
   let cursor = part ? Math.max(part.start, start) : start;
   lines.forEach((text2, index) => {
-    const at = byLine.get(index);
-    if (at && placedHere(at)) {
-      const from = Math.min(Math.max(at.start, start), end - 1);
-      const to = Math.min(Math.max(at.end, from + 1), end);
+    const at2 = byLine.get(index);
+    if (at2 && placedHere(at2)) {
+      const from = Math.min(Math.max(at2.start, start), end - 1);
+      const to = Math.min(Math.max(at2.end, from + 1), end);
       placed.push({ id: String(index), text: text2, start: from, end: to });
       cursor = to;
     } else {
@@ -4453,7 +4453,7 @@ function installSetupTab(host) {
     type: "custom",
     iconBadge: () => host.lacksFiles() ? "•" : null,
     render: (element2) => {
-      void import("./mount-BjKEWgw_.mjs").then(({ mountSetup }) => {
+      void import("./mount-DhotK45c.mjs").then(({ mountSetup }) => {
         mounted = mountSetup(element2, setupHost, focus);
       });
     },
@@ -4665,17 +4665,17 @@ function preloadOnIdle(load, idle) {
 }
 const SHEET_STATE_TYPE = "PLENIO_SHEET_STATE";
 const SHEET_WIDGET_HEIGHT = 128;
-let fetcher = null;
+let fetcher$1 = null;
 let approvedWhileWaiting$1 = null;
 function onApprovedWhileWaiting(hook) {
   approvedWhileWaiting$1 = hook;
 }
 function setFetcher(value) {
-  fetcher = value;
+  fetcher$1 = value;
 }
 const sheetStateWidget = (node, inputName, inputData) => {
   let value = typeof inputData?.[1]?.default === "string" ? inputData[1].default : "";
-  preloadOnIdle(() => import("./open-Dxq8uqK5.mjs"));
+  preloadOnIdle(() => import("./open-rRIhGCrZ.mjs"));
   const element2 = document.createElement("div");
   element2.className = "plenio-sheet-state";
   const summary = document.createElement("div");
@@ -4748,11 +4748,11 @@ const sheetStateWidget = (node, inputName, inputData) => {
     const setting = String(node.widgets?.find((w) => w.name === "review")?.value ?? "continue");
     const review = setting === "as the brief says" ? payload?.review ?? "continue" : setting;
     const stale2 = () => codeIsStale(import.meta.url, loadFresh);
-    const { openSheetDialog } = await importOrReload(() => import("./open-Dxq8uqK5.mjs"), stale2);
+    const { openSheetDialog } = await importOrReload(() => import("./open-rRIhGCrZ.mjs"), stale2);
     const { parseGuide, serializeGuide } = await importOrReload(() => import("./tracks-DK8CO-6J.mjs"), stale2);
     const { parseShift: parseShift2, parseSpans: parseSpans2 } = await importOrReload(() => Promise.resolve().then(() => lyricPlacement), stale2);
     const { parseBarSources } = await importOrReload(() => import("./barSources-CD5EhpIt.mjs"), stale2);
-    if (!fetcher) throw new Error("Plenio: API not initialised");
+    if (!fetcher$1) throw new Error("Plenio: API not initialised");
     let lyrics = null;
     try {
       lyrics = lyricsTargetOf(node, payload, getPayload);
@@ -4765,7 +4765,7 @@ const sheetStateWidget = (node, inputName, inputData) => {
     } catch (error) {
       console.warn("Plenio: the score sheet of these lyrics was not found", error);
     }
-    const api2 = fetcher;
+    const api2 = fetcher$1;
     const scoreHolder = score?.owner ?? node;
     openSheetDialog({
       title: node.title || "Song Sheet",
@@ -4774,7 +4774,7 @@ const sheetStateWidget = (node, inputName, inputData) => {
       asrNote: getAsrNote(payload?.docs.lyrics?.upstream_sha256),
       owned: owned.length ? owned : [...DOCUMENT_KINDS],
       review,
-      fetcher,
+      fetcher: fetcher$1,
       // a template's choice of the score editor's layout (review, text; daw with the DAW template)
       layout: typeof node.properties?.plenio_editor_layout === "string" ? node.properties.plenio_editor_layout : null,
       // the Guide track (playback and MIDI only), kept in the node's properties with the workflow
@@ -4841,6 +4841,399 @@ const sheetStateWidget = (node, inputName, inputData) => {
     removed?.call(this);
   };
   render();
+  return { widget: widget2 };
+};
+const COVER_COLUMNS = 16;
+const COVER_ROWS = 16;
+const COVER_ORDER = [
+  "african/afrobeat-classic-instrumental",
+  "african/afrobeats-vocal",
+  "african/amapiano-instrumental",
+  "african/desert-blues-vocal",
+  "african/ethio-jazz-instrumental",
+  "african/gqom-instrumental",
+  "african/highlife-instrumental",
+  "african/soukous-instrumental",
+  "alternative/alternative-rock-vocal",
+  "alternative/britpop-vocal",
+  "alternative/new-wave-vocal",
+  "alternative/uk-garage-vocal",
+  "ambient/ambient-choir-vocalise",
+  "ambient/ambient-guitar",
+  "ambient/chillout-pads-strings",
+  "ambient/dark-ambient-drone",
+  "asian/anime-opening-vocal",
+  "asian/bollywood-vocal",
+  "asian/chinese-traditional-instrumental",
+  "asian/city-pop-vocal",
+  "asian/enka-vocal",
+  "asian/game-jrpg-orchestral",
+  "asian/indian-classical-instrumental",
+  "asian/j-rock-vocal",
+  "asian/kpop-vocal",
+  "asian/mandopop-ballad-vocal",
+  "blues/blues-ballad-vocal",
+  "blues/boogie-woogie-instrumental",
+  "blues/chicago-blues-vocal",
+  "blues/delta-blues-vocal",
+  "blues/electric-blues-instrumental",
+  "cinematic/corporate-uplifting-instrumental",
+  "cinematic/documentary-underscore-instrumental",
+  "cinematic/emotional-piano-underscore",
+  "cinematic/epic-trailer-instrumental",
+  "cinematic/fantasy-adventure-orchestral",
+  "cinematic/horror-suspense-instrumental",
+  "cinematic/orchestral-action-instrumental",
+  "cinematic/sports-stadium-anthem",
+  "classical/baroque-concerto-instrumental",
+  "classical/cello-and-piano",
+  "classical/choral-sacred-vocal",
+  "classical/cinematic-romance",
+  "classical/gregorian-chant-vocal",
+  "classical/impressionist-piano-instrumental",
+  "classical/minimalism-instrumental",
+  "classical/mystical-neoclassical",
+  "classical/neoclassical-piano",
+  "classical/opera-aria-vocal",
+  "classical/piano-and-strings",
+  "classical/romantic-string-ensemble",
+  "classical/string-quartet-instrumental",
+  "classical/symphonic-orchestral-instrumental",
+  "comedy/comedy-rap-vocal",
+  "comedy/english-parody-pop-vocal",
+  "comedy/german-absurd-novelty",
+  "country/americana-vocal",
+  "country/bluegrass-instrumental",
+  "country/country-ballad-vocal",
+  "country/honky-tonk-vocal",
+  "country/modern-country-pop-vocal",
+  "country/outlaw-country-vocal",
+  "disco/classic-disco-vocal",
+  "disco/italo-disco-vocal",
+  "edm/big-room-festival-instrumental",
+  "edm/breakbeat-instrumental",
+  "edm/dance-anthem-instrumental",
+  "edm/drum-and-bass-instrumental",
+  "edm/dubstep-instrumental",
+  "edm/eurodance-vocal",
+  "edm/future-bass-vocal",
+  "edm/future-rave-sparse-vocals",
+  "edm/goa-trance-instrumental",
+  "edm/hardgroove-techno-instrumental",
+  "edm/hardstyle-instrumental",
+  "edm/jungle-instrumental",
+  "edm/liquid-drum-and-bass-sparse-vocals",
+  "edm/melodic-techno-instrumental",
+  "edm/neurofunk-dnb-instrumental",
+  "edm/progressive-trance-instrumental",
+  "edm/psytrance-instrumental",
+  "edm/uplifting-trance-instrumental",
+  "electronic/analog-space-electronic",
+  "electronic/berlin-school-sequencer",
+  "electronic/chiptune-instrumental",
+  "electronic/cinematic-electronica",
+  "electronic/downtempo-electronica",
+  "electronic/ebm-darkwave-vocal",
+  "electronic/electro-swing-vocal",
+  "electronic/idm-experimental-instrumental",
+  "electronic/lofi-hiphop-instrumental",
+  "electronic/minimal-electronic-german-vocals",
+  "electronic/peak-time-techno-sparse-vocals",
+  "electronic/synth-pop-vocal",
+  "electronic/synthwave",
+  "electronic/trip-hop",
+  "electronic/vaporwave-instrumental",
+  "european/alpine-volksmusik-instrumental",
+  "european/balkan-brass-instrumental",
+  "european/chanson-vocal",
+  "european/fado-vocal",
+  "european/flamenco-instrumental",
+  "european/carnival-song-vocal",
+  "european/irish-pub-session-instrumental",
+  "european/italian-pop-vocal",
+  "european/klezmer-instrumental",
+  "european/party-schlager-vocal",
+  "european/polka-instrumental",
+  "european/russian-folk-vocal",
+  "european/schlager-vocal",
+  "european/viennese-waltz-instrumental",
+  "folk/appalachian-folk-instrumental",
+  "folk/celtic-folk-vocal",
+  "folk/dark-fairytale-folk-vocal",
+  "folk/folk-punk-vocal",
+  "folk/german-liedermacher-vocal",
+  "folk/melancholic-folk-ballad-vocal",
+  "folk/mystical-medieval-folk-vocal",
+  "folk/nordic-folk-vocal",
+  "folk/romantic-solo-guitar",
+  "folk/sea-shanty-vocal",
+  "funk/classic-funk-instrumental",
+  "funk/nu-disco-funk",
+  "gospel/contemporary-worship-vocal",
+  "gospel/german-worship-vocal",
+  "gospel/gospel-choir-vocal",
+  "gospel/hymn-choir-vocal",
+  "hiphop/boom-bap-hiphop-vocal",
+  "hiphop/cloud-rap-vocal",
+  "hiphop/drill-instrumental",
+  "hiphop/german-rap-vocal",
+  "hiphop/melodic-trap-vocal",
+  "hiphop/old-school-hiphop-vocal",
+  "hiphop/phonk-instrumental",
+  "hiphop/rnb-vocal",
+  "hiphop/trap-instrumental",
+  "house/acid-house-instrumental",
+  "house/afro-house-vocal",
+  "house/bass-house-instrumental",
+  "house/deep-house",
+  "house/disco-house-vocal",
+  "house/electro-house-instrumental",
+  "house/french-house-instrumental",
+  "house/melodic-house",
+  "house/organic-house",
+  "house/progressive-house-dreamy-bittersweet",
+  "house/progressive-house-melodic-trance",
+  "house/progressive-house-sparse-vocals",
+  "house/tech-house-instrumental",
+  "jazz/bebop-instrumental",
+  "jazz/cool-jazz-instrumental",
+  "jazz/dixieland-instrumental",
+  "jazz/gypsy-jazz-instrumental",
+  "jazz/jazz-funk",
+  "jazz/smooth-jazz-instrumental",
+  "jazz/smooth-jazz-vocal-late-night",
+  "jazz/smooth-jazz-vocal-positive-resolution",
+  "jazz/swing-big-band-instrumental",
+  "jazz/vocal-jazz-crooner",
+  "kids/birthday-song-vocal",
+  "kids/children-song-vocal",
+  "kids/german-birthday-song-vocal",
+  "kids/kids-adventure-song-vocal",
+  "kids/lullaby-vocal",
+  "kids/nursery-rhyme-german-vocal",
+  "latin/bachata-vocal",
+  "latin/bossa-nova-vocal",
+  "latin/cumbia-instrumental",
+  "latin/latin-pop-vocal",
+  "latin/merengue-instrumental",
+  "latin/norteno-corrido-vocal",
+  "latin/reggaeton-vocal",
+  "latin/salsa-vocal",
+  "latin/samba-instrumental",
+  "latin/son-cubano-vocal",
+  "latin/tango-instrumental",
+  "meditation/focus-study-instrumental",
+  "meditation/meditation-healing-instrumental",
+  "meditation/nature-soundscape-instrumental",
+  "meditation/sleep-music-instrumental",
+  "metal/black-metal-instrumental",
+  "metal/death-metal-vocal",
+  "metal/doom-metal-instrumental",
+  "metal/folk-metal-vocal",
+  "metal/grunge-vocal",
+  "metal/heavy-metal-vocal",
+  "metal/industrial-metal-vocal",
+  "metal/melodic-metal-instrumental",
+  "metal/metalcore-vocal",
+  "metal/nu-metal-vocal",
+  "metal/power-metal-vocal",
+  "metal/progressive-djent-instrumental",
+  "metal/sludge-post-metal-instrumental",
+  "metal/symphonic-metal-vocal",
+  "metal/thrash-metal-vocal",
+  "musical/broadway-ballad-vocal",
+  "musical/german-musical-vocal",
+  "musical/musical-theatre-ensemble-vocal",
+  "pop/art-pop-vocal",
+  "pop/bedroom-pop-vocal",
+  "pop/dance-pop-vocal",
+  "pop/dream-pop-electronic-vocal",
+  "pop/german-pop-vocal",
+  "pop/hyperpop-vocal",
+  "pop/indie-pop-vocal",
+  "pop/power-ballad-vocal",
+  "pop/singer-songwriter-acoustic-vocal",
+  "punk/pop-punk-vocal",
+  "punk/post-punk-vocal",
+  "punk/punk-rock-vocal",
+  "punk/ska-punk-vocal",
+  "reggae/dancehall-vocal",
+  "reggae/dub-instrumental",
+  "reggae/rocksteady-vocal",
+  "reggae/roots-reggae-vocal",
+  "reggae/ska-jamaican-instrumental",
+  "rock/blues-rock-instrumental",
+  "rock/classic-rock-vocal",
+  "rock/garage-rock-vocal",
+  "rock/hard-rock-vocal",
+  "rock/indie-rock-vocal",
+  "rock/pop-rock-vocal",
+  "rock/post-rock-instrumental",
+  "rock/progressive-rock-instrumental",
+  "rock/psychedelic-rock-instrumental",
+  "rock/rockabilly-vocal",
+  "rock/shoegaze-vocal",
+  "rock/southern-rock-vocal",
+  "rock/stoner-rock-instrumental",
+  "rock/surf-rock-instrumental",
+  "seasonal/christmas-carol-vocal",
+  "seasonal/christmas-pop-vocal",
+  "seasonal/german-christmas-vocal",
+  "seasonal/wedding-ceremony-instrumental",
+  "seasonal/wedding-first-dance-vocal",
+  "soul/doo-wop-vocal",
+  "soul/motown-soul-vocal",
+  "soul/neo-soul-vocal",
+  "soul/soul-ballad-vocal",
+  "world/andean-folk-instrumental",
+  "world/arabic-pop-vocal",
+  "world/bhangra-instrumental",
+  "world/calypso-soca-vocal",
+  "world/gamelan-instrumental",
+  "world/gnawa-instrumental",
+  "world/hawaiian-slack-key-instrumental",
+  "world/mariachi-vocal",
+  "world/mongolian-throat-singing-instrumental",
+  "world/qawwali-vocal",
+  "world/turkish-folk-instrumental"
+];
+const DEMO_PAGE = "https://jplenio.github.io/Plenio-Music-Production-System/";
+const STYLE_COUNT = COVER_ORDER.length;
+const at = new Map(COVER_ORDER.map((id, i) => [id, i]));
+const hasDemo = (id) => at.has(id);
+const hearUrl = (id) => id && hasDemo(id) ? `${DEMO_PAGE}#style=${id}` : `${DEMO_PAGE}#pmps-251`;
+function coverStyle(id, sheet) {
+  const i = at.get(id);
+  if (i === void 0) return null;
+  const share = (n, of) => `${(n / (of - 1) * 100).toFixed(4)}%`;
+  return {
+    backgroundImage: `url("${sheet}")`,
+    backgroundSize: `${COVER_COLUMNS * 100}% ${COVER_ROWS * 100}%`,
+    backgroundPosition: `${share(i % COVER_COLUMNS, COVER_COLUMNS)} ${share(Math.floor(i / COVER_COLUMNS), COVER_ROWS)}`
+  };
+}
+function nameOf(id) {
+  const words = (id.split("/").pop() ?? id).replace(/-(vocal|instrumental)$/, "").replace(/-/g, " ");
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+const shortName = (style) => style.name.replace(/\s*\(instrumental\)\s*$/i, "");
+const isInstrumental = (style) => style.vocals === "instrumental" || !style.vocals && /-instrumental$/.test(style.id);
+const pace = (tempo) => /\(([^)]*BPM)\)/.exec(tempo ?? "")?.[1] ?? tempo ?? "";
+function factsOf(style) {
+  const sung = isInstrumental(style) ? "instrumental" : style.vocals === "sparse vocals" ? "sparse vocals" : "sung";
+  return [style.group, sung, pace(style.tempo)].filter(Boolean).join(" · ");
+}
+function wall(styles2, query = "", sung = "all") {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  const out = /* @__PURE__ */ new Map();
+  for (const style of styles2) {
+    if (sung !== "all" && sung === "instrumental" !== isInstrumental(style)) continue;
+    const text2 = [style.name, style.group, style.genre, style.tempo].join(" ").toLowerCase();
+    if (!words.every((word) => text2.includes(word))) continue;
+    const list2 = out.get(style.group);
+    if (list2) list2.push(style);
+    else out.set(style.group, [style]);
+  }
+  return [...out];
+}
+const STYLE_CARD_TYPE = "PLENIO_STYLE";
+const STYLE_CARD_HEIGHT = 132;
+let fetcher = null;
+let known$1 = null;
+function useStyles(api2) {
+  fetcher = api2;
+  known$1 = null;
+}
+const sheetUrl = () => {
+  const path = "/plenio/styles/covers";
+  const api2 = fetcher;
+  return api2?.apiURL?.(path) ?? path;
+};
+function styles(again = false) {
+  if (!known$1 || again) {
+    const asked = (async () => {
+      const response = await fetcher?.fetchApi("/plenio/templates");
+      if (!response?.ok) throw new Error("the styles could not be read");
+      const data = await response.json();
+      return new Map((data.templates ?? []).map((style) => [style.id, style]));
+    })();
+    asked.catch(() => {
+      if (known$1 === asked) known$1 = null;
+    });
+    known$1 = asked;
+  }
+  return known$1;
+}
+const styleCardWidget = (node, inputName, inputData) => {
+  const config = inputData?.[1] ?? {};
+  const options = Array.isArray(config.options) ? config.options.map(String) : [];
+  let value = String(config.default ?? "none") || "none";
+  let info = null;
+  const element2 = document.createElement("div");
+  element2.className = "plenio-style-card";
+  element2.innerHTML = '<button type="button" class="art" tabindex="-1" aria-hidden="true"></button><div class="text"><span class="kicker"></span><b class="name"></b><span class="facts"></span><span class="actions"><button type="button" class="choose"></button><a class="hear" target="_blank" rel="noopener"></a></span></div>';
+  const part = (name) => element2.querySelector(`.${name}`);
+  const art = part("art");
+  const choose = part("choose");
+  const hear = part("hear");
+  function render() {
+    const none = value === "none";
+    const gone = !none && options.length > 0 && !options.includes(value);
+    const style = info?.id === value ? info : { id: value, name: nameOf(value), group: "" };
+    element2.classList.toggle("none", none);
+    art.removeAttribute("style");
+    Object.assign(art.style, coverStyle(value, sheetUrl()) ?? {});
+    art.textContent = none ? "?" : hasDemo(value) ? "" : "♪";
+    part("kicker").textContent = none ? "Start here" : "Style";
+    part("name").textContent = none ? "Choose a style" : shortName(style);
+    part("facts").textContent = none ? "It decides how your song sounds, more than any other field." : gone ? "This style is not installed here. Choose another one." : factsOf(style);
+    part("name").title = none ? "" : `${style.name}
+${value}`;
+    choose.textContent = none ? `Choose from ${STYLE_COUNT} styles` : "Change style";
+    hear.textContent = none ? "Hear them all ↗" : hasDemo(value) ? "▶ Hear this style" : "Hear all styles ↗";
+    hear.href = hearUrl(none ? void 0 : value);
+    hear.title = none || !hasDemo(value) ? "Opens the demo page: a song in every style" : "Opens the demo page with a song in this style";
+  }
+  function look() {
+    const asked = value;
+    if (asked === "none" || info?.id === asked) return;
+    void styles().then((all) => {
+      if (value !== asked) return;
+      info = all.get(asked) ?? null;
+      render();
+    }).catch(() => void 0);
+  }
+  function set(next) {
+    value = String(next ?? "none") || "none";
+    render();
+    look();
+  }
+  async function open() {
+    const { openStyleWall } = await import("./openStyleWall-CK3bzqhe.mjs");
+    const all = await styles(true).catch(() => /* @__PURE__ */ new Map());
+    const offered = [...all.values()].filter((style) => !options.length || options.includes(style.id));
+    openStyleWall({ styles: offered, chosen: value, sheet: sheetUrl() }, (id) => {
+      set(id);
+      widget2.callback?.(value);
+      node.setDirtyCanvas?.(true, true);
+    });
+  }
+  for (const button2 of [art, choose]) {
+    button2.addEventListener("click", (event) => {
+      event.stopPropagation();
+      void open();
+    });
+  }
+  hear.addEventListener("click", (event) => event.stopPropagation());
+  const widget2 = node.addDOMWidget(inputName, STYLE_CARD_TYPE, element2, {
+    getValue: () => value,
+    setValue: set,
+    getMinHeight: () => STYLE_CARD_HEIGHT,
+    getMaxHeight: () => STYLE_CARD_HEIGHT
+  });
+  widget2.options = Object.assign(widget2.options ?? {}, { values: options });
+  render();
+  look();
   return { widget: widget2 };
 };
 const FINISH_SWITCH_TYPE = "PLENIO_FINISH_SWITCH";
@@ -5587,6 +5980,28 @@ const CSS = `
 .plenio-eq-editor input.number { background: var(--comfy-input-bg, #333); color: var(--input-text, #ddd);
   border: 1px solid var(--border-color, #555); border-radius: 4px; font: inherit; }
 .plenio-eq-hint { color: var(--descrip-text, #999); }
+.plenio-style-card { display: flex; gap: 14px; height: 100%; padding: 8px; box-sizing: border-box; overflow: hidden; border-radius: 10px;
+  background: #0c0c0c; color: #fff; font: 13px/1.3 Inter, var(--font-family, sans-serif); }
+.plenio-style-card .art { flex: none; height: 100%; aspect-ratio: 1; padding: 0; border: 0; border-radius: 6px; background: #2b2b2b no-repeat;
+  color: #fff; font: 800 44px/1 Inter, sans-serif; cursor: pointer; }
+.plenio-style-card .text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.plenio-style-card .kicker { color: #a9a9a9; font-size: 11px; }
+.plenio-style-card .name { font-size: 21px; line-height: 1.08; font-weight: 800; letter-spacing: -0.03em; display: -webkit-box;
+  -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.plenio-style-card .facts { margin-top: 3px; color: #c4c4c4; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.plenio-style-card.none .facts { white-space: normal; }
+.plenio-style-card .actions { display: flex; gap: 6px; margin-top: auto; }
+.plenio-style-card .choose, .plenio-style-card .hear { padding: 5px 11px; border: 1px solid #fff; border-radius: 6px; background: #fff; color: #111;
+  font: 700 12px/1.3 Inter, sans-serif; text-decoration: none; white-space: nowrap; cursor: pointer; }
+.plenio-style-card .hear { background: transparent; color: #fff; border-color: #6a6a6a; }
+.plenio-style-card .choose:hover { background: #dcdcdc; }
+.plenio-style-card .hear:hover { background: #2b2b2b; }
+.plenio-style-card.none { background: #ffc94d; color: #111; }
+.plenio-style-card.none .art { background: #111; color: #ffc94d; }
+.plenio-style-card.none .kicker, .plenio-style-card.none .facts { color: #3a2c00; }
+.plenio-style-card.none .choose { background: #111; color: #fff; border-color: #111; }
+.plenio-style-card.none .hear { color: #111; border-color: #111; }
+.plenio-style-card.none .hear:hover { background: #e8b233; }
 .plenio-brief-template { display: flex; flex-direction: column; gap: 3px; font: 11px/1.35 var(--font-family, sans-serif);
   color: var(--descrip-text, #999); padding: 2px 4px; overflow: hidden; }
 .plenio-brief-template .line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -5947,12 +6362,13 @@ const sheetJobs = new SheetMusicJobs(sheetHost, (outcome) => {
   sheetOutcome(outcome, jobNodes.get(outcome.job.token));
   jobNodes.delete(outcome.job.token);
 });
+useStyles(comfyApi);
 app.registerExtension({
   name: EXTENSION_NAME,
   // ComfyUI's About page (Settings › About): the credit ACE Music v1 Flash's licence asks for - its ABC composer writes
   // a YuE2 song's score by default, its templates make songs (2.5)
   aboutPageBadges: [{ label: "Plenio · music generation powered by ACE Music", url: "https://acemusic.ai", icon: "pi pi-external-link" }],
-  getCustomWidgets: () => ({ [SHEET_STATE_TYPE]: sheetStateWidget, [FINISH_SWITCH_TYPE]: finishSwitchWidget }),
+  getCustomWidgets: () => ({ [SHEET_STATE_TYPE]: sheetStateWidget, [FINISH_SWITCH_TYPE]: finishSwitchWidget, [STYLE_CARD_TYPE]: styleCardWidget }),
   // a song's release record opens its workflow again, its documents kept (continueSong.ts)
   commands: [
     {
@@ -6222,85 +6638,85 @@ app.registerExtension({
   }
 });
 export {
-  lineKey as $,
+  noteRect as $,
   startVoice as A,
   frequency as B,
-  scrollTopToShow as C,
-  yOf as D,
+  hitTest as C,
+  unitAt as D,
   EXTRAS as E,
-  isBlackKey as F,
-  xOf as G,
+  selectionFor as F,
+  startResize as G,
   HOME_TEMPLATES as H,
-  noteRect as I,
-  pitchLabel as J,
-  KEYS_WIDTH as K,
-  HEADER as L,
-  LANE as M,
-  SOURCE_LANE as N,
-  LYRICS_LANE as O,
+  startMove as I,
+  pitchAt as J,
+  startChord as K,
+  startDraw as L,
+  MOVE_THRESHOLD_PX as M,
+  dragTo as N,
+  dragOp as O,
   PlenioApiError as P,
-  TOP as Q,
-  offLabel as R,
+  snapFloor as Q,
+  keyOp as R,
   STEP_TITLES as S,
   TIME_TOLERANCE as T,
-  chordWidth as U,
-  geometry as V,
-  ghosts as W,
-  bandRect as X,
-  notesInRect as Y,
-  chordsInBand as Z,
-  bandInLane as _,
+  scrollTopFor as U,
+  xOf as V,
+  KEYS_WIDTH as W,
+  ROW_MIN as X,
+  ROW_MAX as Y,
+  yOf as Z,
+  isBlackKey as _,
   accessSteps as a,
-  parseLineKey as a$,
-  offHint as a0,
-  lineOff as a1,
-  gridLines as a2,
-  hitTest as a3,
-  unitAt as a4,
-  selectionFor as a5,
-  startResize as a6,
-  startMove as a7,
-  pitchAt as a8,
-  startChord as a9,
-  soundsOf as aA,
-  recordOf as aB,
-  isNotationSize as aC,
+  normalize as a$,
+  pitchLabel as a0,
+  HEADER as a1,
+  LANE as a2,
+  SOURCE_LANE as a3,
+  LYRICS_LANE as a4,
+  TOP as a5,
+  offLabel as a6,
+  chordWidth as a7,
+  fitLyricGesture as a8,
+  lineKey as a9,
+  recordOf as aA,
+  isNotationSize as aB,
+  defaultRecord as aC,
   parseSpans as aD,
   loadPrefs as aE,
-  savePrefs as aF,
-  sameSpans as aG,
-  ROLL_MAX as aH,
-  ROLL_MIN as aI,
-  SIDE_MAX as aJ,
-  SIDE_MIN as aK,
-  NOTATION_MAX as aL,
-  NOTATION_MIN as aM,
-  normalize as aN,
-  fitRange as aO,
-  linesOff as aP,
-  editRange as aQ,
-  beginDrag as aR,
-  rollHeightAfter as aS,
-  shareValue as aT,
-  sideWidthAfter as aU,
-  exportMidi as aV,
-  exportMusicXml as aW,
-  importMusicXml as aX,
-  settle as aY,
-  placedLines as aZ,
-  withBlockSpans as a_,
-  startDraw as aa,
-  MOVE_THRESHOLD_PX as ab,
-  dragTo as ac,
-  dragOp as ad,
-  snapFloor as ae,
-  keyOp as af,
-  scrollTopFor as ag,
-  ROW_MIN as ah,
-  ROW_MAX as ai,
-  draggedIds as aj,
-  fitLyricGesture as ak,
-  newLineAt as al,
+  beginDrag as aF,
+  rollHeightAfter as aG,
+  shareValue as aH,
+  sideWidthAfter as aI,
+  exportMidi as aJ,
+  exportMusicXml as aK,
+  importMusicXml as aL,
+  sameSpans as aM,
+  clipOfLines as aN,
+  partAt as aO,
+  editRange as aP,
+  overlap as aQ,
+  laneLines as aR,
+  placedLines as aS,
+  settle as aT,
+  withBlockSpans as aU,
+  parseLineKey as aV,
+  remapSpans as aW,
+  followSpans as aX,
+  unlockedIds as aY,
+  guardOperation as aZ,
+  savePrefs as a_,
+  newLineAt as aa,
+  geometry as ab,
+  draggedIds as ac,
+  ghosts as ad,
+  bandRect as ae,
+  notesInRect as af,
+  chordsInBand as ag,
+  bandInLane as ah,
+  offHint as ai,
+  lineOff as aj,
+  gridLines as ak,
+  scrollTopToShow as al,
   playClock as am,
   schedule as an,
   sourceSegments as ao,
@@ -6313,37 +6729,44 @@ export {
   toReal as av,
   INSTRUMENT_IDS as aw,
   INSTRUMENTS as ax,
-  defaultRecord as ay,
-  isInstrument as az,
+  isInstrument as ay,
+  soundsOf as az,
   planRows as b,
-  clipOfLines as b0,
-  partAt as b1,
-  overlap as b2,
-  laneLines as b3,
-  remapSpans as b4,
-  followSpans as b5,
-  unlockedIds as b6,
-  guardOperation as b7,
-  shareAfter as b8,
+  fitRange as b0,
+  linesOff as b1,
+  shareAfter as b2,
+  ROLL_MAX as b3,
+  ROLL_MIN as b4,
+  SIDE_MAX as b5,
+  SIDE_MIN as b6,
+  NOTATION_MAX as b7,
+  NOTATION_MIN as b8,
   startSession as b9,
   getOwnTags as ba,
   loadGeometry as bb,
   getAsrNote$1 as bc,
-  ARRANGEMENT_EXPERIMENTAL as bd,
-  arrangementLabel as be,
-  harmonyLabel as bf,
-  sectionTimes as bg,
-  serializeState as bh,
-  countedNotes as bi,
-  resolveSheet as bj,
-  upstreamOf as bk,
-  withApproval as bl,
+  resolveSheet as bd,
+  upstreamOf as be,
+  withApproval as bf,
+  clampDialog as bg,
+  saveGeometry as bh,
+  sectionTimes as bi,
+  nextState as bj,
+  serializeState as bk,
+  countedNotes as bl,
   DIALOG_MARGIN as bm,
-  clampDialog as bn,
-  saveGeometry as bo,
-  saveOwnTags as bp,
-  nextState as bq,
-  EXTENSION_NAME as br,
+  ARRANGEMENT_EXPERIMENTAL as bn,
+  arrangementLabel as bo,
+  harmonyLabel as bp,
+  saveOwnTags as bq,
+  hearUrl as br,
+  STYLE_COUNT as bs,
+  shortName as bt,
+  factsOf as bu,
+  coverStyle as bv,
+  hasDemo as bw,
+  wall as bx,
+  EXTENSION_NAME as by,
   planTotals as c,
   extraView as d,
   extrasShown as e,

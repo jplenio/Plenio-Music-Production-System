@@ -52,6 +52,7 @@ import { SEED_NODE, installSeedNode } from './seedNode'
 import { DOWNLOAD_EVENT, SETUP_COMMAND, installSetupTab } from './setupTab'
 import { installSeedsFollowMode } from './seedsFollowMode'
 import { SHEET_STATE_TYPE, onApprovedWhileWaiting, setFetcher, sheetStateWidget } from './sheetStateWidget'
+import { STYLE_CARD_TYPE, styleCardWidget, useStyles } from './styleCard'
 import { FINISH_SWITCH_TYPE, coverLocked, finishSwitchWidget, holdCover, setCover, useCoverModel } from './finishSwitch'
 import { NONE as NO_PRESET, PRESET_NODE, applyChanges, changesFor, changesKnown, presetModified, presetTitle } from './preset'
 import { RELOAD_HINT, codeIsStale, importOrReload, loadFresh } from './staleCode'
@@ -257,12 +258,14 @@ const sheetJobs = new SheetMusicJobs(sheetHost, (outcome) => {
   jobNodes.delete(outcome.job.token)
 })
 
+useStyles(comfyApi)
+
 ;(app as ComfyApp).registerExtension({
   name: EXTENSION_NAME,
   // ComfyUI's About page (Settings › About): the credit ACE Music v1 Flash's licence asks for - its ABC composer writes
   // a YuE2 song's score by default, its templates make songs (2.5)
   aboutPageBadges: [{ label: 'Plenio · music generation powered by ACE Music', url: 'https://acemusic.ai', icon: 'pi pi-external-link' }],
-  getCustomWidgets: () => ({ [SHEET_STATE_TYPE]: sheetStateWidget, [FINISH_SWITCH_TYPE]: finishSwitchWidget }),
+  getCustomWidgets: () => ({ [SHEET_STATE_TYPE]: sheetStateWidget, [FINISH_SWITCH_TYPE]: finishSwitchWidget, [STYLE_CARD_TYPE]: styleCardWidget }),
   // a song's release record opens its workflow again, its documents kept (continueSong.ts)
   commands: [
     {

@@ -17,7 +17,7 @@ Concepts:
 
 - [Song Sheet](concepts/song-sheet.md) - which text and score reach the model, edits, conflicts, review
 - [Continue a song](concepts/continue-a-song.md) - open a song's release record again: its workflow, its documents kept, new takes or edits from there
-- [Brief templates](concepts/brief-templates.md) - what a template fills, the explicit actions, writing your own lyrics
+- [Styles](concepts/brief-templates.md) - the choice that shapes a song: choose, hear, what a style fills, writing your own lyrics
 - [Audio HQ](concepts/audio-hq.md) - stereo cleanup, regenerated highs and de-reverb before the EQ, in every template's Master block; presets that follow the genre
 - [Refine (48 kHz)](concepts/refine.md) - the super-resolution node of the library: engines, settings, licence, limits
 - [Stems](concepts/stems.md) - split a song into vocals, drums, bass, other; the residual rule, the mixer, the buses

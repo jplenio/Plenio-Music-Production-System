@@ -54,7 +54,7 @@ STANDARD, GENTLE, STRONG, WIDE = "standard", "gentle", "strong", "wide"
 PROFILES = (STANDARD, GENTLE, STRONG, WIDE)
 
 HQ_MASTERING_HINT = (
-    "Highest mastering quality: UniverSR (HQ 2) regenerates the highs - clearly fewer AI shimmer and artifacts, "
+    "Highest mastering quality: UniverSR (HQ 2) regenerates the highs - clearly less AI shimmer and fewer artifacts, "
     "but the song takes about half as long again. Off (default; on in Enhance & Master): UniverSR is not needed."
 )
 """The HQ Mastering switch's hint (on, HQ 2 runs; off by default - the owner's request 2026-10-22 -, on in Enhance

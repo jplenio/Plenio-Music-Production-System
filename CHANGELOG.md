@@ -8,6 +8,7 @@ All notable changes of the current version and the one before. Versions follow s
 
 ### Highlights
 
+- **Choose a style by its cover, and hear it first.** The choice that shapes a song most is the first thing you see: 250 styles on one wall, each with a song to hear.
 - **Start with the brief.** A template opens on the one node a song needs, with a short note beside it. Type what the song is about, press Run.
 - **A video in one click.** *Cover*, *Lyrics*, *Visuals* or *Short*: the Plenio Player makes it in the background, also where the browser has no video encoder.
 - **Less waiting.** A three-minute song with HQ mastering and a cover is ready in 5:46 instead of 8:34; songs without HQ mastering take 13 % less time per second of music (RTX 5060 Ti, [medians of three runs](https://github.com/jplenio/Plenio-Music-Production-System/blob/v2.5.2/docs/test-reports/2026-12-22-bench-2.5.2.md)).
@@ -15,6 +16,7 @@ All notable changes of the current version and the one before. Versions follow s
 
 ### Added
 
+- **The style as a card, and a wall of 250 covers to choose it from.** The style shapes a song more than any other setting, and stood in a grey row, `template: pop/singer-songwriter-acoustic-vocal`, below twenty others. The brief now shows its cover, its name and its facts. *Change style* opens all 250 by family, with a search, sung or instrumental. *Hear this style* opens a song made in exactly this style on the [demo page](https://jplenio.github.io/Plenio-Music-Production-System/#pmps-251), and links to a style work there. The same card and wall are in the Plenio Player, on the guests' page and in Plenio VST3. Saved workflows and the Song API are as they were.
 - **Four ready-made videos in the Plenio Player.** *Save as a video* opened with some fifty settings and a visual chosen at random. **Cover**, **Lyrics**, **Visuals** and **Short** now each set all of them in one click; the settings stay there under *Every setting*. *Short* takes 30 seconds from the first chorus, upright and with large words, for Shorts, Reels and TikTok.
 - **The cover as the video's picture.** It fills the frame and slowly comes closer, and the song's own notes run along the foot, each lit in a colour of the cover as it sounds.
 - **The record names the slowest nodes.** A song's timings (`timings.slowest`) list the nodes that took the most time, so "finishing took four minutes" can be answered with which step it was.
@@ -36,6 +38,8 @@ All notable changes of the current version and the one before. Versions follow s
 - **The second song is as fast as the first.** On Windows, the graphics memory of the writer comes back about a second after its process has ended. With ComfyUI 0.49, YuE2 started in that second, was kept on the card only in part, and stayed so until its score was written: 7 to 17 tokens a second instead of 93, up to seven minutes more for one song. Plenio now waits until the memory is free. Measured on an RTX 5060 Ti: four songs in a row at 94 to 95 tokens a second.
 - **A video without the browser's encoder.** A browser gives a page its video encoder on `localhost` and https only: opened by the computer's network address, the player said that this browser cannot make videos. The page now sends such a video's pictures to the player, which encodes them. The same way rescues a video whose encoder fails on the graphics card. A Python without PyAV is named before the first picture is drawn, not after the last.
 - **The lyrics on a song's page are in sight from the first second.** While a song played, its first lines stood below the window, so an intro showed an empty page.
+- **The player's short song form** said *Reading the styles …* below itself for ever, and forgot the chosen style when the full form was opened.
+- **Tooltips** of the model fields read *the file of the The …*; a few others named internals.
 - **Large pictures no longer stop a 4K video.** One encoded picture of more than 4 MB was refused.
 - **The preview of an upright video** showed its upper part only.
 - **A Mac's GPU counts as a graphics card.** On Apple silicon Plenio saw none. The System Check warned that the music models are not practical on the CPU, and Plenio Setup planned the files for a computer without a graphics card: YuE2 in its int8 build, marked *very slow*. A song's details also said *made on the processor alone*, although ComfyUI ran the models on the Mac's GPU. Plenio now counts the GPU (PyTorch's `mps`) with the memory it shares with the computer, as ComfyUI does. *auto* chooses the files for that memory: YuE2's bf16 build from 20 GB. Songs made before name the GPU on their details too. Not tried on a Mac: how fast songs are made there is not measured. The lyrics ASR still runs on a Mac's processor.

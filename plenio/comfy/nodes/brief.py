@@ -75,6 +75,12 @@ GENRE_CLOSENESS_TOOLTIP = (
     "Creative modes only (experimental): how close the song stays to its genre - 100 strictly typical, 70 "
     "typical with personal touches, 40 free within the genre, 0 any style."
 )
+STYLE_WIDGET = "PLENIO_STYLE"
+"""The style's card in ComfyUI's page (``frontend/src/extension/styleCard.ts``): a list as before to everything else."""
+STYLE_TOOLTIP = (
+    "The style: it shapes the song more than any other field. It fills the fields below - change any of them; one "
+    "you leave empty takes the style's value. Every style has a song to hear on the demo page."
+)
 CREATIVITY_TOOLTIP = (
     "0 steady ... 50 the reference (as before the slider) ... 100 experimental (the default) ... 200 adventurous: "
     "how much the writer and the music model dare. More surprises also means more misses - try a few seeds."
@@ -99,7 +105,7 @@ UNDER_SINGING_TOOLTIP = (
 )
 LYRICS_FROM_TOOLTIP = (
     "written from the idea below: the writer writes the lyrics; the field says what they should be about (a "
-    "template gives an idea). my own: the field holds your lyrics, sung exactly as written."
+    "style gives an idea). my own: the field holds your lyrics, sung exactly as written."
 )
 LYRICS_TOOLTIP = (
     "The idea for the lyrics - a story, an image, a message - or, with 'my own', the lyrics themselves: sections as "
@@ -117,8 +123,8 @@ TEXT = {
     "DAW template's empty score is built in it.",
 }
 SONG_FIELD_OUTPUTS: tuple[tuple[str, str, str], ...] = (
-    ("template", "STRING", "The brief template ('' for none)."),
-    ("genre", "STRING", "The genre (the template's when the field is empty)."),
+    ("template", "STRING", "The style (its template's id; '' for none)."),
+    ("genre", "STRING", "The genre (the style's when the field is empty)."),
     ("mood", "STRING", "The mood."),
     ("tempo", "STRING", "The tempo as written."),
     ("length", "STRING", "The target length, e.g. 'standard (about 3:00)'."),
@@ -278,8 +284,8 @@ class PlenioSongBrief(io.ComfyNode):
             category="Plenio/Song",
             description=(
                 "The intent of a new song: the work mode (a new song every run, or one song with review stops), "
-                "description, genre, mood, tempo, length, vocals and lyrics (an idea, or your own). Choosing a "
-                "template fills the fields; a field left empty takes the template's value. The only place where the "
+                "description, genre, mood, tempo, length, vocals and lyrics (an idea, or your own). The "
+                "style fills the fields; a field left empty takes the style's value. The only place where the "
                 "work mode, the vocals (sung, sparse or instrumental) and the length are set."
             ),
             inputs=[
@@ -290,7 +296,8 @@ class PlenioSongBrief(io.ComfyNode):
                     "template",
                     options=options(template_library()),
                     default="none",
-                    tooltip="Optional starting point. Text fields you leave empty are taken from the template.",
+                    tooltip=STYLE_TOOLTIP,
+                    extra_dict={"widgetType": STYLE_WIDGET},
                 ),
                 io.String.Input("description", multiline=True, default="", tooltip=TEXT["description"]),
                 io.String.Input("genre", default="", tooltip=TEXT["genre"]),
