@@ -209,6 +209,15 @@ for (const name of names) {
   })
   record(name, 'load: widget values as shipped', differing.length === 0, differing.map((n) => `${n.id} ${n.type}: ${JSON.stringify(n.widgets_values)}`).join(' | '))
   record(name, 'load: no Plenio console errors', plenioErrors().length === 0, plenioErrors().slice(0, 2).join(' | '))
+  // the style stands in the brief as a card with its cover and a link to its song (2.5.2)
+  if (template.nodes.some((n) => /^Plenio(Song|Cover)Brief$/.test(n.type))) {
+    const card = await page.evaluate(() => {
+      const brief = window.app.graph.nodes.find((n) => /^Plenio(Song|Cover)Brief$/.test(n.type))
+      const widget = brief?.widgets?.find((w) => w.name === 'template')
+      return { style: widget?.value, name: widget?.element?.querySelector('.name')?.textContent ?? '', hear: widget?.element?.querySelector('a.hear')?.href ?? '' }
+    })
+    record(name, 'style: the brief shows it as a card, with a song to hear', card.name.length > 2 && card.hear.endsWith(card.style === 'none' ? '#pmps-251' : `#style=${card.style}`), JSON.stringify(card))
+  }
   record(name, 'load: node ids kept (no renumbering)', renumbered.length === 0, renumbered.slice(0, 2).join(' | '))
   await page.screenshot({ path: path.join(OUT, `${name}.png`) })
 

@@ -3,6 +3,16 @@
 All notable changes to Plenio VST3. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [Semantic Versioning](https://semver.org/).
 
+## 2.5.2
+
+The plug-in has Plenio's version number since 2.0.
+
+- **The styles with their covers.** The style shapes a song more than any other field: *New song* now lists all 250 with
+  the cover Plenio painted for each, shows the chosen one large, and *All styles with covers* opens the wall that
+  ComfyUI and the Plenio Player have too.
+- **Hear a style before you choose it**: *Hear this style* opens a song made in it on the demo page, in your browser.
+- Links of the plug-in's window open in the browser.
+
 ## [0.1.0-alpha] - 2026-11-09
 
 The first release: the Plenio Music Production System as a VST3 instrument in your DAW.

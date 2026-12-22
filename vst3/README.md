@@ -40,7 +40,7 @@ mixing chain, your shortcuts. No upload, no export dance, no second app to switc
 
 ### A song in your DAW, made on your computer
 
-Choose one of Plenio's 250 styles, change any field, give it an idea for the words or your own lyrics, and choose how
+Choose one of Plenio's 250 styles by its cover, [hear a song in it](https://jplenio.github.io/Plenio-Music-Production-System/#pmps-251) first if you like, change any field, give it an idea for the words or your own lyrics, and choose how
 many takes one run makes. Plenio writes the lyrics, composes the melody and the chords, and sings and plays every take
 with YuE2 in ComfyUI, on your own machine.
 
