@@ -94,7 +94,8 @@ cmake --build build --target plenio_tests && build/bin/Release/plenio_tests
 Tests: `plenio_tests` (doctest), `npx vitest run` and `npm run typecheck` in `webui`, the VST3 validator after every
 build, `python tools/docs/make_daws_md.py --check`, `python tools/plenio.py check`. The repository's CI runs the
 last two with every push (`ci.yml`) and builds the plug-in when `vst3/` or the version changes (`vst3.yml`:
-Windows with the validator, the core on Linux, the macOS bundle).
+Windows with the validator, the core on Linux; `vst3-macos.yml`: the macOS bundle, red also when GitHub has no Mac
+free).
 
 ## Every DAW's steps
 
@@ -137,5 +138,5 @@ their keys in `resources/media.toml`.
 ## Releasing
 
 The plug-in is released with Plenio ([docs/dev/release.md](../../docs/dev/release.md)): the tag `v<version>` runs
-`release.yml`, which calls `vst3.yml` with `package` and puts the Windows installer, the zip, the macOS package
+`release.yml`, which calls `vst3.yml` with `package` and `vst3-macos.yml`, and puts the Windows installer, the zip, the macOS package
 (when it built) and their checksums onto the GitHub release. Locally: `pwsh tools/package.ps1` (Inno Setup 6).

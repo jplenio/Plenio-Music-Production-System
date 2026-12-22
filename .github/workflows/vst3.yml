@@ -1,8 +1,8 @@
 name: Plenio VST3
 
 # The DAW plug-in in vst3/: built and tested on Windows (with Steinberg's VST3 validator), its core and tests on
-# Linux, and the macOS bundle (experimental until it has been tried on a Mac). Runs when the plug-in or the version
-# changes; release.yml calls it with `package` to make the installers that go onto the GitHub release.
+# Linux; the macOS bundle has a workflow of its own (vst3-macos.yml). Runs when the plug-in or the version changes;
+# release.yml calls it with `package` to make the installers that go onto the GitHub release.
 on:
   push:
     branches: [main]
@@ -13,7 +13,7 @@ on:
   workflow_call:
     inputs:
       package:
-        description: also make the Windows installer (Inno Setup) and the macOS package
+        description: also make the Windows installer (Inno Setup)
         type: boolean
         default: false
 
@@ -95,40 +95,3 @@ jobs:
         run: cmake --build build --target plenio_tests --parallel
       - name: Unit tests
         run: build/bin/Release/plenio_tests
-
-  macos:
-    name: macOS (universal bundle, experimental)
-    runs-on: macos-15
-    timeout-minutes: 45
-    continue-on-error: true
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: vst3/webui/package-lock.json
-      - name: Dependencies (pinned versions)
-        shell: pwsh
-        run: tools/fetch_deps.ps1
-      - name: Web UI
-        working-directory: vst3/webui
-        run: npm ci
-      - name: Configure (arm64 and x86_64, macOS 13.3 or newer)
-        run: >
-          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-          -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET=13.3 -DSMTG_BUILD_UNIVERSAL_BINARY=OFF
-      - name: Build (the validator runs after the plug-in)
-        run: cmake --build build --parallel
-      - name: Unit tests
-        run: build/bin/Release/plenio_tests
-      - name: Package
-        run: |
-          chmod +x installer/macos/build_pkg.sh
-          version=$(sed -n 's/#define PLENIO_VERSION_STRING "\(.*\)"/\1/p' build/generated/plenio_version.h)
-          installer/macos/build_pkg.sh build/VST3/Release/Plenio.vst3 "$version" dist
-      - uses: actions/upload-artifact@v5
-        with:
-          name: plenio-vst3-macos-universal
-          path: vst3/dist/*
-          retention-days: 14

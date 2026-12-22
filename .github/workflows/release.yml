@@ -17,14 +17,19 @@ jobs:
     with:
       browser: true
 
-  # the DAW plug-in: the Windows installer and zip, the macOS package (experimental - the release goes on without it)
+  # the DAW plug-in: the Windows installer and zip
   vst3:
     uses: ./.github/workflows/vst3.yml
     with:
       package: true
 
+  # the macOS package (experimental): the release waits for it, and goes on without it when it fails or no Mac is free
+  vst3-macos:
+    uses: ./.github/workflows/vst3-macos.yml
+
   release:
-    needs: [checks, vst3]
+    needs: [checks, vst3, vst3-macos]
+    if: ${{ !cancelled() && needs.checks.result == 'success' && needs.vst3.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -68,6 +73,8 @@ jobs:
 
   verify-published:
     needs: release
+    # said here, for a failed macOS build before it would skip this job too
+    if: ${{ !cancelled() && needs.release.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5

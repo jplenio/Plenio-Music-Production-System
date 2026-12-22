@@ -1,0 +1,61 @@
+name: Plenio VST3 for macOS (experimental)
+
+# The plug-in's macOS bundle, experimental until it has been tried on a Mac. A workflow of its own: GitHub sometimes
+# has no Mac free, gives the job up after 15 minutes and fails the whole run, whatever `continue-on-error` says. Red here
+# stops nothing: release.yml waits for it and goes on without the macOS package.
+on:
+  push:
+    branches: [main]
+    paths: ["vst3/**", "frontend/src/shared/**", "resources/styles/**", "pyproject.toml", ".github/workflows/vst3-macos.yml"]
+  pull_request:
+    paths: ["vst3/**", "frontend/src/shared/**", "resources/styles/**", "pyproject.toml", ".github/workflows/vst3-macos.yml"]
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vst3-macos-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: vst3
+
+jobs:
+  macos:
+    name: macOS (universal bundle, experimental)
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: vst3/webui/package-lock.json
+      - name: Dependencies (pinned versions)
+        shell: pwsh
+        run: tools/fetch_deps.ps1
+      - name: Web UI
+        working-directory: vst3/webui
+        run: npm ci
+      - name: Configure (arm64 and x86_64, macOS 13.3 or newer)
+        run: >
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET=13.3 -DSMTG_BUILD_UNIVERSAL_BINARY=OFF
+      - name: Build (the validator runs after the plug-in)
+        run: cmake --build build --parallel
+      - name: Unit tests
+        run: build/bin/Release/plenio_tests
+      - name: Package
+        run: |
+          chmod +x installer/macos/build_pkg.sh
+          version=$(sed -n 's/#define PLENIO_VERSION_STRING "\(.*\)"/\1/p' build/generated/plenio_version.h)
+          installer/macos/build_pkg.sh build/VST3/Release/Plenio.vst3 "$version" dist
+      - uses: actions/upload-artifact@v5
+        with:
+          name: plenio-vst3-macos-universal
+          path: vst3/dist/*
+          retention-days: 14
