@@ -49443,7 +49443,7 @@ const _sfc_main$z = /* @__PURE__ */ defineComponent({
   }
 });
 const PlaylistsView = /* @__PURE__ */ _export_sfc(_sfc_main$z, [["__scopeId", "data-v-ecd88668"]]);
-const version = "2.5.1";
+const version = "2.5.2";
 const _hoisted_1$x = {
   class: "browser",
   role: "dialog",

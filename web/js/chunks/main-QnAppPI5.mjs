@@ -1088,7 +1088,7 @@ function installRecordDrop(host, target = window) {
 }
 async function openContinueSong(host) {
   const stale2 = () => codeIsStale(import.meta.url, loadFresh);
-  const { openContinueDialog } = await importOrReload(() => import("./openContinue-C4OEOOvC.mjs"), stale2);
+  const { openContinueDialog } = await importOrReload(() => import("./openContinue-BhZV3D_3.mjs"), stale2);
   openContinueDialog(host.fetcher, (request) => continueSong(host, request));
 }
 const DYNAMIC_COMBO = "COMFY_DYNAMICCOMBO_V3";
@@ -4453,7 +4453,7 @@ function installSetupTab(host) {
     type: "custom",
     iconBadge: () => host.lacksFiles() ? "•" : null,
     render: (element2) => {
-      void import("./mount-Drkql4EW.mjs").then(({ mountSetup }) => {
+      void import("./mount-BjKEWgw_.mjs").then(({ mountSetup }) => {
         mounted = mountSetup(element2, setupHost, focus);
       });
     },
@@ -4675,7 +4675,7 @@ function setFetcher(value) {
 }
 const sheetStateWidget = (node, inputName, inputData) => {
   let value = typeof inputData?.[1]?.default === "string" ? inputData[1].default : "";
-  preloadOnIdle(() => import("./open-Ct2Fhf8P.mjs"));
+  preloadOnIdle(() => import("./open-Dxq8uqK5.mjs"));
   const element2 = document.createElement("div");
   element2.className = "plenio-sheet-state";
   const summary = document.createElement("div");
@@ -4748,7 +4748,7 @@ const sheetStateWidget = (node, inputName, inputData) => {
     const setting = String(node.widgets?.find((w) => w.name === "review")?.value ?? "continue");
     const review = setting === "as the brief says" ? payload?.review ?? "continue" : setting;
     const stale2 = () => codeIsStale(import.meta.url, loadFresh);
-    const { openSheetDialog } = await importOrReload(() => import("./open-Ct2Fhf8P.mjs"), stale2);
+    const { openSheetDialog } = await importOrReload(() => import("./open-Dxq8uqK5.mjs"), stale2);
     const { parseGuide, serializeGuide } = await importOrReload(() => import("./tracks-DK8CO-6J.mjs"), stale2);
     const { parseShift: parseShift2, parseSpans: parseSpans2 } = await importOrReload(() => Promise.resolve().then(() => lyricPlacement), stale2);
     const { parseBarSources } = await importOrReload(() => import("./barSources-CD5EhpIt.mjs"), stale2);
