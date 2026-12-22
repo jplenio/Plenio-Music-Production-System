@@ -52,6 +52,17 @@ The same seeds make songs of other lengths in 2.0, so a release is compared per 
 does so where both reports know the lengths); by the raw median the long brief is 10.7 % longer with 15 % longer
 songs.
 
+Since then, per second of song (2.5.1 in ComfyUI 0.48.0, 2.5.2 in 0.49.0; [2.5.2's report](../test-reports/2026-12-22-bench-2.5.2.md)):
+
+| Brief | 2.5.1 | 2.5.2 | 2.5.2, median |
+|---|---|---|---|
+| `instrumental-60` | 0.85 s | 0.74 s | 38.5 s |
+| `sung-90` | 0.84 s | 0.73 s | 135.4 s |
+| `sung-180-hq-cover` | 2.81 s | 1.71 s | 345.9 s |
+
+The gain of the long brief is HQ 2's (`comfy/universr_fast.py`), HQ 1's and the stems'. A first run of this benchmark
+found two faults that no test had: YuE2 half on the card after the writer, and *auto* taking the slower file.
+
 - **Finishing is most of a sung song**: 85 s of 166 s at 1:30, 444 s of 592 s at 3:00 with HQ mastering - 2.2 s per
   second of song for the 3:00 brief, on 1.6.0 and on 2.0 alike. It is the place to look next.
 - **Cover art** is 29 s (5 %) of the long brief; the plan's smaller FLUX.2 files below 15.5 GiB are already there.

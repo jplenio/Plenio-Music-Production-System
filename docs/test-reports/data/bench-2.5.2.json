@@ -1,0 +1,885 @@
+{
+ "schema": "plenio.bench/1",
+ "label": "2.5.2",
+ "plenio": "2.5.1",
+ "api": "1.4",
+ "comfyui": "0.49.0",
+ "card": "RTX 5060 Ti 16 GB",
+ "date": "2026-12-22",
+ "runs": 3,
+ "seeds": {
+  "draft": 1101,
+  "plan": 1102,
+  "arrangement": 1103,
+  "take": 1104,
+  "cover": 1105
+ },
+ "briefs": {
+  "instrumental-60": {
+   "what": "an instrumental of about a minute, no cover art",
+   "runs": [
+    {
+     "status": "succeeded",
+     "seconds": 49.9,
+     "job": "0f35d266-17d7-4816-8458-b2c470691a75",
+     "timings": {
+      "schema": "plenio.timings/1",
+      "total_seconds": 49.303,
+      "stages": [
+       {
+        "stage": "1 · SONG",
+        "seconds": 0.008
+       },
+       {
+        "stage": "6 · FINISH",
+        "seconds": 5.493
+       },
+       {
+        "stage": "MUSIC MODEL",
+        "seconds": 0.951
+       },
+       {
+        "stage": "3 · TEXT",
+        "seconds": 0.004
+       },
+       {
+        "stage": "2 · WRITE",
+        "seconds": 17.033
+       },
+       {
+        "stage": "5 · RENDER",
+        "seconds": 17.402,
+        "load_seconds": 0.259
+       },
+       {
+        "stage": "4 · SCORE",
+        "seconds": 8.146,
+        "load_seconds": 0.034
+       }
+      ],
+      "slowest": [
+       {
+        "node": "PlenioLocalLLM",
+        "stage": "2 · WRITE",
+        "seconds": 17.02
+       },
+       {
+        "node": "YuE2GenerateMusic",
+        "stage": "5 · RENDER",
+        "seconds": 9.596
+       },
+       {
+        "node": "YuE2GenerateABC",
+        "stage": "4 · SCORE",
+        "seconds": 8.117
+       },
+       {
+        "node": "KSampler",
+        "stage": "5 · RENDER",
+        "seconds": 6.848
+       },
+       {
+        "node": "PlenioHQStereoCleanup",
+        "stage": "6 · FINISH",
+        "seconds": 2.558
+       },
+       {
+        "node": "PlenioLoudness",
+        "stage": "6 · FINISH",
+        "seconds": 1.725
+       }
+      ],
+      "peak_vram_gib": 2.13
+     },
+     "song_seconds": 56.16
+    },
+    {
+     "status": "succeeded",
+     "seconds": 35.5,
+     "job": "0ff14b66-9780-462d-a63e-576b294adcac",
+     "timings": {
+      "schema": "plenio.timings/1",
+      "total_seconds": 34.846,
+      "stages": [
+       {
+        "stage": "1 · SONG",
+        "seconds": 0.03
+       },
+       {
+        "stage": "3 · TEXT",
+        "seconds": 0.002
+       },
+       {
+        "stage": "6 · FINISH",
+        "seconds": 4.515
+       },
+       {
+        "stage": "2 · WRITE",
+        "seconds": 13.67
+       },
+       {
+        "stage": "5 · RENDER",
+        "seconds": 12.455,
+        "load_seconds": 0.041
+       },
+       {
+        "stage": "4 · SCORE",
+        "seconds": 4.107,
+        "load_seconds": 0.338
+       }
+      ],
+      "slowest": [
+       {
+        "node": "PlenioLocalLLM",
+        "stage": "2 · WRITE",
+        "seconds": 13.663
+       },
+       {
+        "node": "YuE2GenerateMusic",
+        "stage": "5 · RENDER",
+        "seconds": 8.059
+       },
+       {
+        "node": "YuE2GenerateABC",
+        "stage": "4 · SCORE",
+        "seconds": 4.078
+       },
+       {
+        "node": "KSampler",
+        "stage": "5 · RENDER",
+        "seconds": 4.041
+       },
+       {
+        "node": "PlenioHQStereoCleanup",
+        "stage": "6 · FINISH",
+        "seconds": 2.066
+       },
+       {
+        "node": "PlenioLoudness",
+        "stage": "6 · FINISH",
+        "seconds": 1.443
+       }
+      ],
+      "peak_vram_gib": 1.85
+     },
+     "song_seconds": 47.32
+    },
+    {
+     "status": "succeeded",
+     "seconds": 39.2,
+     "job": "47b9735f-1d15-4c39-b5e5-a5dde3a00bec",
+     "timings": {
+      "schema": "plenio.timings/1",
+      "total_seconds": 38.545,
+      "stages": [
+       {
+        "stage": "1 · SONG",
+        "seconds": 0.033
+       },
+       {
+        "stage": "3 · TEXT",
+        "seconds": 0.003
+       },
+       {
+        "stage": "6 · FINISH",
+        "seconds": 5.406
+       },
+       {
+        "stage": "2 · WRITE",
+        "seconds": 12.772
+       },
+       {
+        "stage": "5 · RENDER",
+        "seconds": 14.888,
+        "load_seconds": 0.04
+       },
+       {
+        "stage": "4 · SCORE",
+        "seconds": 5.377,
+        "load_seconds": 0.286
+       }
+      ],
+      "slowest": [
+       {
+        "node": "PlenioLocalLLM",
+        "stage": "2 · WRITE",
+        "seconds": 12.764
+       },
+       {
+        "node": "YuE2GenerateMusic",
+        "stage": "5 · RENDER",
+        "seconds": 9.632
+       },
+       {
+        "node": "YuE2GenerateABC",
+        "stage": "4 · SCORE",
+        "seconds": 5.341
+       },
+       {
+        "node": "KSampler",
+        "stage": "5 · RENDER",
+        "seconds": 4.869
+       },
+       {
+        "node": "PlenioHQStereoCleanup",
+        "stage": "6 · FINISH",
+        "seconds": 2.507
+       },
+       {
+        "node": "PlenioLoudness",
+        "stage": "6 · FINISH",
+        "seconds": 1.705
+       }
+      ],
+      "peak_vram_gib": 2.14
+     },
+     "song_seconds": 56.56
+    }
+   ],
+   "summary": {
+    "runs": 3,
+    "succeeded": 3,
+    "total_seconds": 38.55,
+    "first_run_seconds": 49.3,
+    "fastest_seconds": 34.85,
+    "stages": [
+     {
+      "stage": "1 · SONG",
+      "seconds": 0.03,
+      "load_seconds": 0.0
+     },
+     {
+      "stage": "2 · WRITE",
+      "seconds": 13.67,
+      "load_seconds": 0.0
+     },
+     {
+      "stage": "3 · TEXT",
+      "seconds": 0.0,
+      "load_seconds": 0.0
+     },
+     {
+      "stage": "4 · SCORE",
+      "seconds": 5.38,
+      "load_seconds": 0.29
+     },
+     {
+      "stage": "5 · RENDER",
+      "seconds": 14.89,
+      "load_seconds": 0.04
+     },
+     {
+      "stage": "6 · FINISH",
+      "seconds": 5.41,
+      "load_seconds": 0.0
+     },
+     {
+      "stage": "MUSIC MODEL",
+      "seconds": 0.95,
+      "load_seconds": 0.0
+     }
+    ],
+    "peak_vram_gib": 2.14,
+    "seconds_per_song_second": 0.736
+   }
+  },
+  "sung-90": {
+   "what": "a sung song of about 1:30, no cover art",
+   "runs": [
+    {
+     "status": "succeeded",
+     "seconds": 159.6,
+     "job": "fa82fcdd-ca09-497a-9e7d-d1bdb291cfb5",
+     "timings": {
+      "schema": "plenio.timings/1",
+      "total_seconds": 158.118,
+      "stages": [
+       {
+        "stage": "1 · SONG",
+        "seconds": 0.033
+       },
+       {
+        "stage": "3 · TEXT",
+        "seconds": 0.003
+       },
+       {
+        "stage": "6 · FINISH",
+        "seconds": 47.097
+       },
+       {
+        "stage": "2 · WRITE",
+        "seconds": 17.238
+       },
+       {
+        "stage": "5 · RENDER",
+        "seconds": 73.801,
+        "load_seconds": 0.454
+       },
+       {
+        "stage": "4 · SCORE",
+        "seconds": 19.88,
+        "load_seconds": 0.329
+       }
+      ],
+      "slowest": [
+       {
+        "node": "YuE2GenerateMusic",
+        "stage": "5 · RENDER",
+        "seconds": 41.17
+       },
+       {
+        "node": "KSampler",
+        "stage": "5 · RENDER",
+        "seconds": 30.554
+       },
+       {
+        "node": "PlenioExportRelease",
+        "stage": "6 · FINISH",
+        "seconds": 30.507
+       },
+       {
+        "node": "YuE2GenerateABC",
+        "stage": "4 · SCORE",
+        "seconds": 19.781
+       },
+       {
+        "node": "PlenioLocalLLM",
+        "stage": "2 · WRITE",
+        "seconds": 17.231
+       },
+       {
+        "node": "PlenioHQStereoCleanup",
+        "stage": "6 · FINISH",
+        "seconds": 9.119
+       },
+       {
+        "node": "PlenioLoudness",
+        "stage": "6 · FINISH",
+        "seconds": 6.33
+       },
+       {
+        "node": "VAEDecodeAudio",
+        "stage": "5 · RENDER",
+        "seconds": 1.971
+       }
+      ],
+      "peak_vram_gib": 6.75
+     },
+     "song_seconds": 206.16
+    },
+    {
+     "status": "succeeded",
+     "seconds": 112.1,
+     "job": "d21e4760-31d3-46ee-8e2b-04ba18bc3993",
+     "timings": {
+      "schema": "plenio.timings/1",
+      "total_seconds": 110.962,
+      "stages": [
+       {
+        "stage": "1 · SONG",
+        "seconds": 0.11
+       },
+       {
+        "stage": "3 · TEXT",
+        "seconds": 0.002
+       },
+       {
+        "stage": "6 · FINISH",
+        "seconds": 39.819
+       },
+       {
+        "stage": "2 · WRITE",
+        "seconds": 11.0
+       },
+       {
+        "stage": "5 · RENDER",
+        "seconds": 50.979,
+        "load_seconds": 0.25
+       },
+       {
+        "stage": "4 · SCORE",
+        "seconds": 8.986,
+        "load_seconds": 0.023
+       }
+      ],
+      "slowest": [
+       {
+        "node": "YuE2GenerateMusic",
+        "stage": "5 · RENDER",
+        "seconds": 29.58
+       },
+       {
+        "node": "PlenioExportRelease",
+        "stage": "6 · FINISH",
+        "seconds": 26.496
+       },
+       {
+        "node": "KSampler",
+        "stage": "5 · RENDER",
+        "seconds": 19.936
+       },
+       {
+        "node": "PlenioLocalLLM",
+        "stage": "2 · WRITE",
+        "seconds": 10.992
+       },
+       {
+        "node": "YuE2GenerateABC",
+        "stage": "4 · SCORE",
+        "seconds": 8.924
+       },
+       {
+        "node": "PlenioHQStereoCleanup",
+        "stage": "6 · FINISH",
+        "seconds": 7.277
+       },
+       {
+        "node": "PlenioLoudness",
+        "stage": "6 · FINISH",
+        "seconds": 5.124
+       },
+       {
+        "node": "VAEDecodeAudio",
+        "stage": "5 · RENDER",
+        "seconds": 1.433
+       }
+      ],
+      "peak_vram_gib": 5.4
+     },
+     "song_seconds": 163.0
+    },
+    {
+     "status": "succeeded",
+     "seconds": 136.6,
+     "job": "30f8a625-01ec-4d10-94f9-d1a7dd856fc1",
+     "timings": {
+      "schema": "plenio.timings/1",
+      "total_seconds": 135.435,
+      "stages": [
+       {
+        "stage": "1 · SONG",
+        "seconds": 0.076
+       },
+       {
+        "stage": "3 · TEXT",
+        "seconds": 0.004
+       },
+       {
+        "stage": "6 · FINISH",
+        "seconds": 43.465
+       },
+       {
+        "stage": "2 · WRITE",
+        "seconds": 10.86
+       },
+       {
+        "stage": "5 · RENDER",
+        "seconds": 59.899,
+        "load_seconds": 0.235
+       },
+       {
+        "stage": "4 · SCORE",
+        "seconds": 21.063,
+        "load_seconds": 0.054
+       }
+      ],
+      "slowest": [
+       {
+        "node": "YuE2GenerateMusic",
+        "stage": "5 · RENDER",
+        "seconds": 34.051
+       },
+       {
+        "node": "PlenioExportRelease",
+        "stage": "6 · FINISH",
+        "seconds": 28.555
+       },
+       {
+        "node": "KSampler",
+        "stage": "5 · RENDER",
+        "seconds": 24.225
+       },
+       {
+        "node": "YuE2GenerateABC",
+        "stage": "4 · SCORE",
+        "seconds": 20.992
+       },
+       {
+        "node": "PlenioLocalLLM",
+        "stage": "2 · WRITE",
+        "seconds": 10.851
+       },
+       {
+        "node": "PlenioHQStereoCleanup",
+        "stage": "6 · FINISH",
+        "seconds": 8.193
+       },
+       {
+        "node": "PlenioLoudness",
+        "stage": "6 · FINISH",
+        "seconds": 5.69
+       },
+       {
+        "node": "VAEDecodeAudio",
+        "stage": "5 · RENDER",
+        "seconds": 1.587
+       }
+      ],
+      "peak_vram_gib": 6.08
+     },
+     "song_seconds": 184.68
+    }
+   ],
+   "summary": {
+    "runs": 3,
+    "succeeded": 3,
+    "total_seconds": 135.44,
+    "first_run_seconds": 158.12,
+    "fastest_seconds": 110.96,
+    "stages": [
+     {
+      "stage": "1 · SONG",
+      "seconds": 0.08,
+      "load_seconds": 0.0
+     },
+     {
+      "stage": "2 · WRITE",
+      "seconds": 11.0,
+      "load_seconds": 0.0
+     },
+     {
+      "stage": "3 · TEXT",
+      "seconds": 0.0,
+      "load_seconds": 0.0
+     },
+     {
+      "stage": "4 · SCORE",
+      "seconds": 19.88,
+      "load_seconds": 0.05
+     },
+     {
+      "stage": "5 · RENDER",
+      "seconds": 59.9,
+      "load_seconds": 0.25
+     },
+     {
+      "stage": "6 · FINISH",
+      "seconds": 43.47,
+      "load_seconds": 0.0
+     }
+    ],
+    "peak_vram_gib": 6.75,
+    "seconds_per_song_second": 0.733
+   }
+  },
+  "sung-180-hq-cover": {
+   "what": "a sung song of about 3:00 with HQ mastering and cover art",
+   "runs": [
+    {
+     "status": "succeeded",
+     "seconds": 343.8,
+     "job": "dc85997e-fabe-4bfd-a1ef-f8ebfbbd459e",
+     "timings": {
+      "schema": "plenio.timings/1",
+      "total_seconds": 342.376,
+      "stages": [
+       {
+        "stage": "1 · SONG",
+        "seconds": 0.084
+       },
+       {
+        "stage": "3 · TEXT",
+        "seconds": 0.005
+       },
+       {
+        "stage": "6 · FINISH",
+        "seconds": 223.487
+       },
+       {
+        "stage": "2 · WRITE",
+        "seconds": 13.86
+       },
+       {
+        "stage": "5 · RENDER",
+        "seconds": 66.974,
+        "load_seconds": 1.694
+       },
+       {
+        "stage": "COVER ART",
+        "seconds": 23.946,
+        "load_seconds": 0.162
+       },
+       {
+        "stage": "4 · SCORE",
+        "seconds": 13.931,
+        "load_seconds": 0.019
+       }
+      ],
+      "slowest": [
+       {
+        "node": "PlenioHQRegenerateHighs",
+        "stage": "6 · FINISH",
+        "seconds": 123.248
+       },
+       {
+        "node": "PlenioExportRelease",
+        "stage": "6 · FINISH",
+        "seconds": 79.982
+       },
+       {
+        "node": "YuE2GenerateMusic",
+        "stage": "5 · RENDER",
+        "seconds": 36.159
+       },
+       {
+        "node": "KSampler",
+        "stage": "5 · RENDER",
+        "seconds": 27.519
+       },
+       {
+        "node": "PlenioLocalLLM",
+        "stage": "2 · WRITE",
+        "seconds": 13.85
+       },
+       {
+        "node": "YuE2GenerateABC",
+        "stage": "4 · SCORE",
+        "seconds": 13.838
+       },
+       {
+        "node": "SamplerCustomAdvanced",
+        "stage": "COVER ART",
+        "seconds": 13.085
+       },
+       {
+        "node": "CLIPTextEncode",
+        "stage": "COVER ART",
+        "seconds": 9.356
+       }
+      ],
+      "peak_vram_gib": 6.3
+     },
+     "song_seconds": 191.84
+    },
+    {
+     "status": "succeeded",
+     "seconds": 347.3,
+     "job": "f8e3cfec-b249-441a-aff4-ab70cb91dd0d",
+     "timings": {
+      "schema": "plenio.timings/1",
+      "total_seconds": 345.891,
+      "stages": [
+       {
+        "stage": "1 · SONG",
+        "seconds": 0.105
+       },
+       {
+        "stage": "3 · TEXT",
+        "seconds": 0.004
+       },
+       {
+        "stage": "6 · FINISH",
+        "seconds": 222.824
+       },
+       {
+        "stage": "2 · WRITE",
+        "seconds": 25.693
+       },
+       {
+        "stage": "5 · RENDER",
+        "seconds": 71.447,
+        "load_seconds": 1.167
+       },
+       {
+        "stage": "4 · SCORE",
+        "seconds": 15.21,
+        "load_seconds": 0.016
+       },
+       {
+        "stage": "COVER ART",
+        "seconds": 10.518,
+        "load_seconds": 0.111
+       }
+      ],
+      "slowest": [
+       {
+        "node": "PlenioHQRegenerateHighs",
+        "stage": "6 · FINISH",
+        "seconds": 128.268
+       },
+       {
+        "node": "PlenioExportRelease",
+        "stage": "6 · FINISH",
+        "seconds": 78.335
+       },
+       {
+        "node": "YuE2GenerateMusic",
+        "stage": "5 · RENDER",
+        "seconds": 38.497
+       },
+       {
+        "node": "KSampler",
+        "stage": "5 · RENDER",
+        "seconds": 30.075
+       },
+       {
+        "node": "PlenioLocalLLM",
+        "stage": "2 · WRITE",
+        "seconds": 25.685
+       },
+       {
+        "node": "YuE2GenerateABC",
+        "stage": "4 · SCORE",
+        "seconds": 15.126
+       },
+       {
+        "node": "PlenioHQStereoCleanup",
+        "stage": "6 · FINISH",
+        "seconds": 8.881
+       },
+       {
+        "node": "SamplerCustomAdvanced",
+        "stage": "COVER ART",
+        "seconds": 8.403
+       }
+      ],
+      "peak_vram_gib": 6.83
+     },
+     "song_seconds": 201.96
+    },
+    {
+     "status": "succeeded",
+     "seconds": 374.9,
+     "job": "0a829223-9df7-4fbe-b96a-9f64a79ce0db",
+     "timings": {
+      "schema": "plenio.timings/1",
+      "total_seconds": 373.378,
+      "stages": [
+       {
+        "stage": "1 · SONG",
+        "seconds": 0.112
+       },
+       {
+        "stage": "3 · TEXT",
+        "seconds": 0.003
+       },
+       {
+        "stage": "6 · FINISH",
+        "seconds": 238.182
+       },
+       {
+        "stage": "2 · WRITE",
+        "seconds": 24.962
+       },
+       {
+        "stage": "5 · RENDER",
+        "seconds": 81.693,
+        "load_seconds": 1.42
+       },
+       {
+        "stage": "4 · SCORE",
+        "seconds": 18.362,
+        "load_seconds": 0.02
+       },
+       {
+        "stage": "COVER ART",
+        "seconds": 9.975,
+        "load_seconds": 0.107
+       }
+      ],
+      "slowest": [
+       {
+        "node": "PlenioHQRegenerateHighs",
+        "stage": "6 · FINISH",
+        "seconds": 140.01
+       },
+       {
+        "node": "PlenioExportRelease",
+        "stage": "6 · FINISH",
+        "seconds": 80.3
+       },
+       {
+        "node": "YuE2GenerateMusic",
+        "stage": "5 · RENDER",
+        "seconds": 43.346
+       },
+       {
+        "node": "KSampler",
+        "stage": "5 · RENDER",
+        "seconds": 35.066
+       },
+       {
+        "node": "PlenioLocalLLM",
+        "stage": "2 · WRITE",
+        "seconds": 24.955
+       },
+       {
+        "node": "YuE2GenerateABC",
+        "stage": "4 · SCORE",
+        "seconds": 18.28
+       },
+       {
+        "node": "PlenioHQStereoCleanup",
+        "stage": "6 · FINISH",
+        "seconds": 9.879
+       },
+       {
+        "node": "SamplerCustomAdvanced",
+        "stage": "COVER ART",
+        "seconds": 7.828
+       }
+      ],
+      "peak_vram_gib": 7.4
+     },
+     "song_seconds": 219.88
+    }
+   ],
+   "summary": {
+    "runs": 3,
+    "succeeded": 3,
+    "total_seconds": 345.89,
+    "first_run_seconds": 342.38,
+    "fastest_seconds": 342.38,
+    "stages": [
+     {
+      "stage": "1 · SONG",
+      "seconds": 0.1,
+      "load_seconds": 0.0
+     },
+     {
+      "stage": "2 · WRITE",
+      "seconds": 24.96,
+      "load_seconds": 0.0
+     },
+     {
+      "stage": "3 · TEXT",
+      "seconds": 0.0,
+      "load_seconds": 0.0
+     },
+     {
+      "stage": "4 · SCORE",
+      "seconds": 15.21,
+      "load_seconds": 0.02
+     },
+     {
+      "stage": "5 · RENDER",
+      "seconds": 71.45,
+      "load_seconds": 1.42
+     },
+     {
+      "stage": "6 · FINISH",
+      "seconds": 223.49,
+      "load_seconds": 0.0
+     },
+     {
+      "stage": "COVER ART",
+      "seconds": 10.52,
+      "load_seconds": 0.11
+     }
+    ],
+    "peak_vram_gib": 7.4,
+    "seconds_per_song_second": 1.713
+   }
+  }
+ }
+}

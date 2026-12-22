@@ -4,13 +4,13 @@ All notable changes of the current version and the one before. Versions follow s
 
 ## 2.5.2 - unreleased
 
-**HQ mastering takes less than half the time and stems half; templates open with the brief and a short note; the Plenio Player makes four ready-made videos; and model files are chosen by measured memory, down to 6 GB.**
+**A three-minute song with HQ mastering and a cover is ready a third sooner; templates open with the brief and a short note; the Plenio Player makes four ready-made videos; and model files are chosen by measured memory, down to 6 GB.**
 
 ### Highlights
 
 - **Start with the brief.** A template opens on the one node a song needs, with a short note beside it. Type what the song is about, press Run.
 - **A video in one click.** *Cover*, *Lyrics*, *Visuals* or *Short*: the Plenio Player makes it in the background, also where the browser has no video encoder.
-- **Less waiting.** HQ mastering's slowest step runs in 0.65 s per second of music instead of 1.5, stems take about half as long (RTX 5060 Ti).
+- **Less waiting.** A three-minute song with HQ mastering and a cover is ready in 5:46 instead of 8:34; songs without HQ mastering take 13 % less time per second of music (RTX 5060 Ti, [medians of three runs](https://github.com/jplenio/Plenio-Music-Production-System/blob/v2.5.2/docs/test-reports/2026-12-22-bench-2.5.2.md)).
 - **A new demo site.** [Turn the dial](https://jplenio.github.io/Plenio-Music-Production-System/) through 250 styles, each under the cover Plenio painted for it.
 
 ### Added
