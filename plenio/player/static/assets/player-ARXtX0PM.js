@@ -61881,6 +61881,7 @@ const MEDIA = {
 const PLAYLISTS = {
   "tutorials": "PLAFqTtP59fgE"
 };
+const SERIES = [];
 const PLAYLIST = `https://www.youtube.com/playlist?list=${PLAYLISTS.tutorials}`;
 const LISTED = [
   { key: "tutorial-8-player", number: "8", title: "The Plenio Player", text: "Live lyrics, the full lyrics to copy, a page per song with its stars and how it was made, the notation following the music, the visuals with Plenio Nova, playlists, Live Play with the guests’ reactions, lyric videos and a player in one file to share.", topic: "start", where: "player" },
@@ -61898,7 +61899,12 @@ const LISTED = [
   { key: "tutorial-10-song-api", number: "10", title: "Song API", text: "Songs from your own programs: one POST, the job followed with ?wait, the files, examples in Python, JavaScript and the shell.", topic: "make", where: "comfyui" },
   { key: "tutorial-11-yue2-loras", number: "11", title: "YuE2 LoRAs", text: "Up to four LoRAs on YuE2, for the plan or the sound: the node, a LoRA chosen with its strength, an instrumental made with it and what the node says after the run.", topic: "make", where: "comfyui" }
 ];
-const TUTORIALS = LISTED.map((t) => ({ ...t, id: MEDIA[t.key] ?? "" }));
+function listed(series) {
+  const spots = LISTED.filter((t) => t.where === "intro");
+  const videos = series.length ? [...series.map((v, i) => ({ ...v, number: String(i + 1) })), ...spots] : LISTED;
+  return videos.map((t) => ({ ...t, id: MEDIA[t.key] ?? "" }));
+}
+const TUTORIALS = listed(SERIES);
 const DOCS = "https://github.com/jplenio/Plenio-Music-Production-System/blob/main/docs/user/player";
 const TOPICS = [
   {
@@ -62188,7 +62194,12 @@ const _sfc_main$3 = /* @__PURE__ */ defineComponent({
                       ])
                     ]),
                     createBaseVNode("b", null, toDisplayString(t.title), 1),
-                    createBaseVNode("small", null, toDisplayString(t.text), 1)
+                    createBaseVNode("small", null, [
+                      t.length ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
+                        createTextVNode(toDisplayString(t.length) + " · ", 1)
+                      ], 64)) : createCommentVNode("", true),
+                      createTextVNode(toDisplayString(t.text), 1)
+                    ])
                   ], 10, _hoisted_9);
                 }), 128))
               ])) : createCommentVNode("", true)
@@ -62343,7 +62354,7 @@ const _sfc_main$3 = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const HelpView = /* @__PURE__ */ _export_sfc(_sfc_main$3, [["__scopeId", "data-v-a5f7f812"]]);
+const HelpView = /* @__PURE__ */ _export_sfc(_sfc_main$3, [["__scopeId", "data-v-8a696e95"]]);
 const _hoisted_1$1 = { id: "folder-note-title" };
 const _hoisted_2$1 = ["value"];
 const _hoisted_3$1 = {

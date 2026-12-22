@@ -1,5 +1,7 @@
 # Plenio Player - the guide
 
+<!--videos:learn-player,learn-party,learn-video--><!--/videos-->
+
 A page in your browser that plays the songs you made with Plenio - a program of its own, with or without ComfyUI.
 
 - [Listening](listening.md) - Open the player, find your songs, a song's page, Now playing, playlists, keys.

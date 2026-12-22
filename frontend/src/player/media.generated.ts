@@ -37,3 +37,15 @@ export const PLAYLISTS: Record<string, string> = {
   "tutorials": "PLAFqTtP59fgE",
   "songs": "PLBZzzh1IMZzk",
 }
+
+export interface SeriesVideo {
+  key: string
+  title: string
+  text: string
+  length: string
+  topic: string
+  where: 'player' | 'comfyui' | 'intro'
+}
+
+/** The tutorials that belong together, in their order; empty until they are published. */
+export const SERIES: SeriesVideo[] = []

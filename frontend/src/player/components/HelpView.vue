@@ -96,7 +96,7 @@ function dismissWelcome(): void {
               <span class="play"><Icon name="play" :size="22" /></span>
             </span>
             <b>{{ t.title }}</b>
-            <small>{{ t.text }}</small>
+            <small><template v-if="t.length">{{ t.length }} · </template>{{ t.text }}</small>
           </button>
         </div>
       </template>

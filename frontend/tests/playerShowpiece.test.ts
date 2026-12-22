@@ -3,7 +3,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { coverUrl, type SongSummary } from '../src/player/api'
-import { embedUrl, searchHelp, searchTutorials, TOPICS, TUTORIALS } from '../src/player/help'
+import { embedUrl, listed, searchHelp, searchTutorials, TOPICS, TUTORIALS } from '../src/player/help'
 import { layoutOf, PHONE_MAX, TABLET_MAX } from '../src/player/layout'
 import { indexMarks } from '../src/player/listIndex'
 import type { Draft, FormData, StudioSpec } from '../src/player/make/form'
@@ -172,6 +172,14 @@ describe("the player's help", () => {
     expect(lines.body.every((line) => line.toLowerCase().includes('swipe'))).toBe(true)
     expect(searchHelp('zzzz-nothing')).toEqual([])
     expect(searchTutorials('cover').length).toBeGreaterThan(0)
+  })
+
+  it('lists the series in its order once there is one, and the spots after it', () => {
+    const video = (key: string, title: string) => ({ key, title, text: 'What it shows', length: '2:31', topic: 'make', where: 'comfyui' as const })
+    const series = listed([video('learn-one', 'The first'), video('learn-two', 'The second')])
+    expect(series.map((t) => [t.number, t.title]).slice(0, 2)).toEqual([['1', 'The first'], ['2', 'The second']])
+    expect(series.slice(2).every((t) => t.where === 'intro')).toBe(true)
+    expect(listed([]).length).toBeGreaterThan(series.length)
   })
 
   it('plays tutorials from youtube-nocookie only, each one once', () => {

@@ -1,5 +1,7 @@
 # Plenio Player: Party
 
+<!--videos:learn-party--><!--/videos-->
+
 Live Play and your guests: the live playlist, the party's page on their phones. The player's guide in seven pages: [Listening](listening.md) · [Visuals](visuals.md) · [Party](party.md) · [Making songs](making-songs.md) · [People & access](people.md) · [Sharing](sharing.md) · [Videos](videos.md).
 
 ## The party's page in the guest's language

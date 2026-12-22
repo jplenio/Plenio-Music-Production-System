@@ -6,7 +6,11 @@
   README, docs, posts and other videos' descriptions link;
 - the player's list, ``frontend/src/player/media.generated.ts`` (key -> YouTube id; the help plays by key);
 - each link in the README and the docs from a YouTube address of a registered video to its go-link (done once; after
-  that the rule below keeps them so).
+  that the rule below keeps them so);
+- the **series** (the videos with ``series = "learn"``, in their ``order``): the README's and the demo page's list, the
+  player's help, and in the guide every place marked ``<!--videos:<key>,<key>-->`` ... ``<!--/videos-->``. As long as
+  the registry has no such video, those places keep the text they have. A video of the series ``replaces`` older keys:
+  their go-links, and the player's list, lead to the new one from then on.
 
 ``--check`` exits 1 when a generated file is not as ``--write`` would make it, or when a file of the repository
 links a video on YouTube directly outside the registry, the generated files and the demo page's data.
@@ -66,6 +70,87 @@ def go_link(data: dict[str, Any], key: str) -> str:
     return f"{data['site']}/go/{key}/"
 
 
+def series(data: dict[str, Any]) -> list[dict[str, Any]]:
+    """The tutorials that belong together, in their order."""
+    return sorted((v for v in data["video"] if v.get("series") == "learn"), key=lambda v: v["order"])
+
+
+def playing(data: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    """The video each key plays now: its own, or the one of the series that took its place."""
+    now = {v["key"]: v for v in data["video"]}
+    now.update({old: v for v in series(data) for old in v.get("replaces", [])})
+    return now
+
+
+def length(video: dict[str, Any]) -> str:
+    return f"{video['seconds'] // 60}:{video['seconds'] % 60:02d}"
+
+
+def _cells(data: dict[str, Any], pictures: str) -> str:
+    """The series as a grid, three beside each other: the README's."""
+    cells = [
+        f'<td width="33%" valign="top"><a href="{go_link(data, v["key"])}"><img src="{pictures}/{v["key"]}.jpg" '
+        f'alt="{html.escape(v["title"])}" width="100%" /></a><br /><b><a href="{go_link(data, v["key"])}">'
+        f"{html.escape(v['title'])}</a></b> ({length(v)})<br />{html.escape(v['summary'])}</td>"
+        for v in series(data)
+    ]
+    rows = [cells[i : i + 3] for i in range(0, len(cells), 3)]
+    return "<table>\n" + "\n".join("<tr>\n" + "\n".join(r) + "\n</tr>" for r in rows) + "\n</table>"
+
+
+def _site(data: dict[str, Any]) -> str:
+    """The series on the demo page: pictures that lead to the videos."""
+    items = "\n".join(
+        f'      <li><a href="go/{v["key"]}/"><img src="assets/tutorials/{v["key"]}.jpg" alt="" width="640" '
+        f'height="360" loading="lazy"><b>{html.escape(v["title"])}</b><span>{length(v)}</span></a></li>'
+        for v in series(data)
+    )
+    return (
+        '  <section class="learn" id="learn" aria-labelledby="learn-title">\n    <div class="wrap">\n'
+        f'      <h2 id="learn-title">Watch how it is done.</h2>\n      <ul>\n{items}\n      </ul>\n'
+        "    </div>\n  </section>"
+    )
+
+
+MARKED = re.compile(r"(<!--videos:([\w,-]+)-->)(.*?)(<!--/videos-->)", re.S)
+
+
+def with_series(text: str, data: dict[str, Any]) -> str:
+    """``text`` with the series in its marked places; without a series it stays as it is."""
+    if not series(data):
+        return text
+    known = {v["key"]: v for v in series(data)}
+
+    def block(m: re.Match[str]) -> str:
+        what = m.group(2)
+        if what == "readme":
+            inner = f"\n{_cells(data, 'docs/assets/tutorials')}\n"
+        elif what == "site":
+            inner = f"\n{_site(data)}\n"
+        else:
+            links = [
+                f"[{known[k]['title']}]({go_link(data, k)}) ({length(known[k])})"
+                for k in what.split(",")
+                if k in known
+            ]
+            if not links:
+                return m.group(0)
+            inner = f"▶ **{'Video' if len(links) == 1 else 'Videos'}:** " + " · ".join(links)
+        return m.group(1) + inner + m.group(4)
+
+    return MARKED.sub(block, text)
+
+
+def marked_files() -> list[Path]:
+    """The pages with a marked place."""
+    pages = [
+        PROJECT / "README.md",
+        PROJECT / "docs" / "index.html",
+        *sorted((PROJECT / "docs").rglob("*.md")),
+    ]
+    return [p for p in pages if "<!--videos:" in p.read_text(encoding="utf-8")]
+
+
 def go_page(video: dict[str, Any]) -> str:
     url = f"https://youtu.be/{video['youtube']}"
     title = html.escape(f"Plenio · {video['title']}")
@@ -80,7 +165,18 @@ def go_page(video: dict[str, Any]) -> str:
 
 
 def player_module(data: dict[str, Any]) -> str:
-    rows = "\n".join(f"  {json.dumps(v['key'])}: {json.dumps(v['youtube'])}," for v in data["video"])
+    now = playing(data)
+    rows = "\n".join(f"  {json.dumps(k)}: {json.dumps(v['youtube'])}," for k, v in now.items())
+    learn = "".join(
+        "  "
+        + json.dumps(
+            {k: v[k] for k in ("key", "title", "topic", "where")}
+            | {"text": v["summary"], "length": length(v)},
+            ensure_ascii=False,
+        )
+        + ",\n"
+        for v in series(data)
+    )
     playlists = "\n".join(
         f"  {json.dumps(p['key'])}: {json.dumps(p['youtube'])}," for p in data.get("playlist", [])
     )
@@ -88,13 +184,19 @@ def player_module(data: dict[str, Any]) -> str:
         "// Generated by tools/media_links.py from resources/media.toml - do not edit.\n"
         "/** Every video by its key: the YouTube id it plays (a re-upload changes the registry, not the help). */\n"
         f"export const MEDIA: Record<string, string> = {{\n{rows}\n}}\n\n"
-        f"export const PLAYLISTS: Record<string, string> = {{\n{playlists}\n}}\n"
+        f"export const PLAYLISTS: Record<string, string> = {{\n{playlists}\n}}\n\n"
+        "export interface SeriesVideo {\n  key: string\n  title: string\n  text: string\n  length: string\n"
+        "  topic: string\n  where: 'player' | 'comfyui' | 'intro'\n}\n\n"
+        "/** The tutorials that belong together, in their order; empty until they are published. */\n"
+        f"export const SERIES: SeriesVideo[] = [{chr(10) + learn if learn else ''}]\n"
     )
 
 
 def wanted_files(data: dict[str, Any]) -> dict[Path, str]:
-    files = {GO / v["key"] / "index.html": go_page(v) for v in data["video"]}
+    files = {GO / key / "index.html": go_page(v) for key, v in playing(data).items()}
     files[PLAYER] = player_module(data)
+    if series(data):
+        files |= {p: with_series(p.read_bytes().decode(), data) for p in marked_files()}
     return files
 
 

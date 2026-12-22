@@ -64,3 +64,14 @@ The archive's three collections have a tab each (`#plenio`, `#songs`, `#covers` 
 The Song API's reference is on the same site: `docs/api/index.html` (`/api/`) shows `docs/api/openapi.json` with Redoc, loaded from jsDelivr - the one page of the site that loads a script from elsewhere.
 
 On `more.html` audio is streamed from SoundCloud: a track's `soundcloudUrl` is its public SoundCloud URL (a player loads when the visitor presses play; without a URL the card says *Coming to SoundCloud*), and the playlist button of a tab uses that catalog's `soundcloudPlaylistUrl`. The song videos show YouTube's picture of each video (`i.ytimg.com`) and load the player from `youtube-nocookie.com` only on a click; the films and a new song's MP3 come from the page itself. The page loads nothing else from third parties.
+
+## New tutorials
+
+The tutorials are one series in [`resources/media.toml`](../../resources/media.toml) (`series = "learn"`). When new videos are public on YouTube:
+
+```bash
+python tools/tutorials.py <list.json>            # registry, pictures, README, demo page, guide, player: look at the diff
+python tools/tutorials.py <list.json> --commit   # ... checked and committed; --push sends the commit to GitHub
+```
+
+The list names each video's key, title, length, one sentence, YouTube id, thumbnail and the older keys it replaces (the tool's own help has the fields). A video that is not public is refused. In a page of the guide, `<!--videos:learn-cover-->` ... `<!--/videos-->` marks where the links of these keys stand.

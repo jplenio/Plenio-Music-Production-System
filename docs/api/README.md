@@ -1,5 +1,7 @@
 # Plenio Song API
 
+<!--videos:learn-api--><!--/videos-->
+
 Make songs with Plenio from any program: a script, a game, a chat bot, a DAW plug-in, your own app. One HTTP request
 orders a song from one of Plenio's templates; the API follows it through ComfyUI's queue, can stop it where the Song
 Sheet stops so your program reads or edits the lyrics and the score, and hands you the finished files - audio, stems,

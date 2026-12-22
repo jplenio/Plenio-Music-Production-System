@@ -81,6 +81,14 @@ h2{font-weight:800;letter-spacing:-.052em;line-height:.94;text-wrap:balance}
 .steps h3,.cols h3{font-size:clamp(1.5rem,2.3vw,2.2rem);font-weight:740;letter-spacing:-.04em;line-height:1.05;margin-bottom:.5em}
 .steps p{max-width:26em}
 
+.learn{background:var(--ink);color:#fff;padding:0 0 clamp(72px,11vw,150px)}
+.learn h2{font-size:clamp(2.7rem,7.2vw,7rem);margin-left:-.04em}
+.learn ul{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:clamp(26px,3vw,44px) clamp(16px,2vw,30px);margin-top:clamp(36px,5vw,72px)}
+.learn a{display:grid;grid-template-columns:1fr auto;gap:12px 14px;align-items:baseline;color:inherit;text-decoration:none}
+.learn img{grid-column:1/-1;display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;background:#1a1816}
+.learn b{font-size:clamp(1.15rem,1.5vw,1.4rem);font-weight:720;letter-spacing:-.035em;line-height:1.12;text-wrap:balance}
+.learn span{opacity:.72;font-variant-numeric:tabular-nums}
+.learn a:hover b,.learn a:focus-visible b{text-decoration:underline;text-decoration-thickness:.07em;text-underline-offset:.16em}
 .film .watch{position:relative;display:block;width:100%;border:0;padding:0;background:var(--ink);cursor:pointer;color:#fff;line-height:0}
 .film img,.film video{display:block;width:100%;height:auto;aspect-ratio:16/9;max-height:100vh;object-fit:cover;background:var(--ink)}
 .film video{object-fit:contain}

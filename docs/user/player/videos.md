@@ -1,5 +1,7 @@
 # Plenio Player: Videos
 
+<!--videos:learn-video--><!--/videos-->
+
 A song as a video, with its visual and its lyrics. The player's guide in seven pages: [Listening](listening.md) · [Visuals](visuals.md) · [Party](party.md) · [Making songs](making-songs.md) · [People & access](people.md) · [Sharing](sharing.md) · [Videos](videos.md).
 
 ## Save a song as a video

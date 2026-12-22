@@ -4,7 +4,7 @@
  * then nothing is loaded from YouTube), through youtube-nocookie.com.
  */
 
-import { MEDIA, PLAYLISTS } from './media.generated'
+import { MEDIA, PLAYLISTS, SERIES } from './media.generated'
 
 export interface Tutorial {
   /** The video's key in resources/media.toml; ``id`` is the YouTube id it plays now (media.generated.ts). */
@@ -13,6 +13,8 @@ export interface Tutorial {
   number: string
   title: string
   text: string
+  /** How long it is, ``3:12`` - the series says it, the older videos do not. */
+  length?: string
   /** The topic it belongs to, for the guides that point to it. */
   topic: string
   /** ComfyUI or the player. */
@@ -38,8 +40,14 @@ const LISTED: Omit<Tutorial, 'id'>[] = [
   { key: 'tutorial-11-yue2-loras', number: '11', title: 'YuE2 LoRAs', text: 'Up to four LoRAs on YuE2, for the plan or the sound: the node, a LoRA chosen with its strength, an instrumental made with it and what the node says after the run.', topic: 'make', where: 'comfyui' },
 ]
 
-/** The tutorials with the YouTube id each key plays now. */
-export const TUTORIALS: Tutorial[] = LISTED.map((t) => ({ ...t, id: MEDIA[t.key] ?? '' }))
+/** What the help lists: the series of resources/media.toml and the spots - before the series is published, the
+ * tutorials of 1.x and 2.0. Each with the YouTube id its key plays now. */
+export function listed(series: typeof SERIES): Tutorial[] {
+  const spots = LISTED.filter((t) => t.where === 'intro')
+  const videos: Omit<Tutorial, 'id'>[] = series.length ? [...series.map((v, i) => ({ ...v, number: String(i + 1) })), ...spots] : LISTED
+  return videos.map((t) => ({ ...t, id: MEDIA[t.key] ?? '' }))
+}
+export const TUTORIALS: Tutorial[] = listed(SERIES)
 
 export interface HelpTopic {
   id: string
