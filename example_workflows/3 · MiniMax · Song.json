@@ -13,7 +13,7 @@
    ],
    "size": [
     520,
-    545
+    515
    ],
    "flags": {},
    "order": 0,
@@ -25,7 +25,7 @@
     "Node name for S&R": "MarkdownNote"
    },
    "widgets_values": [
-    "# 3 · MiniMax · Song\n\nA few words in, a finished song out: a language model writes the lyrics and a detailed caption, MiniMax Music 3 renders the song, Plenio masters it. There is no score to edit in this one.\n\n1. Say what the song is about in **Song Brief** - or choose a *template* and leave the rest.\n2. Press **Run**.\n3. Listen in *Preview*. The files are in `output/plenio`.\n\n**The first time?** Open **Plenio Setup** (*Plenio* in the sidebar): it fetches the model files that suit this computer.\n\n## Make it yours\n\n- **Check the words first:** set the brief's *mode* to *one song, stop to review*. The run stops at the **Song Sheet** until you press *Approve*. After that, every run is a new take of the same song.\n- **Ten songs:** set the number beside *Run* to 10. Every run writes a new song.\n- **Liked something?** Switch its seed from 🎲 to 🔒 and it stays.\n- **Faster, or better:** the *Performance Preset* beside the brief. *HQ Mastering* calms AI shimmer and takes longer; *Cover Art* paints a cover.\n- **Just a form:** switch *Graph / App* at the top left.\n- **Out of memory at the end?** Switch on *tiled decode* on *MiniMax Render*.\n\n**Read more:** [This template](https://jplenio.github.io/Plenio-Music-Production-System/guide/paths/minimax-song) · [Seeds](https://jplenio.github.io/Plenio-Music-Production-System/guide/concepts/seeds) · [Creative modes](https://jplenio.github.io/Plenio-Music-Production-System/guide/concepts/creative-modes) · [Help](https://jplenio.github.io/Plenio-Music-Production-System/guide/troubleshooting)\n\nMiniMax Music 3: **MiniMax-Music3 Community License**\n"
+    "# 3 · MiniMax · Song\n\nA few words in, a finished song out: a language model writes the lyrics and a detailed caption, MiniMax Music 3 renders the song, Plenio masters it. There is no score to edit in this one.\n\n1. Say what the song is about in **Song Brief** - or choose a *template* and leave the rest.\n2. Press **Run**.\n3. Listen in *Preview*. The files are in `output/plenio`.\n\n**The first time?** Open **Plenio Setup** (*Plenio* in the sidebar): it fetches the model files that suit this computer.\n\n## Make it yours\n\n- **Check the words first:** set the brief's *mode* to *one song, stop to review*. The run stops at the **Song Sheet** until you press *Approve*. After that, every run is a new take of the same song.\n- **Ten songs:** set the number beside *Run* to 10. Every run writes a new song.\n- **Liked something?** Switch its seed from 🎲 to 🔒 and it stays.\n- **Faster, or better:** the *Performance Preset* beside the brief. *HQ Mastering* calms AI shimmer and takes longer; *Cover Art* paints a cover.\n- **Just a form:** switch *Graph / App* at the top left.\n\n**Read more:** [This template](https://jplenio.github.io/Plenio-Music-Production-System/guide/paths/minimax-song) · [Seeds](https://jplenio.github.io/Plenio-Music-Production-System/guide/concepts/seeds) · [Creative modes](https://jplenio.github.io/Plenio-Music-Production-System/guide/concepts/creative-modes) · [Help](https://jplenio.github.io/Plenio-Music-Production-System/guide/troubleshooting)\n\nMiniMax Music 3: **MiniMax-Music3 Community License**\n"
    ]
   },
   {
@@ -1181,7 +1181,7 @@
     "",
     0,
     120.0,
-    false
+    true
    ]
   },
   {
@@ -2081,7 +2081,7 @@
    "type": "MarkdownNote",
    "pos": [
     -600,
-    615
+    585
    ],
    "size": [
     520,
@@ -6663,7 +6663,7 @@
        "Node name for S&R": "ComfySwitchNode"
       },
       "widgets_values": [
-       false
+       true
       ]
      },
      {
@@ -7143,7 +7143,7 @@
        "Node name for S&R": "ComfySwitchNode"
       },
       "widgets_values": [
-       false
+       true
       ]
      },
      {
@@ -7623,7 +7623,7 @@
        "Node name for S&R": "ComfySwitchNode"
       },
       "widgets_values": [
-       false
+       true
       ]
      },
      {
@@ -8280,7 +8280,7 @@
     ],
     "extra": {},
     "category": "Plenio/MiniMax",
-    "description": "Renders the final caption and lyrics with MiniMax Music 3 exactly as given (native nodes, 30 steps). The take seed drives both the token and the audio sampling; max seconds is the ceiling, the model may end earlier. Turn on tiled decode if decoding runs out of memory. A second and a third take (seed + 1, + 2) render only when Best Take asks for them (the brief's lyrics fidelity)."
+    "description": "Renders the final caption and lyrics with MiniMax Music 3 exactly as given (native nodes, 30 steps). The take seed drives both the token and the audio sampling; max seconds is the ceiling, the model may end earlier. The audio is decoded in tiles, which a 3-minute song needs to fit a card. A second and a third take (seed + 1, + 2) render only when Best Take asks for them (the brief's lyrics fidelity)."
    },
    {
     "id": "259b88ba-7c57-57fb-b73e-58f691fe4b56",

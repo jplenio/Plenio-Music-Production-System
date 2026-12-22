@@ -65,6 +65,8 @@ HEADER = """\
 #   quality, speed      ranks within the component (higher: better, faster)
 #   vram_min_gib        below this much graphics memory the file runs only with heavy offloading
 #   vram_full_gib       from this much on, its stage runs on the card
+#   suggested_from_gib  from this much on, the balanced preference proposes it (a file that runs on less, but asks for
+#                       more time or a larger download); without it: wherever it runs
 #   basis               where the two thresholds come from: "estimate" or "measured <when, on what>"
 #
 # This file is written by tools/catalogue_check.py --write (revisions, sizes, hashes, repository names): edit
@@ -118,6 +120,11 @@ def dump(components: Mapping[str, Component]) -> str:
                 f"  speed = {variant.speed}",
                 f"  vram_min_gib = {_number(variant.vram_min_gib)}",
                 f"  vram_full_gib = {_number(variant.vram_full_gib)}",
+                *(
+                    [f"  suggested_from_gib = {_number(variant.suggested_from_gib)}"]
+                    if variant.suggested_from_gib
+                    else []
+                ),
                 f"  basis = {_quoted(variant.basis)}",
             ]
     return "\n".join(lines) + "\n"

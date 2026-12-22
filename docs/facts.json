@@ -32,7 +32,7 @@
  "hardware": [
   {
    "card": "below 8 GB",
-   "yue2": "`yue2_3b_int8_convrot` (4.0 GB) - runs with offloading: slower",
+   "yue2": "`yue2_3b_int8_convrot` (4.0 GB) - runs on the card",
    "minimax": "`minimax_music3_dit_int8_convrot` (2.5 GB) + `minimax_music3_text_encoder_pruned_int8_convrot` (9.2 GB) - too large for this card: very slow",
    "cover_art": "`flux-2-klein-4b-fp8` (4.1 GB) + `qwen_3_4b_fp4_flux2` (3.8 GB) - runs with offloading: slower",
    "writer": "`gemma-4-12B-it-qat-UD-Q4_K_XL.gguf` (6.7 GB); without llama.cpp: `gemma4_e2b_it_int8_convrot`",
@@ -40,7 +40,7 @@
   },
   {
    "card": "8-12 GB",
-   "yue2": "`yue2_3b_int8_convrot` (4.0 GB) - runs with offloading: slower",
+   "yue2": "`yue2_3b_int8_convrot` (4.0 GB) - runs on the card",
    "minimax": "`minimax_music3_dit_int8_convrot` (2.5 GB) + `minimax_music3_text_encoder_pruned_int8_convrot` (9.2 GB) - runs with offloading: slower",
    "cover_art": "`flux-2-klein-4b-fp8` (4.1 GB) + `qwen_3_4b_fp4_flux2` (3.8 GB) - runs on the card",
    "writer": "`gemma-4-12B-it-qat-UD-Q4_K_XL.gguf` (6.7 GB); without llama.cpp: `gemma4_e2b_it_int8_convrot`",

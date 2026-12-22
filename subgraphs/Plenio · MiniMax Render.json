@@ -118,7 +118,7 @@
     "",
     0,
     120.0,
-    false
+    true
    ]
   }
  ],
@@ -806,7 +806,7 @@
        "Node name for S&R": "ComfySwitchNode"
       },
       "widgets_values": [
-       false
+       true
       ]
      },
      {
@@ -1286,7 +1286,7 @@
        "Node name for S&R": "ComfySwitchNode"
       },
       "widgets_values": [
-       false
+       true
       ]
      },
      {
@@ -1766,7 +1766,7 @@
        "Node name for S&R": "ComfySwitchNode"
       },
       "widgets_values": [
-       false
+       true
       ]
      },
      {
@@ -2423,7 +2423,7 @@
     ],
     "extra": {},
     "category": "Plenio/MiniMax",
-    "description": "Renders the final caption and lyrics with MiniMax Music 3 exactly as given (native nodes, 30 steps). The take seed drives both the token and the audio sampling; max seconds is the ceiling, the model may end earlier. Turn on tiled decode if decoding runs out of memory. A second and a third take (seed + 1, + 2) render only when Best Take asks for them (the brief's lyrics fidelity)."
+    "description": "Renders the final caption and lyrics with MiniMax Music 3 exactly as given (native nodes, 30 steps). The take seed drives both the token and the audio sampling; max seconds is the ceiling, the model may end earlier. The audio is decoded in tiles, which a 3-minute song needs to fit a card. A second and a third take (seed + 1, + 2) render only when Best Take asks for them (the brief's lyrics fidelity)."
    }
   ]
  },

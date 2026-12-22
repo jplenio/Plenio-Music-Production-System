@@ -345,7 +345,7 @@ def minimax_chain(g: Graph, y: float, title: str | None = None) -> dict[str, Nod
         "VAEDecodeAudioTiled", (1080, y + 110), size=(260, 90), widgets={"tile_size": 1536, "overlap": 64}
     )
     switch = g.add(
-        "ComfySwitchNode", (1380, y), size=(260, 90), title="Tiled decode", widgets={"switch": False}
+        "ComfySwitchNode", (1380, y), size=(260, 90), title="Tiled decode", widgets={"switch": True}
     )
     g.link(encode, "seconds", latent, "seconds")
     g.link(encode, "CONDITIONING", zero, "conditioning")
@@ -375,7 +375,7 @@ def minimax_render() -> Blueprint:
         "Plenio/MiniMax",
         "Renders the final caption and lyrics with MiniMax Music 3 exactly as given (native nodes, 30 steps). The "
         "take seed drives both the token and the audio sampling; max seconds is the ceiling, the model may end "
-        "earlier. Turn on tiled decode if decoding runs out of memory. A second and a third take (seed + 1, + 2) "
+        "earlier. The audio is decoded in tiles, which a 3-minute song needs to fit a card. A second and a third take (seed + 1, + 2) "
         "render only when Best Take asks for them (the brief's lyrics fidelity).",
         g,
         [
@@ -426,10 +426,11 @@ def minimax_render() -> Blueprint:
                 "BOOLEAN",
                 [(c["switch"], "switch") for c in chains],
                 widget=True,
-                default=False,
+                # on since 2.5.2: at once, three minutes ask for more than 16 GB and spill into the computer's memory
+                default=True,
                 label="tiled decode",
-                tooltip="Decode the audio in tiles: turn it on when decoding runs out of GPU memory (8-12 GB "
-                "cards).",
+                tooltip="Decode the audio in tiles: 14 s instead of about 90 for three minutes on a 16 GB card, the "
+                "same sound (-63 dB apart). Off: all at once, for a card with far more memory.",
             ),
         ],
         [
@@ -3918,7 +3919,6 @@ A few words in, a finished song out: a language model writes the lyrics and a de
 {NOTE_KEEP}
 {NOTE_FASTER}
 {NOTE_APP}
-- **Out of memory at the end?** Switch on *tiled decode* on *MiniMax Render*.
 
 {_guide(("This template", "paths/minimax-song"), *NOTE_SONG_PAGES)}
 

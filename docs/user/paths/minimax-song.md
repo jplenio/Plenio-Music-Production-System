@@ -64,7 +64,7 @@ The audio itself is not guaranteed free of voice-like sounds; see [Instrumental]
 
 ## Memory
 
-If decoding runs out of memory, open the **MiniMax Render** block and turn on *tiled decode*.
+*tiled decode* on **MiniMax Render** is on: the audio is decoded in pieces. At once, a three-minute song asks for more than 16 GB and spills into the computer's memory: about 90 seconds instead of 14 on an RTX 5060 Ti, for the same sound (-63 dB apart). In a workflow saved before 2.5.2, switch it on yourself.
 
 ## Finishing: Master, cover art, files
 
