@@ -6,9 +6,9 @@ name: Plenio VST3
 on:
   push:
     branches: [main]
-    paths: ["vst3/**", "pyproject.toml", ".github/workflows/vst3.yml"]
+    paths: ["vst3/**", "frontend/src/shared/**", "resources/styles/**", "pyproject.toml", ".github/workflows/vst3.yml"]
   pull_request:
-    paths: ["vst3/**", "pyproject.toml", ".github/workflows/vst3.yml"]
+    paths: ["vst3/**", "frontend/src/shared/**", "resources/styles/**", "pyproject.toml", ".github/workflows/vst3.yml"]
   workflow_dispatch:
   workflow_call:
     inputs:

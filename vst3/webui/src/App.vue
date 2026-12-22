@@ -11,6 +11,7 @@ import SongView from './components/SongView.vue'
 import Toasts from './components/Toasts.vue'
 import TopBar from './components/TopBar.vue'
 import Welcome from './components/Welcome.vue'
+import { call } from './bridge'
 import { start, store } from './store'
 
 const dialog = ref<'' | 'new' | 'cover' | 'library' | 'settings' | 'licence'>('')
@@ -31,7 +32,16 @@ function licenceDone(accepted: boolean): void {
   afterLicence = ''
 }
 
+/** Every https link of the page opens in the user's browser: the plug-in's window has no tabs and no way back. */
+function outside(event: MouseEvent): void {
+  const link = (event.target as HTMLElement | null)?.closest?.('a[href^="https://"]') as HTMLAnchorElement | null
+  if (!link) return
+  event.preventDefault()
+  void call('ui.openUrl', { url: link.href })
+}
+
 onMounted(async () => {
+  document.addEventListener('click', outside)
   try {
     await start()
     const preset = new URLSearchParams(location.search).get('state')

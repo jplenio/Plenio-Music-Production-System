@@ -6,6 +6,10 @@ import { call } from '../bridge'
 import { fromStyle, grouped, missing, moreStart, request, summary, surprise, type Kind, type Values } from '../form'
 import { act, loadBriefs, loadTemplate, online, store } from '../store'
 import type { Brief, TemplateDetail } from '../types'
+import covers from '../../../../resources/styles/covers.webp'
+import { coverStyle, factsOf, hasDemo, hearUrl, shortName, type StyleInfo } from '../../../../frontend/src/shared/styleChoice'
+import StyleWall from '../../../../frontend/src/shared/StyleWall.vue'
+import '../../../../frontend/src/shared/styleWall.css'
 import BriefForm from './BriefForm.vue'
 import Icon from './Icon.vue'
 
@@ -45,7 +49,20 @@ const groups = computed(() => grouped(styles.value, query.value))
 const lacking = computed(() => missing(kind.value, simple, source.value))
 const line = computed(() => summary(kind.value, simple))
 const sourceName = computed(() => source.value.split(/[\\/]/).pop() ?? '')
-const styleName = computed(() => styles.value.find((s) => s.id === simple.template)?.name ?? '')
+/** What the style choice shows of a style (Plenio's own, shared with ComfyUI's page and the player). */
+const infoOf = (s: Brief): StyleInfo => {
+  const field = (name: string): string => String(s.fields?.[name] ?? '')
+  return { id: s.id, name: s.name, group: s.group ?? '', genre: field('genre'), vocals: field('vocals'), tempo: field('tempo') }
+}
+const infos = computed(() => styles.value.map(infoOf))
+const chosenStyle = computed(() => infos.value.find((s) => s.id === simple.template) ?? null)
+/** The wall of all covers over the dialog. */
+const wall = ref(false)
+function pickFromWall(id: string): void {
+  wall.value = false
+  pick(styles.value.find((s) => s.id === id) ?? null)
+  document.getElementById(`style-${id}`)?.scrollIntoView({ block: 'center' })
+}
 
 function replace(target: Values, next: Values): void {
   for (const k of Object.keys(target)) delete target[k]
@@ -140,7 +157,7 @@ function key(e: KeyboardEvent): void {
           </div>
           <div class="list">
             <button class="style none" :class="{ on: simple.template === 'none' }" @click="pick(null)">
-              <b>No style</b><span>only what you write</span>
+              <span class="art">✎</span><span class="t"><b>No style</b><small>only what you write</small></span>
             </button>
             <template v-for="[group, list] in groups" :key="group">
               <div class="group">{{ group }}</div>
@@ -152,7 +169,8 @@ function key(e: KeyboardEvent): void {
                 :class="{ on: simple.template === s.id }"
                 @click="pick(s)"
               >
-                {{ s.name }}
+                <span class="art" :style="coverStyle(s.id, covers) ?? undefined">{{ hasDemo(s.id) ? '' : '♪' }}</span>
+                <span class="t"><b>{{ shortName(infoOf(s)) }}</b><small>{{ factsOf({ ...infoOf(s), group: '' }) }}</small></span>
               </button>
             </template>
             <p v-if="!loading && styles.length === 0" class="muted empty">The styles come from Plenio once ComfyUI runs.</p>
@@ -169,9 +187,15 @@ function key(e: KeyboardEvent): void {
             <button class="btn small" @click="chooseSource">{{ source ? 'Another …' : 'Choose …' }}</button>
           </div>
           <div class="chosen-style">
-            <span class="field-label">Style</span>
-            <b>{{ styleName || 'No style' }}</b>
-            <span class="muted">{{ styleName ? 'fills the fields below: change any of them' : 'write what you want below' }}</span>
+            <button type="button" class="art" tabindex="-1" aria-hidden="true" :style="chosenStyle ? (coverStyle(chosenStyle.id, covers) ?? undefined) : undefined" @click="wall = true">{{ chosenStyle ? (hasDemo(chosenStyle.id) ? '' : '♪') : '?' }}</button>
+            <div class="what">
+              <b>{{ chosenStyle ? shortName(chosenStyle) : 'Choose a style' }}</b>
+              <span class="muted">{{ chosenStyle ? factsOf(chosenStyle) : 'It decides how your song sounds. Or write what you want below.' }}</span>
+              <div class="do">
+                <button type="button" class="btn see-all" @click="wall = true">All styles with covers</button>
+                <a class="btn" :href="hearUrl(chosenStyle?.id)" title="Opens the demo page in your browser: a song in every style">{{ chosenStyle && hasDemo(chosenStyle.id) ? '▶ Hear this style' : 'Hear them all ↗' }}</a>
+              </div>
+            </div>
           </div>
           <div class="field">
             <label class="field-label" for="new-title">Title <span class="muted">(optional)</span></label>
@@ -204,6 +228,7 @@ function key(e: KeyboardEvent): void {
         </button>
       </footer>
     </div>
+    <StyleWall v-if="wall" :styles="infos" :chosen="String(simple.template ?? 'none')" :sheet="covers" none="No style" @pick="pickFromWall" @close="wall = false" />
   </div>
 </template>
 
@@ -221,7 +246,7 @@ header .segmented button {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: 250px minmax(0, 1fr);
+  grid-template-columns: 270px minmax(0, 1fr);
   border-top: 1px solid var(--line);
 }
 .styles {
@@ -254,12 +279,12 @@ header .segmented button {
 }
 .style {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
+  gap: 10px;
   text-align: left;
   border: none;
   background: transparent;
-  padding: 6px 9px;
+  padding: 5px 7px;
   border-radius: 7px;
   cursor: pointer;
   color: var(--text-dim);
@@ -274,7 +299,25 @@ header .segmented button {
   color: white;
   box-shadow: inset 2px 0 0 var(--accent);
 }
-.style.none span {
+.style .art {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 5px;
+  background-color: var(--bg-hover);
+  background-repeat: no-repeat;
+}
+.style .t {
+  min-width: 0;
+}
+.style b {
+  display: block;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.style small {
   font-size: 11px;
   color: var(--text-faint);
 }
@@ -351,14 +394,44 @@ header .segmented button {
 }
 .chosen-style {
   display: flex;
-  align-items: baseline;
-  gap: 10px;
-  padding-bottom: 2px;
+  gap: 16px;
+}
+.chosen-style .art {
+  flex: none;
+  width: 116px;
+  height: 116px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background-color: var(--bg-hover);
+  background-repeat: no-repeat;
+  color: var(--text);
+  font: 800 44px/1 inherit;
+  cursor: pointer;
+}
+.chosen-style .what {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
 }
 .chosen-style b {
-  font-size: 15px;
+  font-size: 26px;
+  line-height: 1.08;
+  font-weight: 800;
+  letter-spacing: -0.03em;
 }
 .chosen-style .muted {
-  font-size: 12px;
+  margin-top: 4px;
+  font-size: 13px;
+}
+.chosen-style .do {
+  display: flex;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 8px;
+}
+.chosen-style a {
+  text-decoration: none;
 }
 </style>

@@ -20,10 +20,7 @@ PROJECT = Path(__file__).resolve().parents[1]
 SONGS = PROJECT / "docs" / "demo-251.js"
 COVERS = PROJECT / "docs" / "assets" / "demo-251"
 SHEET = PROJECT / "resources" / "styles" / "covers.webp"
-LISTS = (
-    PROJECT / "frontend" / "src" / "shared" / "styleCovers.generated.ts",
-    PROJECT / "vst3" / "webui" / "src" / "styleCovers.generated.ts",
-)
+LISTS = (PROJECT / "frontend" / "src" / "shared" / "styleCovers.generated.ts",)
 SIZE, COLUMNS, QUALITY = 160, 16, 55
 
 

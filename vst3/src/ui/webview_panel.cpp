@@ -61,6 +61,7 @@ std::string mimeFor (const std::filesystem::path& file)
     if (ext == ".svg") return "image/svg+xml";
     if (ext == ".png") return "image/png";
     if (ext == ".jpg" || ext == ".jpeg") return "image/jpeg";
+    if (ext == ".webp") return "image/webp";
     if (ext == ".woff2") return "font/woff2";
     return "application/octet-stream";
 }

@@ -1,10 +1,15 @@
+import { fileURLToPath } from 'node:url'
+
 import vue from '@vitejs/plugin-vue'
 import { defineConfig } from 'vitest/config'
 
 // The UI is compiled into the plug-in (cmake/EmbedFiles.cmake) and served from memory, so it is one small set of
 // files with relative paths: one script, one style sheet, no lazy chunks.
+// The style choice is Plenio's own (../../frontend/src/shared), the same as in ComfyUI's page and the player: its files
+// lie outside this package, so they take Vue from here.
 export default defineConfig({
   base: './',
+  resolve: { alias: { vue: fileURLToPath(new URL('./node_modules/vue/dist/vue.runtime.esm-bundler.js', import.meta.url)) } },
   plugins: [vue()],
   define: {
     __VUE_OPTIONS_API__: 'false',
@@ -27,7 +32,7 @@ export default defineConfig({
       }
     }
   },
-  server: { port: 5173, strictPort: true },
+  server: { port: 5173, strictPort: true, fs: { allow: ['../..'] } },
   test: {
     environment: 'happy-dom',
     include: ['tests/**/*.test.ts']
