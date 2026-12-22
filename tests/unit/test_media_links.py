@@ -21,15 +21,15 @@ def test_the_generated_files_are_current_and_nothing_links_youtube_directly() ->
 
 def test_one_id_changed_in_the_registry_changes_the_go_page_and_the_players_list_only() -> None:
     data = media_links.registry()
-    video = next(v for v in data["video"] if v["key"] == "tutorial-1-yue2-song")
+    video = next(v for v in data["video"] if v["key"] == "film-hero")
     before = media_links.wanted_files(data)
     video["youtube"] = "AAAAAAAAAAA"
     after = media_links.wanted_files(data)
     changed = {p.relative_to(ROOT).as_posix() for p in before if before[p] != after[p]}
-    assert changed == {"docs/go/tutorial-1-yue2-song/index.html", "frontend/src/player/media.generated.ts"}
-    assert "https://youtu.be/AAAAAAAAAAA" in after[media_links.GO / "tutorial-1-yue2-song" / "index.html"]
+    assert changed == {"docs/go/film-hero/index.html", "frontend/src/player/media.generated.ts"}
+    assert "https://youtu.be/AAAAAAAAAAA" in after[media_links.GO / "film-hero" / "index.html"]
     # the docs link the go-link, which does not change
-    assert media_links.relinked("https://youtu.be/AAAAAAAAAAA", data).endswith("/go/tutorial-1-yue2-song/")
+    assert media_links.relinked("https://youtu.be/AAAAAAAAAAA", data).endswith("/go/film-hero/")
 
 
 def test_every_tutorial_of_the_players_help_is_registered_and_has_its_picture() -> None:
