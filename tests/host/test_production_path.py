@@ -271,6 +271,25 @@ def test_enhance_graph_copies_tags_from_the_loaded_file(server: ComfyServer, log
     assert source_level is not None and source_level < -18  # the master really changed the level
 
 
+def test_a_folder_of_files_keeps_every_files_own_tags(server: ComfyServer, log: Log) -> None:
+    """The recipe *Master a folder of files* (2.5.2: it stopped at the export, which knew the native Load Audio only)."""
+    folder, name = f"plenio-production/{label()}", f"source-{label()}.flac"
+    t = np.arange(44100 * 4) / 44100
+    (server.base / "input").mkdir(exist_ok=True)
+    tone = 0.1 * np.vstack([np.sin(2 * np.pi * 220 * t)] * 2)
+    write_audio(server.base / "input" / name, tone, 44100, "flac", {"title": "Second Song", **TAGS})
+    prompt = chain(
+        folder=folder,
+        source={"class_type": "PlenioLoadAudioByName", "inputs": {"file": ["90", 0]}},
+        export={"tags": "copy from loaded file"},
+    )
+    listed = {"entries": f"not-there.flac\n{name}", "file": "", "index": 1}
+    prompt["90"] = {"class_type": "PlenioBriefList", "inputs": listed}
+    server.run(prompt)
+    tags, _cover = read_tags(server.output_dir / folder / "Second Song.flac")
+    assert tags == {"title": "Second Song", **TAGS}
+
+
 def test_bypassed_stages_change_nothing(server: ComfyServer, log: Log) -> None:
     """Flat EQ and a bypassed Loudness node (the frontend removes it and wires its input through):
     the exported FLAC has the source's samples, sample rate and tags."""

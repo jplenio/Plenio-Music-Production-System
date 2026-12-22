@@ -1,6 +1,6 @@
 import "../../../scripts/api.js";
 import "../../../scripts/app.js";
-import { by } from "./chunks/main-C2u1jgAQ.mjs";
+import { by } from "./chunks/main-sgIGlZAn.mjs";
 export {
   by as EXTENSION_NAME
 };

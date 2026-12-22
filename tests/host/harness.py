@@ -272,7 +272,7 @@ class ComfyServer:
                 status = response.status
         except urllib.error.HTTPError as error:
             raw, status = error.read(), error.code
-        text = raw.decode("utf-8")
+        text = raw.decode("utf-8", "replace")  # (a picture too: nobody reads its text)
         try:
             return status, json.loads(text)
         except json.JSONDecodeError:

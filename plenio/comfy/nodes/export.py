@@ -24,6 +24,7 @@ from ...core.audio import measure
 from ...core.audio.stems import SavedStems
 from ...core.audio.transcribe import write_stem_midi
 from ...core.brief import COVER_MODES, COVER_VOCALS, HARMONY_OPTIONS, MELODY_OPTIONS, SONG_MODES
+from ...core.brief_list import entries, pick, read_list
 from ...core.continuation import workflow_for_record
 from ...core.engines import ENGINES
 from ...core.errors import PlenioCancelledError, PlenioError, PlenioUserError
@@ -1131,12 +1132,25 @@ def _md5(path: Path) -> dict[str, str]:
 
 
 def loaded_file(prompt: Any) -> str:
-    """The file name of the one native Load Audio node in the executed graph."""
+    """The file name of the one Load Audio node in the executed graph: the native one, or Load Audio by Name (a folder
+    of files, one per run) with its name typed or from a Brief List."""
+    nodes = {k: node for k, node in (prompt or {}).items() if isinstance(node, dict)}
     names = [
         str(node.get("inputs", {}).get("audio"))
-        for node in (prompt or {}).values()
-        if isinstance(node, dict) and node.get("class_type") == "LoadAudio"
+        for node in nodes.values()
+        if node.get("class_type") == "LoadAudio"
     ]
+    for node in nodes.values():
+        if node.get("class_type") != "PlenioLoadAudioByName":
+            continue
+        name = node.get("inputs", {}).get("file")
+        listed = nodes.get(str(name[0])) if isinstance(name, list) and name else None
+        if listed and listed.get("class_type") == "PlenioBriefList":
+            fields = listed.get("inputs", {})
+            text = f"{fields.get('entries', '')}\n{read_list(host.input_directory(), str(fields.get('file', '')))}"
+            name = pick(entries(text), int(fields.get("index", 0))).text
+        if isinstance(name, str):
+            names.append(name)
     if len(names) != 1:
         raise PlenioUserError(
             f"'copy from loaded file' needs exactly one Load Audio node in the workflow, found {len(names)}.",

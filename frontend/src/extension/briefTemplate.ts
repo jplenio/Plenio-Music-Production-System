@@ -425,6 +425,18 @@ export function labelWidgets(node: ComfyNode): void {
   }
 }
 
+/** How much taller the style's card is than the list it replaced (2.5.2). */
+const STYLE_ROOM = 108
+
+/** A brief saved before 2.5.2 has the height of the list: it grows once by the card's, else its text fields shrink. */
+export function makeRoomForStyle(node: ComfyNode): void {
+  if (node.properties?.plenio_style_card || !node.size) return
+  node.properties = { ...node.properties, plenio_style_card: true }
+  const size: [number, number] = [node.size[0], node.size[1] + STYLE_ROOM]
+  if (node.setSize) node.setSize(size)
+  else node.size = size
+}
+
 /** The node types that carry a template selector. */
 export const BRIEF_NODES = new Set(['PlenioSongBrief', 'PlenioCoverBrief'])
 
@@ -441,6 +453,7 @@ export function installBriefTemplatePanel(nodeType: ComfyNodeType, fetcher: Fetc
   const configured = prototype.onConfigure
   prototype.onConfigure = function (this: ComfyNode, info: Record<string, unknown>) {
     configured?.call(this, info)
+    makeRoomForStyle(this)
     clearLegacyPlaceholders(this)
     panels.get(this)?.refresh()
   }

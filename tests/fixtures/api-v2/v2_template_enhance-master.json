@@ -17,7 +17,7 @@
     "label": "HQ mastering",
     "type": "boolean",
     "default": true,
-    "description": "Highest mastering quality: UniverSR (HQ 2) regenerates the highs - clearly fewer AI shimmer and artifacts, but the song takes about half as long again. Off (default; on in Enhance & Master): UniverSR is not needed.",
+    "description": "Highest mastering quality: UniverSR (HQ 2) regenerates the highs - clearly less AI shimmer and fewer artifacts, but the song takes about half as long again. Off (default; on in Enhance & Master): UniverSR is not needed.",
     "node": {
      "id": 14,
      "type": "PlenioHQMastering",

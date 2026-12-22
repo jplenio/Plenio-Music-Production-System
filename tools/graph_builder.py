@@ -143,6 +143,12 @@ def _widget_type(spec_type: Any) -> str:
     return "COMBO" if isinstance(spec_type, list) else str(spec_type)
 
 
+STYLE_CARD_NODES = ("PlenioSongBrief", "PlenioCoverBrief")
+STYLE_CARD_ROOM = 108
+"""The style is a card in the page (2.5.2, ``frontend/src/extension/styleCard.ts``), 108 px taller than the list the node
+types know. The property says that a node has the room: one without it, saved before, gets it when it is opened."""
+
+
 class Graph:
     """A graph (top level or subgraph body) under construction."""
 
@@ -181,6 +187,9 @@ class Graph:
         info = self.snapshot["nodes"].get(node_type)
         if info is None:
             raise KeyError(f"{node_type} is not in the node snapshot")
+        if node_type in STYLE_CARD_NODES:
+            size = (size[0], size[1] + STYLE_CARD_ROOM)
+            properties = {**(properties or {}), "plenio_style_card": True}
         values = dict(widgets or {})
         sockets: list[Slot] = []
         widget_slots: list[Slot] = []

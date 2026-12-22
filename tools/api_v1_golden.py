@@ -288,6 +288,14 @@ DELTAS: list[tuple[str, str, str]] = [
         )
         for case in ("template_song", "template_cover")
     ),
+    *(
+        (
+            case,
+            r"/body/fields/\d+/description: \"(Optional starting point|Optional target style|written from the idea below)",
+            "2.5.2: the words for the field template and the lyrics' choice say *style*; its values are the same",
+        )
+        for case in ("template_song", "template_cover")
+    ),
     (
         "job_create",
         r"/body/(status|queue_position|started_at): ",

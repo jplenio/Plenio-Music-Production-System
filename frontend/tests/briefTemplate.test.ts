@@ -18,6 +18,7 @@ import {
   choicesLine,
   isLegacyPlaceholder,
   labelWidgets,
+  makeRoomForStyle,
   modeLine,
   notesLine,
   originsLine,
@@ -69,6 +70,18 @@ const ANSWER: BriefFields = {
   length_default: 'standard (about 3:00)',
   notes: []
 }
+
+describe('a brief saved before the style was a card', () => {
+  it('grows once', () => {
+    const old = { properties: {}, size: [520, 1350] } as unknown as ComfyNode
+    makeRoomForStyle(old)
+    makeRoomForStyle(old)
+    expect(old.size).toEqual([520, 1458])
+    const now = { properties: { plenio_style_card: true }, size: [520, 1458] } as unknown as ComfyNode
+    makeRoomForStyle(now)
+    expect(now.size).toEqual([520, 1458])
+  })
+})
 
 describe('values and fields', () => {
   it('reads the widget values by name, including the vocals group', () => {

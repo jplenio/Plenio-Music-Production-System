@@ -37,7 +37,7 @@
    ],
    "size": [
     520,
-    1350
+    1458
    ],
    "flags": {},
    "order": 1,
@@ -405,7 +405,8 @@
     }
    ],
    "properties": {
-    "Node name for S&R": "PlenioSongBrief"
+    "Node name for S&R": "PlenioSongBrief",
+    "plenio_style_card": true
    },
    "widgets_values": [
     "new song every run",

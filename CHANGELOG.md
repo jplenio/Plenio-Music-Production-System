@@ -40,6 +40,8 @@ All notable changes of the current version and the one before. Versions follow s
 - **The lyrics on a song's page are in sight from the first second.** While a song played, its first lines stood below the window, so an intro showed an empty page.
 - **The player's short song form** said *Reading the styles …* below itself for ever, and forgot the chosen style when the full form was opened.
 - **Tooltips** of the model fields read *the file of the The …*; a few others named internals.
+- **The recipe *Master a folder of files* works.** It stopped at the export: *copy from loaded file* knew the native *Load Audio* only, not *Load Audio by Name* with a list. Every file keeps its own tags.
+- **A Song Sheet that stopped** said to run again after *Approve*, although the run goes on by itself.
 - **Two lyric lines the writer ran together** (*for gold andThe crew*) are parted again.
 - **Large pictures no longer stop a 4K video.** One encoded picture of more than 4 MB was refused.
 - **The preview of an upright video** showed its upper part only.
