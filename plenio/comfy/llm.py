@@ -187,10 +187,10 @@ def answer_cache() -> llm.AnswerCache:
     return llm.AnswerCache(host.user_directory() / "plenio" / "cache" / "llm")
 
 
-def make_room(required_bytes: int) -> None:
-    """Ask ComfyUI to free GPU memory for a GGUF server (R9); nothing to do on a CPU-only host."""
-    if host.torch_device() != "cpu":
-        host.free_memory(required_bytes)
+def make_room(required_bytes: int) -> Callable[[], None] | None:
+    """Ask ComfyUI to free GPU memory for a GGUF server (R9); returns what waits until the server's memory is free
+    again (``host.make_room``). Nothing to do on a CPU-only host."""
+    return host.make_room(required_bytes) if host.torch_device() != "cpu" else None
 
 
 def writer_summary(route: llm.Route, choice: llm.gemma.Choice) -> str:

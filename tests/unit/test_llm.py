@@ -674,6 +674,22 @@ def test_keep_loaded_reuses_the_server(tmp_path: Path, fake_runtime: llm.Runtime
 
 
 @pytest.mark.process
+def test_the_caller_hears_when_the_server_is_gone(tmp_path: Path, fake_runtime: llm.Runtime) -> None:
+    """``make_room`` may return what waits for the memory: called once the server ended, not while it is kept."""
+    model = llm.Model("models/LLM", "tiny.gguf", path=touch(tmp_path / "tiny.gguf"), size=10)
+    events: list[str] = []
+
+    def make_room(_bytes: int) -> Callable[[], None]:
+        events.append("room")
+        return lambda: events.append("back")
+
+    llm.generate(model, "a", runtimes=[fake_runtime], keep_loaded=True, make_room=make_room)
+    assert events == ["room"]
+    llm.generate(model, "b", runtimes=[fake_runtime], keep_loaded=False, make_room=make_room)
+    assert events == ["room", "back"]
+
+
+@pytest.mark.process
 def test_a_runtime_that_cannot_load_the_file_says_why(tmp_path: Path, fake_runtime: llm.Runtime) -> None:
     model = llm.Model("models/LLM", "broken.gguf", path=touch(tmp_path / "broken.gguf"))
     with pytest.raises(PlenioWorkerError) as error:

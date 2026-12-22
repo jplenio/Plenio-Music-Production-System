@@ -26,6 +26,7 @@ from ..core.creativity import Sampling
 from ..core.dependencies import probe
 from ..core.engines import EngineInfo, ace_music_flash, minimax, yue2
 from ..core.errors import PlenioError, PlenioModelError, PlenioUserError
+from ..core.gpu_memory import wait_until_free
 from ..core.models import (
     AUDIO_MODEL_FOLDERS,
     YUE2_LAYERS,
@@ -413,6 +414,32 @@ def free_memory(required_bytes: int, device: str | None = None) -> None:
 
     target = torch.device(device) if device else comfy.model_management.get_torch_device()
     comfy.model_management.free_memory(required_bytes, target)
+
+
+def _cuda_free_bytes() -> int | None:
+    """The bytes free on ComfyUI's graphics card as the driver tells them; None without a CUDA card."""
+    try:
+        import comfy.model_management
+        import torch
+
+        device = comfy.model_management.get_torch_device()
+        return int(torch.cuda.mem_get_info(device)[0]) if getattr(device, "type", "") == "cuda" else None
+    except Exception:  # noqa: BLE001 - no number: nothing to wait for
+        return None
+
+
+def make_room(required_bytes: int) -> Callable[[], None]:
+    """Make room for a process that uses ComfyUI's graphics card; returns what to call after it ended: it waits
+    until that memory is free again, so that the next model is loaded whole (``core.gpu_memory``)."""
+    free_memory(required_bytes)
+    before = _cuda_free_bytes()
+
+    def memory_back() -> None:
+        if before is not None:
+            waited = wait_until_free(_cuda_free_bytes, before)
+            log.debug("Plenio: waited %.2f s for the graphics memory of a process that ended", waited)
+
+    return memory_back
 
 
 def torch_device() -> str:

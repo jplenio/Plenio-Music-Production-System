@@ -65,7 +65,7 @@ def generate(
     *,
     runtimes: Sequence[Runtime] = (),
     keep_loaded: bool = False,
-    make_room: Callable[[int], None] | None = None,
+    make_room: Callable[[int], Callable[[], None] | None] | None = None,
     is_cancelled: Callable[[], bool] | None = None,
     env: Mapping[str, str] | None = None,
     cache: AnswerCache | None = None,
@@ -73,9 +73,9 @@ def generate(
     """One answer of ``model`` to ``prompt``.
 
     A file is served by the first of ``runtimes``; ``make_room(bytes)`` is called before its server starts
-    (ComfyUI frees that much GPU memory). ``keep_loaded`` keeps that server - or the app's model - loaded
-    for the next call instead of freeing its memory right away. With ``cache``, a request that was answered
-    before is answered from there (``Result.cached``) and nothing is started or asked.
+    (ComfyUI frees that much GPU memory) and may return what waits for that memory after the server ended.
+    ``keep_loaded`` keeps that server - or the app's model - loaded for the next call instead of freeing its
+    memory right away. With ``cache``, a request that was answered before is answered from there (``Result.cached``) and nothing is started or asked.
     """
     settings = replace(settings or Settings(), unload_after=not keep_loaded)
     env = os.environ if env is None else env

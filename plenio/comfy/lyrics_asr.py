@@ -202,8 +202,7 @@ def _run(audio: Any, settings: AsrSettings, source_sha256: str, progress: host.P
     audio_file = folder / f"asr-{uuid.uuid4().hex}.npy"
     np.save(audio_file, samples)
     try:
-        if settings.device != "cpu":
-            host.free_memory(engine.vram_bytes)
+        memory_back = host.make_room(engine.vram_bytes) if settings.device != "cpu" else None
         data = run_worker(
             engine.worker,
             {
@@ -226,6 +225,8 @@ def _run(audio: Any, settings: AsrSettings, source_sha256: str, progress: host.P
             ),
             is_cancelled=host.is_interrupted,
         )
+        if memory_back is not None:
+            memory_back()
     finally:
         audio_file.unlink(missing_ok=True)
     result = result_from_dict(data)

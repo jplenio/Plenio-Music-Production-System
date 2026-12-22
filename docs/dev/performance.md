@@ -62,5 +62,9 @@ songs.
 - **A new take** runs neither the writer nor the plan (tested in `tests/unit/test_song_api.py`).
 - **The first song after a start** takes up to about one and a half times as long; the player's studio panel and
   Setup say so. The Song Sheet editor's code is fetched while the browser is idle.
+- **A process that used the card is waited for** (2.5.2, `plenio/core/gpu_memory.py`): Windows frees its memory 1.0 to
+  1.4 s after it ended, and ComfyUI (0.49.0, comfy-aimdo 0.6.2) decides once per run how much of a model stays on the
+  card. YuE2 loaded in that gap kept 2.5 of 4.1 GB there and wrote at 7 to 17 tokens a second instead of 93. The sign of
+  it: the card at 100 % and full clock, but at a third of its power. `host.make_room` returns the wait.
 - **Not measured**: workers on a second card (the reference machine's other card is not free for it), the cover
   brief (it needs a recording that may be used).

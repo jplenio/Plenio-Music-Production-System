@@ -119,6 +119,8 @@ class LocalServer:
         self._process: subprocess.Popen[bytes] | None = None
         self._log = Path(tempfile.gettempdir()) / f"plenio-llm-{os.getpid()}-{id(self)}.log"
         self.server: Server | None = None
+        self.memory_back: Callable[[], None] | None = None
+        """Waits until the memory this server took is free again (from ``before_start``)."""
 
     @property
     def running(self) -> bool:
@@ -244,11 +246,12 @@ def serve_file(
     context: int,
     keep_loaded: bool,
     use: Callable[[Server], T],
-    before_start: Callable[[], None] | None = None,
+    before_start: Callable[[], Callable[[], None] | None] | None = None,
     is_cancelled: Callable[[], bool] | None = None,
 ) -> tuple[T, str]:
     """Serve ``model`` with the first runtime, call ``use(server)`` and return its result and the
-    runtime's name. ``before_start`` runs only when a process starts (to make room for it)."""
+    runtime's name. ``before_start`` runs only when a process starts (to make room for it); what it returns is
+    called after that process has ended without being kept (to wait until its memory is free again)."""
     if not runtimes:
         raise PlenioWorkerError(
             f"No llama.cpp runtime was found to run {model.name}.",
@@ -262,9 +265,9 @@ def serve_file(
     with KEPT.lock:
         local = KEPT.take((runtime.command, os.path.normcase(str(model)), context))
         if local is None or local.server is None:
-            if before_start is not None:
-                before_start()
+            memory_back = before_start() if before_start is not None else None
             local = LocalServer(runtime, model, context=context)
+            local.memory_back = memory_back
             server = local.start(is_cancelled=is_cancelled)
         else:
             server = local.server
@@ -277,4 +280,6 @@ def serve_file(
             KEPT.server = local
         else:
             local.stop()
+            if local.memory_back is not None:
+                local.memory_back()
     return result, runtime.name
