@@ -11,6 +11,8 @@
 #   quality, speed      ranks within the component (higher: better, faster)
 #   vram_min_gib        below this much graphics memory the file runs only with heavy offloading
 #   vram_full_gib       from this much on, its stage runs on the card
+#   suggested_from_gib  from this much on, the balanced preference proposes it (a file that runs on less, but asks for
+#                       more time or a larger download); without it: wherever it runs
 #   basis               where the two thresholds come from: "estimate" or "measured <when, on what>"
 #
 # This file is written by tools/catalogue_check.py --write (revisions, sizes, hashes, repository names): edit
@@ -38,9 +40,9 @@ templates = ["1 · YuE2 · Song", "2 · YuE2 · Cover", "5 · YuE2 · DAW"]
   gated = false
   quality = 2
   speed = 3
-  vram_min_gib = 6.0
-  vram_full_gib = 9.0
-  basis = "runs on 16 GB (measured 2026-10, RTX 5060 Ti); the thresholds: estimate"
+  vram_min_gib = 4.0
+  vram_full_gib = 6.0
+  basis = "measured 2026-12-22 (RTX 5060 Ti held to 6 GiB, a song of 3:20); less was not tried"
 
   [[component.variant]]
   id = "yue2-3b-bf16"
@@ -54,9 +56,10 @@ templates = ["1 · YuE2 · Song", "2 · YuE2 · Cover", "5 · YuE2 · DAW"]
   gated = false
   quality = 3
   speed = 2
-  vram_min_gib = 12.0
-  vram_full_gib = 20.0
-  basis = "estimate (the hardware table of 1.6)"
+  vram_min_gib = 6.0
+  vram_full_gib = 8.0
+  suggested_from_gib = 20.0
+  basis = "measured 2026-12-22 (RTX 5060 Ti held to 8 GiB, a song of 3:09); it takes about half as long again as int8"
 
 [[component]]
 id = "yue2-instrumental-adapter"
@@ -228,9 +231,10 @@ templates = ["3 · MiniMax · Song"]
   gated = false
   quality = 3
   speed = 2
-  vram_min_gib = 11.5
-  vram_full_gib = 15.5
-  basis = "estimate (the hardware table of 1.6)"
+  vram_min_gib = 7.5
+  vram_full_gib = 11.5
+  suggested_from_gib = 15.5
+  basis = "measured 2026-12-22 (RTX 5060 Ti held to 12 GiB, a song of 3:33); it takes about twice as long as int8"
 
   [[component.variant]]
   id = "minimax-dit-int8"
@@ -246,7 +250,7 @@ templates = ["3 · MiniMax · Song"]
   speed = 3
   vram_min_gib = 6.0
   vram_full_gib = 7.5
-  basis = "estimate (the hardware table of 1.6)"
+  basis = "measured 2026-12-22 (RTX 5060 Ti held to 8 GiB, a song of 3:37); less was not tried"
 
 [[component]]
 id = "minimax-text-encoder"
@@ -270,7 +274,7 @@ templates = ["3 · MiniMax · Song"]
   speed = 1
   vram_min_gib = 7.5
   vram_full_gib = 11.5
-  basis = "estimate (the hardware table of 1.6)"
+  basis = "measured 2026-12-22 (RTX 5060 Ti held to 12 GiB, a song of 3:33); held to 8 GiB it runs, three times as long"
 
 [[component]]
 id = "minimax-vae"
@@ -317,9 +321,9 @@ optional_templates = ["1 · YuE2 · Song"]
   gated = false
   quality = 2
   speed = 3
-  vram_min_gib = 8.0
-  vram_full_gib = 12.0
-  basis = "runs on 16 GB (rendered 2026-12, RTX 5060 Ti); the thresholds: estimate"
+  vram_min_gib = 4.0
+  vram_full_gib = 6.0
+  basis = "measured 2026-12-22 (RTX 5060 Ti held to 6 GiB, a song of 3:00); less was not tried"
 
 [[component]]
 id = "flux2-klein"

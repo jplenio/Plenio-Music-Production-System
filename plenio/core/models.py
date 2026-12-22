@@ -78,6 +78,9 @@ class Variant:
     """Below this much graphics memory the file runs only with heavy offloading."""
     vram_full_gib: float = 0.0
     """From this much graphics memory on, its stage runs on the card."""
+    suggested_from_gib: float = 0.0
+    """From this much graphics memory on, the *balanced* preference proposes it - for a file that runs on less and
+    asks more than memory for its quality (time, a larger download); ``quality`` takes it wherever it runs."""
     basis: str = "estimate"
     """Where the two thresholds come from: ``estimate`` or ``measured ...``."""
     gated: bool = False
@@ -161,6 +164,7 @@ def _variant(raw: Mapping[str, Any], where: str, *, strict: bool) -> Variant:
             speed=int(raw.get("speed", 1)),
             vram_min_gib=float(raw.get("vram_min_gib", 0.0)),
             vram_full_gib=float(raw.get("vram_full_gib", 0.0)),
+            suggested_from_gib=float(raw.get("suggested_from_gib", 0.0)),
             basis=str(raw.get("basis", "estimate")),
             gated=bool(raw.get("gated", False)),
             manual_approval=bool(raw.get("manual_approval", False)),
@@ -182,6 +186,8 @@ def _variant(raw: Mapping[str, Any], where: str, *, strict: bool) -> Variant:
         raise PlenioUserError(f"{where}: bytes must not be negative; quality and speed are ranks from 1.")
     if not 0 <= variant.vram_min_gib <= variant.vram_full_gib:
         raise PlenioUserError(f"{where}: 0 <= vram_min_gib <= vram_full_gib.")
+    if variant.suggested_from_gib < 0:
+        raise PlenioUserError(f"{where}: suggested_from_gib is a memory size, not negative.")
     if strict:
         if hub and not _COMMIT.fullmatch(hub["revision"]):
             raise PlenioUserError(

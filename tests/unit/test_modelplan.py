@@ -3,6 +3,7 @@ shipped catalogue for the usual cards, and on small made-up components for the r
 
 from __future__ import annotations
 
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -83,6 +84,21 @@ def test_the_preference_orders_the_candidates() -> None:
     ]
     with pytest.raises(ValueError, match="unknown preference"):
         chosen(48.0, "cheap")
+
+
+def test_a_file_that_asks_more_than_memory_is_suggested_from_a_larger_card_on() -> None:
+    """YuE2's bf16 build runs on 8 GB (measured 2026-12-22) and takes two fifths longer than the int8 one."""
+    slow = replace(LARGE, vram_min_gib=6.0, vram_full_gib=8.0, suggested_from_gib=20.0)
+    demo = replace(DEMO, variants=(SMALL, slow))
+
+    def file(vram: float, prefer: str = "balanced", installed: dict[str, int] | None = None) -> Pick:
+        return pick(demo, vram_gib=vram, installed=installed or {}, prefer=prefer)
+
+    assert [file(v).file for v in (8.0, 15.9, 20.0)] == ["small.safetensors"] * 2 + ["large.safetensors"]
+    assert file(8.0, "quality").file == "large.safetensors" and file(8.0, "quality").warning == ""
+    # installed, it is taken - and nothing says that it would run slowly here
+    have = file(15.9, installed={"large.safetensors": 9_000})
+    assert have.file == "large.safetensors" and have.warning == "" and "runs on the card" in have.reason
 
 
 def test_an_installed_file_one_rank_below_the_best_is_kept_but_not_two() -> None:

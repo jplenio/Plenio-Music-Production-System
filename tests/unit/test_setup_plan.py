@@ -36,7 +36,7 @@ def test_the_plan_for_a_page_says_file_reason_and_what_to_fetch() -> None:
     assert yue2["reason"] == "15.9 GB of graphics memory: runs on the card" and not yue2["optional"]
     assert yue2["download_bytes"] == 3960938800 and yue2["folder"] == "checkpoints"
     assert [v["id"] for v in yue2["variants"]] == ["yue2-3b-int8", "yue2-3b-bf16"]
-    assert yue2["variants"][0]["non_commercial"] and not yue2["variants"][0]["measured"]
+    assert yue2["variants"][0]["non_commercial"] and yue2["variants"][0]["measured"]
     vae = picks["flux2-vae"]
     assert vae["installed"] and vae["download_bytes"] == 0 and vae["variants"][0]["installed"]
     assert all(

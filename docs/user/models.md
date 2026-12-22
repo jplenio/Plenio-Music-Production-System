@@ -130,9 +130,9 @@ The tables above name each model's default file. With a model field on **auto** 
 | `minimax_music3_dit_fp16` | `minimax_music3_dit_int8_convrot.safetensors` | 2.5 GB | 8-16 GB | legacy toolkit rating |
 | `flux-2-klein-4b` | `flux-2-klein-4b-fp8.safetensors` ([black-forest-labs/FLUX.2-klein-4b-fp8](https://huggingface.co/black-forest-labs/FLUX.2-klein-4b-fp8)) | 4.1 GB | 8-16 GB | legacy toolkit rating |
 | `qwen_3_4b` | `qwen_3_4b_fp4_flux2.safetensors` | 3.8 GB | 8-16 GB | legacy toolkit rating |
-| `yue2_3b_int8_convrot` | `yue2_3b_bf16.safetensors` | 7.8 GB | 24 GB and more | Plenio design (int8 stays the faster default) |
+| `yue2_3b_int8_convrot` | `yue2_3b_bf16.safetensors` | 7.8 GB | 8 GB and more; *auto* proposes it from 20 GB on | measured: it stays on a card held to 8 GB and takes about half as long again as int8 |
 
-"Legacy toolkit rating" means the rating Plenio's predecessor gave these files; Plenio has not measured them itself. The YuE2 int8 checkpoint is measured on a 16 GB card (RTX 5060 Ti).
+"Legacy toolkit rating" means the rating Plenio's predecessor gave these files; Plenio has not measured them itself. YuE2 is measured on an RTX 5060 Ti whose memory was held to 6, 8, 10 and 12 GB ([report](https://github.com/jplenio/Plenio-Music-Production-System/blob/main/docs/test-reports/2026-12-22-model-memory.md)); a real card of that size was not at hand. To get the bf16 file on a smaller card without choosing it in each workflow, set `prefer = "quality"` under `[models]` in `config.toml` ([Configuration](configuration.md)).
 
 ## YuE2 finetunes
 

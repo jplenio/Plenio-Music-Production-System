@@ -20,7 +20,8 @@ from dataclasses import dataclass
 from .models import Component, Variant
 
 PREFERENCES = ("balanced", "quality", "speed", "small")
-"""``balanced``: the best file that runs on the card, but an installed one that is nearly as good is kept;
+"""``balanced``: the best file that runs on the card and is worth its time there, but an installed one that is nearly
+as good is kept;
 ``quality``: the best that runs on the card; ``speed``: the fastest; ``small``: the smallest download."""
 AUTO = "auto"
 """A component's choice that follows the plan (anything else is a file name: a pin)."""
@@ -87,7 +88,8 @@ def pick(
     1. A pin wins: the user's file - with a warning when the card is below what it needs.
     2. Variants that run fully on the card are candidates; if none does, those that run at all; if none, the
        one that needs the least (it will be slow, and the reason says so).
-    3. Among the candidates the preference orders them.
+    3. Among the candidates the preference orders them; ``balanced`` leaves out a file the card runs but that is
+       suggested for larger ones (``suggested_from_gib``), unless it is installed.
     4. A candidate that is installed is kept when it is at most one quality rank below the best (``quality``:
        only when it is the best).
     5. ``auto`` never stops a run for a file it can do without: when the pick is not installed but another variant
@@ -123,6 +125,9 @@ def pick(
     pool = (
         full or runs or [min(sorted(variants, key=lambda v: v.id), key=lambda v: (v.vram_min_gib, v.bytes))]
     )
+    if prefer == "balanced":
+        fitting = [v for v in pool if vram >= v.suggested_from_gib or is_installed(v, installed)]
+        pool = fitting or pool
     best = _best(prefer, pool)
     have = [v for v in pool if is_installed(v, installed)]
     kept = False
