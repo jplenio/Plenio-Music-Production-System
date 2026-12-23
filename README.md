@@ -147,7 +147,7 @@ Also new: six **recipes**, *Approve* goes on with the run, the same **presets** 
 | **Compose** | A real **score editor**: notation, piano roll, chord lane, lyrics on their notes and the notes fitted to the lyrics in one click, a MIDI keyboard, arranging like in a DAW, MIDI and MusicXML in and out, sheet music as PDF - or write the whole melody yourself (*YuE2 · DAW*). |
 | **Perform** | **YuE2** for songs, covers and your own melody - with up to four **LoRAs** -, **MiniMax Music 3** for songs. *Lyrics fidelity* renders a second or third take and keeps the one that sings your words best. |
 | **Cover** | Any recording becomes a new version: its score read by SheetSage2, its words heard by Cohere Transcribe 2, new lyrics fitted to its melody. |
-| **Polish** | **Audio HQ** (stereo cleanup, UniverSR regenerating the highs of a dull take), a tone match on the curve, **-14 LUFS / -1 dBTP** with a true-peak limiter, **stems** with a mixer. |
+| **Polish** | **Audio HQ** (stereo cleanup, UniverSR writing the highs anew, without the shimmer), a tone match on the curve, **-14 LUFS / -1 dBTP** with a true-peak limiter, **stems** with a mixer. |
 | **Release** | FLAC, MP3 or WAV with tags and cover art (FLUX.2 Klein), lyrics subtitles timed by listening, the sheet music as PDF, **a page per song** - and the whole project inside the FLAC: drop it on ComfyUI and you are back in its workflow. |
 | **Listen and share** | The **Plenio Player**: visuals, the lyrics as they are sung, Live Play and party mode, music videos, one-file players to send. |
 | **Build on it** | The **Song API**, the **Player API** and an **MCP server** for your own programs and AI assistants; **[Plenio VST3](vst3/README.md)** for your DAW. |
