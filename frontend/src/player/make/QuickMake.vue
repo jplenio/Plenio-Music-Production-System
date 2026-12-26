@@ -1,7 +1,8 @@
 <script setup lang="ts">
 /**
  * *Make a song*, short first (phase 6.5): the style, what the song should be about, *Generate* (quick.ts). The
- * song has the chosen style's values; *More options* below opens the full form.
+ * song has the chosen style's values; *More options* below opens the full form. The words and the style stay when a
+ * song is ordered, for the next one.
  */
 import { computed, ref, watch } from 'vue'
 
@@ -16,12 +17,14 @@ const emit = defineEmits<{ made: [job: MakeJob] }>()
 /** The style chosen here (``none``: none yet): the full form goes on with it. */
 const chosen = defineModel<string>('chosen', { default: 'none' })
 
-const about = ref('')
+const about = defineModel<string>('about', { default: '' })
 const group = ref(props.form.templates.find((t) => t.id === chosen.value)?.group ?? '')
 const template = ref<StyleTemplate | null>(props.form.templates.find((t) => t.id === chosen.value) ?? null)
 watch(template, (t) => (chosen.value = t?.id ?? 'none'))
 const sending = ref(false)
 const error = ref('')
+const ordered = ref(false)
+watch([about, template], () => (ordered.value = false))
 const groups = computed(() => styleGroups(props.form.templates))
 const lacking = computed(() => quickMissing(about.value, template.value))
 const limit = computed(() => props.form.limits.description || 1000)
@@ -52,7 +55,7 @@ async function generate(): Promise<void> {
   error.value = ''
   try {
     const job = await props.client.create(quickRequest(about.value, template.value, props.form))
-    about.value = ''
+    ordered.value = true
     emit('made', job)
   } catch (e) {
     error.value = e instanceof Error ? e.message : String(e)
@@ -76,6 +79,7 @@ async function generate(): Promise<void> {
     </label>
     <p v-if="error" class="error">{{ error }}</p>
     <p v-if="!may && why" class="hint">{{ why }}</p>
+    <p v-if="ordered && !error" class="hint" role="status">Ordered. Your words and the style stay: press again for another song of them, or change them.</p>
     <button class="primary" type="submit" :disabled="!!lacking || sending || !may" :title="lacking ? `First ${lacking}` : ''">
       <Icon name="wand" :size="16" /> {{ sending ? 'Ordering …' : 'Generate' }}
     </button>

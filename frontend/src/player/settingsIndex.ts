@@ -91,7 +91,7 @@ export const SETTING_HOMES: Record<string, { component: string } | { kept: strin
   welcomed: { component: 'LibraryView' },
   phoneView: { component: 'LibraryView' },
   makePresets: { kept: 'presets of one’s own, made on Make a song' },
-  makeLast: { kept: 'the last song’s values for Make a song' },
+  makeLast: { kept: 'everything set on Make a song, until it is cleared there' },
   makeTags: { kept: 'section tags of one’s own for own lyrics' },
   party: { component: 'PeopleView' },
   syncOffset: { component: 'SyncSetting' },

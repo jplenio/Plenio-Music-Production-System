@@ -7569,8 +7569,8 @@ function keyOf$2(id, block) {
 function portableMedia(id, kind) {
   const block = KINDS[kind];
   if (!block) return "";
-  const known = urls.get(keyOf$2(id, block));
-  if (known) return known;
+  const known2 = urls.get(keyOf$2(id, block));
+  if (known2) return known2;
   void ensureMedia(id, kind);
   return "";
 }
@@ -7582,8 +7582,8 @@ function ensureMedia(id, kind) {
   const block = KINDS[kind];
   if (!block) return Promise.resolve("");
   const key2 = keyOf$2(id, block);
-  const known = urls.get(key2);
-  if (known) return Promise.resolve(known);
+  const known2 = urls.get(key2);
+  if (known2) return Promise.resolve(known2);
   const waiting = pending$1.get(key2);
   if (waiting) return waiting;
   let made2;
@@ -7608,8 +7608,8 @@ const pages = /* @__PURE__ */ new Map();
 async function portablePage(id) {
   if (!portable) return null;
   if (!loader) return portable.details[id] ? { detail: portable.details[id], peaks: portable.peaks[id] ?? null } : null;
-  const known = pages.get(id);
-  if (known) return known;
+  const known2 = pages.get(id);
+  if (known2) return known2;
   const text2 = await loader.get(`d/${id}`);
   if (!text2) return null;
   const page = JSON.parse(text2);
@@ -10756,14 +10756,14 @@ class DropRenderer {
   }
   setSource(name, image, key2, aspect) {
     const gl = this.gl;
-    const known = this.sources.get(name);
+    const known2 = this.sources.get(name);
     if (!image) {
-      if (known) gl.deleteTexture(known.texture);
+      if (known2) gl.deleteTexture(known2.texture);
       this.sources.delete(name);
       return;
     }
-    if (known?.key === key2) return;
-    const texture = known?.texture ?? gl.createTexture();
+    if (known2?.key === key2) return;
+    const texture = known2?.texture ?? gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, texture);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
@@ -11257,7 +11257,7 @@ const BINARY = {
   "%": [6, (a, b) => b === 0 ? 0 : a % b],
   "^": [8, (a, b) => Math.pow(a, b)]
 };
-function compileFormula(source, known) {
+function compileFormula(source, known2) {
   const list = tokens$1(source);
   let pos = 0;
   const peek = () => list[pos];
@@ -11293,7 +11293,7 @@ function compileFormula(source, known) {
       }
       if (t.text === "pi") return () => Math.PI;
       if (t.text === "e") return () => Math.E;
-      if (!known.has(t.text)) throw new FormulaError(`unknown name "${t.text}"`);
+      if (!known2.has(t.text)) throw new FormulaError(`unknown name "${t.text}"`);
       const name = t.text;
       return (s) => s[name] ?? 0;
     }
@@ -11353,12 +11353,12 @@ function named(value, names, field) {
   if (i < 0) throw new FormulaError(`${field}: "${value}" is none of ${names.join(", ")}`);
   return i;
 }
-function compileValue(value, known, where) {
+function compileValue(value, known2, where) {
   if (typeof value === "number") return () => value;
   if (typeof value === "boolean") return () => value ? 1 : 0;
   if (typeof value !== "string") throw new FormulaError(`${where}: a number or a formula, not ${JSON.stringify(value)}`);
   try {
-    return compileFormula(value, known);
+    return compileFormula(value, known2);
   } catch (error) {
     throw new FormulaError(`${where}: ${error instanceof Error ? error.message : String(error)}`);
   }
@@ -11383,12 +11383,12 @@ function compilePreset(file, id = `drop-${slug(file.name ?? "")}`) {
     if (!/^[A-Za-z]\w*$/.test(name) || name in Object.prototype || MUSIC_NAMES.includes(name) || name === "i" || name === "n")
       throw new FormulaError(`"${name}" cannot be a variable's name (letters, digits and _, starting with a letter, and none of the music's names)`);
   }
-  const known = /* @__PURE__ */ new Set([...MUSIC_NAMES, ...PARAMETERS, ...own]);
+  const known2 = /* @__PURE__ */ new Set([...MUSIC_NAMES, ...PARAMETERS, ...own]);
   for (const key2 of Object.keys(file.base ?? {})) if (!params.has(key2)) throw new FormulaError(`base: "${key2}" is no parameter (the parameters: ${PARAMETERS.join(", ")})`);
   for (const [key2, value] of Object.entries(file.init ?? {})) if (typeof value !== "number") throw new FormulaError(`init.${key2}: a number`);
-  const base2 = Object.entries(file.base ?? {}).map(([k, v]) => [k, compileValue(listValue(k, v), known, `base.${k}`)]);
-  const frame = Object.entries(file.frame ?? {}).map(([k, v]) => [k, compileValue(listValue(k, v), known, `frame.${k}`)]);
-  const local = /* @__PURE__ */ new Set([...known, "i", "n"]);
+  const base2 = Object.entries(file.base ?? {}).map(([k, v]) => [k, compileValue(listValue(k, v), known2, `base.${k}`)]);
+  const frame = Object.entries(file.frame ?? {}).map(([k, v]) => [k, compileValue(listValue(k, v), known2, `frame.${k}`)]);
+  const local = /* @__PURE__ */ new Set([...known2, "i", "n"]);
   const parts2 = (list, fields, defaults, kind) => (list ?? []).map((item, k) => {
     for (const key2 of Object.keys(item)) if (key2 !== "repeat" && !fields.includes(key2)) throw new FormulaError(`${kind}[${k}]: "${key2}" is not a field (${fields.join(", ")}, repeat)`);
     const repeat = Math.max(1, Math.min(64, Math.round(Number(item.repeat ?? 1)) || 1));
@@ -12137,9 +12137,9 @@ const tracks = /* @__PURE__ */ new Map();
 const trackOf$1 = /* @__PURE__ */ shallowRef(null);
 async function loadTrack(id, fetcher) {
   if (tracks.has(id)) {
-    const known = tracks.get(id) ?? null;
-    trackOf$1.value = { id, analysis: known };
-    return known;
+    const known2 = tracks.get(id) ?? null;
+    trackOf$1.value = { id, analysis: known2 };
+    return known2;
   }
   let found = null;
   try {
@@ -14773,8 +14773,8 @@ function chooseVisual({ settings: settings2, song, playlist = "", previous: prev
   const all = allPresets().filter(offered);
   if (own && all.some((p2) => p2.id === own)) return own;
   if (playlist && all.some((p2) => p2.id === playlist)) return playlist;
-  const known = settings2.pool.filter((id) => all.some((p2) => p2.id === id));
-  const ticked = known.length ? known : all.map((p2) => p2.id);
+  const known2 = settings2.pool.filter((id) => all.some((p2) => p2.id === id));
+  const ticked = known2.length ? known2 : all.map((p2) => p2.id);
   const shown = settings2.collection ? inCollection(settings2.collection, ticked, settings2.favourites) : [];
   const enough = settings2.collection === "signature" ? shown.length >= 3 : shown.length > 0;
   const pool = enough ? shown : ticked;
@@ -14981,8 +14981,8 @@ function againStudio(mode, remake) {
   if (!remake.studio || mode === "cover") return null;
   return mode === "take" ? remake.studio : { fields: remake.studio.fields, release: {} };
 }
-function pick(from, known) {
-  return Object.fromEntries(Object.entries(from ?? {}).filter(([k]) => k in known));
+function pick(from, known2) {
+  return Object.fromEntries(Object.entries(from ?? {}).filter(([k]) => k in known2));
 }
 function studioRequest(spec, values, draft) {
   const out = { fields: {}, release: {} };
@@ -15188,23 +15188,54 @@ function presetMatters(preset, draft, form, full) {
     return true;
   });
 }
+const AT_ONCE = 50;
 const FIELD_LIMIT = 2e4;
+const known = (values) => !!values && (Object.keys(values.fields).length > 0 || Object.keys(values.release).length > 0);
+function studioOver(now2, before) {
+  if (!known(now2)) return before;
+  return { fields: { ...before?.fields, ...now2.fields }, release: { ...before?.release, ...now2.release } };
+}
 function rememberOf(draft, choice, before = null) {
   const fresh = !draft.again;
+  const kind = fresh ? draft.kind : before?.kind ?? "song";
   const out = {
-    kind: fresh ? draft.kind : before?.kind ?? "song",
-    fields: fresh ? { ...draft.fields } : { ...before?.fields ?? {} },
+    kind,
+    fields: fresh ? { ...before?.fields, ...draft.fields } : { ...before?.fields },
     releaseNow: choice.releaseNow
   };
-  if (draft.studio && (Object.keys(draft.studio.fields).length || Object.keys(draft.studio.release).length)) {
-    out.studio = { fields: { ...draft.studio.fields }, release: { ...draft.studio.release } };
-  }
-  if (choice.preset) out.preset = choice.preset;
-  if (choice.count > 1) {
-    out.count = choice.count;
-    out.several = choice.several;
+  if (before?.quick) out.quick = before.quick;
+  if (before?.more !== void 0) out.more = before.more;
+  const kept = (which) => !before ? void 0 : before.kind === which ? { vocals: before.fields.vocals, studio: before.studio } : before.other;
+  const own = kept(kind);
+  const rest = kept(kind === "song" ? "cover" : "song");
+  let studio2 = own?.studio;
+  if (fresh) studio2 = studioOver(draft.studio, own?.studio);
+  else if (draft.kind === kind && known(draft.studio)) studio2 = { fields: { ...own?.studio?.fields, ...draft.studio.fields }, release: { ...own?.studio?.release } };
+  if (studio2) out.studio = studio2;
+  const other = { vocals: (fresh ? choice.other?.vocals : void 0) ?? rest?.vocals, studio: studioOver(fresh ? choice.other?.studio : void 0, rest?.studio) };
+  if (other.vocals || other.studio) out.other = { ...other.vocals ? { vocals: other.vocals } : {}, ...other.studio ? { studio: other.studio } : {} };
+  const source = fresh ? draft.source : before?.source;
+  if (source?.id) out.source = { id: source.id, name: source.name, title: source.title, seconds: source.seconds };
+  const preset = choice.preset || (fresh ? "" : before?.preset);
+  if (preset) out.preset = preset;
+  const engine2 = fresh ? choice.engine : before?.engine;
+  if (engine2 && engine2 !== "yue2") out.engine = engine2;
+  const count = fresh ? choice.count : before?.count ?? 1;
+  if (count > 1) {
+    out.count = count;
+    out.several = fresh ? choice.several : before?.several;
   }
   return out;
+}
+function newSong(before) {
+  if (!before) return null;
+  const { source: _source, quick: _quick, ...rest } = before;
+  return { ...rest, kind: "song", fields: {}, ...before.kind === "song" ? {} : { studio: before.other?.studio, other: before.studio ? { studio: before.studio } : void 0 } };
+}
+function studioOf(raw) {
+  if (!raw || typeof raw !== "object") return void 0;
+  const part = (values) => values && typeof values === "object" ? { ...values } : {};
+  return { fields: part(raw.fields), release: part(raw.release) };
 }
 function rememberedOf(raw) {
   if (!raw || typeof raw !== "object") return null;
@@ -15218,13 +15249,23 @@ function rememberedOf(raw) {
     }
   }
   const out = { kind, fields, releaseNow: value.releaseNow === true };
-  const studio2 = value.studio;
-  if (studio2 && typeof studio2 === "object") {
-    const part = (raw2) => raw2 && typeof raw2 === "object" ? { ...raw2 } : {};
-    out.studio = { fields: part(studio2.fields), release: part(studio2.release) };
+  const studio2 = studioOf(value.studio);
+  if (studio2) out.studio = studio2;
+  if (value.other && typeof value.other === "object") {
+    const other = value.other;
+    const values = studioOf(other.studio);
+    out.other = { ...typeof other.vocals === "string" ? { vocals: other.vocals.slice(0, 40) } : {}, ...values ? { studio: values } : {} };
   }
+  const source = value.source;
+  if (source && typeof source === "object" && typeof source.id === "string" && /^[0-9a-f]{16}$/.test(source.id)) {
+    out.source = { id: source.id, name: String(source.name ?? "").slice(0, 200), title: String(source.title ?? "").slice(0, 200), seconds: Number(source.seconds) || 0 };
+  }
+  if (typeof value.engine === "string" && value.engine) out.engine = value.engine.slice(0, 40);
+  const quick = value.quick;
+  if (quick && typeof quick === "object") out.quick = { about: typeof quick.about === "string" ? quick.about.slice(0, FIELD_LIMIT) : "", style: typeof quick.style === "string" ? quick.style.slice(0, 120) : "none" };
+  if (typeof value.more === "boolean") out.more = value.more;
   if (typeof value.preset === "string" && value.preset) out.preset = value.preset.slice(0, 40);
-  if (typeof value.count === "number" && Number.isInteger(value.count) && value.count >= 2 && value.count <= 5) {
+  if (typeof value.count === "number" && Number.isInteger(value.count) && value.count >= 2 && value.count <= AT_ONCE) {
     out.count = value.count;
     out.several = value.several === "songs" ? "songs" : "takes";
   }
@@ -15234,12 +15275,11 @@ function restoredFields(remembered2, kind, form) {
   const kept = remembered2.fields;
   const template = form.templates.find((t) => t.id === kept.template) ?? null;
   const out = fromTemplate(template, kind, form);
-  const names = kind === "cover" ? COVER_FIELDS : SONG_FIELDS;
-  for (const name of names) {
+  for (const name of SONG_FIELDS) {
     const value = kept[name];
     if (value === void 0 || name === "template") continue;
     if (name === "length") {
-      if (kind === "song" && value) out.length = nearestLength(value, form.song.choices.length);
+      if (value) out.length = nearestLength(value, form.song.choices.length);
       continue;
     }
     if (name === "vocals") {
@@ -15632,15 +15672,15 @@ const allTags = computed(() => {
   for (const list of Object.values(state.tags)) {
     for (const tag of list) {
       const key2 = tag.toLowerCase();
-      const known = counts.get(key2);
-      counts.set(key2, known ? [known[0], known[1] + 1] : [tag, 1]);
+      const known2 = counts.get(key2);
+      counts.set(key2, known2 ? [known2[0], known2[1] + 1] : [tag, 1]);
     }
   }
   return [...counts.values()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
 });
 function spelled$1(tag) {
   const clean = cleanTag(tag);
-  return allTags.value.find(([known]) => known.toLowerCase() === clean.toLowerCase())?.[0] ?? clean;
+  return allTags.value.find(([known2]) => known2.toLowerCase() === clean.toLowerCase())?.[0] ?? clean;
 }
 const songTags = (id) => state.tags[id] ?? [];
 function addTag(ids, text2) {
@@ -15669,7 +15709,7 @@ function renameTag(from, to) {
   const target = cleanTag(to);
   if (!target || target === from) return;
   const old = from.toLowerCase();
-  const merged = allTags.value.find(([known]) => known.toLowerCase() === target.toLowerCase() && known.toLowerCase() !== old)?.[0] ?? target;
+  const merged = allTags.value.find(([known2]) => known2.toLowerCase() === target.toLowerCase() && known2.toLowerCase() !== old)?.[0] ?? target;
   for (const [id, list] of Object.entries(state.tags)) {
     if (!list.some((t) => t.toLowerCase() === old)) continue;
     const next2 = [];
@@ -16377,15 +16417,15 @@ function starsTest(value, stars2) {
 }
 const foldedTexts = /* @__PURE__ */ new WeakMap();
 function foldedOf(song, text2) {
-  let known = foldedTexts.get(song);
-  if (!known) {
-    known = /* @__PURE__ */ new Map();
-    foldedTexts.set(song, known);
+  let known2 = foldedTexts.get(song);
+  if (!known2) {
+    known2 = /* @__PURE__ */ new Map();
+    foldedTexts.set(song, known2);
   }
-  let found = known.get(text2);
+  let found = known2.get(text2);
   if (found === void 0) {
     found = text2 ? fold(text2) : "";
-    known.set(text2, found);
+    known2.set(text2, found);
   }
   return found;
 }
@@ -16538,8 +16578,8 @@ function facetValues(songs, facet, context) {
   for (const song of songs) {
     for (const value of facet.values(song, context)) {
       if (!value) continue;
-      const known = counts.get(keyOf2(value));
-      counts.set(keyOf2(value), known ? [known[0], known[1] + 1] : [value, 1]);
+      const known2 = counts.get(keyOf2(value));
+      counts.set(keyOf2(value), known2 ? [known2[0], known2[1] + 1] : [value, 1]);
     }
   }
   if (facet.fixed) return facet.fixed.filter(([v]) => counts.has(v)).map(([v]) => [v, counts.get(v)?.[1] ?? 0]);
@@ -16806,9 +16846,9 @@ const paletteStyle = computed(() => {
     "--lit": litColor(settings.lyrics, palette.value.accent)
   };
 });
-const _hoisted_1$V = ["width", "height", "fill", "stroke-width"];
+const _hoisted_1$W = ["width", "height", "fill", "stroke-width"];
 const _hoisted_2$U = ["d"];
-const _sfc_main$X = /* @__PURE__ */ defineComponent({
+const _sfc_main$Y = /* @__PURE__ */ defineComponent({
   __name: "Icon",
   props: {
     name: {},
@@ -16901,15 +16941,15 @@ const _sfc_main$X = /* @__PURE__ */ defineComponent({
         createBaseVNode("path", {
           d: PATHS[props.name] ?? PATHS.music
         }, null, 8, _hoisted_2$U)
-      ], 8, _hoisted_1$V);
+      ], 8, _hoisted_1$W);
     };
   }
 });
-const _hoisted_1$U = ["aria-label"];
+const _hoisted_1$V = ["aria-label"];
 const _hoisted_2$T = { key: 0 };
 const _hoisted_3$Q = { class: "content" };
 const _hoisted_4$M = { key: 0 };
-const _sfc_main$W = /* @__PURE__ */ defineComponent({
+const _sfc_main$X = /* @__PURE__ */ defineComponent({
   ...{ inheritAttrs: false },
   __name: "BottomSheet",
   props: {
@@ -16966,7 +17006,7 @@ const _sfc_main$W = /* @__PURE__ */ defineComponent({
               title: "Close",
               onClick: _cache[1] || (_cache[1] = ($event) => emit2("close"))
             }, [
-              createVNode(_sfc_main$X, { name: "close" })
+              createVNode(_sfc_main$Y, { name: "close" })
             ])
           ], 32),
           createBaseVNode("div", _hoisted_3$Q, [
@@ -16975,7 +17015,7 @@ const _sfc_main$W = /* @__PURE__ */ defineComponent({
           _ctx.$slots.foot ? (openBlock(), createElementBlock("footer", _hoisted_4$M, [
             renderSlot(_ctx.$slots, "foot", {}, void 0, true)
           ])) : createCommentVNode("", true)
-        ], 16, _hoisted_1$U)
+        ], 16, _hoisted_1$V)
       ]);
     };
   }
@@ -16987,8 +17027,8 @@ const _export_sfc = (sfc, props) => {
   }
   return target;
 };
-const BottomSheet = /* @__PURE__ */ _export_sfc(_sfc_main$W, [["__scopeId", "data-v-e5b1e437"]]);
-const _hoisted_1$T = ["src", "alt"];
+const BottomSheet = /* @__PURE__ */ _export_sfc(_sfc_main$X, [["__scopeId", "data-v-e5b1e437"]]);
+const _hoisted_1$U = ["src", "alt"];
 const _hoisted_2$S = {
   key: 1,
   viewBox: "0 0 100 100",
@@ -17000,7 +17040,7 @@ const _hoisted_5$J = ["stop-color"];
 const _hoisted_6$H = ["id"];
 const _hoisted_7$G = ["stop-color"];
 const _hoisted_8$D = ["fill"];
-const _hoisted_9$z = ["fill"];
+const _hoisted_9$A = ["fill"];
 const _hoisted_10$v = { class: "waves" };
 const _hoisted_11$v = ["d", "stroke", "stroke-width", "opacity"];
 const _hoisted_12$v = {
@@ -17008,7 +17048,7 @@ const _hoisted_12$v = {
   y: "92",
   class: "initials"
 };
-const _sfc_main$V = /* @__PURE__ */ defineComponent({
+const _sfc_main$W = /* @__PURE__ */ defineComponent({
   __name: "CoverArt",
   props: {
     song: {},
@@ -17044,7 +17084,7 @@ const _sfc_main$V = /* @__PURE__ */ defineComponent({
           alt: __props.song.title,
           loading: "lazy",
           decoding: "async"
-        }, null, 8, _hoisted_1$T)) : (openBlock(), createElementBlock("svg", _hoisted_2$S, [
+        }, null, 8, _hoisted_1$U)) : (openBlock(), createElementBlock("svg", _hoisted_2$S, [
           createBaseVNode("defs", null, [
             createBaseVNode("linearGradient", {
               id: `g${__props.song.id}`,
@@ -17089,7 +17129,7 @@ const _sfc_main$V = /* @__PURE__ */ defineComponent({
             width: "100",
             height: "100",
             fill: `url(#r${__props.song.id})`
-          }, null, 8, _hoisted_9$z),
+          }, null, 8, _hoisted_9$A),
           createBaseVNode("g", _hoisted_10$v, [
             (openBlock(true), createElementBlock(Fragment, null, renderList(waves.value, (w, k) => {
               return openBlock(), createElementBlock("path", {
@@ -17108,7 +17148,7 @@ const _sfc_main$V = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const CoverArt = /* @__PURE__ */ _export_sfc(_sfc_main$V, [["__scopeId", "data-v-ed202892"]]);
+const CoverArt = /* @__PURE__ */ _export_sfc(_sfc_main$W, [["__scopeId", "data-v-ed202892"]]);
 const arrived = /* @__PURE__ */ reactive(/* @__PURE__ */ new Map());
 const liveLog = /* @__PURE__ */ ref([]);
 const NEW_FOR_MS = 15 * 60 * 1e3;
@@ -17144,8 +17184,8 @@ async function poll() {
     const first2 = since === null;
     since = answer2.now;
     if (first2 || !answer2.songs.length) return;
-    const known = byId.value;
-    const added = answer2.songs.filter((s) => !known.has(s.id));
+    const known2 = byId.value;
+    const added = answer2.songs.filter((s) => !known2.has(s.id));
     if (added.length) library.value = [...added, ...library.value];
     const ids = answer2.songs.map((s) => s.id);
     for (const id of ids) arrived.set(id, Date.now());
@@ -17189,7 +17229,7 @@ watch(
   (on) => on ? startPolling() : stopPolling(),
   { immediate: true }
 );
-const _hoisted_1$S = ["title"];
+const _hoisted_1$T = ["title"];
 const _hoisted_2$R = { class: "art" };
 const _hoisted_3$O = { class: "text" };
 const _hoisted_4$K = { class: "sub" };
@@ -17204,7 +17244,7 @@ const _hoisted_8$C = {
   class: "tag new",
   title: "Made while Live Play was on"
 };
-const _hoisted_9$y = {
+const _hoisted_9$z = {
   key: 1,
   class: "tag other",
   title: "Not made with Plenio: it plays with what its file has"
@@ -17241,7 +17281,7 @@ const _hoisted_17$p = {
   key: 1,
   class: "len"
 };
-const _sfc_main$U = /* @__PURE__ */ defineComponent({
+const _sfc_main$V = /* @__PURE__ */ defineComponent({
   __name: "SongCard",
   props: {
     song: {},
@@ -17284,7 +17324,7 @@ const _sfc_main$U = /* @__PURE__ */ defineComponent({
             title: "Play",
             onClick: _cache[0] || (_cache[0] = withModifiers(($event) => emit2("play"), ["stop"]))
           }, [
-            createVNode(_sfc_main$X, {
+            createVNode(_sfc_main$Y, {
               name: unref(current)?.id === __props.song.id && unref(playing) ? "pause" : "play",
               size: 22
             }, null, 8, ["name"])
@@ -17323,7 +17363,7 @@ const _sfc_main$U = /* @__PURE__ */ defineComponent({
               }, "#" + toDisplayString(t), 9, _hoisted_7$F);
             }), 128)),
             unref(isNew)(__props.song.id) ? (openBlock(), createElementBlock("span", _hoisted_8$C, "new")) : createCommentVNode("", true),
-            __props.song.other ? (openBlock(), createElementBlock("span", _hoisted_9$y, "other music")) : createCommentVNode("", true),
+            __props.song.other ? (openBlock(), createElementBlock("span", _hoisted_9$z, "other music")) : createCommentVNode("", true),
             __props.song.model ? (openBlock(), createElementBlock("span", _hoisted_10$u, toDisplayString(__props.song.model.replace("MiniMax Music 3", "MiniMax")), 1)) : createCommentVNode("", true),
             __props.song.kind === "cover" ? (openBlock(), createElementBlock("span", _hoisted_11$u, "cover")) : createCommentVNode("", true),
             __props.song.instrumental ? (openBlock(), createElementBlock("span", _hoisted_12$u, "instrumental")) : createCommentVNode("", true),
@@ -17334,7 +17374,7 @@ const _sfc_main$U = /* @__PURE__ */ defineComponent({
         ]),
         __props.list ? (openBlock(), createElementBlock("span", _hoisted_16$p, toDisplayString(__props.song.bpm ? `${__props.song.bpm} BPM` : ""), 1)) : createCommentVNode("", true),
         __props.list ? (openBlock(), createElementBlock("span", _hoisted_17$p, toDisplayString(__props.song.created.slice(0, 10)), 1)) : createCommentVNode("", true),
-        unref(isFavorite)(__props.song.id) ? (openBlock(), createBlock(_sfc_main$X, {
+        unref(isFavorite)(__props.song.id) ? (openBlock(), createBlock(_sfc_main$Y, {
           key: 2,
           class: "fav",
           name: "heart",
@@ -17347,20 +17387,20 @@ const _sfc_main$U = /* @__PURE__ */ defineComponent({
           title: "The song's page",
           onClick: _cache[2] || (_cache[2] = withModifiers(($event) => unref(go)(`/song/${__props.song.id}`), ["stop"]))
         }, [
-          createVNode(_sfc_main$X, { name: "info" })
+          createVNode(_sfc_main$Y, { name: "info" })
         ])) : createCommentVNode("", true),
         createBaseVNode("button", {
           class: "more icon-btn",
           title: "More",
           onClick: _cache[3] || (_cache[3] = withModifiers(($event) => emit2("menu", $event), ["stop"]))
         }, [
-          createVNode(_sfc_main$X, { name: "more" })
+          createVNode(_sfc_main$Y, { name: "more" })
         ])
-      ], 42, _hoisted_1$S);
+      ], 42, _hoisted_1$T);
     };
   }
 });
-const SongCard = /* @__PURE__ */ _export_sfc(_sfc_main$U, [["__scopeId", "data-v-9c537239"]]);
+const SongCard = /* @__PURE__ */ _export_sfc(_sfc_main$V, [["__scopeId", "data-v-9c537239"]]);
 const vFocus = {
   mounted: (el) => el.focus()
 };
@@ -17541,14 +17581,14 @@ async function zipOf(songs, kinds, numbered, progress = () => {
   const blob = await makeZip(entries, (done, total) => progress(names.length + Math.round(done / total * names.length), names.length * 2));
   return { blob, name: `${folder}.zip`, files: entries.length };
 }
-const _hoisted_1$R = { class: "have" };
+const _hoisted_1$S = { class: "have" };
 const _hoisted_2$Q = ["title", "onClick"];
 const _hoisted_3$N = { key: 0 };
 const _hoisted_4$J = ["title", "onClick"];
 const _hoisted_5$H = { class: "add" };
 const _hoisted_6$F = ["autofocus", "placeholder"];
 const _hoisted_7$E = ["onClick"];
-const _sfc_main$T = /* @__PURE__ */ defineComponent({
+const _sfc_main$U = /* @__PURE__ */ defineComponent({
   __name: "TagEditor",
   props: {
     ids: {},
@@ -17568,8 +17608,8 @@ const _sfc_main$T = /* @__PURE__ */ defineComponent({
       for (const id of props.ids) {
         for (const tag of state.tags[id] ?? []) {
           const key2 = tag.toLowerCase();
-          const known = counts.get(key2);
-          counts.set(key2, known ? [known[0], known[1] + 1] : [tag, 1]);
+          const known2 = counts.get(key2);
+          counts.set(key2, known2 ? [known2[0], known2[1] + 1] : [tag, 1]);
         }
       }
       const list = [...counts.values()];
@@ -17622,7 +17662,7 @@ const _sfc_main$T = /* @__PURE__ */ defineComponent({
       return openBlock(), createElementBlock("div", {
         class: normalizeClass(["tag-editor", { many: many.value }])
       }, [
-        createBaseVNode("div", _hoisted_1$R, [
+        createBaseVNode("div", _hoisted_1$S, [
           (openBlock(true), createElementBlock(Fragment, null, renderList(present.value, ([tag, n]) => {
             return openBlock(), createElementBlock("span", {
               key: tag,
@@ -17641,7 +17681,7 @@ const _sfc_main$T = /* @__PURE__ */ defineComponent({
                 title: many.value ? `Take #${tag} off these ${__props.ids.length} songs` : `Take #${tag} off`,
                 onClick: ($event) => take(tag)
               }, [
-                createVNode(_sfc_main$X, {
+                createVNode(_sfc_main$Y, {
                   name: "close",
                   size: 12
                 })
@@ -17649,7 +17689,7 @@ const _sfc_main$T = /* @__PURE__ */ defineComponent({
             ], 2);
           }), 128)),
           createBaseVNode("label", _hoisted_5$H, [
-            createVNode(_sfc_main$X, {
+            createVNode(_sfc_main$Y, {
               name: "plus",
               size: 14
             }),
@@ -17698,8 +17738,8 @@ const _sfc_main$T = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const TagEditor = /* @__PURE__ */ _export_sfc(_sfc_main$T, [["__scopeId", "data-v-ce68547d"]]);
-const _hoisted_1$Q = {
+const TagEditor = /* @__PURE__ */ _export_sfc(_sfc_main$U, [["__scopeId", "data-v-ce68547d"]]);
+const _hoisted_1$R = {
   key: 0,
   class: "head"
 };
@@ -17709,7 +17749,7 @@ const _hoisted_3$M = {
   class: "tags"
 };
 const _hoisted_4$I = ["onClick"];
-const _sfc_main$S = /* @__PURE__ */ defineComponent({
+const _sfc_main$T = /* @__PURE__ */ defineComponent({
   __name: "SongMenu",
   props: {
     song: {},
@@ -17766,7 +17806,7 @@ const _sfc_main$S = /* @__PURE__ */ defineComponent({
             onClick: _cache[10] || (_cache[10] = withModifiers(() => {
             }, ["stop"]))
           }, [
-            !unref(isPhone) ? (openBlock(), createElementBlock("p", _hoisted_1$Q, toDisplayString(__props.song.title), 1)) : createCommentVNode("", true),
+            !unref(isPhone) ? (openBlock(), createElementBlock("p", _hoisted_1$R, toDisplayString(__props.song.title), 1)) : createCommentVNode("", true),
             createBaseVNode("button", {
               onClick: _cache[0] || (_cache[0] = ($event) => {
                 unref(enqueue)([__props.song.id], true);
@@ -17799,7 +17839,7 @@ const _sfc_main$S = /* @__PURE__ */ defineComponent({
                 done();
               })
             }, [
-              createVNode(_sfc_main$X, {
+              createVNode(_sfc_main$Y, {
                 name: "wand",
                 size: 15
               }),
@@ -17883,8 +17923,8 @@ const _sfc_main$S = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const SongMenu = /* @__PURE__ */ _export_sfc(_sfc_main$S, [["__scopeId", "data-v-ea51e46a"]]);
-const _hoisted_1$P = {
+const SongMenu = /* @__PURE__ */ _export_sfc(_sfc_main$T, [["__scopeId", "data-v-ea51e46a"]]);
+const _hoisted_1$Q = {
   key: 0,
   class: "hero"
 };
@@ -17905,7 +17945,7 @@ const _hoisted_8$B = {
   key: 3,
   class: "welcome"
 };
-const _hoisted_9$x = { class: "first-cards" };
+const _hoisted_9$y = { class: "first-cards" };
 const _hoisted_10$t = { key: 0 };
 const _hoisted_11$t = { class: "row" };
 const _hoisted_12$t = { class: "search" };
@@ -17969,7 +18009,7 @@ const _hoisted_42$8 = ["disabled"];
 const _hoisted_43$8 = ["disabled"];
 const _hoisted_44$8 = ["disabled"];
 const shownBefore = /* @__PURE__ */ new Map();
-const _sfc_main$R = /* @__PURE__ */ defineComponent({
+const _sfc_main$S = /* @__PURE__ */ defineComponent({
   __name: "LibraryView",
   props: {
     collection: {}
@@ -18229,7 +18269,7 @@ const _sfc_main$R = /* @__PURE__ */ defineComponent({
         ref: root,
         class: normalizeClass(["library", { phone: unref(isPhone), touch: unref(touch) }])
       }, [
-        __props.collection === "all" && featured.value && !query.value ? (openBlock(), createElementBlock("section", _hoisted_1$P, [
+        __props.collection === "all" && featured.value && !query.value ? (openBlock(), createElementBlock("section", _hoisted_1$Q, [
           createBaseVNode("div", {
             class: "hero-art",
             onClick: _cache[0] || (_cache[0] = ($event) => unref(go)(`/song/${featured.value.id}`))
@@ -18252,7 +18292,7 @@ const _sfc_main$R = /* @__PURE__ */ defineComponent({
                 class: "primary",
                 onClick: _cache[2] || (_cache[2] = ($event) => unref(playSongs)([featured.value.id, ...songs.value.filter((s) => s.id !== featured.value.id).map((s) => s.id)]))
               }, [
-                createVNode(_sfc_main$X, { name: "play" }),
+                createVNode(_sfc_main$Y, { name: "play" }),
                 _cache[37] || (_cache[37] = createTextVNode(" Play", -1))
               ]),
               createBaseVNode("button", {
@@ -18260,7 +18300,7 @@ const _sfc_main$R = /* @__PURE__ */ defineComponent({
                 title: "Shuffle all",
                 onClick: _cache[3] || (_cache[3] = ($event) => playAll(true))
               }, [
-                createVNode(_sfc_main$X, { name: "shuffle" }),
+                createVNode(_sfc_main$Y, { name: "shuffle" }),
                 _cache[38] || (_cache[38] = createTextVNode()),
                 _cache[39] || (_cache[39] = createBaseVNode("span", { class: "wide" }, "Shuffle all", -1))
               ]),
@@ -18269,7 +18309,7 @@ const _sfc_main$R = /* @__PURE__ */ defineComponent({
                 title: "Another featured song",
                 onClick: feature
               }, [
-                createVNode(_sfc_main$X, { name: "dice" }),
+                createVNode(_sfc_main$Y, { name: "dice" }),
                 _cache[40] || (_cache[40] = createTextVNode()),
                 _cache[41] || (_cache[41] = createBaseVNode("span", { class: "wide" }, "Another", -1))
               ])
@@ -18288,9 +18328,9 @@ const _sfc_main$R = /* @__PURE__ */ defineComponent({
         ])) : createCommentVNode("", true),
         welcome.value ? (openBlock(), createElementBlock("section", _hoisted_8$B, [
           _cache[48] || (_cache[48] = createBaseVNode("h2", null, "Welcome to the Plenio Player", -1)),
-          createBaseVNode("div", _hoisted_9$x, [
+          createBaseVNode("div", _hoisted_9$y, [
             createBaseVNode("article", null, [
-              createVNode(_sfc_main$X, {
+              createVNode(_sfc_main$Y, {
                 name: "music",
                 size: 20
               }),
@@ -18298,7 +18338,7 @@ const _sfc_main$R = /* @__PURE__ */ defineComponent({
               createBaseVNode("span", null, "▶ on a cover" + toDisplayString(unref(isPhone) ? ", or tap a row" : "") + " plays it; the card opens the song’s page - lyrics, notation, how it was made.", 1)
             ]),
             createBaseVNode("article", null, [
-              createVNode(_sfc_main$X, {
+              createVNode(_sfc_main$Y, {
                 name: "sparkles",
                 size: 20
               }),
@@ -18306,7 +18346,7 @@ const _sfc_main$R = /* @__PURE__ */ defineComponent({
               createBaseVNode("span", null, "Now playing: the lyrics as sung, the notation, the visuals - " + toDisplayString(unref(isPhone) ? "tap the song at the bottom" : "F, or a click on the song at the bottom") + ".", 1)
             ]),
             !unref(isPortable) ? (openBlock(), createElementBlock("article", _hoisted_10$t, [
-              createVNode(_sfc_main$X, {
+              createVNode(_sfc_main$Y, {
                 name: "guests",
                 size: 20
               }),
@@ -18323,7 +18363,7 @@ const _sfc_main$R = /* @__PURE__ */ defineComponent({
               class: "ghost small",
               onClick: _cache[5] || (_cache[5] = ($event) => unref(go)("/help"))
             }, [
-              createVNode(_sfc_main$X, {
+              createVNode(_sfc_main$Y, {
                 name: "help",
                 size: 15
               }),
@@ -18339,7 +18379,7 @@ const _sfc_main$R = /* @__PURE__ */ defineComponent({
           class: normalizeClass(["tools", { away: toolsAway.value }])
         }, [
           createBaseVNode("label", _hoisted_12$t, [
-            createVNode(_sfc_main$X, { name: "search" }),
+            createVNode(_sfc_main$Y, { name: "search" }),
             withDirectives(createBaseVNode("input", {
               ref_key: "input",
               ref: input,
@@ -18360,7 +18400,7 @@ const _sfc_main$R = /* @__PURE__ */ defineComponent({
               title: "Clear the search",
               onClick: _cache[10] || (_cache[10] = ($event) => query.value = "")
             }, [
-              createVNode(_sfc_main$X, {
+              createVNode(_sfc_main$Y, {
                 name: "close",
                 size: 16
               })
@@ -18388,7 +18428,7 @@ const _sfc_main$R = /* @__PURE__ */ defineComponent({
             class: normalizeClass(["ghost filters-btn", { on: chips.value.length > 0 }]),
             onClick: _cache[12] || (_cache[12] = ($event) => filtersOpen.value = true)
           }, [
-            createVNode(_sfc_main$X, {
+            createVNode(_sfc_main$Y, {
               name: "sliders",
               size: 16
             }),
@@ -18412,7 +18452,7 @@ const _sfc_main$R = /* @__PURE__ */ defineComponent({
             title: view.value === "grid" ? "Rows" : "Cards",
             onClick: _cache[14] || (_cache[14] = ($event) => view.value = view.value === "grid" ? "list" : "grid")
           }, [
-            createVNode(_sfc_main$X, {
+            createVNode(_sfc_main$Y, {
               name: view.value === "grid" ? "list" : "grid"
             }, null, 8, ["name"])
           ], 8, _hoisted_17$o)) : (openBlock(), createElementBlock("div", _hoisted_18$n, [
@@ -18421,14 +18461,14 @@ const _sfc_main$R = /* @__PURE__ */ defineComponent({
               title: "Cards",
               onClick: _cache[15] || (_cache[15] = ($event) => view.value = "grid")
             }, [
-              createVNode(_sfc_main$X, { name: "grid" })
+              createVNode(_sfc_main$Y, { name: "grid" })
             ], 2),
             createBaseVNode("button", {
               class: normalizeClass(["icon-btn", { on: view.value === "list" }]),
               title: "Rows",
               onClick: _cache[16] || (_cache[16] = ($event) => view.value = "list")
             }, [
-              createVNode(_sfc_main$X, { name: "list" })
+              createVNode(_sfc_main$Y, { name: "list" })
             ], 2)
           ])),
           createBaseVNode("button", {
@@ -18437,7 +18477,7 @@ const _sfc_main$R = /* @__PURE__ */ defineComponent({
             title: `Play the ${songs.value.length} songs shown`,
             onClick: _cache[17] || (_cache[17] = ($event) => playAll())
           }, [
-            createVNode(_sfc_main$X, {
+            createVNode(_sfc_main$Y, {
               name: "play",
               size: 16
             }),
@@ -18452,7 +18492,7 @@ const _sfc_main$R = /* @__PURE__ */ defineComponent({
               title: "These songs as one HTML file that plays by itself - to send to others",
               onClick: _cache[18] || (_cache[18] = ($event) => shareFor.value = { songs: songs.value.map((s) => s.id), title: "" })
             }, [
-              createVNode(_sfc_main$X, {
+              createVNode(_sfc_main$Y, {
                 name: "download",
                 size: 16
               }),
@@ -18464,7 +18504,7 @@ const _sfc_main$R = /* @__PURE__ */ defineComponent({
               title: `Give the ${songs.value.length} songs shown a tag, or take one off them`,
               onClick: _cache[19] || (_cache[19] = ($event) => tagging.value = !tagging.value)
             }, [
-              createVNode(_sfc_main$X, {
+              createVNode(_sfc_main$Y, {
                 name: "tag",
                 size: 16
               }),
@@ -18476,7 +18516,7 @@ const _sfc_main$R = /* @__PURE__ */ defineComponent({
             title: "More: shuffle, tag, share",
             onClick: _cache[20] || (_cache[20] = ($event) => actions.value = true)
           }, [
-            createVNode(_sfc_main$X, { name: "more" })
+            createVNode(_sfc_main$Y, { name: "more" })
           ])),
           filtered.value && !unref(isPhone) ? (openBlock(), createElementBlock("button", {
             key: 6,
@@ -18484,7 +18524,7 @@ const _sfc_main$R = /* @__PURE__ */ defineComponent({
             title: "Clear the search and every filter",
             onClick: resetFilters
           }, [
-            createVNode(_sfc_main$X, {
+            createVNode(_sfc_main$Y, {
               name: "close",
               size: 16
             }),
@@ -18507,7 +18547,7 @@ const _sfc_main$R = /* @__PURE__ */ defineComponent({
             title: "Close",
             onClick: _cache[21] || (_cache[21] = ($event) => tagging.value = false)
           }, [
-            createVNode(_sfc_main$X, {
+            createVNode(_sfc_main$Y, {
               name: "close",
               size: 16
             })
@@ -18522,7 +18562,7 @@ const _sfc_main$R = /* @__PURE__ */ defineComponent({
             onClick: _cache[22] || (_cache[22] = ($event) => query.value = "")
           }, [
             createTextVNode("“" + toDisplayString(query.value.trim()) + "” ", 1),
-            createVNode(_sfc_main$X, {
+            createVNode(_sfc_main$Y, {
               name: "close",
               size: 12
             })
@@ -18535,7 +18575,7 @@ const _sfc_main$R = /* @__PURE__ */ defineComponent({
               onClick: ($event) => chips.value.splice(chips.value.indexOf(chip), 1)
             }, [
               createTextVNode(toDisplayString(chipLabel(chip)) + " ", 1),
-              createVNode(_sfc_main$X, {
+              createVNode(_sfc_main$Y, {
                 name: "close",
                 size: 12
               })
@@ -18681,7 +18721,7 @@ const _sfc_main$R = /* @__PURE__ */ defineComponent({
             class: "primary",
             onClick: _cache[30] || (_cache[30] = ($event) => unref(go)("/make"))
           }, [
-            createVNode(_sfc_main$X, {
+            createVNode(_sfc_main$Y, {
               name: "wand",
               size: 16
             }),
@@ -18762,7 +18802,7 @@ const _sfc_main$R = /* @__PURE__ */ defineComponent({
                   playAll(true);
                 })
               }, [
-                createVNode(_sfc_main$X, {
+                createVNode(_sfc_main$Y, {
                   name: "shuffle",
                   size: 16
                 }),
@@ -18776,7 +18816,7 @@ const _sfc_main$R = /* @__PURE__ */ defineComponent({
                   tagging.value = true;
                 })
               }, [
-                createVNode(_sfc_main$X, {
+                createVNode(_sfc_main$Y, {
                   name: "tag",
                   size: 16
                 }),
@@ -18791,7 +18831,7 @@ const _sfc_main$R = /* @__PURE__ */ defineComponent({
                   shareFor.value = { songs: songs.value.map((s) => s.id), title: "" };
                 })
               }, [
-                createVNode(_sfc_main$X, {
+                createVNode(_sfc_main$Y, {
                   name: "download",
                   size: 16
                 }),
@@ -18805,7 +18845,7 @@ const _sfc_main$R = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const LibraryView = /* @__PURE__ */ _export_sfc(_sfc_main$R, [["__scopeId", "data-v-424d8cbb"]]);
+const LibraryView = /* @__PURE__ */ _export_sfc(_sfc_main$S, [["__scopeId", "data-v-424d8cbb"]]);
 const REACTION_EMOJI = { fire: "🔥", heart: "❤️", party: "🎉", clap: "👏", dance: "💃", laugh: "😂" };
 const MAX_FLOATING = 40;
 const SPREAD_MS = 1400;
@@ -19261,14 +19301,14 @@ class Matrix {
     return result;
   }
 }
-const _hoisted_1$O = ["width", "height", "viewBox", "aria-label"];
+const _hoisted_1$P = ["width", "height", "viewBox", "aria-label"];
 const _hoisted_2$N = ["d"];
 const _hoisted_3$K = {
   key: 1,
   class: "qr-too-long"
 };
 const BORDER = 4;
-const _sfc_main$Q = /* @__PURE__ */ defineComponent({
+const _sfc_main$R = /* @__PURE__ */ defineComponent({
   __name: "QrCode",
   props: {
     text: {},
@@ -19299,16 +19339,16 @@ const _sfc_main$Q = /* @__PURE__ */ defineComponent({
           d: path.value,
           fill: "#111"
         }, null, 8, _hoisted_2$N)
-      ], 8, _hoisted_1$O)) : (openBlock(), createElementBlock("p", _hoisted_3$K, "The address is too long for a QR code."));
+      ], 8, _hoisted_1$P)) : (openBlock(), createElementBlock("p", _hoisted_3$K, "The address is too long for a QR code."));
     };
   }
 });
-const QrCode = /* @__PURE__ */ _export_sfc(_sfc_main$Q, [["__scopeId", "data-v-02876d9c"]]);
-const _hoisted_1$N = { class: "poster" };
+const QrCode = /* @__PURE__ */ _export_sfc(_sfc_main$R, [["__scopeId", "data-v-02876d9c"]]);
+const _hoisted_1$O = { class: "poster" };
 const _hoisted_2$M = { class: "text" };
 const _hoisted_3$J = { key: 0 };
 const _hoisted_4$G = { key: 1 };
-const _sfc_main$P = /* @__PURE__ */ defineComponent({
+const _sfc_main$Q = /* @__PURE__ */ defineComponent({
   __name: "GuestWayIn",
   props: {
     big: { type: Boolean },
@@ -19333,16 +19373,16 @@ const _sfc_main$P = /* @__PURE__ */ defineComponent({
         "aria-label": "The way in for guests",
         onClick: _cache[1] || (_cache[1] = withModifiers(($event) => guestBig.value = false, ["self"]))
       }, [
-        createBaseVNode("div", _hoisted_1$N, [
+        createBaseVNode("div", _hoisted_1$O, [
           createBaseVNode("button", {
             class: "icon-btn close",
             title: "Close (Esc)",
             onClick: _cache[0] || (_cache[0] = ($event) => guestBig.value = false)
           }, [
-            createVNode(_sfc_main$X, { name: "close" })
+            createVNode(_sfc_main$Y, { name: "close" })
           ]),
           createBaseVNode("h2", null, [
-            createVNode(_sfc_main$X, {
+            createVNode(_sfc_main$Y, {
               name: "live",
               size: 30
             }),
@@ -19368,7 +19408,7 @@ const _sfc_main$P = /* @__PURE__ */ defineComponent({
         }, null, 8, ["text", "size"])) : createCommentVNode("", true),
         createBaseVNode("span", _hoisted_2$M, [
           createBaseVNode("b", null, [
-            createVNode(_sfc_main$X, {
+            createVNode(_sfc_main$Y, {
               name: "guests",
               size: 14
             }),
@@ -19380,9 +19420,9 @@ const _sfc_main$P = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const GuestWayIn = /* @__PURE__ */ _export_sfc(_sfc_main$P, [["__scopeId", "data-v-c904ba82"]]);
-const _hoisted_1$M = { class: "word" };
-const _sfc_main$O = /* @__PURE__ */ defineComponent({
+const GuestWayIn = /* @__PURE__ */ _export_sfc(_sfc_main$Q, [["__scopeId", "data-v-c904ba82"]]);
+const _hoisted_1$N = { class: "word" };
+const _sfc_main$P = /* @__PURE__ */ defineComponent({
   __name: "LyricLine",
   props: {
     line: {},
@@ -19445,7 +19485,7 @@ const _sfc_main$O = /* @__PURE__ */ defineComponent({
       }, [
         (openBlock(true), createElementBlock(Fragment, null, renderList(words2.value, (word, w) => {
           return openBlock(), createElementBlock(Fragment, { key: w }, [
-            createBaseVNode("span", _hoisted_1$M, [
+            createBaseVNode("span", _hoisted_1$N, [
               (openBlock(true), createElementBlock(Fragment, null, renderList(word.parts, (part, k) => {
                 return openBlock(), createElementBlock("span", {
                   key: k,
@@ -19471,8 +19511,8 @@ const _sfc_main$O = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const LyricLine = /* @__PURE__ */ _export_sfc(_sfc_main$O, [["__scopeId", "data-v-b4a08247"]]);
-const _hoisted_1$L = ["data-line", "onClick"];
+const LyricLine = /* @__PURE__ */ _export_sfc(_sfc_main$P, [["__scopeId", "data-v-b4a08247"]]);
+const _hoisted_1$M = ["data-line", "onClick"];
 const _hoisted_2$L = {
   key: 1,
   class: "plain"
@@ -19481,7 +19521,7 @@ const _hoisted_3$I = {
   key: 2,
   class: "hint"
 };
-const _sfc_main$N = /* @__PURE__ */ defineComponent({
+const _sfc_main$O = /* @__PURE__ */ defineComponent({
   __name: "Karaoke",
   props: {
     lines: {},
@@ -19543,7 +19583,7 @@ const _sfc_main$N = /* @__PURE__ */ defineComponent({
               }, null, 8, ["line", "time", "effect"])) : (openBlock(), createElementBlock(Fragment, { key: 1 }, [
                 createTextVNode(toDisplayString(line.text), 1)
               ], 64))
-            ], 10, _hoisted_1$L);
+            ], 10, _hoisted_1$M);
           }), 128)),
           _cache[1] || (_cache[1] = createBaseVNode("div", { class: "pad" }, null, -1))
         ], 64)) : __props.plain ? (openBlock(), createElementBlock("div", _hoisted_2$L, [
@@ -19563,8 +19603,8 @@ const _sfc_main$N = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const Karaoke = /* @__PURE__ */ _export_sfc(_sfc_main$N, [["__scopeId", "data-v-b1d15236"]]);
-const _hoisted_1$K = { class: "preview" };
+const Karaoke = /* @__PURE__ */ _export_sfc(_sfc_main$O, [["__scopeId", "data-v-b1d15236"]]);
+const _hoisted_1$L = { class: "preview" };
 const _hoisted_2$K = { class: "fonts" };
 const _hoisted_3$H = ["title", "onClick"];
 const _hoisted_4$F = {
@@ -19575,8 +19615,8 @@ const _hoisted_5$F = { class: "effects" };
 const _hoisted_6$D = ["title", "onClick"];
 const _hoisted_7$C = { class: "colors" };
 const _hoisted_8$A = ["title", "onClick"];
-const _hoisted_9$w = { class: "row" };
-const _sfc_main$M = /* @__PURE__ */ defineComponent({
+const _hoisted_9$x = { class: "row" };
+const _sfc_main$N = /* @__PURE__ */ defineComponent({
   __name: "LyricsPanel",
   props: {
     compact: { type: Boolean }
@@ -19613,7 +19653,7 @@ const _sfc_main$M = /* @__PURE__ */ defineComponent({
       return openBlock(), createElementBlock("div", {
         class: normalizeClass(["lyrics-style", { compact: __props.compact }])
       }, [
-        createBaseVNode("div", _hoisted_1$K, [
+        createBaseVNode("div", _hoisted_1$L, [
           createVNode(LyricLine, {
             line: unref(DEMO),
             time: t.value,
@@ -19686,7 +19726,7 @@ const _sfc_main$M = /* @__PURE__ */ defineComponent({
             ], 10, _hoisted_8$A);
           }), 128))
         ]),
-        createBaseVNode("label", _hoisted_9$w, [
+        createBaseVNode("label", _hoisted_9$x, [
           _cache[4] || (_cache[4] = createTextVNode("Size ", -1)),
           withDirectives(createBaseVNode("input", {
             "onUpdate:modelValue": _cache[2] || (_cache[2] = ($event) => unref(style).size = $event),
@@ -19710,8 +19750,8 @@ const _sfc_main$M = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const LyricsPanel = /* @__PURE__ */ _export_sfc(_sfc_main$M, [["__scopeId", "data-v-d9738543"]]);
-const _hoisted_1$J = { class: "version" };
+const LyricsPanel = /* @__PURE__ */ _export_sfc(_sfc_main$N, [["__scopeId", "data-v-d9738543"]]);
+const _hoisted_1$K = { class: "version" };
 const _hoisted_2$J = {
   key: 0,
   class: "switch",
@@ -19735,11 +19775,11 @@ const _hoisted_8$z = {
   key: 3,
   class: "note"
 };
-const _hoisted_9$v = {
+const _hoisted_9$w = {
   key: 4,
   class: "missing"
 };
-const _sfc_main$L = /* @__PURE__ */ defineComponent({
+const _sfc_main$M = /* @__PURE__ */ defineComponent({
   __name: "LyricsVersionSwitch",
   props: {
     detail: {},
@@ -19759,7 +19799,7 @@ const _sfc_main$L = /* @__PURE__ */ defineComponent({
       if (props.detail) chooseFor(props.detail, version2, settings);
     }
     return (_ctx, _cache) => {
-      return openBlock(), createElementBlock("div", _hoisted_1$J, [
+      return openBlock(), createElementBlock("div", _hoisted_1$K, [
         __props.detail ? (openBlock(), createElementBlock("div", _hoisted_2$J, [
           (openBlock(true), createElementBlock(Fragment, null, renderList(unref(LYRICS_VERSIONS), (v) => {
             return openBlock(), createElementBlock("button", {
@@ -19809,7 +19849,7 @@ const _sfc_main$L = /* @__PURE__ */ defineComponent({
             createTextVNode(" Not sung as written: " + toDisplayString(notSung.value.map((t) => `[${t}]`).join(", ")) + ".", 1)
           ], 64)) : createCommentVNode("", true)
         ])) : createCommentVNode("", true),
-        __props.details && !asText.value && sung.value && sung.value.not_sung.length ? (openBlock(), createElementBlock("details", _hoisted_9$v, [
+        __props.details && !asText.value && sung.value && sung.value.not_sung.length ? (openBlock(), createElementBlock("details", _hoisted_9$w, [
           _cache[2] || (_cache[2] = createBaseVNode("summary", null, "Lines of the lyrics not heard", -1)),
           (openBlock(true), createElementBlock(Fragment, null, renderList(sung.value.not_sung, (line, i) => {
             return openBlock(), createElementBlock("p", { key: i }, toDisplayString(line), 1);
@@ -19819,8 +19859,8 @@ const _sfc_main$L = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const LyricsVersionSwitch = /* @__PURE__ */ _export_sfc(_sfc_main$L, [["__scopeId", "data-v-04135b3d"]]);
-const _hoisted_1$I = {
+const LyricsVersionSwitch = /* @__PURE__ */ _export_sfc(_sfc_main$M, [["__scopeId", "data-v-04135b3d"]]);
+const _hoisted_1$J = {
   key: "intro",
   class: "moment intro"
 };
@@ -19833,7 +19873,7 @@ const _hoisted_4$D = {
 const _hoisted_5$D = { class: "name" };
 const _hoisted_6$B = { class: "name" };
 const _hoisted_7$A = { class: "name" };
-const _sfc_main$K = /* @__PURE__ */ defineComponent({
+const _sfc_main$L = /* @__PURE__ */ defineComponent({
   __name: "MakerCredit",
   props: {
     name: {},
@@ -19876,7 +19916,7 @@ const _sfc_main$K = /* @__PURE__ */ defineComponent({
           mode: "out-in"
         }, {
           default: withCtx(() => [
-            moment.value?.kind === "intro" ? (openBlock(), createElementBlock("div", _hoisted_1$I, [
+            moment.value?.kind === "intro" ? (openBlock(), createElementBlock("div", _hoisted_1$J, [
               createBaseVNode("small", null, "a party song" + toDisplayString(__props.when ? ` ${__props.when}` : "") + " by", 1),
               createBaseVNode("b", _hoisted_2$I, [
                 (openBlock(true), createElementBlock(Fragment, null, renderList(letters.value, (c, i) => {
@@ -19926,7 +19966,7 @@ const _sfc_main$K = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const MakerCredit = /* @__PURE__ */ _export_sfc(_sfc_main$K, [["__scopeId", "data-v-7a4c6e89"]]);
+const MakerCredit = /* @__PURE__ */ _export_sfc(_sfc_main$L, [["__scopeId", "data-v-7a4c6e89"]]);
 function getDefaultExportFromCjs(x) {
   return x && x.__esModule && Object.prototype.hasOwnProperty.call(x, "default") ? x["default"] : x;
 }
@@ -44309,7 +44349,7 @@ function requireAbcjs() {
 }
 var abcjsExports = requireAbcjs();
 const abcjs = /* @__PURE__ */ getDefaultExportFromCjs(abcjsExports);
-const _hoisted_1$H = {
+const _hoisted_1$I = {
   key: 0,
   class: "hint"
 };
@@ -44327,7 +44367,7 @@ const _hoisted_5$C = {
   class: "hint"
 };
 const _hoisted_6$A = { class: "sheet-wrap" };
-const _sfc_main$J = /* @__PURE__ */ defineComponent({
+const _sfc_main$K = /* @__PURE__ */ defineComponent({
   __name: "Notation",
   props: {
     notation: {},
@@ -44393,15 +44433,15 @@ const _sfc_main$J = /* @__PURE__ */ defineComponent({
         bars2 = /* @__PURE__ */ new Map();
         for (const note of el.querySelectorAll("g.abcjs-note")) {
           const bar = barOf2(note);
-          const known = bars2.get(bar) ?? { notes: 0, chords: [] };
-          known.notes += 1;
-          bars2.set(bar, known);
+          const known2 = bars2.get(bar) ?? { notes: 0, chords: [] };
+          known2.notes += 1;
+          bars2.set(bar, known2);
         }
         for (const chord of el.querySelectorAll("text.abcjs-chord")) {
           const bar = barOf2(chord);
-          const known = bars2.get(bar) ?? { notes: 0, chords: [] };
-          known.chords.push(chord);
-          bars2.set(bar, known);
+          const known2 = bars2.get(bar) ?? { notes: 0, chords: [] };
+          known2.chords.push(chord);
+          bars2.set(bar, known2);
         }
         failed2.value = "";
         litIndex = -1;
@@ -44521,7 +44561,7 @@ const _sfc_main$J = /* @__PURE__ */ defineComponent({
         ref: scroller,
         class: "notation"
       }, [
-        !__props.notation.abc ? (openBlock(), createElementBlock("p", _hoisted_1$H, toDisplayString(__props.notation.error ? `The notation could not be read: ${__props.notation.error}` : "This song has no score (MiniMax Music 3, or a recording)."), 1)) : approximate.value && __props.following ? (openBlock(), createElementBlock("p", _hoisted_2$H, "The cursor follows the score’s tempo - no measured times for this song.")) : estimated.value && __props.following ? (openBlock(), createElementBlock("p", _hoisted_3$E, "The cursor follows the music as the player heard it - no measured times for this song.")) : createCommentVNode("", true),
+        !__props.notation.abc ? (openBlock(), createElementBlock("p", _hoisted_1$I, toDisplayString(__props.notation.error ? `The notation could not be read: ${__props.notation.error}` : "This song has no score (MiniMax Music 3, or a recording)."), 1)) : approximate.value && __props.following ? (openBlock(), createElementBlock("p", _hoisted_2$H, "The cursor follows the score’s tempo - no measured times for this song.")) : estimated.value && __props.following ? (openBlock(), createElementBlock("p", _hoisted_3$E, "The cursor follows the music as the player heard it - no measured times for this song.")) : createCommentVNode("", true),
         __props.notation.abc && __props.following && __props.songId ? (openBlock(), createElementBlock("div", {
           key: 3,
           class: "nudge",
@@ -44569,13 +44609,13 @@ const _sfc_main$J = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const Notation = /* @__PURE__ */ _export_sfc(_sfc_main$J, [["__scopeId", "data-v-ba269efa"]]);
+const Notation = /* @__PURE__ */ _export_sfc(_sfc_main$K, [["__scopeId", "data-v-ba269efa"]]);
 const FONT$2 = '"Segoe UI", "Inter", system-ui, -apple-system, sans-serif';
 const pictures = /* @__PURE__ */ new Map();
 function textPicture(text2, weight = 800) {
   const key2 = `${weight}|${text2}`;
-  const known = pictures.get(key2);
-  if (known) return known;
+  const known2 = pictures.get(key2);
+  if (known2) return known2;
   const size = 96;
   const canvas = document.createElement("canvas");
   const ctx = canvas.getContext("2d");
@@ -45044,12 +45084,12 @@ class NotationStrip {
         const line = lineOf(staff2);
         if (line < 0) continue;
         const b = box(staff2);
-        const known = this.systems.get(line);
-        if (!known) this.systems.set(line, b);
+        const known2 = this.systems.get(line);
+        if (!known2) this.systems.set(line, b);
         else {
-          const top = Math.min(known.y, b.y);
-          const bottom = Math.max(known.y + known.h, b.y + b.h);
-          this.systems.set(line, { x: Math.min(known.x, b.x), y: top, w: Math.max(known.w, b.w), h: bottom - top });
+          const top = Math.min(known2.y, b.y);
+          const bottom = Math.max(known2.y + known2.h, b.y + b.h);
+          this.systems.set(line, { x: Math.min(known2.x, b.x), y: top, w: Math.max(known2.w, b.w), h: bottom - top });
         }
       }
       const timer2 = new abcjs.TimingCallbacks(tunes[0], { qpm: DRAWN_AT });
@@ -46898,7 +46938,7 @@ function changeAt(plan, t) {
   for (const c of plan) if (c.start <= t) found = c;
   return found ?? plan[0] ?? null;
 }
-const _sfc_main$I = /* @__PURE__ */ defineComponent({
+const _sfc_main$J = /* @__PURE__ */ defineComponent({
   __name: "VisualCanvas",
   props: {
     section: {},
@@ -46988,14 +47028,14 @@ const _sfc_main$I = /* @__PURE__ */ defineComponent({
     let heardBefore = 0;
     function directorFor() {
       const song = current.value;
-      const known = trackOf$1.value;
-      if (props.mini || props.force || settings.visuals.mode !== "director" || !song || !known?.analysis || known.id !== song.id) return null;
+      const known2 = trackOf$1.value;
+      if (props.mini || props.force || settings.visuals.mode !== "director" || !song || !known2?.analysis || known2.id !== song.id) return null;
       if (directed?.id !== song.id) {
         const v = settings.visuals;
         const kinds = [];
         directed = {
           id: song.id,
-          plan: directorPlan(known.analysis, (key2, _energy, taken) => {
+          plan: directorPlan(known2.analysis, (key2, _energy, taken) => {
             kinds.push(key2);
             for (let k = 0; k < 24; k++) {
               const id = chooseVisual({ settings: { ...v, mode: "auto", songs: {} }, song, turn: kinds.length - 1 + k * 7 });
@@ -47009,9 +47049,9 @@ const _sfc_main$I = /* @__PURE__ */ defineComponent({
     }
     function withCue(frame) {
       const song = current.value;
-      const known = trackOf$1.value;
-      if (!song || !known || known.id !== song.id || !known.analysis) return frame;
-      return { ...frame, cue: cueAt(known.analysis, engine.heard(settings.syncOffset / 1e3)) };
+      const known2 = trackOf$1.value;
+      if (!song || !known2 || known2.id !== song.id || !known2.analysis) return frame;
+      return { ...frame, cue: cueAt(known2.analysis, engine.heard(settings.syncOffset / 1e3)) };
     }
     async function fetchTrack(id) {
       if (isPortable) return (await portablePage(id))?.analysis ?? null;
@@ -47116,7 +47156,7 @@ const _sfc_main$I = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const VisualCanvas = /* @__PURE__ */ _export_sfc(_sfc_main$I, [["__scopeId", "data-v-38dec632"]]);
+const VisualCanvas = /* @__PURE__ */ _export_sfc(_sfc_main$J, [["__scopeId", "data-v-38dec632"]]);
 const POSTER = { width: 192, height: 108 };
 function posterFrame(k) {
   const t = k / 60;
@@ -47214,7 +47254,7 @@ function posterOf(id, sheet = posterSheet.value, base2 = "./") {
     height: `${sheet.height}px`
   };
 }
-const _hoisted_1$G = { class: "panel" };
+const _hoisted_1$H = { class: "panel" };
 const _hoisted_2$G = { class: "now" };
 const _hoisted_3$D = ["value"];
 const _hoisted_4$B = ["value"];
@@ -47225,7 +47265,7 @@ const _hoisted_5$B = {
 const _hoisted_6$z = { class: "row energy" };
 const _hoisted_7$z = ["value"];
 const _hoisted_8$y = { class: "note tight" };
-const _hoisted_9$u = ["aria-label"];
+const _hoisted_9$v = ["aria-label"];
 const _hoisted_10$s = ["title", "onClick"];
 const _hoisted_11$s = { class: "fine" };
 const _hoisted_12$s = { class: "row switch" };
@@ -47312,7 +47352,7 @@ const _hoisted_62$4 = {
   title: "The QR code and address of the live playlist over the visual (its corner and size: Live Play > Guests)"
 };
 const GUIDE = "https://github.com/jplenio/Plenio-Music-Production-System/blob/main/docs/user/concepts/player-visuals.md";
-const _sfc_main$H = /* @__PURE__ */ defineComponent({
+const _sfc_main$I = /* @__PURE__ */ defineComponent({
   __name: "VisualsPanel",
   props: {
     active: {}
@@ -47485,10 +47525,10 @@ const _sfc_main$H = /* @__PURE__ */ defineComponent({
       }
     }
     return (_ctx, _cache) => {
-      return openBlock(), createElementBlock("aside", _hoisted_1$G, [
+      return openBlock(), createElementBlock("aside", _hoisted_1$H, [
         createBaseVNode("header", null, [
           createBaseVNode("h3", null, [
-            createVNode(_sfc_main$X, { name: "sparkles" }),
+            createVNode(_sfc_main$Y, { name: "sparkles" }),
             _cache[25] || (_cache[25] = createTextVNode(" Visuals", -1))
           ]),
           createBaseVNode("button", {
@@ -47496,7 +47536,7 @@ const _sfc_main$H = /* @__PURE__ */ defineComponent({
             title: "Close",
             onClick: _cache[0] || (_cache[0] = ($event) => emit2("close"))
           }, [
-            createVNode(_sfc_main$X, { name: "close" })
+            createVNode(_sfc_main$Y, { name: "close" })
           ])
         ]),
         createBaseVNode("div", _hoisted_2$G, [
@@ -47507,7 +47547,7 @@ const _sfc_main$H = /* @__PURE__ */ defineComponent({
             title: "Another visual (N)",
             onClick: _cache[1] || (_cache[1] = ($event) => emit2("next"))
           }, [
-            createVNode(_sfc_main$X, {
+            createVNode(_sfc_main$Y, {
               name: "dice",
               size: 14
             }),
@@ -47530,7 +47570,7 @@ const _sfc_main$H = /* @__PURE__ */ defineComponent({
             title: "Only the visual, on the whole screen (Shift+F, or double-click the visual)",
             onClick: _cache[4] || (_cache[4] = ($event) => emit2("fullscreen"))
           }, [
-            createVNode(_sfc_main$X, {
+            createVNode(_sfc_main$Y, {
               name: "expand",
               size: 14
             }),
@@ -47589,7 +47629,7 @@ const _sfc_main$H = /* @__PURE__ */ defineComponent({
               createBaseVNode("small", null, toDisplayString(shortName2(p2.name)), 1)
             ], 10, _hoisted_10$s);
           }), 128))
-        ], 8, _hoisted_9$u)) : createCommentVNode("", true),
+        ], 8, _hoisted_9$v)) : createCommentVNode("", true),
         createBaseVNode("details", _hoisted_11$s, [
           _cache[58] || (_cache[58] = createBaseVNode("summary", null, "Fine-tune", -1)),
           createBaseVNode("label", _hoisted_12$s, [
@@ -47763,7 +47803,7 @@ const _sfc_main$H = /* @__PURE__ */ defineComponent({
                   "aria-expanded": isOpen(g.id, g.shown.length),
                   onClick: ($event) => toggleOpen(g.id)
                 }, [
-                  createVNode(_sfc_main$X, {
+                  createVNode(_sfc_main$Y, {
                     name: "chevron",
                     size: 12,
                     class: "arrow"
@@ -47818,7 +47858,7 @@ const _sfc_main$H = /* @__PURE__ */ defineComponent({
             title: "Offer the visuals left out in this session again",
             onClick: _cache[14] || (_cache[14] = ($event) => unref(takeBackLeftOut)())
           }, [
-            createVNode(_sfc_main$X, {
+            createVNode(_sfc_main$Y, {
               name: "dice",
               size: 14
             }),
@@ -47863,7 +47903,7 @@ const _sfc_main$H = /* @__PURE__ */ defineComponent({
                 title: activePreset.value?.file ? `A copy of ${activePreset.value.name} in your visuals folder, to change` : "Play a Plenio Drop visual to copy it",
                 onClick: editCopy
               }, [
-                createVNode(_sfc_main$X, {
+                createVNode(_sfc_main$Y, {
                   name: "edit",
                   size: 14
                 }),
@@ -47875,7 +47915,7 @@ const _sfc_main$H = /* @__PURE__ */ defineComponent({
                 onClick: _cache[16] || (_cache[16] = //@ts-ignore
                 (...args) => unref(openMyPresetFolder) && unref(openMyPresetFolder)(...args))
               }, [
-                createVNode(_sfc_main$X, {
+                createVNode(_sfc_main$Y, {
                   name: "folder",
                   size: 14
                 }),
@@ -48036,8 +48076,8 @@ const _sfc_main$H = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const VisualsPanel = /* @__PURE__ */ _export_sfc(_sfc_main$H, [["__scopeId", "data-v-8bde20e2"]]);
-const _hoisted_1$F = {
+const VisualsPanel = /* @__PURE__ */ _export_sfc(_sfc_main$I, [["__scopeId", "data-v-8bde20e2"]]);
+const _hoisted_1$G = {
   key: 0,
   class: "sec"
 };
@@ -48049,7 +48089,7 @@ const _hoisted_3$C = {
   key: 1,
   class: "labels"
 };
-const _sfc_main$G = /* @__PURE__ */ defineComponent({
+const _sfc_main$H = /* @__PURE__ */ defineComponent({
   __name: "Waveform",
   props: {
     songId: {},
@@ -48187,7 +48227,7 @@ const _sfc_main$G = /* @__PURE__ */ defineComponent({
           style: normalizeStyle({ left: `${hover.value.x}px` })
         }, [
           createBaseVNode("b", null, toDisplayString(unref(formatTime)(hover.value.t)), 1),
-          hoverSection.value ? (openBlock(), createElementBlock("span", _hoisted_1$F, toDisplayString(hoverSection.value), 1)) : createCommentVNode("", true),
+          hoverSection.value ? (openBlock(), createElementBlock("span", _hoisted_1$G, toDisplayString(hoverSection.value), 1)) : createCommentVNode("", true),
           hoverLine.value ? (openBlock(), createElementBlock("span", _hoisted_2$F, "“" + toDisplayString(hoverLine.value) + "”", 1)) : createCommentVNode("", true)
         ], 4)) : createCommentVNode("", true),
         labels.value.length ? (openBlock(), createElementBlock("div", _hoisted_3$C, [
@@ -48202,7 +48242,7 @@ const _sfc_main$G = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const Waveform = /* @__PURE__ */ _export_sfc(_sfc_main$G, [["__scopeId", "data-v-d3aeb065"]]);
+const Waveform = /* @__PURE__ */ _export_sfc(_sfc_main$H, [["__scopeId", "data-v-d3aeb065"]]);
 const ACE_MUSIC = { name: "ACE Music", url: "https://acemusic.ai" };
 const CREDITS = {
   "ACE Music v1 Flash": ACE_MUSIC
@@ -48222,7 +48262,7 @@ function makeCredit(engine2, kind, composer, ace) {
   if (kind === "song" && ace && composer !== "YuE2") return { lead: "Composition by ", credit: ACE_MUSIC, tail: " · Audio generation by YuE2" };
   return { lead: "Audio generation by YuE2 · music generation in Plenio powered by ", credit: ACE_MUSIC, tail: "" };
 }
-const _hoisted_1$E = { class: "backdrop" };
+const _hoisted_1$F = { class: "backdrop" };
 const _hoisted_2$E = { class: "top" };
 const _hoisted_3$B = { class: "views" };
 const _hoisted_4$A = ["onClick"];
@@ -48239,7 +48279,7 @@ const _hoisted_7$y = {
   class: "cover-col"
 };
 const _hoisted_8$x = { class: "facts" };
-const _hoisted_9$t = { key: 0 };
+const _hoisted_9$u = { key: 0 };
 const _hoisted_10$r = { key: 1 };
 const _hoisted_11$r = { key: 2 };
 const _hoisted_12$r = { key: 3 };
@@ -48285,7 +48325,7 @@ const _hoisted_30$a = ["title"];
 const _hoisted_31$9 = { key: 0 };
 const _hoisted_32$8 = { class: "t" };
 const UP_NEXT_S = 15;
-const _sfc_main$F = /* @__PURE__ */ defineComponent({
+const _sfc_main$G = /* @__PURE__ */ defineComponent({
   __name: "NowPlaying",
   setup(__props, { expose: __expose }) {
     const view = computed({ get: () => settings.npView, set: (v) => settings.npView = v });
@@ -48388,7 +48428,7 @@ const _sfc_main$F = /* @__PURE__ */ defineComponent({
         onPointerup: pullUp,
         onPointercancel: pullUp
       }, [
-        createBaseVNode("div", _hoisted_1$E, [
+        createBaseVNode("div", _hoisted_1$F, [
           unref(current) ? (openBlock(), createBlock(CoverArt, {
             key: 0,
             song: unref(current),
@@ -48415,7 +48455,7 @@ const _sfc_main$F = /* @__PURE__ */ defineComponent({
             title: "Close (Esc)",
             onClick: _cache[1] || (_cache[1] = ($event) => nowPlayingOpen.value = false)
           }, [
-            createVNode(_sfc_main$X, {
+            createVNode(_sfc_main$Y, {
               name: unref(isPhone) ? "chevron" : "back"
             }, null, 8, ["name"])
           ]),
@@ -48434,7 +48474,7 @@ const _sfc_main$F = /* @__PURE__ */ defineComponent({
             title: "More",
             onClick: _cache[2] || (_cache[2] = ($event) => phoneMenu.value = true)
           }, [
-            createVNode(_sfc_main$X, { name: "more" })
+            createVNode(_sfc_main$Y, { name: "more" })
           ])) : (openBlock(), createElementBlock("div", _hoisted_5$A, [
             createBaseVNode("button", {
               class: "icon-btn",
@@ -48442,28 +48482,28 @@ const _sfc_main$F = /* @__PURE__ */ defineComponent({
               onClick: _cache[3] || (_cache[3] = //@ts-ignore
               (...args) => unref(openCurrentPage) && unref(openCurrentPage)(...args))
             }, [
-              createVNode(_sfc_main$X, { name: "info" })
+              createVNode(_sfc_main$Y, { name: "info" })
             ]),
             createBaseVNode("button", {
               class: normalizeClass(["icon-btn", { on: lyricsPanel.value }]),
               title: "How the lyrics look: font, colour, effect",
               onClick: _cache[4] || (_cache[4] = ($event) => lyricsPanel.value = !lyricsPanel.value)
             }, [
-              createVNode(_sfc_main$X, { name: "mic" })
+              createVNode(_sfc_main$Y, { name: "mic" })
             ], 2),
             createBaseVNode("button", {
               class: normalizeClass(["icon-btn", { on: panel.value }]),
               title: "Visuals (V)",
               onClick: _cache[5] || (_cache[5] = ($event) => panel.value = !panel.value)
             }, [
-              createVNode(_sfc_main$X, { name: "sparkles" })
+              createVNode(_sfc_main$Y, { name: "sparkles" })
             ], 2),
             createBaseVNode("button", {
               class: "icon-btn",
               title: "Full screen (Shift+F: only the visual)",
               onClick: fullscreen
             }, [
-              createVNode(_sfc_main$X, { name: "expand" })
+              createVNode(_sfc_main$Y, { name: "expand" })
             ])
           ]))
         ]),
@@ -48491,7 +48531,7 @@ const _sfc_main$F = /* @__PURE__ */ defineComponent({
             lyricsPanel.value ? (openBlock(), createElementBlock("aside", _hoisted_6$y, [
               createBaseVNode("header", null, [
                 createBaseVNode("h3", null, [
-                  createVNode(_sfc_main$X, { name: "mic" }),
+                  createVNode(_sfc_main$Y, { name: "mic" }),
                   _cache[24] || (_cache[24] = createTextVNode(" Lyrics", -1))
                 ]),
                 createBaseVNode("button", {
@@ -48499,7 +48539,7 @@ const _sfc_main$F = /* @__PURE__ */ defineComponent({
                   title: "Close",
                   onClick: _cache[9] || (_cache[9] = ($event) => lyricsPanel.value = false)
                 }, [
-                  createVNode(_sfc_main$X, { name: "close" })
+                  createVNode(_sfc_main$Y, { name: "close" })
                 ])
               ]),
               createVNode(LyricsVersionSwitch, {
@@ -48536,7 +48576,7 @@ const _sfc_main$F = /* @__PURE__ */ defineComponent({
               })
             }, toDisplayString(unref(current).title), 1),
             createBaseVNode("p", _hoisted_8$x, [
-              unref(current).genre ? (openBlock(), createElementBlock("span", _hoisted_9$t, toDisplayString(unref(current).genre), 1)) : createCommentVNode("", true),
+              unref(current).genre ? (openBlock(), createElementBlock("span", _hoisted_9$u, toDisplayString(unref(current).genre), 1)) : createCommentVNode("", true),
               unref(current).mood ? (openBlock(), createElementBlock("span", _hoisted_10$r, toDisplayString(unref(current).mood), 1)) : createCommentVNode("", true),
               unref(current).bpm ? (openBlock(), createElementBlock("span", _hoisted_11$r, toDisplayString(unref(current).bpm) + " BPM", 1)) : createCommentVNode("", true),
               unref(current).score_key ? (openBlock(), createElementBlock("span", _hoisted_12$r, toDisplayString(unref(current).score_key), 1)) : createCommentVNode("", true),
@@ -48640,7 +48680,7 @@ const _sfc_main$F = /* @__PURE__ */ defineComponent({
                   unref(openCurrentPage)();
                 })
               }, [
-                createVNode(_sfc_main$X, {
+                createVNode(_sfc_main$Y, {
                   name: "info",
                   size: 18
                 }),
@@ -48653,7 +48693,7 @@ const _sfc_main$F = /* @__PURE__ */ defineComponent({
                   lyricsPanel.value = true;
                 })
               }, [
-                createVNode(_sfc_main$X, {
+                createVNode(_sfc_main$Y, {
                   name: "mic",
                   size: 18
                 }),
@@ -48666,7 +48706,7 @@ const _sfc_main$F = /* @__PURE__ */ defineComponent({
                   panel.value = true;
                 })
               }, [
-                createVNode(_sfc_main$X, {
+                createVNode(_sfc_main$Y, {
                   name: "sparkles",
                   size: 18
                 }),
@@ -48679,7 +48719,7 @@ const _sfc_main$F = /* @__PURE__ */ defineComponent({
                   visual.value?.next();
                 })
               }, [
-                createVNode(_sfc_main$X, {
+                createVNode(_sfc_main$Y, {
                   name: "dice",
                   size: 18
                 }),
@@ -48692,7 +48732,7 @@ const _sfc_main$F = /* @__PURE__ */ defineComponent({
                   visualFullscreen();
                 })
               }, [
-                createVNode(_sfc_main$X, {
+                createVNode(_sfc_main$Y, {
                   name: "expand",
                   size: 18
                 }),
@@ -48731,13 +48771,13 @@ const _sfc_main$F = /* @__PURE__ */ defineComponent({
                 class: normalizeClass(["icon-btn", { on: unref(settings).shuffle }]),
                 onClick: _cache[17] || (_cache[17] = ($event) => unref(settings).shuffle = !unref(settings).shuffle)
               }, [
-                createVNode(_sfc_main$X, { name: "shuffle" })
+                createVNode(_sfc_main$Y, { name: "shuffle" })
               ], 2),
               createBaseVNode("button", {
                 class: "icon-btn",
                 onClick: _cache[18] || (_cache[18] = ($event) => unref(previous)())
               }, [
-                createVNode(_sfc_main$X, {
+                createVNode(_sfc_main$Y, {
                   name: "prev",
                   size: 24
                 })
@@ -48746,7 +48786,7 @@ const _sfc_main$F = /* @__PURE__ */ defineComponent({
                 class: "play",
                 onClick: _cache[19] || (_cache[19] = ($event) => unref(engine).toggle())
               }, [
-                createVNode(_sfc_main$X, {
+                createVNode(_sfc_main$Y, {
                   name: unref(playing) ? "pause" : "play",
                   size: 28
                 }, null, 8, ["name"])
@@ -48755,7 +48795,7 @@ const _sfc_main$F = /* @__PURE__ */ defineComponent({
                 class: "icon-btn",
                 onClick: _cache[20] || (_cache[20] = ($event) => unref(next)())
               }, [
-                createVNode(_sfc_main$X, {
+                createVNode(_sfc_main$Y, {
                   name: "next",
                   size: 24
                 })
@@ -48765,7 +48805,7 @@ const _sfc_main$F = /* @__PURE__ */ defineComponent({
                 class: normalizeClass(["icon-btn", { on: unref(isFavorite)(unref(current).id) }]),
                 onClick: _cache[21] || (_cache[21] = ($event) => unref(toggleFavorite)(unref(current).id))
               }, [
-                createVNode(_sfc_main$X, {
+                createVNode(_sfc_main$Y, {
                   name: "heart",
                   filled: unref(isFavorite)(unref(current).id)
                 }, null, 8, ["filled"])
@@ -48775,7 +48815,7 @@ const _sfc_main$F = /* @__PURE__ */ defineComponent({
                 title: { all: "Repeat the whole playlist (R)", one: "Repeat this song (R)", off: "No repeat (R)" }[unref(settings).repeat],
                 onClick: _cache[22] || (_cache[22] = ($event) => unref(settings).repeat = unref(settings).repeat === "all" ? "one" : unref(settings).repeat === "one" ? "off" : "all")
               }, [
-                createVNode(_sfc_main$X, { name: "repeat" }),
+                createVNode(_sfc_main$Y, { name: "repeat" }),
                 unref(settings).repeat === "one" ? (openBlock(), createElementBlock("i", _hoisted_31$9, "1")) : createCommentVNode("", true)
               ], 10, _hoisted_30$a)
             ]),
@@ -48786,8 +48826,8 @@ const _sfc_main$F = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const NowPlaying = /* @__PURE__ */ _export_sfc(_sfc_main$F, [["__scopeId", "data-v-4c2bf76d"]]);
-const _hoisted_1$D = {
+const NowPlaying = /* @__PURE__ */ _export_sfc(_sfc_main$G, [["__scopeId", "data-v-4c2bf76d"]]);
+const _hoisted_1$E = {
   key: 0,
   class: "song"
 };
@@ -48804,7 +48844,7 @@ const _hoisted_6$x = {
 };
 const _hoisted_7$x = { class: "centre" };
 const _hoisted_8$w = { class: "controls" };
-const _hoisted_9$s = ["title"];
+const _hoisted_9$t = ["title"];
 const _hoisted_10$q = { key: 0 };
 const _hoisted_11$q = { class: "progress" };
 const _hoisted_12$q = { class: "t" };
@@ -48818,7 +48858,7 @@ const _hoisted_18$k = {
   class: "sleep",
   title: "Sleep timer (in the queue)"
 };
-const _sfc_main$E = /* @__PURE__ */ defineComponent({
+const _sfc_main$F = /* @__PURE__ */ defineComponent({
   __name: "PlayerBar",
   emits: ["queue", "visual"],
   setup(__props, { emit: __emit }) {
@@ -48846,7 +48886,7 @@ const _sfc_main$E = /* @__PURE__ */ defineComponent({
         class: "bar",
         style: normalizeStyle(unref(paletteStyle))
       }, [
-        unref(current) ? (openBlock(), createElementBlock("div", _hoisted_1$D, [
+        unref(current) ? (openBlock(), createElementBlock("div", _hoisted_1$E, [
           createBaseVNode("button", {
             class: "art",
             title: "Now playing (F)",
@@ -48859,7 +48899,7 @@ const _sfc_main$E = /* @__PURE__ */ defineComponent({
               size: 56
             }, null, 8, ["song", "live"]),
             createBaseVNode("span", _hoisted_2$D, [
-              createVNode(_sfc_main$X, {
+              createVNode(_sfc_main$Y, {
                 name: "expand",
                 size: 18
               })
@@ -48892,14 +48932,14 @@ const _sfc_main$E = /* @__PURE__ */ defineComponent({
             onClick: _cache[2] || (_cache[2] = //@ts-ignore
             (...args) => unref(openCurrentPage) && unref(openCurrentPage)(...args))
           }, [
-            createVNode(_sfc_main$X, { name: "info" })
+            createVNode(_sfc_main$Y, { name: "info" })
           ]),
           createBaseVNode("button", {
             class: normalizeClass(["icon-btn", { on: unref(isFavorite)(unref(current).id) }]),
             title: "Favourite",
             onClick: _cache[3] || (_cache[3] = ($event) => unref(toggleFavorite)(unref(current).id))
           }, [
-            createVNode(_sfc_main$X, {
+            createVNode(_sfc_main$Y, {
               name: "heart",
               filled: unref(isFavorite)(unref(current).id)
             }, null, 8, ["filled"])
@@ -48912,21 +48952,21 @@ const _sfc_main$E = /* @__PURE__ */ defineComponent({
               title: "Shuffle (S)",
               onClick: _cache[4] || (_cache[4] = ($event) => unref(settings).shuffle = !unref(settings).shuffle)
             }, [
-              createVNode(_sfc_main$X, { name: "shuffle" })
+              createVNode(_sfc_main$Y, { name: "shuffle" })
             ], 2),
             createBaseVNode("button", {
               class: "icon-btn",
               title: "Previous",
               onClick: _cache[5] || (_cache[5] = ($event) => unref(previous)())
             }, [
-              createVNode(_sfc_main$X, { name: "prev" })
+              createVNode(_sfc_main$Y, { name: "prev" })
             ]),
             createBaseVNode("button", {
               class: normalizeClass(["play", { playing: unref(playing) }]),
               title: "Play / pause (Space)",
               onClick: _cache[6] || (_cache[6] = ($event) => unref(engine).toggle())
             }, [
-              createVNode(_sfc_main$X, {
+              createVNode(_sfc_main$Y, {
                 name: unref(playing) ? "pause" : "play",
                 size: 22
               }, null, 8, ["name"])
@@ -48936,16 +48976,16 @@ const _sfc_main$E = /* @__PURE__ */ defineComponent({
               title: "Next",
               onClick: _cache[7] || (_cache[7] = ($event) => unref(next)())
             }, [
-              createVNode(_sfc_main$X, { name: "next" })
+              createVNode(_sfc_main$Y, { name: "next" })
             ]),
             createBaseVNode("button", {
               class: normalizeClass(["icon-btn repeat", { on: unref(settings).repeat !== "off" }]),
               title: REPEAT_TITLES[unref(settings).repeat],
               onClick: cycleRepeat
             }, [
-              createVNode(_sfc_main$X, { name: "repeat" }),
+              createVNode(_sfc_main$Y, { name: "repeat" }),
               unref(settings).repeat === "one" ? (openBlock(), createElementBlock("i", _hoisted_10$q, "1")) : createCommentVNode("", true)
-            ], 10, _hoisted_9$s)
+            ], 10, _hoisted_9$t)
           ]),
           createBaseVNode("div", _hoisted_11$q, [
             createBaseVNode("span", _hoisted_12$q, toDisplayString(unref(formatTime)(unref(time))), 1),
@@ -48977,7 +49017,7 @@ const _sfc_main$E = /* @__PURE__ */ defineComponent({
               title: "The visual, full screen (Shift+F)",
               onClick: _cache[9] || (_cache[9] = withModifiers(($event) => emit2("visual"), ["stop"]))
             }, [
-              createVNode(_sfc_main$X, {
+              createVNode(_sfc_main$Y, {
                 name: "expand",
                 size: 14
               })
@@ -49009,7 +49049,7 @@ const _sfc_main$E = /* @__PURE__ */ defineComponent({
               onClick: _cache[13] || (_cache[13] = //@ts-ignore
               (...args) => unref(toggleMute) && unref(toggleMute)(...args))
             }, [
-              createVNode(_sfc_main$X, {
+              createVNode(_sfc_main$Y, {
                 name: unref(muted) || unref(settings).volume === 0 ? "mute" : "volume"
               }, null, 8, ["name"])
             ], 8, _hoisted_16$l),
@@ -49023,7 +49063,7 @@ const _sfc_main$E = /* @__PURE__ */ defineComponent({
             }, null, 40, _hoisted_17$l)
           ]),
           unref(sleep) ? (openBlock(), createElementBlock("span", _hoisted_18$k, [
-            createVNode(_sfc_main$X, {
+            createVNode(_sfc_main$Y, {
               name: "timer",
               size: 16
             }),
@@ -49034,15 +49074,15 @@ const _sfc_main$E = /* @__PURE__ */ defineComponent({
             title: "Queue (Q)",
             onClick: _cache[14] || (_cache[14] = ($event) => emit2("queue"))
           }, [
-            createVNode(_sfc_main$X, { name: "queue" })
+            createVNode(_sfc_main$Y, { name: "queue" })
           ])
         ])
       ], 4);
     };
   }
 });
-const PlayerBar = /* @__PURE__ */ _export_sfc(_sfc_main$E, [["__scopeId", "data-v-b37dc34a"]]);
-const _hoisted_1$C = { class: "head" };
+const PlayerBar = /* @__PURE__ */ _export_sfc(_sfc_main$F, [["__scopeId", "data-v-b37dc34a"]]);
+const _hoisted_1$D = { class: "head" };
 const _hoisted_2$C = {
   key: 0,
   class: "blank"
@@ -49053,7 +49093,7 @@ const _hoisted_5$y = { class: "meta" };
 const _hoisted_6$w = { key: 0 };
 const _hoisted_7$w = { class: "actions" };
 const _hoisted_8$v = ["disabled"];
-const _hoisted_9$r = ["disabled"];
+const _hoisted_9$s = ["disabled"];
 const _hoisted_10$p = ["disabled"];
 const _hoisted_11$p = {
   class: "visual",
@@ -49098,7 +49138,7 @@ const _hoisted_32$7 = {
   key: 1,
   class: "pl missing"
 };
-const _sfc_main$D = /* @__PURE__ */ defineComponent({
+const _sfc_main$E = /* @__PURE__ */ defineComponent({
   __name: "PlaylistView",
   props: {
     id: {}
@@ -49158,7 +49198,7 @@ const _sfc_main$D = /* @__PURE__ */ defineComponent({
         class: "pl",
         style: normalizeStyle({ "--hue": playlist.value.hue ?? 260 })
       }, [
-        createBaseVNode("section", _hoisted_1$C, [
+        createBaseVNode("section", _hoisted_1$D, [
           createBaseVNode("div", {
             class: normalizeClass(["mosaic", `n${covers2.value.length}`]),
             style: { "view-transition-name": "playlist-mosaic" }
@@ -49171,7 +49211,7 @@ const _sfc_main$D = /* @__PURE__ */ defineComponent({
               }, null, 8, ["song"]);
             }), 128)),
             !covers2.value.length ? (openBlock(), createElementBlock("div", _hoisted_2$C, [
-              createVNode(_sfc_main$X, {
+              createVNode(_sfc_main$Y, {
                 name: "playlist",
                 size: 54
               })
@@ -49205,7 +49245,7 @@ const _sfc_main$D = /* @__PURE__ */ defineComponent({
                 disabled: !songs.value.length,
                 onClick: _cache[2] || (_cache[2] = ($event) => play())
               }, [
-                createVNode(_sfc_main$X, { name: "play" }),
+                createVNode(_sfc_main$Y, { name: "play" }),
                 _cache[12] || (_cache[12] = createTextVNode(" Play", -1))
               ], 8, _hoisted_8$v),
               createBaseVNode("button", {
@@ -49213,14 +49253,14 @@ const _sfc_main$D = /* @__PURE__ */ defineComponent({
                 disabled: !songs.value.length,
                 onClick: _cache[3] || (_cache[3] = ($event) => play(0, true))
               }, [
-                createVNode(_sfc_main$X, { name: "shuffle" }),
+                createVNode(_sfc_main$Y, { name: "shuffle" }),
                 _cache[13] || (_cache[13] = createTextVNode(" Shuffle", -1))
-              ], 8, _hoisted_9$r),
+              ], 8, _hoisted_9$s),
               createBaseVNode("button", {
                 class: normalizeClass(["ghost", { on: adding.value }]),
                 onClick: _cache[4] || (_cache[4] = ($event) => adding.value = !adding.value)
               }, [
-                createVNode(_sfc_main$X, { name: "plus" }),
+                createVNode(_sfc_main$Y, { name: "plus" }),
                 _cache[14] || (_cache[14] = createTextVNode(" Add songs", -1))
               ], 2),
               !unref(isPortable) ? (openBlock(), createElementBlock("button", {
@@ -49230,11 +49270,11 @@ const _sfc_main$D = /* @__PURE__ */ defineComponent({
                 title: "This playlist as one HTML file that plays by itself - to send to others",
                 onClick: _cache[5] || (_cache[5] = ($event) => shareFor.value = { songs: playlist.value.songs, title: playlist.value.name })
               }, [
-                createVNode(_sfc_main$X, { name: "download" }),
+                createVNode(_sfc_main$Y, { name: "download" }),
                 _cache[15] || (_cache[15] = createTextVNode(" Share…", -1))
               ], 8, _hoisted_10$p)) : createCommentVNode("", true),
               createBaseVNode("label", _hoisted_11$p, [
-                createVNode(_sfc_main$X, {
+                createVNode(_sfc_main$Y, {
                   name: "sparkles",
                   size: 16
                 }),
@@ -49272,7 +49312,7 @@ const _sfc_main$D = /* @__PURE__ */ defineComponent({
                 title: "Delete the playlist",
                 onClick: _cache[8] || (_cache[8] = ($event) => confirmDelete.value = true)
               }, [
-                createVNode(_sfc_main$X, { name: "trash" })
+                createVNode(_sfc_main$Y, { name: "trash" })
               ])) : (openBlock(), createElementBlock("button", {
                 key: 2,
                 class: "ghost danger",
@@ -49283,7 +49323,7 @@ const _sfc_main$D = /* @__PURE__ */ defineComponent({
         ]),
         adding.value ? (openBlock(), createElementBlock("section", _hoisted_15$l, [
           createBaseVNode("label", _hoisted_16$k, [
-            createVNode(_sfc_main$X, { name: "search" }),
+            createVNode(_sfc_main$Y, { name: "search" }),
             withDirectives(createBaseVNode("input", {
               "onUpdate:modelValue": _cache[9] || (_cache[9] = ($event) => find.value = $event),
               placeholder: "Find songs to add …"
@@ -49308,7 +49348,7 @@ const _sfc_main$D = /* @__PURE__ */ defineComponent({
                   createTextVNode(toDisplayString(song.title), 1),
                   createBaseVNode("small", null, toDisplayString(snippet ? `“${snippet}”` : song.genre), 1)
                 ]),
-                createVNode(_sfc_main$X, {
+                createVNode(_sfc_main$Y, {
                   name: "plus",
                   size: 16
                 })
@@ -49350,7 +49390,7 @@ const _sfc_main$D = /* @__PURE__ */ defineComponent({
                   rounded: "",
                   size: 56
                 }, null, 8, ["song"]),
-                createVNode(_sfc_main$X, {
+                createVNode(_sfc_main$Y, {
                   name: "play",
                   class: "ov",
                   size: 16
@@ -49370,7 +49410,7 @@ const _sfc_main$D = /* @__PURE__ */ defineComponent({
                 title: "A new version… - a new take of it, a new song like it, or a cover of it",
                 onClick: ($event) => unref(go)(`/make/${song.id}`)
               }, [
-                createVNode(_sfc_main$X, {
+                createVNode(_sfc_main$Y, {
                   name: "wand",
                   size: 16
                 })
@@ -49380,7 +49420,7 @@ const _sfc_main$D = /* @__PURE__ */ defineComponent({
                 title: "Remove from the playlist",
                 onClick: ($event) => remove2(i)
               }, [
-                createVNode(_sfc_main$X, {
+                createVNode(_sfc_main$Y, {
                   name: "close",
                   size: 16
                 })
@@ -49399,8 +49439,8 @@ const _sfc_main$D = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const PlaylistView = /* @__PURE__ */ _export_sfc(_sfc_main$D, [["__scopeId", "data-v-0bcbde6f"]]);
-const _hoisted_1$B = { class: "pls" };
+const PlaylistView = /* @__PURE__ */ _export_sfc(_sfc_main$E, [["__scopeId", "data-v-0bcbde6f"]]);
+const _hoisted_1$C = { class: "pls" };
 const _hoisted_2$B = { class: "grid" };
 const _hoisted_3$y = ["onClick"];
 const _hoisted_4$x = { class: "mosaic smart" };
@@ -49408,8 +49448,8 @@ const _hoisted_5$x = ["disabled", "onClick"];
 const _hoisted_6$v = { class: "grid" };
 const _hoisted_7$v = ["onClick"];
 const _hoisted_8$u = ["disabled", "onClick"];
-const _hoisted_9$q = { class: "mosaic" };
-const _sfc_main$C = /* @__PURE__ */ defineComponent({
+const _hoisted_9$r = { class: "mosaic" };
+const _sfc_main$D = /* @__PURE__ */ defineComponent({
   __name: "PlaylistsView",
   setup(__props) {
     function openPlaylist(id, tile) {
@@ -49442,7 +49482,7 @@ const _sfc_main$C = /* @__PURE__ */ defineComponent({
       go(`/playlist/${playlist.id}`);
     }
     return (_ctx, _cache) => {
-      return openBlock(), createElementBlock("div", _hoisted_1$B, [
+      return openBlock(), createElementBlock("div", _hoisted_1$C, [
         _cache[2] || (_cache[2] = createBaseVNode("h1", null, "Playlists", -1)),
         _cache[3] || (_cache[3] = createBaseVNode("h3", null, "Made for you", -1)),
         createBaseVNode("div", _hoisted_2$B, [
@@ -49454,7 +49494,7 @@ const _sfc_main$C = /* @__PURE__ */ defineComponent({
               onClick: ($event) => list.path ? unref(go)(list.path) : unref(playSongs)(list.songs.map((s) => s.id), 0)
             }, [
               createBaseVNode("div", _hoisted_4$x, [
-                createVNode(_sfc_main$X, {
+                createVNode(_sfc_main$Y, {
                   name: list.icon,
                   size: 46
                 }, null, 8, ["name"])
@@ -49464,7 +49504,7 @@ const _sfc_main$C = /* @__PURE__ */ defineComponent({
                 disabled: !list.songs.length,
                 onClick: withModifiers(($event) => unref(playSongs)(list.songs.map((s) => s.id), 0), ["stop"])
               }, [
-                createVNode(_sfc_main$X, {
+                createVNode(_sfc_main$Y, {
                   name: "play",
                   size: 20
                 })
@@ -49493,7 +49533,7 @@ const _sfc_main$C = /* @__PURE__ */ defineComponent({
                     size: 120
                   }, null, 8, ["song"]);
                 }), 128)),
-                !songs.length ? (openBlock(), createBlock(_sfc_main$X, {
+                !songs.length ? (openBlock(), createBlock(_sfc_main$Y, {
                   key: 0,
                   name: "playlist",
                   size: 46
@@ -49504,7 +49544,7 @@ const _sfc_main$C = /* @__PURE__ */ defineComponent({
                 disabled: !songs.length,
                 onClick: withModifiers(($event) => unref(playSongs)(songs.map((s) => s.id), 0, p2.id), ["stop"])
               }, [
-                createVNode(_sfc_main$X, {
+                createVNode(_sfc_main$Y, {
                   name: "play",
                   size: 20
                 })
@@ -49517,8 +49557,8 @@ const _sfc_main$C = /* @__PURE__ */ defineComponent({
             class: "tile new",
             onSubmit: withModifiers(create, ["prevent"])
           }, [
-            createBaseVNode("div", _hoisted_9$q, [
-              createVNode(_sfc_main$X, {
+            createBaseVNode("div", _hoisted_9$r, [
+              createVNode(_sfc_main$Y, {
                 name: "plus",
                 size: 46
               })
@@ -49536,9 +49576,9 @@ const _sfc_main$C = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const PlaylistsView = /* @__PURE__ */ _export_sfc(_sfc_main$C, [["__scopeId", "data-v-ecd88668"]]);
+const PlaylistsView = /* @__PURE__ */ _export_sfc(_sfc_main$D, [["__scopeId", "data-v-ecd88668"]]);
 const version = "2.5.2";
-const _hoisted_1$A = {
+const _hoisted_1$B = {
   class: "browser",
   role: "dialog",
   "aria-label": "Choose a folder"
@@ -49559,8 +49599,8 @@ const _hoisted_8$t = {
   key: 2,
   class: "empty"
 };
-const _hoisted_9$p = ["disabled"];
-const _sfc_main$B = /* @__PURE__ */ defineComponent({
+const _hoisted_9$q = ["disabled"];
+const _sfc_main$C = /* @__PURE__ */ defineComponent({
   __name: "FolderBrowser",
   emits: ["choose", "close"],
   setup(__props, { emit: __emit }) {
@@ -49583,10 +49623,10 @@ const _sfc_main$B = /* @__PURE__ */ defineComponent({
         class: "veil",
         onClick: _cache[5] || (_cache[5] = withModifiers(($event) => emit2("close"), ["self"]))
       }, [
-        createBaseVNode("div", _hoisted_1$A, [
+        createBaseVNode("div", _hoisted_1$B, [
           createBaseVNode("header", null, [
             createBaseVNode("h3", null, [
-              createVNode(_sfc_main$X, { name: "folder" }),
+              createVNode(_sfc_main$Y, { name: "folder" }),
               _cache[6] || (_cache[6] = createTextVNode(" Choose a folder", -1))
             ]),
             createBaseVNode("button", {
@@ -49594,7 +49634,7 @@ const _sfc_main$B = /* @__PURE__ */ defineComponent({
               title: "Close",
               onClick: _cache[0] || (_cache[0] = ($event) => emit2("close"))
             }, [
-              createVNode(_sfc_main$X, { name: "close" })
+              createVNode(_sfc_main$Y, { name: "close" })
             ])
           ]),
           createBaseVNode("div", _hoisted_2$A, [
@@ -49630,7 +49670,7 @@ const _sfc_main$B = /* @__PURE__ */ defineComponent({
               createBaseVNode("button", {
                 onClick: _cache[3] || (_cache[3] = ($event) => open(at2.value.parent))
               }, [
-                createVNode(_sfc_main$X, {
+                createVNode(_sfc_main$Y, {
                   name: "back",
                   size: 14
                 }),
@@ -49644,7 +49684,7 @@ const _sfc_main$B = /* @__PURE__ */ defineComponent({
                 createBaseVNode("button", {
                   onClick: ($event) => open(d.path)
                 }, [
-                  createVNode(_sfc_main$X, {
+                  createVNode(_sfc_main$Y, {
                     name: "folder",
                     size: 14
                   }),
@@ -49661,16 +49701,16 @@ const _sfc_main$B = /* @__PURE__ */ defineComponent({
               class: "primary",
               disabled: !at2.value?.path,
               onClick: _cache[4] || (_cache[4] = ($event) => at2.value?.path && emit2("choose", at2.value.path))
-            }, "Choose this folder", 8, _hoisted_9$p)
+            }, "Choose this folder", 8, _hoisted_9$q)
           ])
         ])
       ]);
     };
   }
 });
-const FolderBrowser = /* @__PURE__ */ _export_sfc(_sfc_main$B, [["__scopeId", "data-v-649070f5"]]);
+const FolderBrowser = /* @__PURE__ */ _export_sfc(_sfc_main$C, [["__scopeId", "data-v-649070f5"]]);
 const WARM_UP = "The first song after ComfyUI starts takes longer - up to about one and a half times as long, measured on a 16 GB card - while its models load from disk; the songs after it are quicker.";
-const _hoisted_1$z = {
+const _hoisted_1$A = {
   key: 0,
   id: "studio",
   class: "block studio"
@@ -49691,7 +49731,7 @@ const _hoisted_5$v = { class: "row-buttons" };
 const _hoisted_6$t = ["disabled"];
 const _hoisted_7$t = ["disabled"];
 const _hoisted_8$s = ["href"];
-const _hoisted_9$o = {
+const _hoisted_9$p = {
   key: 3,
   class: "hint warn"
 };
@@ -49743,7 +49783,7 @@ const _hoisted_30$8 = {
   key: 4,
   class: "log"
 };
-const _sfc_main$A = /* @__PURE__ */ defineComponent({
+const _sfc_main$B = /* @__PURE__ */ defineComponent({
   __name: "StudioSettings",
   emits: ["running"],
   setup(__props, { emit: __emit }) {
@@ -49802,9 +49842,9 @@ const _sfc_main$A = /* @__PURE__ */ defineComponent({
     });
     onBeforeUnmount(() => window.clearInterval(timer2));
     return (_ctx, _cache) => {
-      return studio2.value ? (openBlock(), createElementBlock("section", _hoisted_1$z, [
+      return studio2.value ? (openBlock(), createElementBlock("section", _hoisted_1$A, [
         createBaseVNode("h3", null, [
-          createVNode(_sfc_main$X, { name: "studio" }),
+          createVNode(_sfc_main$Y, { name: "studio" }),
           _cache[6] || (_cache[6] = createTextVNode(" The studio (ComfyUI)", -1))
         ]),
         launches.value ? (openBlock(), createElementBlock("p", _hoisted_2$z, [..._cache[7] || (_cache[7] = [
@@ -49834,7 +49874,7 @@ const _sfc_main$A = /* @__PURE__ */ defineComponent({
             disabled: busy.value || !studio2.value.can_start,
             onClick: _cache[0] || (_cache[0] = ($event) => act(() => unref(api).studioStart(), "ComfyUI is starting"))
           }, [
-            createVNode(_sfc_main$X, {
+            createVNode(_sfc_main$Y, {
               name: "power",
               size: 16
             }),
@@ -49846,7 +49886,7 @@ const _sfc_main$A = /* @__PURE__ */ defineComponent({
             disabled: busy.value,
             onClick: _cache[1] || (_cache[1] = ($event) => act(() => unref(api).studioStop(), "ComfyUI was stopped"))
           }, [
-            createVNode(_sfc_main$X, {
+            createVNode(_sfc_main$Y, {
               name: "close",
               size: 16
             }),
@@ -49859,14 +49899,14 @@ const _sfc_main$A = /* @__PURE__ */ defineComponent({
             target: "_blank",
             rel: "noopener"
           }, [
-            createVNode(_sfc_main$X, {
+            createVNode(_sfc_main$Y, {
               name: "external",
               size: 16
             }),
             _cache[12] || (_cache[12] = createTextVNode(" Open ComfyUI", -1))
           ], 8, _hoisted_8$s)) : createCommentVNode("", true)
         ]),
-        launches.value && !studio2.value.can_start ? (openBlock(), createElementBlock("p", _hoisted_9$o, toDisplayString(studio2.value.why), 1)) : createCommentVNode("", true),
+        launches.value && !studio2.value.can_start ? (openBlock(), createElementBlock("p", _hoisted_9$p, toDisplayString(studio2.value.why), 1)) : createCommentVNode("", true),
         !launches.value ? (openBlock(), createElementBlock("div", _hoisted_10$o, [
           !studio2.value.running ? (openBlock(), createElementBlock("p", _hoisted_11$o, [..._cache[13] || (_cache[13] = [
             createBaseVNode("b", null, "Start ComfyUI the way you usually do", -1),
@@ -49938,7 +49978,7 @@ const _sfc_main$A = /* @__PURE__ */ defineComponent({
             ])
           ]),
           !args.value.trim() && studio2.value.args_from === "last start" ? (openBlock(), createElementBlock("p", _hoisted_23$e, [
-            createVNode(_sfc_main$X, {
+            createVNode(_sfc_main$Y, {
               name: "check",
               size: 14
             }),
@@ -49970,7 +50010,7 @@ const _sfc_main$A = /* @__PURE__ */ defineComponent({
               disabled: busy.value,
               onClick: save2
             }, [
-              createVNode(_sfc_main$X, {
+              createVNode(_sfc_main$Y, {
                 name: "check",
                 size: 14
               }),
@@ -50004,13 +50044,13 @@ const _sfc_main$A = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const StudioSettings = /* @__PURE__ */ _export_sfc(_sfc_main$A, [["__scopeId", "data-v-4195f633"]]);
-const _hoisted_1$y = { class: "sync" };
+const StudioSettings = /* @__PURE__ */ _export_sfc(_sfc_main$B, [["__scopeId", "data-v-4195f633"]]);
+const _hoisted_1$z = { class: "sync" };
 const _hoisted_2$y = { class: "hint" };
 const _hoisted_3$v = { class: "field" };
 const _hoisted_4$u = { class: "value" };
 const _hoisted_5$u = { class: "row" };
-const _sfc_main$z = /* @__PURE__ */ defineComponent({
+const _sfc_main$A = /* @__PURE__ */ defineComponent({
   __name: "SyncSetting",
   setup(__props) {
     const reported = /* @__PURE__ */ ref(Math.round(engine.latency() * 1e3));
@@ -50054,7 +50094,7 @@ const _sfc_main$z = /* @__PURE__ */ defineComponent({
     }
     onBeforeUnmount(stop2);
     return (_ctx, _cache) => {
-      return openBlock(), createElementBlock("div", _hoisted_1$y, [
+      return openBlock(), createElementBlock("div", _hoisted_1$z, [
         _cache[4] || (_cache[4] = createBaseVNode("h4", null, "Picture and sound together", -1)),
         createBaseVNode("p", _hoisted_2$y, "The sound reaches your ears " + toDisplayString(reported.value ? `${reported.value} ms` : "with no delay the browser knows of") + " after the page plays it (as the browser reports" + toDisplayString(reported.value ? "" : " - a Bluetooth speaker or a television may still add 100 to 250 ms") + "). The lyrics, the notation and the visuals wait for it.", 1),
         createBaseVNode("label", _hoisted_3$v, [
@@ -50092,7 +50132,7 @@ const _sfc_main$z = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const SyncSetting = /* @__PURE__ */ _export_sfc(_sfc_main$z, [["__scopeId", "data-v-ab84787e"]]);
+const SyncSetting = /* @__PURE__ */ _export_sfc(_sfc_main$A, [["__scopeId", "data-v-ab84787e"]]);
 const SECTIONS = [
   ["basic", "Basic"],
   ["people", "People & access"],
@@ -50134,7 +50174,7 @@ function searchSettings(query, labels = LABELS) {
   if (!words2.length) return new Set(SECTIONS.map(([id]) => id));
   return new Set(labels.filter((l) => words2.every((w) => `${l.label} ${l.words ?? ""}`.toLowerCase().includes(w))).map((l) => l.section));
 }
-const _hoisted_1$x = { class: "block save-files" };
+const _hoisted_1$y = { class: "block save-files" };
 const _hoisted_2$x = { class: "lead" };
 const _hoisted_3$u = { class: "row" };
 const _hoisted_4$t = ["disabled"];
@@ -50145,7 +50185,7 @@ const _hoisted_6$s = {
 };
 const _hoisted_7$s = ["value"];
 const _hoisted_8$r = { class: "row" };
-const _hoisted_9$n = ["value", "disabled"];
+const _hoisted_9$o = ["value", "disabled"];
 const _hoisted_10$n = { class: "check" };
 const _hoisted_11$n = ["disabled"];
 const _hoisted_12$n = { class: "row" };
@@ -50158,7 +50198,7 @@ const _hoisted_15$j = {
   key: 1,
   class: "hint error"
 };
-const _sfc_main$y = /* @__PURE__ */ defineComponent({
+const _sfc_main$z = /* @__PURE__ */ defineComponent({
   __name: "SaveFilesPanel",
   setup(__props) {
     const which = /* @__PURE__ */ ref("all");
@@ -50195,9 +50235,9 @@ const _sfc_main$y = /* @__PURE__ */ defineComponent({
       }
     }
     return (_ctx, _cache) => {
-      return openBlock(), createElementBlock("section", _hoisted_1$x, [
+      return openBlock(), createElementBlock("section", _hoisted_1$y, [
         createBaseVNode("h3", null, [
-          createVNode(_sfc_main$X, { name: "download" }),
+          createVNode(_sfc_main$Y, { name: "download" }),
           _cache[3] || (_cache[3] = createTextVNode(" Save the files", -1))
         ]),
         createBaseVNode("p", _hoisted_2$x, [
@@ -50240,7 +50280,7 @@ const _sfc_main$y = /* @__PURE__ */ defineComponent({
                 type: "checkbox",
                 value: k.kind,
                 disabled: working.value || !counts.value[k.kind]
-              }, null, 8, _hoisted_9$n), [
+              }, null, 8, _hoisted_9$o), [
                 [vModelCheckbox, kinds.value]
               ]),
               createTextVNode(" " + toDisplayString(k.label) + " ", 1),
@@ -50264,7 +50304,7 @@ const _sfc_main$y = /* @__PURE__ */ defineComponent({
             disabled: working.value || !files.value,
             onClick: save2
           }, [
-            createVNode(_sfc_main$X, {
+            createVNode(_sfc_main$Y, {
               name: "download",
               size: 15
             }),
@@ -50281,8 +50321,8 @@ const _sfc_main$y = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const SaveFilesPanel = /* @__PURE__ */ _export_sfc(_sfc_main$y, [["__scopeId", "data-v-76540305"]]);
-const _hoisted_1$w = { class: "settings" };
+const SaveFilesPanel = /* @__PURE__ */ _export_sfc(_sfc_main$z, [["__scopeId", "data-v-76540305"]]);
+const _hoisted_1$x = { class: "settings" };
 const _hoisted_2$w = { class: "version" };
 const _hoisted_3$t = { key: 0 };
 const _hoisted_4$s = {
@@ -50297,7 +50337,7 @@ const _hoisted_6$r = {
 };
 const _hoisted_7$r = ["aria-selected"];
 const _hoisted_8$q = ["aria-selected"];
-const _hoisted_9$m = {
+const _hoisted_9$n = {
   key: 0,
   class: "index",
   role: "tablist",
@@ -50457,7 +50497,7 @@ const _hoisted_75$3 = {
   key: 0,
   class: "lead"
 };
-const _sfc_main$x = /* @__PURE__ */ defineComponent({
+const _sfc_main$y = /* @__PURE__ */ defineComponent({
   __name: "SettingsView",
   props: {
     section: {}
@@ -50642,10 +50682,10 @@ const _sfc_main$x = /* @__PURE__ */ defineComponent({
       ].filter(([, , shown]) => shown)
     );
     return (_ctx, _cache) => {
-      return openBlock(), createElementBlock("div", _hoisted_1$w, [
+      return openBlock(), createElementBlock("div", _hoisted_1$x, [
         _cache[97] || (_cache[97] = createBaseVNode("h1", null, "Settings", -1)),
         createBaseVNode("p", _hoisted_2$w, [
-          createVNode(_sfc_main$X, {
+          createVNode(_sfc_main$Y, {
             name: "info",
             size: 15
           }),
@@ -50696,7 +50736,7 @@ const _sfc_main$x = /* @__PURE__ */ defineComponent({
             [vModelText, query.value]
           ])
         ]),
-        mode.value === "everything" && !query.value ? (openBlock(), createElementBlock("nav", _hoisted_9$m, [
+        mode.value === "everything" && !query.value ? (openBlock(), createElementBlock("nav", _hoisted_9$n, [
           (openBlock(true), createElementBlock(Fragment, null, renderList(index2.value, ([id, label]) => {
             return openBlock(), createElementBlock("button", {
               key: id,
@@ -50710,7 +50750,7 @@ const _sfc_main$x = /* @__PURE__ */ defineComponent({
             class: "chip help",
             onClick: _cache[3] || (_cache[3] = ($event) => unref(go)("/help"))
           }, [
-            createVNode(_sfc_main$X, {
+            createVNode(_sfc_main$Y, {
               name: "help",
               size: 13
             }),
@@ -50720,7 +50760,7 @@ const _sfc_main$x = /* @__PURE__ */ defineComponent({
         query.value && !matched.value.size ? (openBlock(), createElementBlock("p", _hoisted_11$m, "No setting is called that - try another word.")) : createCommentVNode("", true),
         withDirectives(createBaseVNode("section", _hoisted_12$m, [
           createBaseVNode("h3", null, [
-            createVNode(_sfc_main$X, { name: "sliders" }),
+            createVNode(_sfc_main$Y, { name: "sliders" }),
             _cache[27] || (_cache[27] = createTextVNode(" Basic", -1))
           ]),
           createBaseVNode("label", _hoisted_13$l, [
@@ -50836,7 +50876,7 @@ const _sfc_main$x = /* @__PURE__ */ defineComponent({
         ]),
         !unref(isPortable) ? withDirectives((openBlock(), createElementBlock("section", _hoisted_23$d, [
           createBaseVNode("h3", null, [
-            createVNode(_sfc_main$X, { name: "guests" }),
+            createVNode(_sfc_main$Y, { name: "guests" }),
             _cache[41] || (_cache[41] = createTextVNode(" People & access", -1))
           ]),
           _cache[42] || (_cache[42] = createBaseVNode("p", { class: "lead" }, "Accounts, your devices in the network, the party and who may make songs are on one page now.", -1)),
@@ -50861,7 +50901,7 @@ const _sfc_main$x = /* @__PURE__ */ defineComponent({
         ])])) : createCommentVNode("", true),
         unref(isPortable) ? (openBlock(), createElementBlock("section", _hoisted_25$a, [
           createBaseVNode("h3", null, [
-            createVNode(_sfc_main$X, { name: "music" }),
+            createVNode(_sfc_main$Y, { name: "music" }),
             _cache[44] || (_cache[44] = createTextVNode(" This shared player", -1))
           ]),
           createBaseVNode("p", _hoisted_26$9, "“" + toDisplayString(unref(portable)?.title) + "” - " + toDisplayString(unref(countOf)(unref(library).length, "song")) + ", shared " + toDisplayString(unref(portable)?.created.slice(0, 10)) + " with the Plenio Player " + toDisplayString(unref(portable)?.plenio) + ". It plays by itself in this browser, without installing anything; your playlists, favourites and settings are kept in this browser.", 1),
@@ -50881,7 +50921,7 @@ const _sfc_main$x = /* @__PURE__ */ defineComponent({
         })) : createCommentVNode("", true),
         withDirectives(createBaseVNode("section", _hoisted_27$8, [
           createBaseVNode("h3", null, [
-            createVNode(_sfc_main$X, { name: "check" }),
+            createVNode(_sfc_main$Y, { name: "check" }),
             createTextVNode(" " + toDisplayString(unref(isPortable) || unref(guest) ? "Kept in this browser" : unref(me) && !unref(me).admin ? `Kept for ${unref(me).name}` : "Kept on this computer"), 1)
           ]),
           unref(guest) ? (openBlock(), createElementBlock("p", _hoisted_28$8, " As a guest, everything you set here - and everything below - is saved in this browser, half a second after each change and when the page closes. Another browser or device starts afresh; log in to keep it the same everywhere. ")) : (openBlock(), createElementBlock("p", _hoisted_29$7, " Everything you set here - and everything below - is saved by the player itself, half a second after each change and when the page closes. It stays when you close the browser, restart the computer, start the player from ComfyUI or by hand, or open it in another browser" + toDisplayString(unref(me) && !unref(me).admin ? " - or log in on another device" : "") + ". ", 1)),
@@ -50894,7 +50934,7 @@ const _sfc_main$x = /* @__PURE__ */ defineComponent({
             }), 128))
           ]),
           !unref(guest) && (!unref(me) || unref(me).admin) ? (openBlock(), createElementBlock("p", _hoisted_30$7, [
-            createVNode(_sfc_main$X, {
+            createVNode(_sfc_main$Y, {
               name: "folder",
               size: 14
             }),
@@ -50909,14 +50949,14 @@ const _sfc_main$x = /* @__PURE__ */ defineComponent({
               class: "ghost",
               onClick: backup
             }, [
-              createVNode(_sfc_main$X, {
+              createVNode(_sfc_main$Y, {
                 name: "download",
                 size: 16
               }),
               _cache[47] || (_cache[47] = createTextVNode(" Download a backup", -1))
             ]),
             createBaseVNode("label", _hoisted_32$6, [
-              createVNode(_sfc_main$X, {
+              createVNode(_sfc_main$Y, {
                 name: "refresh",
                 size: 16
               }),
@@ -50935,7 +50975,7 @@ const _sfc_main$x = /* @__PURE__ */ defineComponent({
               class: "ghost",
               onClick: _cache[14] || (_cache[14] = ($event) => confirmReset.value = true)
             }, [
-              createVNode(_sfc_main$X, {
+              createVNode(_sfc_main$Y, {
                 name: "trash",
                 size: 16
               }),
@@ -50958,7 +50998,7 @@ const _sfc_main$x = /* @__PURE__ */ defineComponent({
         ]) : createCommentVNode("", true),
         !unref(isPortable) && !unref(remote) ? withDirectives((openBlock(), createElementBlock("section", _hoisted_33$6, [
           createBaseVNode("h3", null, [
-            createVNode(_sfc_main$X, { name: "external" }),
+            createVNode(_sfc_main$Y, { name: "external" }),
             _cache[51] || (_cache[51] = createTextVNode(" ComfyUI", -1))
           ]),
           _cache[55] || (_cache[55] = createBaseVNode("p", { class: "lead" }, "A song's page opens the song's workflow in ComfyUI, with its lyrics, score and settings, to work on it - and ComfyUI itself opens here, in the browser, when it runs.", -1)),
@@ -50988,7 +51028,7 @@ const _sfc_main$x = /* @__PURE__ */ defineComponent({
               target: "_blank",
               rel: "noopener"
             }, [
-              createVNode(_sfc_main$X, {
+              createVNode(_sfc_main$Y, {
                 name: "external",
                 size: 14
               }),
@@ -50999,7 +51039,7 @@ const _sfc_main$x = /* @__PURE__ */ defineComponent({
               disabled: looking.value,
               onClick: look
             }, [
-              createVNode(_sfc_main$X, {
+              createVNode(_sfc_main$Y, {
                 name: "refresh",
                 size: 14
               }),
@@ -51011,7 +51051,7 @@ const _sfc_main$x = /* @__PURE__ */ defineComponent({
         ]) : createCommentVNode("", true),
         !unref(isPortable) ? withDirectives((openBlock(), createElementBlock("section", _hoisted_39$6, [
           createBaseVNode("h3", null, [
-            createVNode(_sfc_main$X, { name: "folder" }),
+            createVNode(_sfc_main$Y, { name: "folder" }),
             _cache[56] || (_cache[56] = createTextVNode(" Songs", -1))
           ]),
           createBaseVNode("p", _hoisted_40$6, [
@@ -51051,7 +51091,7 @@ const _sfc_main$x = /* @__PURE__ */ defineComponent({
                   disabled: savingFolders.value || (shelf.value?.folders.length ?? 0) < 2,
                   onClick: ($event) => removeFolder(f.path)
                 }, [
-                  createVNode(_sfc_main$X, {
+                  createVNode(_sfc_main$Y, {
                     name: "close",
                     size: 14
                   })
@@ -51067,7 +51107,7 @@ const _sfc_main$x = /* @__PURE__ */ defineComponent({
               disabled: savingFolders.value,
               onClick: _cache[16] || (_cache[16] = ($event) => browsing.value = true)
             }, [
-              createVNode(_sfc_main$X, {
+              createVNode(_sfc_main$Y, {
                 name: "plus",
                 size: 14
               }),
@@ -51077,7 +51117,7 @@ const _sfc_main$x = /* @__PURE__ */ defineComponent({
               class: "ghost small",
               onClick: _cache[17] || (_cache[17] = ($event) => unref(rescan)().then(readFolders).then(() => unref(say)("Library read again")))
             }, [
-              createVNode(_sfc_main$X, {
+              createVNode(_sfc_main$Y, {
                 name: "refresh",
                 size: 14
               }),
@@ -51114,7 +51154,7 @@ const _sfc_main$x = /* @__PURE__ */ defineComponent({
         ]) : createCommentVNode("", true),
         !unref(isPortable) ? withDirectives((openBlock(), createElementBlock("section", _hoisted_52$3, [
           createBaseVNode("h3", null, [
-            createVNode(_sfc_main$X, { name: "volume" }),
+            createVNode(_sfc_main$Y, { name: "volume" }),
             _cache[72] || (_cache[72] = createTextVNode(" Sound", -1))
           ]),
           createBaseVNode("label", _hoisted_53$3, [
@@ -51137,7 +51177,7 @@ const _sfc_main$x = /* @__PURE__ */ defineComponent({
         ]) : createCommentVNode("", true),
         withDirectives(createBaseVNode("section", _hoisted_55$3, [
           createBaseVNode("h3", null, [
-            createVNode(_sfc_main$X, { name: "tag" }),
+            createVNode(_sfc_main$Y, { name: "tag" }),
             _cache[76] || (_cache[76] = createTextVNode(" Tags", -1))
           ]),
           createBaseVNode("p", _hoisted_56$3, [
@@ -51178,7 +51218,7 @@ const _sfc_main$x = /* @__PURE__ */ defineComponent({
                   title: "Rename (into another tag: the two become one)",
                   onClick: ($event) => startRename(tag)
                 }, [
-                  createVNode(_sfc_main$X, {
+                  createVNode(_sfc_main$Y, {
                     name: "edit",
                     size: 14
                   })
@@ -51188,7 +51228,7 @@ const _sfc_main$x = /* @__PURE__ */ defineComponent({
                   title: "Take it off every song",
                   onClick: ($event) => forgetTag(tag, count)
                 }, [
-                  createVNode(_sfc_main$X, {
+                  createVNode(_sfc_main$Y, {
                     name: "trash",
                     size: 14
                   })
@@ -51201,7 +51241,7 @@ const _sfc_main$x = /* @__PURE__ */ defineComponent({
         ]),
         withDirectives(createBaseVNode("section", _hoisted_61$3, [
           createBaseVNode("h3", null, [
-            createVNode(_sfc_main$X, { name: "mic" }),
+            createVNode(_sfc_main$Y, { name: "mic" }),
             _cache[83] || (_cache[83] = createTextVNode(" Lyrics", -1))
           ]),
           _cache[84] || (_cache[84] = createBaseVNode("p", { class: "lead" }, "How the lyrics look while a song plays: the font, the size, the colour - and how each syllable comes in as it is sung.", -1)),
@@ -51219,7 +51259,7 @@ const _sfc_main$x = /* @__PURE__ */ defineComponent({
         ]),
         !unref(isPortable) ? withDirectives((openBlock(), createElementBlock("section", _hoisted_62$3, [
           createBaseVNode("h3", null, [
-            createVNode(_sfc_main$X, { name: "download" }),
+            createVNode(_sfc_main$Y, { name: "download" }),
             _cache[86] || (_cache[86] = createTextVNode(" Shared players", -1))
           ]),
           createBaseVNode("p", _hoisted_63$3, [
@@ -51245,7 +51285,7 @@ const _sfc_main$x = /* @__PURE__ */ defineComponent({
                   rel: "noopener",
                   title: "Try it"
                 }, [
-                  createVNode(_sfc_main$X, {
+                  createVNode(_sfc_main$Y, {
                     name: "play",
                     size: 16
                   })
@@ -51256,7 +51296,7 @@ const _sfc_main$x = /* @__PURE__ */ defineComponent({
                   download: f.name,
                   title: "Download"
                 }, [
-                  createVNode(_sfc_main$X, {
+                  createVNode(_sfc_main$Y, {
                     name: "download",
                     size: 16
                   })
@@ -51269,7 +51309,7 @@ const _sfc_main$x = /* @__PURE__ */ defineComponent({
             class: "ghost small",
             onClick: _cache[23] || (_cache[23] = ($event) => unref(api).openPackages().catch((e) => unref(say)(e.message, 5e3)))
           }, [
-            createVNode(_sfc_main$X, {
+            createVNode(_sfc_main$Y, {
               name: "folder",
               size: 14
             }),
@@ -51280,7 +51320,7 @@ const _sfc_main$x = /* @__PURE__ */ defineComponent({
         ]) : createCommentVNode("", true),
         !unref(isPortable) ? withDirectives((openBlock(), createElementBlock("section", _hoisted_67$3, [
           createBaseVNode("h3", null, [
-            createVNode(_sfc_main$X, { name: "layers" }),
+            createVNode(_sfc_main$Y, { name: "layers" }),
             _cache[92] || (_cache[92] = createTextVNode(" Videos", -1))
           ]),
           createBaseVNode("p", _hoisted_68$3, [
@@ -51304,7 +51344,7 @@ const _sfc_main$x = /* @__PURE__ */ defineComponent({
                   rel: "noopener",
                   title: "Watch"
                 }, [
-                  createVNode(_sfc_main$X, {
+                  createVNode(_sfc_main$Y, {
                     name: "play",
                     size: 16
                   })
@@ -51315,7 +51355,7 @@ const _sfc_main$x = /* @__PURE__ */ defineComponent({
                   download: v.name,
                   title: "Download"
                 }, [
-                  createVNode(_sfc_main$X, {
+                  createVNode(_sfc_main$Y, {
                     name: "download",
                     size: 16
                   })
@@ -51328,7 +51368,7 @@ const _sfc_main$x = /* @__PURE__ */ defineComponent({
             class: "ghost small",
             onClick: _cache[24] || (_cache[24] = ($event) => unref(api).openVideos().catch((e) => unref(say)(e.message, 5e3)))
           }, [
-            createVNode(_sfc_main$X, {
+            createVNode(_sfc_main$Y, {
               name: "folder",
               size: 14
             }),
@@ -51342,7 +51382,7 @@ const _sfc_main$x = /* @__PURE__ */ defineComponent({
         ]) : createCommentVNode("", true),
         !unref(isPortable) && !unref(remote) ? withDirectives((openBlock(), createElementBlock("section", _hoisted_73$3, [
           createBaseVNode("h3", null, [
-            createVNode(_sfc_main$X, { name: "info" }),
+            createVNode(_sfc_main$Y, { name: "info" }),
             _cache[96] || (_cache[96] = createTextVNode(" The player", -1))
           ]),
           createBaseVNode("p", _hoisted_74$3, "Plenio Player " + toDisplayString(unref(info)?.version) + " - a program of its own, which runs without ComfyUI. Started from ComfyUI it has no window: stop it here.", 1),
@@ -51358,7 +51398,7 @@ const _sfc_main$x = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const SettingsView = /* @__PURE__ */ _export_sfc(_sfc_main$x, [["__scopeId", "data-v-c43efea8"]]);
+const SettingsView = /* @__PURE__ */ _export_sfc(_sfc_main$y, [["__scopeId", "data-v-c43efea8"]]);
 const INTRO_TIMES = 3;
 const INTROS = {
   live: "The party’s playlist: songs play one after the other, and new ones from ComfyUI join by themselves.",
@@ -51384,7 +51424,7 @@ function safeStorage() {
     return null;
   }
 }
-const _hoisted_1$v = { class: "top" };
+const _hoisted_1$w = { class: "top" };
 const _hoisted_2$v = { class: "switch big" };
 const _hoisted_3$s = ["checked", "disabled"];
 const _hoisted_4$r = {
@@ -51401,7 +51441,7 @@ const _hoisted_7$q = {
   class: "url"
 };
 const _hoisted_8$p = { class: "choice" };
-const _hoisted_9$l = ["checked"];
+const _hoisted_9$m = ["checked"];
 const _hoisted_10$l = ["checked"];
 const _hoisted_11$l = { class: "choice" };
 const _hoisted_12$l = ["checked"];
@@ -51422,7 +51462,7 @@ const _hoisted_23$c = {
   key: 1,
   class: "error"
 };
-const _sfc_main$w = /* @__PURE__ */ defineComponent({
+const _sfc_main$x = /* @__PURE__ */ defineComponent({
   __name: "GuestAccess",
   setup(__props) {
     const status = guestStatus;
@@ -51459,9 +51499,9 @@ const _sfc_main$w = /* @__PURE__ */ defineComponent({
         key: 0,
         class: normalizeClass(["guests", { on: on.value }])
       }, [
-        createBaseVNode("div", _hoisted_1$v, [
+        createBaseVNode("div", _hoisted_1$w, [
           createBaseVNode("h3", null, [
-            createVNode(_sfc_main$X, {
+            createVNode(_sfc_main$Y, {
               name: "guests",
               size: 16
             }),
@@ -51498,7 +51538,7 @@ const _sfc_main$w = /* @__PURE__ */ defineComponent({
                 title: "Copy the address",
                 onClick: copy
               }, [
-                createVNode(_sfc_main$X, {
+                createVNode(_sfc_main$Y, {
                   name: "copy",
                   size: 16
                 })
@@ -51511,7 +51551,7 @@ const _sfc_main$w = /* @__PURE__ */ defineComponent({
                   type: "radio",
                   checked: unref(status).mode === "view",
                   onChange: _cache[2] || (_cache[2] = ($event) => change({ mode: "view" }))
-                }, null, 40, _hoisted_9$l),
+                }, null, 40, _hoisted_9$m),
                 _cache[15] || (_cache[15] = createTextVNode(" only look", -1))
               ]),
               createBaseVNode("label", null, [
@@ -51622,7 +51662,7 @@ const _sfc_main$w = /* @__PURE__ */ defineComponent({
                 class: "ghost small",
                 onClick: _cache[12] || (_cache[12] = ($event) => guestBig.value = true)
               }, [
-                createVNode(_sfc_main$X, {
+                createVNode(_sfc_main$Y, {
                   name: "qr",
                   size: 14
                 }),
@@ -51633,7 +51673,7 @@ const _sfc_main$w = /* @__PURE__ */ defineComponent({
                 disabled: busy.value,
                 onClick: renew
               }, [
-                createVNode(_sfc_main$X, {
+                createVNode(_sfc_main$Y, {
                   name: "refresh",
                   size: 14
                 }),
@@ -51657,8 +51697,8 @@ const _sfc_main$w = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const GuestAccess = /* @__PURE__ */ _export_sfc(_sfc_main$w, [["__scopeId", "data-v-fe566c86"]]);
-const _hoisted_1$u = { class: "live-page" };
+const GuestAccess = /* @__PURE__ */ _export_sfc(_sfc_main$x, [["__scopeId", "data-v-fe566c86"]]);
+const _hoisted_1$v = { class: "live-page" };
 const _hoisted_2$u = { class: "head" };
 const _hoisted_3$r = {
   key: 0,
@@ -51675,7 +51715,7 @@ const _hoisted_8$o = {
   key: 0,
   class: "start"
 };
-const _hoisted_9$k = { class: "ways" };
+const _hoisted_9$l = { class: "ways" };
 const _hoisted_10$k = ["disabled"];
 const _hoisted_11$k = { class: "way" };
 const _hoisted_12$k = ["value"];
@@ -51746,7 +51786,7 @@ const _hoisted_43$5 = {
 const _hoisted_44$5 = { class: "t" };
 const _hoisted_45$4 = ["onClick"];
 const _hoisted_46$4 = ["onClick"];
-const _sfc_main$v = /* @__PURE__ */ defineComponent({
+const _sfc_main$w = /* @__PURE__ */ defineComponent({
   __name: "LiveView",
   setup(__props) {
     const intro = introShown("live");
@@ -51820,11 +51860,11 @@ const _sfc_main$v = /* @__PURE__ */ defineComponent({
       return s < 60 ? `${s} s ago` : `${Math.round(s / 60)} min ago`;
     };
     return (_ctx, _cache) => {
-      return openBlock(), createElementBlock("div", _hoisted_1$u, [
+      return openBlock(), createElementBlock("div", _hoisted_1$v, [
         createBaseVNode("header", _hoisted_2$u, [
           createBaseVNode("div", null, [
             createBaseVNode("h1", null, [
-              createVNode(_sfc_main$X, {
+              createVNode(_sfc_main$Y, {
                 name: "live",
                 size: 30
               }),
@@ -51842,7 +51882,7 @@ const _sfc_main$v = /* @__PURE__ */ defineComponent({
                 title: "Only the visual, on the whole screen - for the party's big screen (Esc: back)",
                 onClick: showVisual
               }, [
-                createVNode(_sfc_main$X, {
+                createVNode(_sfc_main$Y, {
                   name: "sparkles",
                   size: 18
                 }),
@@ -51860,7 +51900,7 @@ const _sfc_main$v = /* @__PURE__ */ defineComponent({
         ]),
         !unref(live).on ? (openBlock(), createElementBlock("section", _hoisted_8$o, [
           _cache[25] || (_cache[25] = createBaseVNode("h3", null, "Start", -1)),
-          createBaseVNode("div", _hoisted_9$k, [
+          createBaseVNode("div", _hoisted_9$l, [
             createBaseVNode("button", {
               class: "way",
               disabled: !unref(queue).length,
@@ -51998,7 +52038,7 @@ const _sfc_main$v = /* @__PURE__ */ defineComponent({
         !unref(isPortable) ? (openBlock(), createBlock(GuestAccess, { key: 3 })) : createCommentVNode("", true),
         unref(live).on || unref(queue).length ? (openBlock(), createElementBlock("section", _hoisted_22$c, [
           unref(liveWaiting) ? (openBlock(), createElementBlock("div", _hoisted_23$b, [
-            createVNode(_sfc_main$X, {
+            createVNode(_sfc_main$Y, {
               name: "live",
               size: 22
             }),
@@ -52031,7 +52071,7 @@ const _sfc_main$v = /* @__PURE__ */ defineComponent({
               disabled: !unref(queue).length,
               onClick: save2
             }, [
-              createVNode(_sfc_main$X, {
+              createVNode(_sfc_main$Y, {
                 name: "playlist",
                 size: 14
               }),
@@ -52052,7 +52092,7 @@ const _sfc_main$v = /* @__PURE__ */ defineComponent({
               onDrop: withModifiers(($event) => drop(i), ["prevent"]),
               onDragend: _cache[13] || (_cache[13] = ($event) => dragging.value = over.value = -1)
             }, [
-              createVNode(_sfc_main$X, {
+              createVNode(_sfc_main$Y, {
                 class: "grip",
                 name: "grip",
                 size: 16
@@ -52076,7 +52116,7 @@ const _sfc_main$v = /* @__PURE__ */ defineComponent({
                 title: "Play now",
                 onClick: ($event) => unref(playAt)(i)
               }, [
-                createVNode(_sfc_main$X, {
+                createVNode(_sfc_main$Y, {
                   name: "play",
                   size: 16
                 })
@@ -52087,7 +52127,7 @@ const _sfc_main$v = /* @__PURE__ */ defineComponent({
                 disabled: i === unref(index) + 1,
                 onClick: ($event) => playNext(i)
               }, [
-                createVNode(_sfc_main$X, {
+                createVNode(_sfc_main$Y, {
                   name: "up",
                   size: 16
                 })
@@ -52098,7 +52138,7 @@ const _sfc_main$v = /* @__PURE__ */ defineComponent({
                 title: "A new version… - a new take of it, a new song like it, or a cover of it",
                 onClick: ($event) => unref(go)(`/make/${song.id}`)
               }, [
-                createVNode(_sfc_main$X, {
+                createVNode(_sfc_main$Y, {
                   name: "wand",
                   size: 16
                 })
@@ -52108,7 +52148,7 @@ const _sfc_main$v = /* @__PURE__ */ defineComponent({
                 title: "Take out of the playlist",
                 onClick: ($event) => remove2(i)
               }, [
-                createVNode(_sfc_main$X, {
+                createVNode(_sfc_main$Y, {
                   name: "close",
                   size: 16
                 })
@@ -52189,7 +52229,7 @@ const _sfc_main$v = /* @__PURE__ */ defineComponent({
                 title: "A new version… - a new take of it, a new song like it, or a cover of it",
                 onClick: ($event) => unref(go)(`/make/${song.id}`)
               }, [
-                createVNode(_sfc_main$X, {
+                createVNode(_sfc_main$Y, {
                   name: "wand",
                   size: 16
                 })
@@ -52206,8 +52246,8 @@ const _sfc_main$v = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const LiveView = /* @__PURE__ */ _export_sfc(_sfc_main$v, [["__scopeId", "data-v-007d8d7b"]]);
-const _hoisted_1$t = { class: "jobs-page" };
+const LiveView = /* @__PURE__ */ _export_sfc(_sfc_main$w, [["__scopeId", "data-v-007d8d7b"]]);
+const _hoisted_1$u = { class: "jobs-page" };
 const _hoisted_2$t = {
   key: 0,
   class: "intro"
@@ -52221,7 +52261,7 @@ const _hoisted_5$p = { class: "main" };
 const _hoisted_6$o = { class: "title" };
 const _hoisted_7$o = { class: "what" };
 const _hoisted_8$n = { class: "state" };
-const _hoisted_9$j = {
+const _hoisted_9$k = {
   key: 1,
   class: "parts"
 };
@@ -52236,7 +52276,7 @@ const _hoisted_17$f = {
   key: 1,
   class: "error"
 };
-const _sfc_main$u = /* @__PURE__ */ defineComponent({
+const _sfc_main$v = /* @__PURE__ */ defineComponent({
   __name: "JobsView",
   setup(__props) {
     const intro = introShown("jobs");
@@ -52258,10 +52298,10 @@ const _sfc_main$u = /* @__PURE__ */ defineComponent({
       void stopJob(job);
     }
     return (_ctx, _cache) => {
-      return openBlock(), createElementBlock("div", _hoisted_1$t, [
+      return openBlock(), createElementBlock("div", _hoisted_1$u, [
         createBaseVNode("header", null, [
           createBaseVNode("h1", null, [
-            createVNode(_sfc_main$X, {
+            createVNode(_sfc_main$Y, {
               name: "layers",
               size: 30
             }),
@@ -52274,7 +52314,7 @@ const _sfc_main$u = /* @__PURE__ */ defineComponent({
             onClick: _cache[0] || (_cache[0] = //@ts-ignore
             (...args) => unref(forgetFinished) && unref(forgetFinished)(...args))
           }, [
-            createVNode(_sfc_main$X, {
+            createVNode(_sfc_main$Y, {
               name: "close",
               size: 16
             }),
@@ -52295,7 +52335,7 @@ const _sfc_main$u = /* @__PURE__ */ defineComponent({
               key: job.id,
               class: normalizeClass([job.state, job.kind])
             }, [
-              createVNode(_sfc_main$X, {
+              createVNode(_sfc_main$Y, {
                 class: "kind",
                 name: job.kind === "video" ? "layers" : "download",
                 size: 22
@@ -52322,14 +52362,14 @@ const _sfc_main$u = /* @__PURE__ */ defineComponent({
                     createTextVNode(" · " + toDisplayString(job.files && job.files.length > 1 ? `${job.files.length} parts` : job.file) + " · " + toDisplayString(sizeText2(job.size)), 1)
                   ], 64)) : createCommentVNode("", true)
                 ]),
-                job.state === "done" && job.files && job.files.length > 1 ? (openBlock(), createElementBlock("p", _hoisted_9$j, [
+                job.state === "done" && job.files && job.files.length > 1 ? (openBlock(), createElementBlock("p", _hoisted_9$k, [
                   (openBlock(true), createElementBlock(Fragment, null, renderList(job.files, (f) => {
                     return openBlock(), createElementBlock("a", {
                       key: f.name,
                       href: `/packages/${encodeURIComponent(f.name)}?download=1`,
                       download: f.name
                     }, [
-                      createVNode(_sfc_main$X, {
+                      createVNode(_sfc_main$Y, {
                         name: "download",
                         size: 12
                       }),
@@ -52345,7 +52385,7 @@ const _sfc_main$u = /* @__PURE__ */ defineComponent({
                   class: "ghost small",
                   onClick: ($event) => stop2(job)
                 }, [
-                  createVNode(_sfc_main$X, {
+                  createVNode(_sfc_main$Y, {
                     name: "close",
                     size: 14
                   }),
@@ -52358,7 +52398,7 @@ const _sfc_main$u = /* @__PURE__ */ defineComponent({
                     target: "_blank",
                     rel: "noopener"
                   }, [
-                    createVNode(_sfc_main$X, {
+                    createVNode(_sfc_main$Y, {
                       name: "play",
                       size: 14
                     }),
@@ -52370,7 +52410,7 @@ const _sfc_main$u = /* @__PURE__ */ defineComponent({
                     href: fileUrl(job, true),
                     download: job.file
                   }, [
-                    createVNode(_sfc_main$X, {
+                    createVNode(_sfc_main$Y, {
                       name: "download",
                       size: 14
                     }),
@@ -52380,7 +52420,7 @@ const _sfc_main$u = /* @__PURE__ */ defineComponent({
                     class: "ghost small",
                     onClick: ($event) => showFolder(job)
                   }, [
-                    createVNode(_sfc_main$X, {
+                    createVNode(_sfc_main$Y, {
                       name: "folder",
                       size: 14
                     }),
@@ -52393,7 +52433,7 @@ const _sfc_main$u = /* @__PURE__ */ defineComponent({
                   title: "Take it off the list (the file stays)",
                   onClick: ($event) => unref(forgetJob)(job)
                 }, [
-                  createVNode(_sfc_main$X, {
+                  createVNode(_sfc_main$Y, {
                     name: "close",
                     size: 16
                   })
@@ -52407,8 +52447,8 @@ const _sfc_main$u = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const JobsView = /* @__PURE__ */ _export_sfc(_sfc_main$u, [["__scopeId", "data-v-cc70df33"]]);
-const _hoisted_1$s = { class: "name" };
+const JobsView = /* @__PURE__ */ _export_sfc(_sfc_main$v, [["__scopeId", "data-v-cc70df33"]]);
+const _hoisted_1$t = { class: "name" };
 const _hoisted_2$s = ["value"];
 const _hoisted_3$p = {
   key: 0,
@@ -52423,7 +52463,7 @@ const _hoisted_6$n = ["value", "placeholder", "maxlength", "aria-label"];
 const _hoisted_7$n = ["title"];
 const _hoisted_8$m = { class: "hint" };
 const OWN = "own";
-const _sfc_main$t = /* @__PURE__ */ defineComponent({
+const _sfc_main$u = /* @__PURE__ */ defineComponent({
   __name: "ComboField",
   props: {
     label: {},
@@ -52474,7 +52514,7 @@ const _sfc_main$t = /* @__PURE__ */ defineComponent({
       return openBlock(), createElementBlock("div", {
         class: normalizeClass(["combo", { lit: __props.lit }])
       }, [
-        createBaseVNode("label", _hoisted_1$s, [
+        createBaseVNode("label", _hoisted_1$t, [
           createBaseVNode("span", null, toDisplayString(__props.label), 1),
           createBaseVNode("select", {
             value: shown.value,
@@ -52516,8 +52556,8 @@ const _sfc_main$t = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const ComboField = /* @__PURE__ */ _export_sfc(_sfc_main$t, [["__scopeId", "data-v-6a479ebc"]]);
-const _hoisted_1$r = ["aria-expanded"];
+const ComboField = /* @__PURE__ */ _export_sfc(_sfc_main$u, [["__scopeId", "data-v-6a479ebc"]]);
+const _hoisted_1$s = ["aria-expanded"];
 const _hoisted_2$r = { class: "badge" };
 const _hoisted_3$o = { class: "what" };
 const _hoisted_4$n = {
@@ -52531,7 +52571,7 @@ const _hoisted_8$l = {
   key: 0,
   class: "toggle"
 };
-const _hoisted_9$i = ["checked", "disabled", "onChange"];
+const _hoisted_9$j = ["checked", "disabled", "onChange"];
 const _hoisted_10$i = ["value", "onChange"];
 const _hoisted_11$i = ["value"];
 const _hoisted_12$i = ["value"];
@@ -52551,7 +52591,7 @@ const _hoisted_20$b = {
 };
 const _hoisted_21$b = { key: 8 };
 const _hoisted_22$b = { key: 9 };
-const _sfc_main$s = /* @__PURE__ */ defineComponent({
+const _sfc_main$t = /* @__PURE__ */ defineComponent({
   __name: "StudioPanel",
   props: {
     spec: {},
@@ -52611,7 +52651,7 @@ const _sfc_main$s = /* @__PURE__ */ defineComponent({
           onClick: _cache[0] || (_cache[0] = ($event) => open.value = !open.value)
         }, [
           createBaseVNode("span", _hoisted_2$r, [
-            createVNode(_sfc_main$X, {
+            createVNode(_sfc_main$Y, {
               name: "gear",
               size: 20
             })
@@ -52620,11 +52660,11 @@ const _sfc_main$s = /* @__PURE__ */ defineComponent({
             _cache[1] || (_cache[1] = createBaseVNode("b", null, "Every setting of the studio", -1)),
             createBaseVNode("small", null, toDisplayString(summary2.value || "the writer model, HQ mastering, cover art, the folder and the formats"), 1)
           ]),
-          createVNode(_sfc_main$X, {
+          createVNode(_sfc_main$Y, {
             name: open.value ? "up" : "down",
             size: 18
           }, null, 8, ["name"])
-        ], 8, _hoisted_1$r),
+        ], 8, _hoisted_1$s),
         open.value ? (openBlock(), createElementBlock("div", _hoisted_4$n, [
           _cache[4] || (_cache[4] = createBaseVNode("p", { class: "lead" }, "You have the whole studio here - from the player in your network or as the admin: every field of the template and of Export Release. What is not changed stays as the template has it.", -1)),
           (openBlock(true), createElementBlock(Fragment, null, renderList(__props.warnings ?? [], (w) => {
@@ -52632,7 +52672,7 @@ const _sfc_main$s = /* @__PURE__ */ defineComponent({
               key: w,
               class: "warn"
             }, [
-              createVNode(_sfc_main$X, {
+              createVNode(_sfc_main$Y, {
                 name: "info",
                 size: 13
               }),
@@ -52662,7 +52702,7 @@ const _sfc_main$s = /* @__PURE__ */ defineComponent({
                           checked: unref(studioValue)(field, __props.values[group.part]) === true,
                           disabled: !!field.unavailable,
                           onChange: ($event) => set(group, field, $event.target.checked)
-                        }, null, 40, _hoisted_9$i),
+                        }, null, 40, _hoisted_9$j),
                         _cache[2] || (_cache[2] = createBaseVNode("i", null, null, -1)),
                         createBaseVNode("em", null, toDisplayString(unref(studioValue)(field, __props.values[group.part]) === true ? "on" : "off"), 1)
                       ])) : field.type === "choice" ? (openBlock(), createElementBlock("select", {
@@ -52716,13 +52756,13 @@ const _sfc_main$s = /* @__PURE__ */ defineComponent({
                         onInput: ($event) => set(group, field, $event.target.value)
                       }, null, 40, _hoisted_18$e)),
                       field.unavailable ? (openBlock(), createElementBlock("small", _hoisted_19$c, [
-                        createVNode(_sfc_main$X, {
+                        createVNode(_sfc_main$Y, {
                           name: "info",
                           size: 12
                         }),
                         createTextVNode(" " + toDisplayString(field.unavailable), 1)
                       ])) : missingFile(field, unref(studioValue)(field, __props.values[group.part])) ? (openBlock(), createElementBlock("small", _hoisted_20$b, [
-                        createVNode(_sfc_main$X, {
+                        createVNode(_sfc_main$Y, {
                           name: "info",
                           size: 12
                         }),
@@ -52739,7 +52779,7 @@ const _sfc_main$s = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const StudioPanel = /* @__PURE__ */ _export_sfc(_sfc_main$s, [["__scopeId", "data-v-f1558589"]]);
+const StudioPanel = /* @__PURE__ */ _export_sfc(_sfc_main$t, [["__scopeId", "data-v-f1558589"]]);
 const COVER_COLUMNS = 16;
 const COVER_ROWS = 16;
 const COVER_ORDER = [
@@ -53103,9 +53143,9 @@ async function toggleSample(id) {
     lost(id);
   }
 }
-const _hoisted_1$q = ["href", "title", "aria-label"];
+const _hoisted_1$r = ["href", "title", "aria-label"];
 const _hoisted_2$q = ["title", "aria-label"];
-const _sfc_main$r = /* @__PURE__ */ defineComponent({
+const _sfc_main$s = /* @__PURE__ */ defineComponent({
   __name: "ListenButton",
   props: {
     id: {},
@@ -53130,7 +53170,7 @@ const _sfc_main$r = /* @__PURE__ */ defineComponent({
       }, [
         _cache[1] || (_cache[1] = createTextVNode("▶", -1)),
         createBaseVNode("span", null, " " + toDisplayString(WORDS.failed), 1)
-      ], 8, _hoisted_1$q)) : (openBlock(), createElementBlock("button", {
+      ], 8, _hoisted_1$r)) : (openBlock(), createElementBlock("button", {
         key: 1,
         type: "button",
         class: normalizeClass(["listen", state2.value]),
@@ -53145,7 +53185,7 @@ const _sfc_main$r = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const _hoisted_1$p = {
+const _hoisted_1$q = {
   class: "box",
   role: "dialog",
   "aria-modal": "true",
@@ -53162,7 +53202,7 @@ const _hoisted_5$m = ["aria-checked", "onClick"];
 const _hoisted_6$l = { class: "columns" };
 const _hoisted_7$l = { "aria-label": "Families" };
 const _hoisted_8$k = ["onClick"];
-const _hoisted_9$h = ["data-family"];
+const _hoisted_9$i = ["data-family"];
 const _hoisted_10$h = { class: "grid" };
 const _hoisted_11$h = ["aria-pressed", "title", "onClick"];
 const _hoisted_12$h = { key: 0 };
@@ -53171,7 +53211,7 @@ const _hoisted_14$f = {
   key: 0,
   class: "empty"
 };
-const _sfc_main$q = /* @__PURE__ */ defineComponent({
+const _sfc_main$r = /* @__PURE__ */ defineComponent({
   __name: "StyleWall",
   props: {
     styles: {},
@@ -53220,7 +53260,7 @@ const _sfc_main$q = /* @__PURE__ */ defineComponent({
         onMousedown: _cache[4] || (_cache[4] = withModifiers(($event) => emit2("close"), ["self"])),
         onKeydown: key2
       }, [
-        createBaseVNode("div", _hoisted_1$p, [
+        createBaseVNode("div", _hoisted_1$q, [
           createBaseVNode("header", null, [
             _cache[5] || (_cache[5] = createBaseVNode("div", { class: "title" }, [
               createBaseVNode("h2", null, "Choose a style"),
@@ -53321,7 +53361,7 @@ const _sfc_main$q = /* @__PURE__ */ defineComponent({
                           createBaseVNode("b", null, toDisplayString(unref(shortName)(style)), 1),
                           createBaseVNode("small", null, toDisplayString(unref(factsOf)({ ...style, group: "" })), 1)
                         ], 8, _hoisted_11$h),
-                        unref(hasDemo)(style.id) ? (openBlock(), createBlock(_sfc_main$r, {
+                        unref(hasDemo)(style.id) ? (openBlock(), createBlock(_sfc_main$s, {
                           key: 0,
                           id: style.id,
                           name: unref(shortName)(style)
@@ -53339,7 +53379,7 @@ const _sfc_main$q = /* @__PURE__ */ defineComponent({
                       ], 2);
                     }), 128))
                   ])
-                ], 8, _hoisted_9$h);
+                ], 8, _hoisted_9$i);
               }), 128)),
               !count.value ? (openBlock(), createElementBlock("p", _hoisted_14$f, toDisplayString(__props.styles.length ? "No style fits. Try a word like “jazz”, or a tempo." : "The styles could not be read."), 1)) : createCommentVNode("", true)
             ], 512)
@@ -53349,10 +53389,10 @@ const _sfc_main$q = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const _hoisted_1$o = { class: "text" };
+const _hoisted_1$p = { class: "text" };
 const _hoisted_2$o = { class: "do" };
 const _hoisted_3$m = ["href"];
-const _sfc_main$p = /* @__PURE__ */ defineComponent({
+const _sfc_main$q = /* @__PURE__ */ defineComponent({
   __name: "StylePick",
   props: {
     templates: {},
@@ -53383,7 +53423,7 @@ const _sfc_main$p = /* @__PURE__ */ defineComponent({
           style: normalizeStyle(style.value ? unref(coverStyle)(style.value.id, __props.sheet) ?? void 0 : void 0),
           onClick: _cache[0] || (_cache[0] = ($event) => open.value = true)
         }, toDisplayString(style.value ? unref(hasDemo)(style.value.id) ? "" : "♪" : "?"), 5),
-        createBaseVNode("div", _hoisted_1$o, [
+        createBaseVNode("div", _hoisted_1$p, [
           createBaseVNode("b", null, toDisplayString(style.value ? unref(shortName)(style.value) : "Choose a style"), 1),
           createBaseVNode("span", null, toDisplayString(style.value ? unref(factsOf)(style.value) : "It decides how your song sounds. Or describe it yourself below."), 1),
           createBaseVNode("div", _hoisted_2$o, [
@@ -53392,7 +53432,7 @@ const _sfc_main$p = /* @__PURE__ */ defineComponent({
               class: "choose",
               onClick: _cache[1] || (_cache[1] = ($event) => open.value = true)
             }, toDisplayString(style.value ? "Change style" : `Choose from ${__props.templates.length || unref(STYLE_COUNT)} styles`), 1),
-            style.value && unref(hasDemo)(style.value.id) ? (openBlock(), createBlock(_sfc_main$r, {
+            style.value && unref(hasDemo)(style.value.id) ? (openBlock(), createBlock(_sfc_main$s, {
               key: 0,
               id: style.value.id,
               name: unref(shortName)(style.value)
@@ -53407,7 +53447,7 @@ const _sfc_main$p = /* @__PURE__ */ defineComponent({
           ])
         ]),
         (openBlock(), createBlock(Teleport, { to: "body" }, [
-          open.value ? (openBlock(), createBlock(_sfc_main$q, {
+          open.value ? (openBlock(), createBlock(_sfc_main$r, {
             key: 0,
             styles: styles.value,
             chosen: __props.chosen,
@@ -53420,8 +53460,8 @@ const _sfc_main$p = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const StylePick = /* @__PURE__ */ _export_sfc(_sfc_main$p, [["__scopeId", "data-v-f2089f2f"]]);
-const _hoisted_1$n = {
+const StylePick = /* @__PURE__ */ _export_sfc(_sfc_main$q, [["__scopeId", "data-v-f2089f2f"]]);
+const _hoisted_1$o = {
   key: 0,
   class: "from"
 };
@@ -53437,7 +53477,7 @@ const _hoisted_7$k = {
   "aria-label": "What to make of it"
 };
 const _hoisted_8$j = ["aria-checked", "disabled", "title", "onClick"];
-const _hoisted_9$g = { class: "badge" };
+const _hoisted_9$h = { class: "badge" };
 const _hoisted_10$g = {
   key: 1,
   class: "step take"
@@ -53584,41 +53624,48 @@ const _hoisted_68$2 = {
 };
 const _hoisted_69$2 = { class: "seg" };
 const _hoisted_70$2 = ["onClick"];
-const _hoisted_71$2 = {
-  key: 0,
+const _hoisted_71$2 = ["title"];
+const _hoisted_72$2 = ["max", "value", "aria-label", "title"];
+const _hoisted_73$2 = {
+  key: 1,
   class: "seg kinds-of"
 };
-const _hoisted_72$2 = {
+const _hoisted_74$2 = {
   key: 3,
   class: "now"
 };
-const _hoisted_73$2 = {
+const _hoisted_75$2 = {
   key: 4,
   class: "what"
 };
-const _hoisted_74$2 = {
+const _hoisted_76$2 = {
   key: 5,
   class: "what"
 };
-const _hoisted_75$2 = ["disabled"];
-const _hoisted_76$2 = {
+const _hoisted_77$1 = ["disabled"];
+const _hoisted_78$1 = {
   key: 7,
   class: "hint"
 };
-const _hoisted_77$1 = {
+const _hoisted_79$1 = {
   key: 8,
   class: "hint"
 };
-const _hoisted_78$1 = {
+const _hoisted_80$1 = {
   key: 9,
   class: "hint"
 };
-const _hoisted_79$1 = {
+const _hoisted_81$1 = {
   key: 10,
+  class: "ordered",
+  role: "status"
+};
+const _hoisted_82$1 = {
+  key: 11,
   class: "error"
 };
 const ACCEPT = "audio/*,.mp3,.flac,.wav,.ogg,.m4a,.opus,.aac,.aif,.aiff";
-const _sfc_main$o = /* @__PURE__ */ defineComponent({
+const _sfc_main$p = /* @__PURE__ */ defineComponent({
   __name: "MakeForm",
   props: {
     client: {},
@@ -53662,12 +53709,12 @@ const _sfc_main$o = /* @__PURE__ */ defineComponent({
     const editingNow = computed(() => !!props.editing);
     const isTake = computed(() => draft.again === "take");
     const ownLyrics = computed(() => draft.fields.lyrics_from === OWN_LYRICS);
-    function setLyricsFrom(choice) {
-      if (draft.fields.lyrics_from === choice) return;
+    function setLyricsFrom(choice2) {
+      if (draft.fields.lyrics_from === choice2) return;
       const idea = templates.value.find((t) => t.id === draft.fields.template)?.fields.lyrics ?? "";
-      if (choice === OWN_LYRICS && draft.fields.lyrics?.trim() === idea.trim()) draft.fields.lyrics = "";
-      if (choice === LYRICS_IDEA && !draft.fields.lyrics?.trim()) draft.fields.lyrics = idea;
-      draft.fields.lyrics_from = choice;
+      if (choice2 === OWN_LYRICS && draft.fields.lyrics?.trim() === idea.trim()) draft.fields.lyrics = "";
+      if (choice2 === LYRICS_IDEA && !draft.fields.lyrics?.trim()) draft.fields.lyrics = idea;
+      draft.fields.lyrics_from = choice2;
     }
     const full = computed(() => !!props.status?.me.full);
     const spec = computed(() => full.value ? (draft.kind === "cover" ? props.form.studio?.cover : props.form.studio?.song) ?? null : null);
@@ -53683,6 +53730,26 @@ const _sfc_main$o = /* @__PURE__ */ defineComponent({
     const releaseNow = /* @__PURE__ */ ref(false);
     const hearsFirst = computed(() => !!props.status?.settings.listen_first && props.status?.me.kind !== "admin");
     const count = /* @__PURE__ */ ref(1);
+    const FEW = [1, 2, 3, 4];
+    const mostAtOnce = computed(() => props.form.limits.at_once ?? AT_ONCE);
+    const counting = /* @__PURE__ */ ref(false);
+    const countBox = /* @__PURE__ */ ref(null);
+    function countMore() {
+      counting.value = true;
+      if (count.value <= FEW.length) count.value = Math.min(FEW.length + 1, mostAtOnce.value);
+      void nextTick(() => countBox.value?.select());
+    }
+    function countFew(n) {
+      counting.value = false;
+      count.value = n;
+    }
+    function countTyped(event, done = false) {
+      const box = event.target;
+      const typed = Math.round(Number(box.value));
+      if (typed >= 1 && typed <= mostAtOnce.value) count.value = typed;
+      else if (done && box.value.trim() && Number.isFinite(typed)) count.value = Math.max(1, Math.min(mostAtOnce.value, typed));
+      if (done) box.value = String(count.value);
+    }
     const several = /* @__PURE__ */ ref("takes");
     const chosenPreset = /* @__PURE__ */ ref("");
     const naming = /* @__PURE__ */ ref(false);
@@ -53690,7 +53757,7 @@ const _sfc_main$o = /* @__PURE__ */ defineComponent({
     const presets2 = computed(() => [...BUILT_IN_PRESETS, ...props.presets ?? []].filter((p2) => !props.form.templates.length || presetMatters(p2, draft, props.form, full.value)));
     function usePreset(preset) {
       const applied = applyPreset(preset, draft, props.form, spec.value);
-      if (full.value) {
+      if (full.value && preset.takes) {
         count.value = applied.takes;
         if (applied.takes > 1) several.value = "takes";
       }
@@ -53749,15 +53816,20 @@ const _sfc_main$o = /* @__PURE__ */ defineComponent({
       lastGroup.value = found?.group ?? "";
       useTemplate(found);
     }
+    const other = /* @__PURE__ */ ref({});
     function setKind(kind) {
       if (draft.kind === kind) return;
+      const back = other.value;
+      other.value = { vocals: draft.fields.vocals, studio: full.value ? draft.studio : back.studio };
       draft.kind = kind;
-      if (kind === "cover") draft.fields.vocals = draft.fields.vocals === "instrumental" ? "instrumental" : "original lyrics";
+      const offered2 = kind === "cover" ? props.form.cover.choices.vocals : props.form.song.choices.vocals;
+      if (back.vocals && offered2.includes(back.vocals)) draft.fields.vocals = back.vocals;
+      else if (kind === "cover") draft.fields.vocals = draft.fields.vocals === "instrumental" ? "instrumental" : "original lyrics";
       else {
         draft.fields.vocals = draft.fields.vocals === "instrumental" ? "instrumental" : "sung";
-        draft.fields.length = draft.fields.length || props.form.song.defaults.length || props.form.song.choices.length[0];
       }
-      studioFor(kind);
+      if (kind === "song") draft.fields.length = draft.fields.length || props.form.song.defaults.length || props.form.song.choices.length[0];
+      studioFor(kind, back.studio ?? null);
     }
     function studioFor(kind, song = null) {
       const found = full.value ? kind === "cover" ? props.form.studio?.cover : props.form.studio?.song : null;
@@ -53783,9 +53855,28 @@ const _sfc_main$o = /* @__PURE__ */ defineComponent({
         draft.fields = fieldsOf(remake, "cover", props.form);
         draft.source = { id: "", name: "", title: remake.song.title, seconds: remake.song.seconds };
       }
-      studioFor(draft.kind, againStudio(mode, remake));
+      studioFor(draft.kind, againFrom(mode, remake));
       epoch.value += 1;
     }
+    function againFrom(mode, remake) {
+      const song = againStudio(mode, remake);
+      const kept = props.remembered;
+      const mine = mode === "take" || !kept ? void 0 : kept.kind === draft.kind ? kept.studio : kept.other?.studio;
+      return mine ? { fields: song?.fields ?? mine.fields, release: mine.release } : song;
+    }
+    let opened = null;
+    const asText = () => JSON.stringify([draft.kind, draft.fields, draft.source, draft.studio, other.value, chosenPreset.value, count.value, several.value, releaseNow.value, engine2.value]);
+    function choice() {
+      const wanted = props.remembered?.engine;
+      const missed = !!wanted && engine2.value === "yue2" && !engines.value.some((e) => e.id === wanted);
+      return { preset: chosenPreset.value, count: full.value ? count.value : props.remembered?.count ?? 1, several: several.value, releaseNow: releaseNow.value, engine: missed ? wanted : engine2.value, other: other.value };
+    }
+    function keep() {
+      opened = null;
+      ordered.value = "";
+      emit2("remember", rememberOf(draft, choice(), props.remembered ?? null));
+    }
+    const ordered = /* @__PURE__ */ ref("");
     function start2() {
       error.value = "";
       const job = props.editing;
@@ -53801,6 +53892,8 @@ const _sfc_main$o = /* @__PURE__ */ defineComponent({
         engine2.value = job.engine?.id ?? "yue2";
         return;
       }
+      const kept = props.remembered ?? null;
+      releaseNow.value = !!kept?.releaseNow;
       if (props.remake?.start) {
         setAgain(props.remake.start);
         return;
@@ -53809,15 +53902,19 @@ const _sfc_main$o = /* @__PURE__ */ defineComponent({
       draft.base = null;
       draft.documents = { ...NO_DOCUMENTS };
       draft.source = null;
-      const kept = props.remembered ?? null;
+      engine2.value = "yue2";
+      other.value = {};
       if (kept) {
         draft.kind = restoredKind(kept, props.form);
         draft.fields = restoredFields(kept, draft.kind, props.form);
-        studioFor(draft.kind, kept.studio ?? null);
+        draft.source = kept.source ? { ...kept.source } : null;
+        const same2 = draft.kind === kept.kind;
+        studioFor(draft.kind, (same2 ? kept.studio : kept.other?.studio) ?? null);
+        other.value = JSON.parse(JSON.stringify((same2 ? kept.other : { vocals: kept.fields.vocals, studio: kept.studio }) ?? {}));
         chosenPreset.value = kept.preset && presets2.value.some((p2) => p2.id === kept.preset) ? kept.preset : "";
-        count.value = full.value && kept.count ? kept.count : 1;
+        count.value = full.value && kept.count ? Math.min(kept.count, mostAtOnce.value) : 1;
         several.value = kept.several ?? "takes";
-        releaseNow.value = !!kept.releaseNow;
+        if (kept.engine && engines.value.some((e) => e.id === kept.engine)) engine2.value = kept.engine;
         return;
       }
       draft.kind = draft.kind === "cover" && props.form.covers ? "cover" : "song";
@@ -53826,9 +53923,18 @@ const _sfc_main$o = /* @__PURE__ */ defineComponent({
     }
     function begin2() {
       start2();
-      if (!props.editing && !props.remake && props.styleFirst && props.styleFirst !== "none") pick2(props.styleFirst);
+      opened = asText();
+      if (!props.editing && !props.remake && props.styleFirst && props.styleFirst !== "none" && props.styleFirst !== draft.fields.template) {
+        pick2(props.styleFirst);
+        keep();
+      }
     }
     watch(() => [props.editing?.id, props.remake?.song.id, full.value, !!props.form.studio?.song], begin2, { immediate: true });
+    watch(asText, (text2) => {
+      ordered.value = "";
+      if (props.editing || draft.again || text2 === opened) return;
+      keep();
+    });
     function resetDocuments() {
       if (original.value) draft.documents = { ...original.value };
     }
@@ -53869,12 +53975,13 @@ const _sfc_main$o = /* @__PURE__ */ defineComponent({
         const body = { ...requestOf(draft, spec.value, original.value), ...counts(), ...full.value && !isTake.value && engine2.value !== "yue2" ? { engine: engine2.value } : {} };
         const job = props.editing ? await props.client.update(props.editing.id, body) : await props.client.create(body);
         if (!props.editing) {
-          const choice = { preset: chosenPreset.value, count: count.value, several: several.value, releaseNow: releaseNow.value };
-          emit2("remember", rememberOf(draft, choice, props.remembered ?? null));
+          keep();
+          ordered.value = "Ordered. The form stays as it is: change what you like and order the next one.";
         }
         emit2("made", job, !!props.editing);
       } catch (e) {
         error.value = e instanceof Error ? e.message : String(e);
+        if (/^No such recording/.test(error.value)) dropSource();
       } finally {
         sending.value = false;
       }
@@ -53907,12 +54014,12 @@ const _sfc_main$o = /* @__PURE__ */ defineComponent({
       newTag.value = "";
       if (!tag) return;
       const mine = props.myTags ?? [];
-      const known = [...SECTION_TAGS, ...mine].find((other) => other.toLowerCase() === tag.toLowerCase());
-      if (!known && mine.length < MAX_OWN_TAGS) emit2("tags", [...mine, tag]);
-      addTag2(where, known ?? tag);
+      const known2 = [...SECTION_TAGS, ...mine].find((other2) => other2.toLowerCase() === tag.toLowerCase());
+      if (!known2 && mine.length < MAX_OWN_TAGS) emit2("tags", [...mine, tag]);
+      addTag2(where, known2 ?? tag);
     }
     function dropTag(tag) {
-      emit2("tags", (props.myTags ?? []).filter((other) => other !== tag));
+      emit2("tags", (props.myTags ?? []).filter((other2) => other2 !== tag));
     }
     const seconds = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
     const describe = (name) => name === "vocals" ? (value) => VOCALS_TEXT[value] ?? value : void 0;
@@ -53926,14 +54033,14 @@ const _sfc_main$o = /* @__PURE__ */ defineComponent({
         class: "maker",
         onSubmit: withModifiers(generate, ["prevent"])
       }, [
-        __props.remake || draft.again ? (openBlock(), createElementBlock("section", _hoisted_1$n, [
+        __props.remake || draft.again ? (openBlock(), createElementBlock("section", _hoisted_1$o, [
           createBaseVNode("div", _hoisted_2$n, [
             createBaseVNode("span", _hoisted_3$l, [
               baseCover.value ? (openBlock(), createElementBlock("img", {
                 key: 0,
                 src: baseCover.value,
                 alt: ""
-              }, null, 8, _hoisted_4$l)) : (openBlock(), createBlock(_sfc_main$X, {
+              }, null, 8, _hoisted_4$l)) : (openBlock(), createBlock(_sfc_main$Y, {
                 key: 1,
                 name: "music",
                 size: 22
@@ -53957,8 +54064,8 @@ const _sfc_main$o = /* @__PURE__ */ defineComponent({
                 title: __props.remake.can[mode] ? unref(AGAIN_TEXT)[mode].text : `Not for this song: ${__props.remake.why[mode]}`,
                 onClick: ($event) => setAgain(mode)
               }, [
-                createBaseVNode("span", _hoisted_9$g, [
-                  createVNode(_sfc_main$X, {
+                createBaseVNode("span", _hoisted_9$h, [
+                  createVNode(_sfc_main$Y, {
                     name: AGAIN_ICON[mode],
                     size: 22
                   }, null, 8, ["name"])
@@ -53972,13 +54079,13 @@ const _sfc_main$o = /* @__PURE__ */ defineComponent({
           ])) : createCommentVNode("", true)
         ])) : createCommentVNode("", true),
         isTake.value && draft.documents ? (openBlock(), createElementBlock("section", _hoisted_10$g, [
-          _cache[28] || (_cache[28] = createBaseVNode("h3", null, [
+          _cache[31] || (_cache[31] = createBaseVNode("h3", null, [
             createBaseVNode("i", null, "1"),
             createTextVNode(" The song "),
             createBaseVNode("small", null, "change what you like - everything else stays as it is")
           ], -1)),
           createBaseVNode("label", _hoisted_11$g, [
-            _cache[25] || (_cache[25] = createBaseVNode("span", null, "Title", -1)),
+            _cache[28] || (_cache[28] = createBaseVNode("span", null, "Title", -1)),
             withDirectives(createBaseVNode("input", {
               "onUpdate:modelValue": _cache[0] || (_cache[0] = ($event) => draft.documents.title = $event),
               maxlength: docLimit("title")
@@ -53987,7 +54094,7 @@ const _sfc_main$o = /* @__PURE__ */ defineComponent({
             ])
           ]),
           createBaseVNode("label", _hoisted_13$f, [
-            _cache[26] || (_cache[26] = createBaseVNode("span", null, [
+            _cache[29] || (_cache[29] = createBaseVNode("span", null, [
               createTextVNode("Style "),
               createBaseVNode("small", null, "what the music model is told: genre, instruments, voice")
             ], -1)),
@@ -54001,7 +54108,7 @@ const _sfc_main$o = /* @__PURE__ */ defineComponent({
           ]),
           draft.kind === "song" ? (openBlock(), createElementBlock("label", _hoisted_15$d, [
             createBaseVNode("span", null, [
-              _cache[27] || (_cache[27] = createTextVNode("Lyrics ", -1)),
+              _cache[30] || (_cache[30] = createTextVNode("Lyrics ", -1)),
               changedLyrics.value ? (openBlock(), createElementBlock("small", _hoisted_16$d, "new words - the notes are made anew for them")) : createCommentVNode("", true)
             ]),
             withDirectives(createBaseVNode("textarea", {
@@ -54051,12 +54158,12 @@ const _sfc_main$o = /* @__PURE__ */ defineComponent({
             onClick: _cache[4] || (_cache[4] = ($event) => setKind("song"))
           }, [
             createBaseVNode("span", _hoisted_24$a, [
-              createVNode(_sfc_main$X, {
+              createVNode(_sfc_main$Y, {
                 name: "music",
                 size: 22
               })
             ]),
-            _cache[29] || (_cache[29] = createBaseVNode("span", null, [
+            _cache[32] || (_cache[32] = createBaseVNode("span", null, [
               createBaseVNode("b", null, "A new song"),
               createBaseVNode("small", null, "Words and music, made for you")
             ], -1))
@@ -54070,12 +54177,12 @@ const _sfc_main$o = /* @__PURE__ */ defineComponent({
             onClick: _cache[5] || (_cache[5] = ($event) => setKind("cover"))
           }, [
             createBaseVNode("span", _hoisted_26$7, [
-              createVNode(_sfc_main$X, {
+              createVNode(_sfc_main$Y, {
                 name: "mic",
                 size: 22
               })
             ]),
-            _cache[30] || (_cache[30] = createBaseVNode("span", null, [
+            _cache[33] || (_cache[33] = createBaseVNode("span", null, [
               createBaseVNode("b", null, "A cover"),
               createBaseVNode("small", null, "Your song, in another style")
             ], -1))
@@ -54083,11 +54190,11 @@ const _sfc_main$o = /* @__PURE__ */ defineComponent({
         ])) : createCommentVNode("", true),
         !editingNow.value && presets2.value.length ? (openBlock(), createElementBlock("section", _hoisted_27$6, [
           createBaseVNode("span", _hoisted_28$6, [
-            createVNode(_sfc_main$X, {
+            createVNode(_sfc_main$Y, {
               name: "sliders",
               size: 14
             }),
-            _cache[31] || (_cache[31] = createTextVNode(" Performance presets", -1))
+            _cache[34] || (_cache[34] = createTextVNode(" Performance presets", -1))
           ]),
           createBaseVNode("div", _hoisted_29$5, [
             (openBlock(true), createElementBlock(Fragment, null, renderList(presets2.value, (p2) => {
@@ -54098,7 +54205,7 @@ const _sfc_main$o = /* @__PURE__ */ defineComponent({
                 title: [p2.text || `Your preset “${p2.name}”`, unref(presetLine)(p2)].filter(Boolean).join(" - "),
                 onClick: ($event) => usePreset(p2)
               }, [
-                createVNode(_sfc_main$X, {
+                createVNode(_sfc_main$Y, {
                   name: p2.icon,
                   size: 15
                 }, null, 8, ["name"]),
@@ -54109,7 +54216,7 @@ const _sfc_main$o = /* @__PURE__ */ defineComponent({
                   title: "Forget this preset",
                   onClick: withModifiers(($event) => emit2("deletePreset", p2.id), ["stop"])
                 }, [
-                  createVNode(_sfc_main$X, {
+                  createVNode(_sfc_main$Y, {
                     name: "close",
                     size: 12
                   })
@@ -54123,11 +54230,11 @@ const _sfc_main$o = /* @__PURE__ */ defineComponent({
               title: "Keep the quality settings of the form under a name",
               onClick: _cache[6] || (_cache[6] = ($event) => naming.value = true)
             }, [
-              createVNode(_sfc_main$X, {
+              createVNode(_sfc_main$Y, {
                 name: "plus",
                 size: 15
               }),
-              _cache[32] || (_cache[32] = createTextVNode(" Save as preset…", -1))
+              _cache[35] || (_cache[35] = createTextVNode(" Save as preset…", -1))
             ])) : createCommentVNode("", true),
             naming.value ? (openBlock(), createElementBlock("form", {
               key: 1,
@@ -54143,7 +54250,7 @@ const _sfc_main$o = /* @__PURE__ */ defineComponent({
               }, null, 544), [
                 [vModelText, presetName.value]
               ]),
-              _cache[33] || (_cache[33] = createBaseVNode("button", {
+              _cache[36] || (_cache[36] = createBaseVNode("button", {
                 type: "submit",
                 class: "ghost small"
               }, "Save", -1))
@@ -54157,16 +54264,16 @@ const _sfc_main$o = /* @__PURE__ */ defineComponent({
           ])) : createCommentVNode("", true)
         ])) : createCommentVNode("", true),
         draft.again === "cover" ? (openBlock(), createElementBlock("p", _hoisted_35$4, [
-          createVNode(_sfc_main$X, {
+          createVNode(_sfc_main$Y, {
             name: "mic",
             size: 15
           }),
-          _cache[34] || (_cache[34] = createTextVNode(" The original: ", -1)),
+          _cache[37] || (_cache[37] = createTextVNode(" The original: ", -1)),
           createBaseVNode("b", null, toDisplayString(draft.base?.title), 1),
           createTextVNode(" from the library" + toDisplayString(draft.base?.seconds ? ` · ${unref(clock)(draft.base.seconds)}` : "") + " - its melody, form and tempo stay.", 1)
         ])) : createCommentVNode("", true),
         draft.kind === "cover" && !draft.again ? (openBlock(), createElementBlock("section", _hoisted_36$4, [
-          _cache[38] || (_cache[38] = createBaseVNode("h3", null, [
+          _cache[41] || (_cache[41] = createBaseVNode("h3", null, [
             createBaseVNode("i", null, "1"),
             createTextVNode(" The original song")
           ], -1)),
@@ -54182,14 +54289,14 @@ const _sfc_main$o = /* @__PURE__ */ defineComponent({
               onChange: _cache[9] || (_cache[9] = ($event) => addFile($event.target.files?.[0]))
             }, null, 32),
             uploading.value ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
-              createVNode(_sfc_main$X, {
+              createVNode(_sfc_main$Y, {
                 name: "refresh",
                 size: 22,
                 class: "spin"
               }),
-              _cache[35] || (_cache[35] = createTextVNode(" Sending the recording …", -1))
+              _cache[38] || (_cache[38] = createTextVNode(" Sending the recording …", -1))
             ], 64)) : draft.source ? (openBlock(), createElementBlock(Fragment, { key: 1 }, [
-              createVNode(_sfc_main$X, {
+              createVNode(_sfc_main$Y, {
                 name: "check",
                 size: 22
               }),
@@ -54198,14 +54305,14 @@ const _sfc_main$o = /* @__PURE__ */ defineComponent({
                 createBaseVNode("small", null, toDisplayString(draft.source.name) + toDisplayString(draft.source.seconds ? ` · ${seconds(draft.source.seconds)}` : "") + " · tap to choose another", 1)
               ])
             ], 64)) : (openBlock(), createElementBlock(Fragment, { key: 2 }, [
-              createVNode(_sfc_main$X, {
+              createVNode(_sfc_main$Y, {
                 name: "download",
                 size: 22,
                 class: "up"
               }),
-              _cache[37] || (_cache[37] = createTextVNode()),
+              _cache[40] || (_cache[40] = createTextVNode()),
               createBaseVNode("span", _hoisted_38$4, [
-                _cache[36] || (_cache[36] = createBaseVNode("b", null, "Drop the song here, or tap to choose it", -1)),
+                _cache[39] || (_cache[39] = createBaseVNode("b", null, "Drop the song here, or tap to choose it", -1)),
                 createBaseVNode("small", null, "MP3, FLAC, WAV, M4A … up to " + toDisplayString(__props.form.limits.source_mb) + " MB - its melody and form stay", 1)
               ])
             ], 64))
@@ -54226,8 +54333,8 @@ const _sfc_main$o = /* @__PURE__ */ defineComponent({
         !isTake.value ? (openBlock(), createElementBlock("section", _hoisted_41$4, [
           createBaseVNode("h3", null, [
             createBaseVNode("i", null, toDisplayString(draft.kind === "cover" && !draft.again ? 2 : 1), 1),
-            _cache[39] || (_cache[39] = createTextVNode(" The style ", -1)),
-            _cache[40] || (_cache[40] = createBaseVNode("small", null, "it shapes the song more than anything below", -1))
+            _cache[42] || (_cache[42] = createTextVNode(" The style ", -1)),
+            _cache[43] || (_cache[43] = createBaseVNode("small", null, "it shapes the song more than anything below", -1))
           ]),
           createVNode(StylePick, {
             templates: templates.value,
@@ -54240,11 +54347,11 @@ const _sfc_main$o = /* @__PURE__ */ defineComponent({
                 type: "button",
                 onClick: surpriseMe
               }, [
-                createVNode(_sfc_main$X, {
+                createVNode(_sfc_main$Y, {
                   name: "dice",
                   size: 16
                 }),
-                _cache[41] || (_cache[41] = createTextVNode(" Surprise me", -1))
+                _cache[44] || (_cache[44] = createTextVNode(" Surprise me", -1))
               ])
             ]),
             _: 1
@@ -54341,7 +54448,7 @@ const _sfc_main$o = /* @__PURE__ */ defineComponent({
                     title: `Forget [${tag}] (your lyrics keep it)`,
                     onClick: ($event) => dropTag(tag)
                   }, [
-                    createVNode(_sfc_main$X, {
+                    createVNode(_sfc_main$Y, {
                       name: "close",
                       size: 11
                     })
@@ -54382,8 +54489,8 @@ const _sfc_main$o = /* @__PURE__ */ defineComponent({
         !isTake.value ? (openBlock(), createElementBlock("section", _hoisted_56$2, [
           createBaseVNode("h3", null, [
             createBaseVNode("i", null, toDisplayString(draft.kind === "cover" && !draft.again ? 4 : 3), 1),
-            _cache[42] || (_cache[42] = createTextVNode(" The details ", -1)),
-            _cache[43] || (_cache[43] = createBaseVNode("small", null, "pick from the lists, or ✎ type your own", -1))
+            _cache[45] || (_cache[45] = createTextVNode(" The details ", -1)),
+            _cache[46] || (_cache[46] = createBaseVNode("small", null, "pick from the lists, or ✎ type your own", -1))
           ]),
           createBaseVNode("div", _hoisted_57$2, [
             (openBlock(true), createElementBlock(Fragment, null, renderList(shownFields.value, (name) => {
@@ -54415,7 +54522,7 @@ const _sfc_main$o = /* @__PURE__ */ defineComponent({
         }, null, 8, ["spec", "values", "draft", "warnings"])) : full.value && __props.form.studio?.unavailable ? (openBlock(), createElementBlock("p", _hoisted_60$2, "Every setting of the studio shows here once ComfyUI runs.")) : createCommentVNode("", true),
         createBaseVNode("footer", _hoisted_61$2, [
           full.value && !isTake.value && engines.value.length > 1 ? (openBlock(), createElementBlock("div", _hoisted_62$2, [
-            _cache[44] || (_cache[44] = createBaseVNode("span", { class: "label" }, "Music model", -1)),
+            _cache[47] || (_cache[47] = createBaseVNode("span", { class: "label" }, "Music model", -1)),
             createBaseVNode("div", _hoisted_63$2, [
               (openBlock(true), createElementBlock(Fragment, null, renderList(engines.value, (e) => {
                 return openBlock(), createElementBlock("button", {
@@ -54438,53 +54545,77 @@ const _sfc_main$o = /* @__PURE__ */ defineComponent({
           ]),
           engineGone.value ? (openBlock(), createElementBlock("p", _hoisted_67$2, "This ComfyUI no longer offers the music model chosen before (it needs a ComfyUI newer than 0.48.2 and its model). Choose another one above.")) : createCommentVNode("", true),
           full.value && !editingNow.value ? (openBlock(), createElementBlock("div", _hoisted_68$2, [
-            _cache[45] || (_cache[45] = createBaseVNode("span", { class: "label" }, "How many", -1)),
+            _cache[48] || (_cache[48] = createBaseVNode("span", { class: "label" }, "How many", -1)),
             createBaseVNode("div", _hoisted_69$2, [
-              (openBlock(), createElementBlock(Fragment, null, renderList([1, 2, 3, 4], (n) => {
+              (openBlock(), createElementBlock(Fragment, null, renderList(FEW, (n) => {
                 return createBaseVNode("button", {
                   key: n,
                   type: "button",
-                  class: normalizeClass({ on: count.value === n }),
-                  onClick: ($event) => count.value = n
+                  class: normalizeClass({ on: count.value === n && !counting.value }),
+                  onClick: ($event) => countFew(n)
                 }, toDisplayString(n), 11, _hoisted_70$2);
-              }), 64))
+              }), 64)),
+              mostAtOnce.value > FEW.length ? (openBlock(), createElementBlock("button", {
+                key: 0,
+                type: "button",
+                class: normalizeClass({ on: counting.value || count.value > FEW.length }),
+                title: `A number of your own, up to ${mostAtOnce.value}`,
+                onClick: countMore
+              }, "More …", 10, _hoisted_71$2)) : createCommentVNode("", true)
             ]),
-            count.value > 1 && !isTake.value ? (openBlock(), createElementBlock("div", _hoisted_71$2, [
+            counting.value || count.value > FEW.length ? (openBlock(), createElementBlock("input", {
+              key: 0,
+              ref_key: "countBox",
+              ref: countBox,
+              class: "count",
+              type: "number",
+              inputmode: "numeric",
+              min: "1",
+              max: mostAtOnce.value,
+              step: "1",
+              value: count.value,
+              "aria-label": `How many, up to ${mostAtOnce.value}`,
+              title: `1 to ${mostAtOnce.value}`,
+              onInput: _cache[21] || (_cache[21] = ($event) => countTyped($event)),
+              onChange: _cache[22] || (_cache[22] = ($event) => countTyped($event, true)),
+              onKeydown: _cache[23] || (_cache[23] = withKeys(withModifiers(($event) => countTyped($event, true), ["prevent"]), ["enter"]))
+            }, null, 40, _hoisted_72$2)) : createCommentVNode("", true),
+            count.value > 1 && !isTake.value ? (openBlock(), createElementBlock("div", _hoisted_73$2, [
               createBaseVNode("button", {
                 type: "button",
                 class: normalizeClass({ on: several.value === "takes" }),
                 title: "One song, sung and played several times - the takes follow when it is made",
-                onClick: _cache[21] || (_cache[21] = ($event) => several.value = "takes")
+                onClick: _cache[24] || (_cache[24] = ($event) => several.value = "takes")
               }, "takes of one song", 2),
               createBaseVNode("button", {
                 type: "button",
                 class: normalizeClass({ on: several.value === "songs" }),
                 title: "Several songs of this form - each its own words and music",
-                onClick: _cache[22] || (_cache[22] = ($event) => several.value = "songs")
+                onClick: _cache[25] || (_cache[25] = ($event) => several.value = "songs")
               }, "different songs", 2)
             ])) : createCommentVNode("", true)
           ])) : createCommentVNode("", true),
-          hearsFirst.value ? (openBlock(), createElementBlock("label", _hoisted_72$2, [
+          hearsFirst.value ? (openBlock(), createElementBlock("label", _hoisted_74$2, [
             withDirectives(createBaseVNode("input", {
-              "onUpdate:modelValue": _cache[23] || (_cache[23] = ($event) => releaseNow.value = $event),
+              "onUpdate:modelValue": _cache[26] || (_cache[26] = ($event) => releaseNow.value = $event),
               type: "checkbox"
             }, null, 512), [
               [vModelCheckbox, releaseNow.value]
             ]),
             createBaseVNode("span", null, [
-              _cache[46] || (_cache[46] = createBaseVNode("b", null, "Release at once", -1)),
-              _cache[47] || (_cache[47] = createTextVNode(" - without hearing it first ", -1)),
+              _cache[49] || (_cache[49] = createBaseVNode("b", null, "Release at once", -1)),
+              _cache[50] || (_cache[50] = createTextVNode(" - without hearing it first ", -1)),
               createBaseVNode("small", null, toDisplayString(__props.status?.settings.approve ? "an admin still approves it before everybody hears it" : "it joins the songs - and the party - as soon as it is ready"), 1)
             ])
           ])) : createCommentVNode("", true),
-          isTake.value ? (openBlock(), createElementBlock("p", _hoisted_73$2, [
-            createVNode(_sfc_main$X, {
+          isTake.value ? (openBlock(), createElementBlock("p", _hoisted_75$2, [
+            createVNode(_sfc_main$Y, {
               name: "refresh",
               size: 15
             }),
             createTextVNode(" " + toDisplayString(count.value > 1 ? `${count.value} new takes` : "A new take") + " of " + toDisplayString(draft.base?.title) + toDisplayString(changedDocuments.value ? " - as changed" : ""), 1)
-          ])) : unref(summary)(draft) ? (openBlock(), createElementBlock("p", _hoisted_74$2, [
-            createVNode(_sfc_main$X, {
+          ])) : unref(summary)(draft) ? (openBlock(), createElementBlock("p", _hoisted_76$2, [
+            createVNode(_sfc_main$Y, {
               name: "music",
               size: 15
             }),
@@ -54495,20 +54626,20 @@ const _sfc_main$o = /* @__PURE__ */ defineComponent({
             class: "generate",
             disabled: sending.value || uploading.value || engineGone.value || lacking.value.length > 0 || __props.status !== null && !__props.status.may
           }, [
-            _cache[48] || (_cache[48] = createBaseVNode("span", { class: "shine" }, null, -1)),
-            createVNode(_sfc_main$X, {
+            _cache[51] || (_cache[51] = createBaseVNode("span", { class: "shine" }, null, -1)),
+            createVNode(_sfc_main$Y, {
               name: editingNow.value ? "check" : isTake.value ? "refresh" : "sparkles",
               size: 22
             }, null, 8, ["name"]),
             createTextVNode(" " + toDisplayString(sending.value ? editingNow.value ? "Saving …" : "Sending …" : editingNow.value ? "Save the changes" : isTake.value ? count.value > 1 && full.value ? `Make ${count.value} takes` : "Make the new take" : count.value > 1 && full.value ? several.value === "takes" ? `Generate · ${count.value} takes` : `Generate ${count.value} songs` : "Generate Song"), 1)
-          ], 8, _hoisted_75$2),
+          ], 8, _hoisted_77$1),
           editingNow.value ? (openBlock(), createElementBlock("button", {
             key: 6,
             type: "button",
             class: "link",
-            onClick: _cache[24] || (_cache[24] = ($event) => emit2("cancel"))
+            onClick: _cache[27] || (_cache[27] = ($event) => emit2("cancel"))
           }, "Leave it as it was")) : createCommentVNode("", true),
-          lacking.value.length ? (openBlock(), createElementBlock("p", _hoisted_76$2, "Still needed: " + toDisplayString(lacking.value.join(" and ")) + ".", 1)) : __props.status && !__props.status.may ? (openBlock(), createElementBlock("p", _hoisted_77$1, toDisplayString(__props.status.why), 1)) : !editingNow.value ? (openBlock(), createElementBlock("p", _hoisted_78$1, [
+          lacking.value.length ? (openBlock(), createElementBlock("p", _hoisted_78$1, "Still needed: " + toDisplayString(lacking.value.join(" and ")) + ".", 1)) : __props.status && !__props.status.may ? (openBlock(), createElementBlock("p", _hoisted_79$1, toDisplayString(__props.status.why), 1)) : !editingNow.value ? (openBlock(), createElementBlock("p", _hoisted_80$1, [
             ahead.value ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
               createTextVNode(toDisplayString(ahead.value) + " " + toDisplayString(ahead.value === 1 ? "song is" : "songs are") + " in line before yours - the studio is free " + toDisplayString(unref(untilText)(free.value, now2.value)) + " (" + toDisplayString(unref(timeOfDay)(free.value, true, now2.value)) + ").", 1)
             ], 64)) : (openBlock(), createElementBlock(Fragment, { key: 1 }, [
@@ -54516,13 +54647,20 @@ const _sfc_main$o = /* @__PURE__ */ defineComponent({
             ], 64)),
             createTextVNode(" A song takes a few minutes; when it is ready " + toDisplayString(__props.status?.me.kind === "guest" ? "it plays at the party" : "it is in your songs") + ". ", 1)
           ])) : createCommentVNode("", true),
-          error.value ? (openBlock(), createElementBlock("p", _hoisted_79$1, toDisplayString(error.value), 1)) : createCommentVNode("", true)
+          ordered.value && !error.value ? (openBlock(), createElementBlock("p", _hoisted_81$1, [
+            createVNode(_sfc_main$Y, {
+              name: "check",
+              size: 15
+            }),
+            createTextVNode(" " + toDisplayString(ordered.value), 1)
+          ])) : createCommentVNode("", true),
+          error.value ? (openBlock(), createElementBlock("p", _hoisted_82$1, toDisplayString(error.value), 1)) : createCommentVNode("", true)
         ])
       ], 32);
     };
   }
 });
-const MakeForm = /* @__PURE__ */ _export_sfc(_sfc_main$o, [["__scopeId", "data-v-d0cc719b"]]);
+const MakeForm = /* @__PURE__ */ _export_sfc(_sfc_main$p, [["__scopeId", "data-v-4b53f729"]]);
 function styleGroups(templates) {
   return [...new Set(templates.map((t) => t.group))];
 }
@@ -54544,7 +54682,7 @@ function quickRequest(about, template, form) {
 function quickMissing(about, template) {
   return about.trim() || template ? "" : "a few words, or a style";
 }
-const _hoisted_1$m = ["title"];
+const _hoisted_1$n = ["title"];
 const _hoisted_2$m = {
   class: "chips",
   role: "radiogroup",
@@ -54561,8 +54699,13 @@ const _hoisted_7$j = {
   key: 1,
   class: "hint"
 };
-const _hoisted_8$i = ["disabled", "title"];
-const _sfc_main$n = /* @__PURE__ */ defineComponent({
+const _hoisted_8$i = {
+  key: 2,
+  class: "hint",
+  role: "status"
+};
+const _hoisted_9$g = ["disabled", "title"];
+const _sfc_main$o = /* @__PURE__ */ defineComponent({
   __name: "QuickMake",
   props: /* @__PURE__ */ mergeModels({
     client: {},
@@ -54571,19 +54714,23 @@ const _sfc_main$n = /* @__PURE__ */ defineComponent({
     why: {}
   }, {
     "chosen": { default: "none" },
-    "chosenModifiers": {}
+    "chosenModifiers": {},
+    "about": { default: "" },
+    "aboutModifiers": {}
   }),
-  emits: /* @__PURE__ */ mergeModels(["made"], ["update:chosen"]),
+  emits: /* @__PURE__ */ mergeModels(["made"], ["update:chosen", "update:about"]),
   setup(__props, { emit: __emit }) {
     const props = __props;
     const emit2 = __emit;
     const chosen = useModel(__props, "chosen");
-    const about = /* @__PURE__ */ ref("");
+    const about = useModel(__props, "about");
     const group = /* @__PURE__ */ ref(props.form.templates.find((t) => t.id === chosen.value)?.group ?? "");
     const template = /* @__PURE__ */ ref(props.form.templates.find((t) => t.id === chosen.value) ?? null);
     watch(template, (t) => chosen.value = t?.id ?? "none");
     const sending = /* @__PURE__ */ ref(false);
     const error = /* @__PURE__ */ ref("");
+    const ordered = /* @__PURE__ */ ref(false);
+    watch([about, template], () => ordered.value = false);
     const groups = computed(() => styleGroups(props.form.templates));
     const lacking = computed(() => quickMissing(about.value, template.value));
     const limit = computed(() => props.form.limits.description || 1e3);
@@ -54609,7 +54756,7 @@ const _sfc_main$n = /* @__PURE__ */ defineComponent({
       error.value = "";
       try {
         const job = await props.client.create(quickRequest(about.value, template.value, props.form));
-        about.value = "";
+        ordered.value = true;
         emit2("made", job);
       } catch (e) {
         error.value = e instanceof Error ? e.message : String(e);
@@ -54634,7 +54781,7 @@ const _sfc_main$n = /* @__PURE__ */ defineComponent({
               type: "button",
               title: `Another ${template.value.group} style`,
               onClick: another
-            }, "Another " + toDisplayString(template.value.group), 9, _hoisted_1$m)) : createCommentVNode("", true)
+            }, "Another " + toDisplayString(template.value.group), 9, _hoisted_1$n)) : createCommentVNode("", true)
           ]),
           _: 1
         }, 8, ["templates", "chosen", "sheet"]),
@@ -54664,23 +54811,71 @@ const _sfc_main$n = /* @__PURE__ */ defineComponent({
         ]),
         error.value ? (openBlock(), createElementBlock("p", _hoisted_6$j, toDisplayString(error.value), 1)) : createCommentVNode("", true),
         !__props.may && __props.why ? (openBlock(), createElementBlock("p", _hoisted_7$j, toDisplayString(__props.why), 1)) : createCommentVNode("", true),
+        ordered.value && !error.value ? (openBlock(), createElementBlock("p", _hoisted_8$i, "Ordered. Your words and the style stay: press again for another song of them, or change them.")) : createCommentVNode("", true),
         createBaseVNode("button", {
           class: "primary",
           type: "submit",
           disabled: !!lacking.value || sending.value || !__props.may,
           title: lacking.value ? `First ${lacking.value}` : ""
         }, [
-          createVNode(_sfc_main$X, {
+          createVNode(_sfc_main$Y, {
             name: "wand",
             size: 16
           }),
           createTextVNode(" " + toDisplayString(sending.value ? "Ordering …" : "Generate"), 1)
-        ], 8, _hoisted_8$i)
+        ], 8, _hoisted_9$g)
       ], 32);
     };
   }
 });
-const QuickMake = /* @__PURE__ */ _export_sfc(_sfc_main$n, [["__scopeId", "data-v-fd34ee45"]]);
+const QuickMake = /* @__PURE__ */ _export_sfc(_sfc_main$o, [["__scopeId", "data-v-25788e70"]]);
+const _hoisted_1$m = { class: "over" };
+const _sfc_main$n = /* @__PURE__ */ defineComponent({
+  __name: "StartOver",
+  props: {
+    remembered: {}
+  },
+  emits: ["over"],
+  setup(__props, { emit: __emit }) {
+    const props = __props;
+    const emit2 = __emit;
+    function song() {
+      if (window.confirm("Start a new song? The style, the words and every field are emptied. Quality, folder, tags and how many stay.")) emit2("over", newSong(props.remembered));
+    }
+    function all() {
+      if (window.confirm("Reset everything? The song and all settings of this form - quality, folder, tags, how many - go back to how Plenio starts. Your own presets and section tags stay.")) emit2("over", null);
+    }
+    return (_ctx, _cache) => {
+      return openBlock(), createElementBlock("div", _hoisted_1$m, [
+        createBaseVNode("button", {
+          type: "button",
+          class: "ghost small",
+          title: "Empty the style, the words and every field - quality, folder and tags stay",
+          onClick: song
+        }, [
+          createVNode(_sfc_main$Y, {
+            name: "plus",
+            size: 15
+          }),
+          _cache[0] || (_cache[0] = createTextVNode(" New song", -1))
+        ]),
+        createBaseVNode("button", {
+          type: "button",
+          class: "ghost small",
+          title: "Everything in this form as Plenio starts it",
+          onClick: all
+        }, [
+          createVNode(_sfc_main$Y, {
+            name: "refresh",
+            size: 15
+          }),
+          _cache[1] || (_cache[1] = createTextVNode(" Reset everything", -1))
+        ])
+      ]);
+    };
+  }
+});
+const StartOver = /* @__PURE__ */ _export_sfc(_sfc_main$n, [["__scopeId", "data-v-692f7453"]]);
 const _hoisted_1$l = { class: "queue" };
 const _hoisted_2$l = ["src"];
 const _hoisted_3$j = {
@@ -54806,7 +55001,7 @@ const _sfc_main$m = /* @__PURE__ */ defineComponent({
                 title: "Play it now",
                 onClick: ($event) => emit2("play", job)
               }, [
-                createVNode(_sfc_main$X, {
+                createVNode(_sfc_main$Y, {
                   name: "play",
                   size: 16
                 })
@@ -54817,7 +55012,7 @@ const _sfc_main$m = /* @__PURE__ */ defineComponent({
                 title: "Again… - a new take of it, a new song like it, or a cover of it",
                 onClick: ($event) => emit2("remake", job)
               }, [
-                createVNode(_sfc_main$X, {
+                createVNode(_sfc_main$Y, {
                   name: "wand",
                   size: 16
                 })
@@ -54829,7 +55024,7 @@ const _sfc_main$m = /* @__PURE__ */ defineComponent({
                 disabled: __props.busy === job.id,
                 onClick: ($event) => emit2("again", job)
               }, [
-                createVNode(_sfc_main$X, {
+                createVNode(_sfc_main$Y, {
                   name: "refresh",
                   size: 16
                 })
@@ -54841,7 +55036,7 @@ const _sfc_main$m = /* @__PURE__ */ defineComponent({
                   disabled: !job.can.up || __props.busy === job.id,
                   onClick: ($event) => emit2("move", job, -1)
                 }, [
-                  createVNode(_sfc_main$X, {
+                  createVNode(_sfc_main$Y, {
                     name: "up",
                     size: 16
                   })
@@ -54852,7 +55047,7 @@ const _sfc_main$m = /* @__PURE__ */ defineComponent({
                   disabled: !job.can.down || __props.busy === job.id,
                   onClick: ($event) => emit2("move", job, 1)
                 }, [
-                  createVNode(_sfc_main$X, {
+                  createVNode(_sfc_main$Y, {
                     name: "down",
                     size: 16
                   })
@@ -54863,7 +55058,7 @@ const _sfc_main$m = /* @__PURE__ */ defineComponent({
                   disabled: !job.can.edit || __props.busy === job.id,
                   onClick: ($event) => emit2("edit", job)
                 }, [
-                  createVNode(_sfc_main$X, {
+                  createVNode(_sfc_main$Y, {
                     name: "edit",
                     size: 16
                   })
@@ -54876,7 +55071,7 @@ const _sfc_main$m = /* @__PURE__ */ defineComponent({
                 disabled: __props.busy === job.id,
                 onClick: ($event) => emit2("remove", job)
               }, [
-                createVNode(_sfc_main$X, {
+                createVNode(_sfc_main$Y, {
                   name: "close",
                   size: 16
                 })
@@ -54895,7 +55090,7 @@ const _sfc_main$m = /* @__PURE__ */ defineComponent({
                 title: job.release === "admin" ? "Everybody hears it: it joins the songs - and the party" : "It joins the songs - or waits for an admin’s approval where the host asks for it",
                 onClick: ($event) => emit2("release", job)
               }, [
-                createVNode(_sfc_main$X, {
+                createVNode(_sfc_main$Y, {
                   name: "check",
                   size: 15
                 }),
@@ -54988,8 +55183,23 @@ const _sfc_main$l = /* @__PURE__ */ defineComponent({
   setup(__props) {
     const props = __props;
     const editing = /* @__PURE__ */ ref(null);
-    const more = /* @__PURE__ */ ref(false);
-    const quickStyle = /* @__PURE__ */ ref("none");
+    function keep(changes) {
+      settings.makeLast = { ...settings.makeLast ?? { kind: "song", fields: {} }, ...changes };
+    }
+    const more = computed({ get: () => !!settings.makeLast?.more, set: (more2) => keep({ more: more2 }) });
+    const quick = computed(() => settings.makeLast?.quick ?? { about: "", style: "none" });
+    const quickStyle = computed({ get: () => quick.value.style, set: (style) => keep({ quick: { ...quick.value, style } }) });
+    const quickAbout = computed({ get: () => quick.value.about, set: (about) => keep({ quick: { ...quick.value, about } }) });
+    function remember2(values) {
+      settings.makeLast = { ...values, quick: { about: quick.value.about, style: values.fields.template || "none" }, more: more.value };
+    }
+    const starts = /* @__PURE__ */ ref(0);
+    function startOver(values) {
+      const open = more.value;
+      settings.makeLast = values;
+      if (open) more.value = true;
+      starts.value += 1;
+    }
     const remake = /* @__PURE__ */ shallowRef(null);
     const remakeError = /* @__PURE__ */ ref("");
     const reading = /* @__PURE__ */ ref(false);
@@ -55087,16 +55297,17 @@ const _sfc_main$l = /* @__PURE__ */ defineComponent({
     }
     const coverOf = (songId) => byId.value.get(songId)?.has.cover ? media(songId, "cover") : null;
     function made2(job, edited) {
-      editing.value = null;
-      remake.value = null;
-      if (isPhone.value) phoneTab.value = "songs";
+      if (edited) {
+        cancel();
+        phoneTab.value = "songs";
+      }
       const several = job.of && job.of > 1 ? job.takes_left ? ` - its ${job.of - 1} more takes follow when it is ready` : ` - ${job.of} of them` : "";
       say(edited ? "Changed - it keeps its place in the line" : job.position ? `Ordered - #${job.position} in line${several}` : `Ordered${several}`, 4500);
       void loadMake();
-      if (props.from) go("/make", true);
     }
     function edit(job) {
       editing.value = job;
+      phoneTab.value = "form";
       if (job.again && job.from?.song) void readAgain(job.from.song);
       else remake.value = null;
     }
@@ -55157,7 +55368,7 @@ const _sfc_main$l = /* @__PURE__ */ defineComponent({
         createBaseVNode("header", _hoisted_1$k, [
           createBaseVNode("div", null, [
             createBaseVNode("h1", null, [
-              createVNode(_sfc_main$X, {
+              createVNode(_sfc_main$Y, {
                 name: "wand",
                 size: 30
               }),
@@ -55179,7 +55390,7 @@ const _sfc_main$l = /* @__PURE__ */ defineComponent({
               title: "Start ComfyUI in the background - no workflow to open (Settings > The studio)",
               onClick: startStudio
             }, [
-              createVNode(_sfc_main$X, {
+              createVNode(_sfc_main$Y, {
                 name: "power",
                 size: 16
               }),
@@ -55190,14 +55401,14 @@ const _sfc_main$l = /* @__PURE__ */ defineComponent({
               title: studioInfo.value.why,
               onClick: _cache[0] || (_cache[0] = ($event) => unref(go)("/settings/studio"))
             }, [
-              createVNode(_sfc_main$X, {
+              createVNode(_sfc_main$Y, {
                 name: "info",
                 size: 16
               }),
               _cache[17] || (_cache[17] = createTextVNode(" How to start it", -1))
             ], 8, _hoisted_5$i)) : createCommentVNode("", true),
             status.value?.me ? (openBlock(), createElementBlock("span", _hoisted_6$h, [
-              createVNode(_sfc_main$X, {
+              createVNode(_sfc_main$Y, {
                 name: "user",
                 size: 13
               }),
@@ -55206,7 +55417,7 @@ const _sfc_main$l = /* @__PURE__ */ defineComponent({
           ])
         ]),
         status.value?.admin && !status.value.on ? (openBlock(), createElementBlock("p", _hoisted_7$h, [
-          createVNode(_sfc_main$X, {
+          createVNode(_sfc_main$Y, {
             name: "info",
             size: 16
           }),
@@ -55219,7 +55430,7 @@ const _sfc_main$l = /* @__PURE__ */ defineComponent({
             _cache[19] || (_cache[19] = createTextVNode(".", -1))
           ])
         ])) : status.value && !status.value.may ? (openBlock(), createElementBlock("p", _hoisted_8$g, [
-          createVNode(_sfc_main$X, {
+          createVNode(_sfc_main$Y, {
             name: "info",
             size: 16
           }),
@@ -55231,7 +55442,7 @@ const _sfc_main$l = /* @__PURE__ */ defineComponent({
             class: normalizeClass({ on: phoneTab.value === "form" }),
             onClick: _cache[2] || (_cache[2] = ($event) => phoneTab.value = "form")
           }, [
-            createVNode(_sfc_main$X, {
+            createVNode(_sfc_main$Y, {
               name: "wand",
               size: 16
             }),
@@ -55241,7 +55452,7 @@ const _sfc_main$l = /* @__PURE__ */ defineComponent({
             class: normalizeClass({ on: phoneTab.value === "songs" }),
             onClick: _cache[3] || (_cache[3] = ($event) => phoneTab.value = "songs")
           }, [
-            createVNode(_sfc_main$X, {
+            createVNode(_sfc_main$Y, {
               name: "music",
               size: 16
             }),
@@ -55253,7 +55464,7 @@ const _sfc_main$l = /* @__PURE__ */ defineComponent({
           withDirectives(createBaseVNode("section", _hoisted_13$d, [
             createBaseVNode("h2", null, toDisplayString(editing.value ? "Change your song" : remake.value ? "Again, from a song" : "Your new song"), 1),
             remake.value && !editing.value ? (openBlock(), createElementBlock("p", _hoisted_14$c, [
-              createVNode(_sfc_main$X, {
+              createVNode(_sfc_main$Y, {
                 name: "wand",
                 size: 16
               }),
@@ -55264,7 +55475,7 @@ const _sfc_main$l = /* @__PURE__ */ defineComponent({
               _cache[21] || (_cache[21] = createTextVNode(". ", -1))
             ])) : createCommentVNode("", true),
             remakeError.value ? (openBlock(), createElementBlock("p", _hoisted_15$b, [
-              createVNode(_sfc_main$X, {
+              createVNode(_sfc_main$Y, {
                 name: "info",
                 size: 16
               }),
@@ -55274,25 +55485,31 @@ const _sfc_main$l = /* @__PURE__ */ defineComponent({
               }, "Make a new song instead")
             ])) : createCommentVNode("", true),
             unref(makeForm) && !__props.from && !editing.value ? (openBlock(), createElementBlock(Fragment, { key: 2 }, [
+              createVNode(StartOver, {
+                remembered: unref(settings).makeLast,
+                onOver: startOver
+              }, null, 8, ["remembered"]),
               !more.value ? (openBlock(), createBlock(QuickMake, {
-                key: 0,
+                key: starts.value,
                 chosen: quickStyle.value,
                 "onUpdate:chosen": _cache[6] || (_cache[6] = ($event) => quickStyle.value = $event),
+                about: quickAbout.value,
+                "onUpdate:about": _cache[7] || (_cache[7] = ($event) => quickAbout.value = $event),
                 client: unref(makeApi),
                 form: unref(makeForm),
                 may: !!status.value && (status.value.may || !!status.value.me.full),
                 why: status.value?.why,
-                onMade: _cache[7] || (_cache[7] = (job) => made2(job, false))
-              }, null, 8, ["chosen", "client", "form", "may", "why"])) : createCommentVNode("", true),
+                onMade: _cache[8] || (_cache[8] = (job) => made2(job, false))
+              }, null, 8, ["chosen", "about", "client", "form", "may", "why"])) : createCommentVNode("", true),
               createBaseVNode("button", {
                 class: "link more-options",
                 type: "button",
                 "aria-expanded": more.value,
-                onClick: _cache[8] || (_cache[8] = ($event) => more.value = !more.value)
+                onClick: _cache[9] || (_cache[9] = ($event) => more.value = !more.value)
               }, toDisplayString(more.value ? "Fewer options - the short form" : "More options - every field, presets, covers, several takes"), 9, _hoisted_16$b)
             ], 64)) : createCommentVNode("", true),
             unref(makeForm) && (!__props.from || remake.value) && (more.value || !!editing.value || !!__props.from) ? (openBlock(), createBlock(MakeForm, {
-              key: 3,
+              key: starts.value,
               client: unref(makeApi),
               form: unref(makeForm),
               status: status.value,
@@ -55303,7 +55520,7 @@ const _sfc_main$l = /* @__PURE__ */ defineComponent({
               remembered: unref(settings).makeLast,
               "style-first": quickStyle.value,
               "my-tags": unref(settings).makeTags,
-              onRemember: _cache[9] || (_cache[9] = (values) => unref(settings).makeLast = values),
+              onRemember: remember2,
               onTags: _cache[10] || (_cache[10] = (tags) => unref(settings).makeTags = tags),
               onMade: made2,
               onCancel: cancel,
@@ -55363,7 +55580,7 @@ const _sfc_main$l = /* @__PURE__ */ defineComponent({
               onRelease: release,
               onDiscard: discard
             }, null, 8, ["jobs", "now", "owners", "busy"])) : (openBlock(), createElementBlock("div", _hoisted_21$8, [
-              createVNode(_sfc_main$X, {
+              createVNode(_sfc_main$Y, {
                 name: "music",
                 size: 34
               }),
@@ -55382,7 +55599,7 @@ const _sfc_main$l = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const MakeView = /* @__PURE__ */ _export_sfc(_sfc_main$l, [["__scopeId", "data-v-f550cba9"]]);
+const MakeView = /* @__PURE__ */ _export_sfc(_sfc_main$l, [["__scopeId", "data-v-39a055ec"]]);
 const PREVIEW_FPS = 10;
 const PREVIEW_FRAMES = 14;
 const WARM_UP_S = 1.2;
@@ -55733,7 +55950,7 @@ const _sfc_main$k = /* @__PURE__ */ defineComponent({
           createBaseVNode("header", null, [
             createBaseVNode("div", null, [
               createBaseVNode("h3", null, [
-                createVNode(_sfc_main$X, { name: "sparkles" }),
+                createVNode(_sfc_main$Y, { name: "sparkles" }),
                 createTextVNode(" The visual for " + toDisplayString(__props.title), 1)
               ]),
               createBaseVNode("p", _hoisted_2$j, "Each window plays the visual to the music of this part." + toDisplayString(__props.repeats && __props.repeats > 1 ? ` It is used for all ${__props.repeats} parts of this kind.` : ""), 1)
@@ -55751,7 +55968,7 @@ const _sfc_main$k = /* @__PURE__ */ defineComponent({
               title: "Close",
               onClick: _cache[1] || (_cache[1] = ($event) => emit2("close"))
             }, [
-              createVNode(_sfc_main$X, { name: "close" })
+              createVNode(_sfc_main$Y, { name: "close" })
             ])
           ]),
           createBaseVNode("nav", _hoisted_3$h, [
@@ -55780,7 +55997,7 @@ const _sfc_main$k = /* @__PURE__ */ defineComponent({
               title: large.value ? "Small windows: more at a glance" : "Larger windows, with what each visual shows",
               onClick: toggleLarge
             }, [
-              createVNode(_sfc_main$X, {
+              createVNode(_sfc_main$Y, {
                 name: large.value ? "grid" : "list",
                 size: 13
               }, null, 8, ["name"]),
@@ -55799,7 +56016,7 @@ const _sfc_main$k = /* @__PURE__ */ defineComponent({
                 onClick: _cache[2] || (_cache[2] = ($event) => emit2("pick", ""))
               }, [
                 createBaseVNode("span", _hoisted_9$d, [
-                  createVNode(_sfc_main$X, {
+                  createVNode(_sfc_main$Y, {
                     name: "dice",
                     size: 34
                   })
@@ -56011,7 +56228,7 @@ const _sfc_main$j = /* @__PURE__ */ defineComponent({
                 picked(slot) ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
                   createTextVNode(toDisplayString(name(picked(slot))), 1)
                 ], 64)) : (openBlock(), createElementBlock(Fragment, { key: 1 }, [
-                  createVNode(_sfc_main$X, {
+                  createVNode(_sfc_main$Y, {
                     name: "dice",
                     size: 11
                   }),
@@ -56028,7 +56245,7 @@ const _sfc_main$j = /* @__PURE__ */ defineComponent({
             title: "Other visuals for the slots at random",
             onClick: shuffle2
           }, [
-            createVNode(_sfc_main$X, {
+            createVNode(_sfc_main$Y, {
               name: "dice",
               size: 14
             }),
@@ -56469,7 +56686,7 @@ const _sfc_main$i = /* @__PURE__ */ defineComponent({
         createBaseVNode("div", _hoisted_1$h, [
           createBaseVNode("header", null, [
             createBaseVNode("h3", null, [
-              createVNode(_sfc_main$X, { name: "layers" }),
+              createVNode(_sfc_main$Y, { name: "layers" }),
               createTextVNode(" Save “" + toDisplayString(__props.song.title) + "” as a video", 1)
             ]),
             createBaseVNode("button", {
@@ -56477,7 +56694,7 @@ const _sfc_main$i = /* @__PURE__ */ defineComponent({
               title: "Close",
               onClick: close
             }, [
-              createVNode(_sfc_main$X, { name: "close" })
+              createVNode(_sfc_main$Y, { name: "close" })
             ])
           ]),
           createBaseVNode("div", _hoisted_2$h, [
@@ -56495,7 +56712,7 @@ const _sfc_main$i = /* @__PURE__ */ defineComponent({
                 disabled: previewing.value || !detail2.value,
                 onClick: look
               }, [
-                createVNode(_sfc_main$X, {
+                createVNode(_sfc_main$Y, {
                   name: "refresh",
                   size: 14
                 }),
@@ -56528,7 +56745,7 @@ const _sfc_main$i = /* @__PURE__ */ defineComponent({
               ])) : job.value?.state === "stopped" ? (openBlock(), createElementBlock("p", _hoisted_9$b, "Stopped.")) : job.value?.state === "error" ? (openBlock(), createElementBlock("p", _hoisted_10$b, toDisplayString(job.value.error), 1)) : createCommentVNode("", true),
               job.value?.state === "done" && job.value.file ? (openBlock(), createElementBlock("div", _hoisted_11$b, [
                 createBaseVNode("p", null, [
-                  createVNode(_sfc_main$X, {
+                  createVNode(_sfc_main$Y, {
                     name: "check",
                     size: 16
                   }),
@@ -56542,7 +56759,7 @@ const _sfc_main$i = /* @__PURE__ */ defineComponent({
                     href: `/videos/${encodeURIComponent(job.value.file)}?download=1`,
                     download: job.value.file
                   }, [
-                    createVNode(_sfc_main$X, {
+                    createVNode(_sfc_main$Y, {
                       name: "download",
                       size: 14
                     }),
@@ -56554,7 +56771,7 @@ const _sfc_main$i = /* @__PURE__ */ defineComponent({
                     target: "_blank",
                     rel: "noopener"
                   }, [
-                    createVNode(_sfc_main$X, {
+                    createVNode(_sfc_main$Y, {
                       name: "play",
                       size: 14
                     }),
@@ -56564,7 +56781,7 @@ const _sfc_main$i = /* @__PURE__ */ defineComponent({
                     class: "ghost small",
                     onClick: _cache[1] || (_cache[1] = ($event) => showFolder(job.value.file))
                   }, [
-                    createVNode(_sfc_main$X, {
+                    createVNode(_sfc_main$Y, {
                       name: "folder",
                       size: 14
                     }),
@@ -57376,7 +57593,7 @@ const _sfc_main$i = /* @__PURE__ */ defineComponent({
               title: job.value && (job.value.state === "working" || job.value.state === "waiting") ? "Another video of this song, with the settings as they are now, after the one being made" : "",
               onClick: make
             }, [
-              createVNode(_sfc_main$X, {
+              createVNode(_sfc_main$Y, {
                 name: "download",
                 size: 16
               }),
@@ -57399,10 +57616,10 @@ function albumOf(song) {
 }
 function arranged(ids, songs, how) {
   if (how === "reverse") return [...ids].reverse();
-  const known = ids.filter((id) => songs.has(id));
+  const known2 = ids.filter((id) => songs.has(id));
   const rest = ids.filter((id) => !songs.has(id));
   const title = (id) => songs.get(id)?.title ?? "";
-  const sorted = [...known].sort((a, b) => {
+  const sorted = [...known2].sort((a, b) => {
     if (how === "album") {
       const x = songs.get(a);
       const y = songs.get(b);
@@ -57624,7 +57841,7 @@ const _sfc_main$h = /* @__PURE__ */ defineComponent({
         createBaseVNode("div", _hoisted_1$g, [
           createBaseVNode("header", null, [
             createBaseVNode("h3", null, [
-              createVNode(_sfc_main$X, { name: "download" }),
+              createVNode(_sfc_main$Y, { name: "download" }),
               _cache[26] || (_cache[26] = createTextVNode(" Share your songs as a player", -1))
             ]),
             createBaseVNode("button", {
@@ -57632,7 +57849,7 @@ const _sfc_main$h = /* @__PURE__ */ defineComponent({
               title: "Close (a player being made goes on)",
               onClick: _cache[0] || (_cache[0] = ($event) => emit2("close"))
             }, [
-              createVNode(_sfc_main$X, { name: "close" })
+              createVNode(_sfc_main$Y, { name: "close" })
             ])
           ]),
           _cache[49] || (_cache[49] = createBaseVNode("p", { class: "lead" }, "One HTML file with the player and the songs you choose: send it, and the other one opens it with a double-click - in any current browser, without installing anything, without ComfyUI. The lyrics, the notation following the music, the visuals, playlists and Live Play all play; the songs go as MP3, never as FLAC.", -1)),
@@ -57754,7 +57971,7 @@ const _sfc_main$h = /* @__PURE__ */ defineComponent({
                       }, ["prevent"])),
                       onDrop: withModifiers(($event) => drop(k), ["prevent"])
                     }, [
-                      createVNode(_sfc_main$X, {
+                      createVNode(_sfc_main$Y, {
                         name: "grip",
                         size: 14,
                         class: "grip"
@@ -57768,7 +57985,7 @@ const _sfc_main$h = /* @__PURE__ */ defineComponent({
                         title: "Earlier",
                         onClick: ($event) => move(k, k - 1)
                       }, [
-                        createVNode(_sfc_main$X, {
+                        createVNode(_sfc_main$Y, {
                           name: "chevron",
                           size: 14,
                           class: "up"
@@ -57781,7 +57998,7 @@ const _sfc_main$h = /* @__PURE__ */ defineComponent({
                         title: "Later",
                         onClick: ($event) => move(k, k + 1)
                       }, [
-                        createVNode(_sfc_main$X, {
+                        createVNode(_sfc_main$Y, {
                           name: "chevron",
                           size: 14
                         })
@@ -57920,7 +58137,7 @@ const _sfc_main$h = /* @__PURE__ */ defineComponent({
               ])) : createCommentVNode("", true),
               job.value?.state === "done" ? (openBlock(), createElementBlock("div", _hoisted_39$2, [
                 createBaseVNode("p", null, [
-                  createVNode(_sfc_main$X, {
+                  createVNode(_sfc_main$Y, {
                     name: "check",
                     size: 16
                   }),
@@ -57935,7 +58152,7 @@ const _sfc_main$h = /* @__PURE__ */ defineComponent({
                     href: `/packages/${encodeURIComponent(job.value.file ?? "")}?download=1`,
                     download: job.value.file
                   }, [
-                    createVNode(_sfc_main$X, {
+                    createVNode(_sfc_main$Y, {
                       name: "download",
                       size: 14
                     }),
@@ -57947,7 +58164,7 @@ const _sfc_main$h = /* @__PURE__ */ defineComponent({
                     target: "_blank",
                     rel: "noopener"
                   }, [
-                    createVNode(_sfc_main$X, {
+                    createVNode(_sfc_main$Y, {
                       name: "play",
                       size: 14
                     }),
@@ -57958,7 +58175,7 @@ const _sfc_main$h = /* @__PURE__ */ defineComponent({
                     class: "ghost small",
                     onClick: _cache[22] || (_cache[22] = ($event) => showFolder(job.value.file ?? ""))
                   }, [
-                    createVNode(_sfc_main$X, {
+                    createVNode(_sfc_main$Y, {
                       name: "folder",
                       size: 14
                     }),
@@ -57982,7 +58199,7 @@ const _sfc_main$h = /* @__PURE__ */ defineComponent({
               disabled: !chosen.value.size || starting.value,
               onClick: make
             }, [
-              createVNode(_sfc_main$X, {
+              createVNode(_sfc_main$Y, {
                 name: "download",
                 size: 16
               }),
@@ -58062,7 +58279,7 @@ const _sfc_main$g = /* @__PURE__ */ defineComponent({
       return openBlock(), createElementBlock("aside", _hoisted_1$f, [
         createBaseVNode("header", null, [
           createBaseVNode("h3", null, [
-            createVNode(_sfc_main$X, { name: "queue" }),
+            createVNode(_sfc_main$Y, { name: "queue" }),
             _cache[5] || (_cache[5] = createTextVNode(" Queue", -1))
           ]),
           createBaseVNode("button", {
@@ -58070,11 +58287,11 @@ const _sfc_main$g = /* @__PURE__ */ defineComponent({
             title: "Close (Q)",
             onClick: _cache[0] || (_cache[0] = ($event) => emit2("close"))
           }, [
-            createVNode(_sfc_main$X, { name: "close" })
+            createVNode(_sfc_main$Y, { name: "close" })
           ])
         ]),
         createBaseVNode("div", _hoisted_2$f, [
-          createVNode(_sfc_main$X, {
+          createVNode(_sfc_main$Y, {
             name: "timer",
             size: 16
           }),
@@ -58198,7 +58415,7 @@ const _sfc_main$g = /* @__PURE__ */ defineComponent({
                 title: "Remove",
                 onClick: ($event) => remove2(i)
               }, [
-                createVNode(_sfc_main$X, {
+                createVNode(_sfc_main$Y, {
                   name: "close",
                   size: 14
                 })
@@ -58281,7 +58498,7 @@ const _sfc_main$f = /* @__PURE__ */ defineComponent({
           }, ["stop"]))
         }, [
           createBaseVNode("h3", null, [
-            createVNode(_sfc_main$X, { name: "thumbdown" }),
+            createVNode(_sfc_main$Y, { name: "thumbdown" }),
             createTextVNode(" Remove “" + toDisplayString(__props.song.title) + "”?", 1)
           ]),
           _cache[7] || (_cache[7] = createBaseVNode("p", { class: "lead" }, "It leaves the library, the queue, your playlists and favourites.", -1)),
@@ -58291,7 +58508,7 @@ const _sfc_main$f = /* @__PURE__ */ defineComponent({
             onClick: _cache[0] || (_cache[0] = ($event) => remove2("retire"))
           }, [
             createBaseVNode("b", null, [
-              createVNode(_sfc_main$X, {
+              createVNode(_sfc_main$Y, {
                 name: "folder",
                 size: 18
               }),
@@ -58308,7 +58525,7 @@ const _sfc_main$f = /* @__PURE__ */ defineComponent({
             onClick: _cache[1] || (_cache[1] = ($event) => remove2("delete"))
           }, [
             createBaseVNode("b", null, [
-              createVNode(_sfc_main$X, {
+              createVNode(_sfc_main$Y, {
                 name: "trash",
                 size: 18
               }),
@@ -58478,7 +58695,7 @@ const _sfc_main$e = /* @__PURE__ */ defineComponent({
               alt: ""
             }, null, 8, _hoisted_3$b)) : unref(me) ? (openBlock(), createElementBlock(Fragment, { key: 1 }, [
               createTextVNode(toDisplayString(unref(initials)(unref(me).name)), 1)
-            ], 64)) : (openBlock(), createBlock(_sfc_main$X, {
+            ], 64)) : (openBlock(), createBlock(_sfc_main$Y, {
               key: 2,
               name: "user",
               size: 16
@@ -58494,7 +58711,7 @@ const _sfc_main$e = /* @__PURE__ */ defineComponent({
             onClick: _cache[1] || (_cache[1] = //@ts-ignore
             (...args) => unref(switchUser) && unref(switchUser)(...args))
           }, [
-            createVNode(_sfc_main$X, {
+            createVNode(_sfc_main$Y, {
               name: "logout",
               size: 16
             })
@@ -58506,7 +58723,7 @@ const _sfc_main$e = /* @__PURE__ */ defineComponent({
             class: normalizeClass(["link", { on: unref(route) === path }]),
             onClick: ($event) => unref(go)(path)
           }, [
-            createVNode(_sfc_main$X, {
+            createVNode(_sfc_main$Y, {
               name: icon,
               size: 18
             }, null, 8, ["name"]),
@@ -58520,7 +58737,7 @@ const _sfc_main$e = /* @__PURE__ */ defineComponent({
           title: "Make a song of your own: a style, a few words - it plays at the party when it is ready",
           onClick: _cache[2] || (_cache[2] = ($event) => unref(go)("/make"))
         }, [
-          createVNode(_sfc_main$X, {
+          createVNode(_sfc_main$Y, {
             name: "wand",
             size: 18
           }),
@@ -58540,7 +58757,7 @@ const _sfc_main$e = /* @__PURE__ */ defineComponent({
               title: [f.query, ...f.chips].filter(Boolean).join("  "),
               onClick: ($event) => unref(applySavedFilter)(f)
             }, [
-              createVNode(_sfc_main$X, {
+              createVNode(_sfc_main$Y, {
                 name: "filter",
                 size: 16
               }),
@@ -58551,7 +58768,7 @@ const _sfc_main$e = /* @__PURE__ */ defineComponent({
                 title: "Forget this filter",
                 onClick: withModifiers(($event) => unref(deleteSavedFilter)(f.id), ["stop"])
               }, [
-                createVNode(_sfc_main$X, {
+                createVNode(_sfc_main$Y, {
                   name: "close",
                   size: 13
                 })
@@ -58566,7 +58783,7 @@ const _sfc_main$e = /* @__PURE__ */ defineComponent({
             title: "New playlist",
             onClick: _cache[3] || (_cache[3] = ($event) => naming.value = !naming.value)
           }, [
-            createVNode(_sfc_main$X, {
+            createVNode(_sfc_main$Y, {
               name: "plus",
               size: 16
             })
@@ -58578,7 +58795,7 @@ const _sfc_main$e = /* @__PURE__ */ defineComponent({
             class: normalizeClass(["link", { on: unref(route) === path }]),
             onClick: ($event) => unref(go)(path)
           }, [
-            createVNode(_sfc_main$X, {
+            createVNode(_sfc_main$Y, {
               name: icon,
               size: 16
             }, null, 8, ["name"]),
@@ -58635,7 +58852,7 @@ const _sfc_main$e = /* @__PURE__ */ defineComponent({
             ])) : createCommentVNode("", true)
           ], 64)) : createCommentVNode("", true),
           unref(remote) ? (openBlock(), createElementBlock("p", _hoisted_22$5, [
-            createVNode(_sfc_main$X, {
+            createVNode(_sfc_main$Y, {
               name: "external",
               size: 13
             }),
@@ -58648,7 +58865,7 @@ const _sfc_main$e = /* @__PURE__ */ defineComponent({
               title: `The songs are read from ${f} - a click: the folders in Settings`,
               onClick: _cache[6] || (_cache[6] = ($event) => unref(go)("/settings/songs"))
             }, [
-              createVNode(_sfc_main$X, {
+              createVNode(_sfc_main$Y, {
                 name: "folder",
                 size: 14
               }),
@@ -58664,7 +58881,7 @@ const _sfc_main$e = /* @__PURE__ */ defineComponent({
             rel: "noopener",
             title: "ComfyUI, in a tab of its own"
           }, [
-            createVNode(_sfc_main$X, {
+            createVNode(_sfc_main$Y, {
               name: "external",
               size: 16
             }),
@@ -58676,7 +58893,7 @@ const _sfc_main$e = /* @__PURE__ */ defineComponent({
             class: normalizeClass(["ghost small", { wide: true }]),
             onClick: _cache[7] || (_cache[7] = ($event) => shareFor.value = { songs: [], title: "" })
           }, [
-            createVNode(_sfc_main$X, {
+            createVNode(_sfc_main$Y, {
               name: "download",
               size: 14
             }),
@@ -58688,7 +58905,7 @@ const _sfc_main$e = /* @__PURE__ */ defineComponent({
             disabled: scanning2.value,
             onClick: scan
           }, [
-            createVNode(_sfc_main$X, {
+            createVNode(_sfc_main$Y, {
               name: "refresh",
               size: 14,
               class: normalizeClass({ spin: scanning2.value })
@@ -58702,7 +58919,7 @@ const _sfc_main$e = /* @__PURE__ */ defineComponent({
             title: "Who comes in and what each may do: your devices, a party, people with accounts",
             onClick: _cache[8] || (_cache[8] = ($event) => unref(go)("/people"))
           }, [
-            createVNode(_sfc_main$X, {
+            createVNode(_sfc_main$Y, {
               name: "guests",
               size: 16
             }),
@@ -58714,7 +58931,7 @@ const _sfc_main$e = /* @__PURE__ */ defineComponent({
             title: "Videos and shared players being made, waiting and made",
             onClick: _cache[9] || (_cache[9] = ($event) => unref(go)("/jobs"))
           }, [
-            createVNode(_sfc_main$X, {
+            createVNode(_sfc_main$Y, {
               name: "layers",
               size: 16
             }),
@@ -58726,7 +58943,7 @@ const _sfc_main$e = /* @__PURE__ */ defineComponent({
             title: "Short guides and every tutorial as a video (key H)",
             onClick: _cache[10] || (_cache[10] = ($event) => unref(go)("/help"))
           }, [
-            createVNode(_sfc_main$X, {
+            createVNode(_sfc_main$Y, {
               name: "help",
               size: 16
             }),
@@ -58736,7 +58953,7 @@ const _sfc_main$e = /* @__PURE__ */ defineComponent({
             class: normalizeClass(["link small-link", { on: unref(route).startsWith("/settings") }]),
             onClick: _cache[11] || (_cache[11] = ($event) => unref(go)("/settings"))
           }, [
-            createVNode(_sfc_main$X, {
+            createVNode(_sfc_main$Y, {
               name: "gear",
               size: 16
             }),
@@ -59373,7 +59590,7 @@ const _sfc_main$c = /* @__PURE__ */ defineComponent({
               class: "back",
               onClick: back
             }, [
-              createVNode(_sfc_main$X, {
+              createVNode(_sfc_main$Y, {
                 name: "back",
                 size: 16
               }),
@@ -59432,7 +59649,7 @@ const _sfc_main$c = /* @__PURE__ */ defineComponent({
                 class: "primary",
                 onClick: play
               }, [
-                createVNode(_sfc_main$X, {
+                createVNode(_sfc_main$Y, {
                   name: isCurrent.value && unref(playing) ? "pause" : "play"
                 }, null, 8, ["name"]),
                 createTextVNode(" " + toDisplayString(isCurrent.value && unref(playing) ? "Pause" : "Play"), 1)
@@ -59442,7 +59659,7 @@ const _sfc_main$c = /* @__PURE__ */ defineComponent({
                 title: unref(isFavorite)(song.value.id) ? "A favourite" : "Add to favourites",
                 onClick: _cache[1] || (_cache[1] = ($event) => unref(toggleFavorite)(song.value.id))
               }, [
-                createVNode(_sfc_main$X, {
+                createVNode(_sfc_main$Y, {
                   name: "heart",
                   filled: unref(isFavorite)(song.value.id)
                 }, null, 8, ["filled"])
@@ -59453,21 +59670,21 @@ const _sfc_main$c = /* @__PURE__ */ defineComponent({
                 title: "A new version: a new take, a new song like it, a cover",
                 onClick: _cache[2] || (_cache[2] = ($event) => unref(go)(`/make/${song.value.id}`))
               }, [
-                createVNode(_sfc_main$X, { name: "wand" })
+                createVNode(_sfc_main$Y, { name: "wand" })
               ])) : createCommentVNode("", true),
               createBaseVNode("button", {
                 class: "ghost round",
                 title: "More: playlist, queue, video, ComfyUI, remove",
                 onClick: _cache[3] || (_cache[3] = ($event) => menu.value = { x: 0, y: 0 })
               }, [
-                createVNode(_sfc_main$X, { name: "more" })
+                createVNode(_sfc_main$Y, { name: "more" })
               ])
             ])) : (openBlock(), createElementBlock("div", _hoisted_15$6, [
               createBaseVNode("button", {
                 class: "primary",
                 onClick: play
               }, [
-                createVNode(_sfc_main$X, {
+                createVNode(_sfc_main$Y, {
                   name: isCurrent.value && unref(playing) ? "pause" : "play"
                 }, null, 8, ["name"]),
                 createTextVNode(" " + toDisplayString(isCurrent.value && unref(playing) ? "Pause" : "Play"), 1)
@@ -59476,7 +59693,7 @@ const _sfc_main$c = /* @__PURE__ */ defineComponent({
                 class: normalizeClass(["ghost", { on: unref(isFavorite)(song.value.id) }]),
                 onClick: _cache[4] || (_cache[4] = ($event) => unref(toggleFavorite)(song.value.id))
               }, [
-                createVNode(_sfc_main$X, {
+                createVNode(_sfc_main$Y, {
                   name: "heart",
                   filled: unref(isFavorite)(song.value.id)
                 }, null, 8, ["filled"]),
@@ -59486,7 +59703,7 @@ const _sfc_main$c = /* @__PURE__ */ defineComponent({
                 class: "ghost",
                 onClick: _cache[5] || (_cache[5] = ($event) => menu.value = { x: $event.clientX, y: $event.clientY })
               }, [
-                createVNode(_sfc_main$X, { name: "plus" }),
+                createVNode(_sfc_main$Y, { name: "plus" }),
                 _cache[20] || (_cache[20] = createTextVNode(" Playlist, queue …", -1))
               ]),
               unref(makeShown) && !unref(isPortable) ? (openBlock(), createElementBlock("button", {
@@ -59495,7 +59712,7 @@ const _sfc_main$c = /* @__PURE__ */ defineComponent({
                 title: "Make a new take of it, a new song like it, or a cover of it",
                 onClick: _cache[6] || (_cache[6] = ($event) => unref(go)(`/make/${song.value.id}`))
               }, [
-                createVNode(_sfc_main$X, { name: "wand" }),
+                createVNode(_sfc_main$Y, { name: "wand" }),
                 _cache[21] || (_cache[21] = createTextVNode(" A new version…", -1))
               ])) : createCommentVNode("", true),
               !song.value.other && !unref(isPortable) ? (openBlock(), createElementBlock("button", {
@@ -59505,7 +59722,7 @@ const _sfc_main$c = /* @__PURE__ */ defineComponent({
                 title: "Open the song's workflow in ComfyUI - with its lyrics, score and settings - to work on it",
                 onClick: toComfyUI
               }, [
-                createVNode(_sfc_main$X, { name: "external" }),
+                createVNode(_sfc_main$Y, { name: "external" }),
                 createTextVNode(" " + toDisplayString(opening.value ? "Opening ComfyUI …" : "Open in ComfyUI"), 1)
               ], 8, _hoisted_16$6)) : createCommentVNode("", true),
               !unref(isPortable) ? (openBlock(), createElementBlock("button", {
@@ -59514,7 +59731,7 @@ const _sfc_main$c = /* @__PURE__ */ defineComponent({
                 title: "Save the song as an MP4 video: a visual, its lyrics, its notation …",
                 onClick: _cache[7] || (_cache[7] = ($event) => videoFor.value = song.value)
               }, [
-                createVNode(_sfc_main$X, { name: "layers" }),
+                createVNode(_sfc_main$Y, { name: "layers" }),
                 _cache[22] || (_cache[22] = createTextVNode(" Video…", -1))
               ])) : createCommentVNode("", true),
               !unref(isPortable) && unref(canRemoveSongs) ? (openBlock(), createElementBlock("button", {
@@ -59523,7 +59740,7 @@ const _sfc_main$c = /* @__PURE__ */ defineComponent({
                 title: "Remove the song from the library: to the retired songs, or deleted",
                 onClick: _cache[8] || (_cache[8] = ($event) => removing.value = song.value)
               }, [
-                createVNode(_sfc_main$X, { name: "thumbdown" }),
+                createVNode(_sfc_main$Y, { name: "thumbdown" }),
                 _cache[23] || (_cache[23] = createTextVNode(" Remove…", -1))
               ])) : createCommentVNode("", true)
             ])),
@@ -59577,7 +59794,7 @@ const _sfc_main$c = /* @__PURE__ */ defineComponent({
                 class: "ghost small",
                 onClick: _cache[9] || (_cache[9] = ($event) => copy(fullText.value, "lyrics"))
               }, [
-                createVNode(_sfc_main$X, {
+                createVNode(_sfc_main$Y, {
                   name: "copy",
                   size: 14
                 }),
@@ -59589,7 +59806,7 @@ const _sfc_main$c = /* @__PURE__ */ defineComponent({
                 title: "The lyrics without [Verse], [Chorus] …",
                 onClick: _cache[10] || (_cache[10] = ($event) => copy(plainText.value, "plain"))
               }, [
-                createVNode(_sfc_main$X, {
+                createVNode(_sfc_main$Y, {
                   name: "copy",
                   size: 14
                 }),
@@ -59601,7 +59818,7 @@ const _sfc_main$c = /* @__PURE__ */ defineComponent({
                 title: "What the music model was given as the style",
                 onClick: _cache[11] || (_cache[11] = ($event) => copy(song.value.style, "style"))
               }, [
-                createVNode(_sfc_main$X, {
+                createVNode(_sfc_main$Y, {
                   name: "copy",
                   size: 14
                 }),
@@ -59615,7 +59832,7 @@ const _sfc_main$c = /* @__PURE__ */ defineComponent({
                 rel: "noopener",
                 title: "Everything about the song on one page: the lyrics, the prompts, every setting, the files"
               }, [
-                createVNode(_sfc_main$X, {
+                createVNode(_sfc_main$Y, {
                   name: "external",
                   size: 14
                 }),
@@ -59629,7 +59846,7 @@ const _sfc_main$c = /* @__PURE__ */ defineComponent({
                 class: "ghost small",
                 onClick: _cache[12] || (_cache[12] = ($event) => copy(sungText.value, "sung"))
               }, [
-                createVNode(_sfc_main$X, {
+                createVNode(_sfc_main$Y, {
                   name: "copy",
                   size: 14
                 }),
@@ -59688,7 +59905,7 @@ const _sfc_main$c = /* @__PURE__ */ defineComponent({
             href: unref(media)(song.value.id, "pdf"),
             target: "_blank"
           }, [
-            createVNode(_sfc_main$X, { name: "sheet" }),
+            createVNode(_sfc_main$Y, { name: "sheet" }),
             _cache[28] || (_cache[28] = createTextVNode(" Open the PDF", -1))
           ], 8, _hoisted_48)
         ])) : createCommentVNode("", true),
@@ -59810,7 +60027,7 @@ const _sfc_main$c = /* @__PURE__ */ defineComponent({
                       title: "Copy",
                       onClick: ($event) => copy(String(seed), name)
                     }, [
-                      createVNode(_sfc_main$X, {
+                      createVNode(_sfc_main$Y, {
                         name: "copy",
                         size: 14
                       })
@@ -59864,7 +60081,7 @@ const _sfc_main$c = /* @__PURE__ */ defineComponent({
                 target: "_blank",
                 rel: "noopener"
               }, [
-                createVNode(_sfc_main$X, {
+                createVNode(_sfc_main$Y, {
                   name: "external",
                   size: 16
                 }),
@@ -59878,7 +60095,7 @@ const _sfc_main$c = /* @__PURE__ */ defineComponent({
                   href: d.url,
                   download: d.name
                 }, [
-                  createVNode(_sfc_main$X, {
+                  createVNode(_sfc_main$Y, {
                     name: "download",
                     size: 16
                   }),
@@ -59888,7 +60105,7 @@ const _sfc_main$c = /* @__PURE__ */ defineComponent({
               }), 128))
             ]),
             createBaseVNode("p", _hoisted_71, [
-              createVNode(_sfc_main$X, {
+              createVNode(_sfc_main$Y, {
                 name: "folder",
                 size: 14
               }),
@@ -59899,7 +60116,7 @@ const _sfc_main$c = /* @__PURE__ */ defineComponent({
                 title: "Copy the path",
                 onClick: _cache[13] || (_cache[13] = ($event) => copy(detail2.value.record_path || detail2.value.file_path || "", "path"))
               }, [
-                createVNode(_sfc_main$X, {
+                createVNode(_sfc_main$Y, {
                   name: "copy",
                   size: 14
                 })
@@ -60292,7 +60509,7 @@ const _sfc_main$a = /* @__PURE__ */ defineComponent({
             onClick: _cache[0] || (_cache[0] = //@ts-ignore
             (...args) => unref(switchUser) && unref(switchUser)(...args))
           }, [
-            createVNode(_sfc_main$X, {
+            createVNode(_sfc_main$Y, {
               name: "user",
               size: 14
             }),
@@ -60319,7 +60536,7 @@ const _sfc_main$a = /* @__PURE__ */ defineComponent({
                 onChange: _cache[1] || (_cache[1] = ($event) => picked(unref(me), $event))
               }, null, 40, _hoisted_4$8),
               createBaseVNode("span", _hoisted_5$8, [
-                createVNode(_sfc_main$X, {
+                createVNode(_sfc_main$Y, {
                   name: "edit",
                   size: 13
                 })
@@ -60349,7 +60566,7 @@ const _sfc_main$a = /* @__PURE__ */ defineComponent({
                   onClick: _cache[4] || (_cache[4] = //@ts-ignore
                   (...args) => unref(switchUser) && unref(switchUser)(...args))
                 }, [
-                  createVNode(_sfc_main$X, {
+                  createVNode(_sfc_main$Y, {
                     name: "logout",
                     size: 14
                   }),
@@ -60436,7 +60653,7 @@ const _sfc_main$a = /* @__PURE__ */ defineComponent({
                     disabled: busy.value,
                     onClick: ($event) => rename(u)
                   }, [
-                    createVNode(_sfc_main$X, {
+                    createVNode(_sfc_main$Y, {
                       name: "edit",
                       size: 15
                     })
@@ -60452,7 +60669,7 @@ const _sfc_main$a = /* @__PURE__ */ defineComponent({
                     disabled: busy.value,
                     onClick: ($event) => remove2(u)
                   }, [
-                    createVNode(_sfc_main$X, {
+                    createVNode(_sfc_main$Y, {
                       name: "trash",
                       size: 15
                     })
@@ -60500,7 +60717,7 @@ const _sfc_main$a = /* @__PURE__ */ defineComponent({
                 class: "ghost small",
                 disabled: busy.value || !name.value.trim() || password.value.length < 4
               }, [
-                createVNode(_sfc_main$X, {
+                createVNode(_sfc_main$Y, {
                   name: "plus",
                   size: 14
                 }),
@@ -60565,7 +60782,7 @@ const _sfc_main$9 = /* @__PURE__ */ defineComponent({
     return (_ctx, _cache) => {
       return status.value?.admin && settings2.value ? (openBlock(), createElementBlock("section", _hoisted_1$8, [
         createBaseVNode("h3", null, [
-          createVNode(_sfc_main$X, { name: "wand" }),
+          createVNode(_sfc_main$Y, { name: "wand" }),
           _cache[12] || (_cache[12] = createTextVNode(" Party songs", -1))
         ]),
         _cache[40] || (_cache[40] = createBaseVNode("p", { class: "lead" }, [
@@ -60818,7 +61035,7 @@ const _sfc_main$8 = /* @__PURE__ */ defineComponent({
         class: normalizeClass(["block network", { on: status.value.on }])
       }, [
         createBaseVNode("h3", null, [
-          createVNode(_sfc_main$X, { name: "external" }),
+          createVNode(_sfc_main$Y, { name: "external" }),
           _cache[3] || (_cache[3] = createTextVNode(" In your network", -1))
         ]),
         remote2.value ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
@@ -60831,7 +61048,7 @@ const _sfc_main$8 = /* @__PURE__ */ defineComponent({
               target: "_blank",
               rel: "noopener"
             }, [
-              createVNode(_sfc_main$X, {
+              createVNode(_sfc_main$Y, {
                 name: "external",
                 size: 16
               }),
@@ -60872,7 +61089,7 @@ const _sfc_main$8 = /* @__PURE__ */ defineComponent({
                   title: "Copy the link",
                   onClick: _cache[1] || (_cache[1] = ($event) => copy(status.value.url))
                 }, [
-                  createVNode(_sfc_main$X, {
+                  createVNode(_sfc_main$Y, {
                     name: "copy",
                     size: 16
                   })
@@ -60897,7 +61114,7 @@ const _sfc_main$8 = /* @__PURE__ */ defineComponent({
                   title: "Copy the link",
                   onClick: _cache[2] || (_cache[2] = ($event) => copy(status.value.comfyui_url))
                 }, [
-                  createVNode(_sfc_main$X, {
+                  createVNode(_sfc_main$Y, {
                     name: "copy",
                     size: 16
                   })
@@ -60909,7 +61126,7 @@ const _sfc_main$8 = /* @__PURE__ */ defineComponent({
                   disabled: busy.value,
                   onClick: renew
                 }, [
-                  createVNode(_sfc_main$X, {
+                  createVNode(_sfc_main$Y, {
                     name: "refresh",
                     size: 14
                   }),
@@ -61149,7 +61366,7 @@ const _sfc_main$7 = /* @__PURE__ */ defineComponent({
           createBaseVNode("div", _hoisted_4$5, [
             createBaseVNode("section", _hoisted_5$5, [
               createBaseVNode("h2", null, [
-                createVNode(_sfc_main$X, { name: "home" }),
+                createVNode(_sfc_main$Y, { name: "home" }),
                 _cache[18] || (_cache[18] = createTextVNode(" My devices", -1))
               ]),
               _cache[19] || (_cache[19] = createBaseVNode("p", null, "Your player on your phone, tablet, laptop - you, on another screen. Not a role of its own.", -1)),
@@ -61161,7 +61378,7 @@ const _sfc_main$7 = /* @__PURE__ */ defineComponent({
             ]),
             createBaseVNode("section", _hoisted_7$4, [
               createBaseVNode("h2", null, [
-                createVNode(_sfc_main$X, { name: "guests" }),
+                createVNode(_sfc_main$Y, { name: "guests" }),
                 _cache[20] || (_cache[20] = createTextVNode(" Party", -1))
               ]),
               _cache[21] || (_cache[21] = createBaseVNode("p", null, "Guests scan a code and join in - no account. They see what plays, react, and (as you decide) add and make songs.", -1)),
@@ -61187,7 +61404,7 @@ const _sfc_main$7 = /* @__PURE__ */ defineComponent({
             ]),
             createBaseVNode("section", _hoisted_12$2, [
               createBaseVNode("h2", null, [
-                createVNode(_sfc_main$X, { name: "user" }),
+                createVNode(_sfc_main$Y, { name: "user" }),
                 _cache[22] || (_cache[22] = createTextVNode(" People", -1))
               ]),
               _cache[23] || (_cache[23] = createBaseVNode("p", null, "Family and friends with accounts: their own playlists and likes on every device.", -1)),
@@ -61731,7 +61948,7 @@ const _sfc_main$5 = /* @__PURE__ */ defineComponent({
           title: "Previous",
           onClick: _cache[2] || (_cache[2] = ($event) => unref(previous)())
         }, [
-          createVNode(_sfc_main$X, { name: "prev" })
+          createVNode(_sfc_main$Y, { name: "prev" })
         ])) : createCommentVNode("", true),
         !unref(isPhone) ? (openBlock(), createElementBlock("button", {
           key: 1,
@@ -61739,7 +61956,7 @@ const _sfc_main$5 = /* @__PURE__ */ defineComponent({
           title: "Favourite",
           onClick: _cache[3] || (_cache[3] = ($event) => unref(toggleFavorite)(unref(current).id))
         }, [
-          createVNode(_sfc_main$X, {
+          createVNode(_sfc_main$Y, {
             name: "heart",
             filled: unref(isFavorite)(unref(current).id)
           }, null, 8, ["filled"])
@@ -61749,7 +61966,7 @@ const _sfc_main$5 = /* @__PURE__ */ defineComponent({
           title: unref(playing) ? "Pause" : "Play",
           onClick: _cache[4] || (_cache[4] = ($event) => unref(engine).toggle())
         }, [
-          createVNode(_sfc_main$X, {
+          createVNode(_sfc_main$Y, {
             name: unref(playing) ? "pause" : "play",
             size: 22
           }, null, 8, ["name"])
@@ -61759,7 +61976,7 @@ const _sfc_main$5 = /* @__PURE__ */ defineComponent({
           title: "Next",
           onClick: _cache[5] || (_cache[5] = ($event) => unref(next)())
         }, [
-          createVNode(_sfc_main$X, { name: "next" })
+          createVNode(_sfc_main$Y, { name: "next" })
         ]),
         !unref(isPhone) && unref(settings).visuals.enabled ? (openBlock(), createElementBlock("div", {
           key: 2,
@@ -61775,7 +61992,7 @@ const _sfc_main$5 = /* @__PURE__ */ defineComponent({
           title: "Queue",
           onClick: _cache[7] || (_cache[7] = ($event) => emit2("queue"))
         }, [
-          createVNode(_sfc_main$X, { name: "queue" })
+          createVNode(_sfc_main$Y, { name: "queue" })
         ])) : createCommentVNode("", true)
       ], 6)) : createCommentVNode("", true);
     };
@@ -61821,7 +62038,7 @@ const _sfc_main$4 = /* @__PURE__ */ defineComponent({
             onClick: ($event) => unref(go)(tab.path)
           }, [
             createBaseVNode("span", _hoisted_3$3, [
-              createVNode(_sfc_main$X, {
+              createVNode(_sfc_main$Y, {
                 name: tab.icon,
                 size: 22
               }, null, 8, ["name"]),
@@ -61834,7 +62051,7 @@ const _sfc_main$4 = /* @__PURE__ */ defineComponent({
           onClick: _cache[0] || (_cache[0] = ($event) => emit2("more"))
         }, [
           createBaseVNode("span", _hoisted_7$2, [
-            createVNode(_sfc_main$X, {
+            createVNode(_sfc_main$Y, {
               name: "list",
               size: 22
             })
@@ -61976,7 +62193,7 @@ const TOPICS = [
     body: [
       "**Make a song** (the wand) makes a song with YuE2 in the ComfyUI on this computer: pick a style - a vibe, a template or *Surprise me* -, say what it is about, and press **Generate Song**. A few minutes later it plays.",
       "**Presets** keep every setting under a name - the built-in ones (*Best quality*, *Party - fast*, *Quick sketch*, *Three takes* …) or your own (*Save as preset…*).",
-      "**Takes**: make two to four takes of one song - the same words and notes, sung anew - and keep the one you like best (the song's page lists its takes).",
+      "**Takes**: make several takes of one song - the same words and notes, sung anew - and keep the one you like best (the song's page lists its takes).",
       "**Again, from any song**: *A new version…* on a song's page makes a new take of it, a new song like it or a cover of it.",
       "**The studio**: ComfyUI must run on this computer. When it does not, *Start the studio* starts it in the background - the way you last started it yourself, with your models folder (*Settings › The studio* shows how); the player itself needs no ComfyUI to play.",
       "In ComfyUI itself, the templates give you every control - the Song Sheet, the score editor, MIDI: the tutorials below show them."
@@ -62145,7 +62362,7 @@ const _sfc_main$3 = /* @__PURE__ */ defineComponent({
         createBaseVNode("header", _hoisted_2$2, [
           createBaseVNode("div", _hoisted_3$2, [
             createBaseVNode("span", _hoisted_4$2, [
-              createVNode(_sfc_main$X, {
+              createVNode(_sfc_main$Y, {
                 name: "help",
                 size: 28
               })
@@ -62156,7 +62373,7 @@ const _sfc_main$3 = /* @__PURE__ */ defineComponent({
             ], -1))
           ]),
           createBaseVNode("label", _hoisted_5$2, [
-            createVNode(_sfc_main$X, {
+            createVNode(_sfc_main$Y, {
               name: "search",
               size: 18
             }),
@@ -62187,7 +62404,7 @@ const _sfc_main$3 = /* @__PURE__ */ defineComponent({
                     createBaseVNode("span", _hoisted_10, [
                       createBaseVNode("span", _hoisted_11, toDisplayString(t.number), 1),
                       createBaseVNode("span", _hoisted_12, [
-                        createVNode(_sfc_main$X, {
+                        createVNode(_sfc_main$Y, {
                           name: "play",
                           size: 22
                         })
@@ -62234,7 +62451,7 @@ const _sfc_main$3 = /* @__PURE__ */ defineComponent({
                 onClick: ($event) => toggle(topic.id)
               }, [
                 createBaseVNode("span", _hoisted_18, [
-                  createVNode(_sfc_main$X, {
+                  createVNode(_sfc_main$Y, {
                     name: topic.icon,
                     size: 20
                   }, null, 8, ["name"])
@@ -62243,7 +62460,7 @@ const _sfc_main$3 = /* @__PURE__ */ defineComponent({
                   createBaseVNode("b", null, toDisplayString(topic.title), 1),
                   createBaseVNode("small", null, toDisplayString(topic.lead), 1)
                 ]),
-                createVNode(_sfc_main$X, {
+                createVNode(_sfc_main$Y, {
                   name: "chevron",
                   size: 18,
                   class: "chev"
@@ -62278,7 +62495,7 @@ const _sfc_main$3 = /* @__PURE__ */ defineComponent({
                       class: "link",
                       onClick: ($event) => watching.value = t
                     }, [
-                      createVNode(_sfc_main$X, {
+                      createVNode(_sfc_main$Y, {
                         name: "video",
                         size: 15
                       }),
@@ -62295,7 +62512,7 @@ const _sfc_main$3 = /* @__PURE__ */ defineComponent({
             class: "ghost",
             onClick: _cache[1] || (_cache[1] = ($event) => unref(go)("/"))
           }, [
-            createVNode(_sfc_main$X, {
+            createVNode(_sfc_main$Y, {
               name: "music",
               size: 16
             }),
@@ -62335,7 +62552,7 @@ const _sfc_main$3 = /* @__PURE__ */ defineComponent({
                     title: "Close (Esc)",
                     onClick: _cache[2] || (_cache[2] = ($event) => watching.value = null)
                   }, [
-                    createVNode(_sfc_main$X, { name: "close" })
+                    createVNode(_sfc_main$Y, { name: "close" })
                   ])
                 ]),
                 createBaseVNode("iframe", {
@@ -62399,7 +62616,7 @@ const _sfc_main$2 = /* @__PURE__ */ defineComponent({
           }, ["stop"]))
         }, [
           createBaseVNode("h3", _hoisted_1$1, [
-            createVNode(_sfc_main$X, { name: "folder" }),
+            createVNode(_sfc_main$Y, { name: "folder" }),
             _cache[1] || (_cache[1] = createTextVNode(" The folder", -1))
           ]),
           createBaseVNode("input", {
@@ -62418,7 +62635,7 @@ const _sfc_main$2 = /* @__PURE__ */ defineComponent({
               class: "primary",
               onClick: copy
             }, [
-              createVNode(_sfc_main$X, {
+              createVNode(_sfc_main$Y, {
                 name: copied.value ? "check" : "copy",
                 size: 16
               }, null, 8, ["name"]),
@@ -62871,7 +63088,7 @@ const _sfc_main = /* @__PURE__ */ defineComponent({
           title: drawer.value ? "Close the menu" : "Menu: songs, playlists, Live Play, settings",
           onClick: _cache[0] || (_cache[0] = ($event) => drawer.value = !drawer.value)
         }, [
-          createVNode(_sfc_main$X, {
+          createVNode(_sfc_main$Y, {
             name: drawer.value ? "close" : "list"
           }, null, 8, ["name"])
         ], 10, _hoisted_1)) : createCommentVNode("", true),
@@ -63040,7 +63257,7 @@ const _sfc_main = /* @__PURE__ */ defineComponent({
                     unref(go)("/help");
                   })
                 }, [
-                  createVNode(_sfc_main$X, {
+                  createVNode(_sfc_main$Y, {
                     name: "help",
                     size: 16
                   }),
@@ -63078,7 +63295,7 @@ const _sfc_main = /* @__PURE__ */ defineComponent({
                 "aria-label": "Close",
                 onClick: _cache[12] || (_cache[12] = ($event) => outdatedSeen.value = true)
               }, [
-                createVNode(_sfc_main$X, { name: "close" })
+                createVNode(_sfc_main$Y, { name: "close" })
               ])
             ])) : createCommentVNode("", true)
           ]),
@@ -63117,8 +63334,8 @@ if (location.hash === "#/posters") {
 } else {
   createApp(App).mount("#app");
 }
-if (location.hash !== "#/posters") void begin().then((known) => {
+if (location.hash !== "#/posters") void begin().then((known2) => {
   if (joining.value) return;
-  if (known) void load();
+  if (known2) void load();
   else loginShown.value = true;
 });

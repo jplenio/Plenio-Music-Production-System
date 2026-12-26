@@ -133,7 +133,7 @@ export const TOPICS: HelpTopic[] = [
     body: [
       '**Make a song** (the wand) makes a song with YuE2 in the ComfyUI on this computer: pick a style - a vibe, a template or *Surprise me* -, say what it is about, and press **Generate Song**. A few minutes later it plays.',
       '**Presets** keep every setting under a name - the built-in ones (*Best quality*, *Party - fast*, *Quick sketch*, *Three takes* …) or your own (*Save as preset…*).',
-      '**Takes**: make two to four takes of one song - the same words and notes, sung anew - and keep the one you like best (the song\'s page lists its takes).',
+      '**Takes**: make several takes of one song - the same words and notes, sung anew - and keep the one you like best (the song\'s page lists its takes).',
       '**Again, from any song**: *A new version…* on a song\'s page makes a new take of it, a new song like it or a cover of it.',
       '**The studio**: ComfyUI must run on this computer. When it does not, *Start the studio* starts it in the background - the way you last started it yourself, with your models folder (*Settings › The studio* shows how); the player itself needs no ComfyUI to play.',
       'In ComfyUI itself, the templates give you every control - the Song Sheet, the score editor, MIDI: the tutorials below show them.',

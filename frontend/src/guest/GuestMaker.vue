@@ -9,6 +9,7 @@ import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
 import Icon from '../player/components/Icon.vue'
 import MakeForm from '../player/make/MakeForm.vue'
 import MakeQueue from '../player/make/MakeQueue.vue'
+import StartOver from '../player/make/StartOver.vue'
 import { makeClient } from '../player/make/client'
 import { retryRequest } from '../player/make/form'
 import type { FormData, MakeJob, MakeStatus, Remake } from '../player/make/form'
@@ -17,7 +18,7 @@ import { ownTags } from '../shared/lyricsTags'
 
 const client = makeClient('../api/make', { 'X-Plenio-Live': '1' })
 
-// what the song form opens with (the last song's values and configuration) and one's own section tags: kept on
+// what the song form opens with (everything as it was left) and one's own section tags: kept on
 // this phone (owner's request 2026-11-01) - a private window keeps nothing, and the form starts as ever
 const LAST_KEY = 'plenio.make.last'
 const TAGS_KEY = 'plenio.make.tags'
@@ -41,6 +42,13 @@ const myTags = shallowRef<string[]>(ownTags(kept(TAGS_KEY)))
 function remember(values: Remembered): void {
   remembered.value = values
   keep(LAST_KEY, values)
+}
+/** Counts the fresh starts (StartOver.vue): the form opens anew. */
+const starts = ref(0)
+function startOver(values: Remembered | null): void {
+  remembered.value = values
+  keep(LAST_KEY, values)
+  starts.value += 1
 }
 function keepTags(tags: string[]): void {
   myTags.value = tags
@@ -88,11 +96,15 @@ async function load(): Promise<void> {
   }
 }
 
+/** A song ordered: the page and the form stay as they are, for the next one. A waiting song changed: back to one's
+ * songs, where it was opened. */
 function made(job: MakeJob, edited: boolean): void {
-  editing.value = null
-  remake.value = null
+  if (edited) {
+    editing.value = null
+    remake.value = null
+    tab.value = 'mine'
+  }
   say(edited ? 'Changed' : job.position ? `Ordered - #${job.position} in line` : 'Ordered')
-  tab.value = 'mine'
   void load()
 }
 async function act(job: MakeJob, work: () => Promise<unknown>): Promise<void> {
@@ -187,8 +199,10 @@ onBeforeUnmount(() => {
           <Icon name="wand" :size="15" /> Again, from <b>{{ remake.song.title }}</b>
           <button type="button" class="link" @click="remake = null; editing = null">New song instead</button>
         </p>
+        <StartOver v-if="form && !remake && !editing" :remembered="remembered" @over="startOver" />
         <MakeForm
           v-if="form && (!remake || !reading)"
+          :key="starts"
           :client="client"
           :form="form"
           :status="status"

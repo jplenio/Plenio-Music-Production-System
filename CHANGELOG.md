@@ -4,8 +4,16 @@ All notable changes of the current version and the one before. Versions follow s
 
 ## 2.5.3 - unreleased
 
+### Added
+
+- **As many songs at once as you like, up to 50.** *How many* on the Plenio Player's *Make a song* ended at 4. **More …** beside the buttons takes a number of your own, for takes of one song or for different songs. The line holds 100 songs instead of 40, and says how many still fit when it is nearly full.
+- **New song and Reset everything.** Two buttons at the top of the player's form. *New song* empties the style, the words and every field, and keeps the quality, the folder, the tags and how many. *Reset everything* takes the whole form back to its start.
+
 ### Changed
 
+- **The player's form stays where it is when you order a song.** A phone jumped to *Your songs*, the short form emptied its words, and a song made again left its page. Now everything stays as it is, so the next song is one change and one click away. The guests' page does the same.
+- **The form keeps every setting, as you change it.** It kept most of them, and only when a song was ordered. It forgot the music model, the short form's words and style, which of the two forms was open and a cover's recording. Switching between a song and a cover put the studio's settings back, and a song made again replaced your folder and tags with its own. All of it stays now until you clear it, also when you leave the page or restart the player. A cover's recording stays for a day.
+- **A performance preset leaves *How many* alone.** Choosing one put it back to 1.
 - **The tutorials become one series.** The README, the demo page, the guide and the player's help show them in one order, each with its length, and are written from one list ([`resources/media.toml`](resources/media.toml)). A new tutorial takes the place of the older ones it replaces: their links, also in posts and in the descriptions of other videos, lead to the new one, so nobody learns from a video of an old version.
 
 ## 2.5.2 - 2026-12-22

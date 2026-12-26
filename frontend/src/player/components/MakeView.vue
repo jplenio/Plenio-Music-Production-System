@@ -10,10 +10,12 @@ import { api, media, type StudioStatus } from '../api'
 import { isPhone } from '../layout'
 import MakeForm from '../make/MakeForm.vue'
 import QuickMake from '../make/QuickMake.vue'
+import StartOver from '../make/StartOver.vue'
 import MakeQueue from '../make/MakeQueue.vue'
 import { retryRequest } from '../make/form'
 import type { MakeJob, Remake } from '../make/form'
 import type { MakePreset } from '../make/presets'
+import type { Remembered } from '../make/remember'
 import { everybody, loadForm, loadMake, makeApi, makeError, makeForm, makeStatus, pollMake } from '../make/state'
 import { byId, go, playSong, reloadLibrary, remote, say, settings } from '../store'
 import Icon from './Icon.vue'
@@ -21,10 +23,28 @@ import Icon from './Icon.vue'
 const props = defineProps<{ from?: string }>()
 
 const editing = ref<MakeJob | null>(null)
+/** What the form keeps (2.5.3): everything, as it is changed - with the settings, on the player's server. */
+function keep(changes: Partial<Remembered>): void {
+  settings.makeLast = { ...(settings.makeLast ?? { kind: 'song', fields: {} }), ...changes }
+}
 /** *More options*: the full form under the short one (a song being changed or made again opens it by itself). */
-const more = ref(false)
-/** The style chosen in the short form: *More options* goes on with it. */
-const quickStyle = ref('none')
+const more = computed({ get: () => !!settings.makeLast?.more, set: (more: boolean) => keep({ more }) })
+/** The short form's words and its style: *More options* goes on with the style, and a style chosen there is the short
+ * form's too. */
+const quick = computed(() => settings.makeLast?.quick ?? { about: '', style: 'none' })
+const quickStyle = computed({ get: () => quick.value.style, set: (style: string) => keep({ quick: { ...quick.value, style } }) })
+const quickAbout = computed({ get: () => quick.value.about, set: (about: string) => keep({ quick: { ...quick.value, about } }) })
+function remember(values: Remembered): void {
+  settings.makeLast = { ...values, quick: { about: quick.value.about, style: values.fields.template || 'none' }, more: more.value }
+}
+/** Counts the fresh starts (StartOver.vue): the forms open anew. */
+const starts = ref(0)
+function startOver(values: Remembered | null): void {
+  const open = more.value
+  settings.makeLast = values
+  if (open) more.value = true
+  starts.value += 1
+}
 const remake = shallowRef<Remake | null>(null)
 const remakeError = ref('')
 const reading = ref(false)
@@ -133,18 +153,21 @@ async function readAgain(songId: string): Promise<void> {
 /** The cover of the song made again (``null``: none to show). */
 const coverOf = (songId: string): string | null => (byId.value.get(songId)?.has.cover ? media(songId, 'cover') : null)
 
+/** A song ordered: the page stays where it is, the form as it is, for the next one. A waiting song changed: back to
+ * where it was opened from. */
 function made(job: MakeJob, edited: boolean): void {
-  editing.value = null
-  remake.value = null
-  if (isPhone.value) phoneTab.value = 'songs'
+  if (edited) {
+    cancel()
+    phoneTab.value = 'songs'
+  }
   const several = job.of && job.of > 1 ? (job.takes_left ? ` - its ${job.of - 1} more takes follow when it is ready` : ` - ${job.of} of them`) : ''
   say(edited ? 'Changed - it keeps its place in the line' : job.position ? `Ordered - #${job.position} in line${several}` : `Ordered${several}`, 4500)
   void loadMake()
-  if (props.from) go('/make', true)
 }
 /** Change a song waiting in the line - a song made again has its remake loaded for its documents. */
 function edit(job: MakeJob): void {
   editing.value = job
+  phoneTab.value = 'form'
   if (job.again && job.from?.song) void readAgain(job.from.song)
   else remake.value = null
 }
@@ -241,11 +264,13 @@ const cover = (job: MakeJob): string | null =>
           <Icon name="info" :size="16" /> {{ remakeError }} <a @click="go('/make')">Make a new song instead</a>
         </p>
         <template v-if="makeForm && !from && !editing">
-          <QuickMake v-if="!more" v-model:chosen="quickStyle" :client="makeApi" :form="makeForm" :may="!!status && (status.may || !!status.me.full)" :why="status?.why" @made="(job) => made(job, false)" />
+          <StartOver :remembered="settings.makeLast" @over="startOver" />
+          <QuickMake v-if="!more" :key="starts" v-model:chosen="quickStyle" v-model:about="quickAbout" :client="makeApi" :form="makeForm" :may="!!status && (status.may || !!status.me.full)" :why="status?.why" @made="(job) => made(job, false)" />
           <button class="link more-options" type="button" :aria-expanded="more" @click="more = !more">{{ more ? 'Fewer options - the short form' : 'More options - every field, presets, covers, several takes' }}</button>
         </template>
         <MakeForm
           v-if="makeForm && (!from || remake) && (more || !!editing || !!from)"
+          :key="starts"
           :client="makeApi"
           :form="makeForm"
           :status="status"
@@ -256,7 +281,7 @@ const cover = (job: MakeJob): string | null =>
           :remembered="settings.makeLast"
           :style-first="quickStyle"
           :my-tags="settings.makeTags"
-          @remember="(values) => (settings.makeLast = values)"
+          @remember="remember"
           @tags="(tags) => (settings.makeTags = tags)"
           @made="made"
           @cancel="cancel"

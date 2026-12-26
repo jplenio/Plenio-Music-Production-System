@@ -1059,7 +1059,14 @@ def test_several_takes_or_songs_at_once_are_for_the_whole_studio(
         with pytest.raises(MakerError) as refused:
             songs.create(ANNA, {"fields": SONG, **wrong})
         assert refused.value.status == status
-    for wrong in ({"takes": 5}, {"copies": 6}, {"takes": 2, "copies": 2}, {"takes": "2"}, {"takes": 1.5}):
+    for wrong in (
+        {"takes": 51},
+        {"copies": 51},
+        {"copies": 0},
+        {"takes": 2, "copies": 2},
+        {"takes": "2"},
+        {"takes": 1.5},
+    ):
         with pytest.raises(MakerError):
             songs.create(ADMIN, {"fields": SONG, **wrong})
     # every song ordered counts against the line, not only the first
@@ -1067,8 +1074,40 @@ def test_several_takes_or_songs_at_once_are_for_the_whole_studio(
     with pytest.raises(MakerError) as full:
         songs.create(ADMIN, {"fields": SONG, "copies": 2})
     assert full.value.status == 429 and len(songs.jobs) == 5
+    assert "room for 1 more" in str(full.value)
+    # the takes that follow a song are in the line too
+    with pytest.raises(MakerError, match="room for 1 more"):
+        songs.create(ADMIN, {"fields": SONG, "takes": 2})
     songs.create(ADMIN, {"fields": SONG})
     assert len(songs.jobs) == 6
+    with pytest.raises(MakerError, match="line is full"):
+        songs.create(ADMIN, {"fields": SONG})
+
+
+def test_a_recording_stays_for_the_next_cover_of_it(party: Any) -> None:
+    songs, _studio, _clock, _library = party
+    source = songs.add_source(ADMIN, "tune.mp3", b"ID3x")
+    first = songs.create(ADMIN, {"fields": {"genre": "jazz"}, "source": source["id"]})
+    songs.remove(ADMIN, first["id"])
+    # the form still has it: another cover of the same recording
+    again = songs.create(ADMIN, {"fields": {"genre": "polka"}, "source": source["id"]})
+    assert again["source"]["id"] == source["id"]
+    songs.remove(ADMIN, again["id"])
+    songs._clean_sources((songs.sources / f"{source['id']}.json").stat().st_mtime + 23 * 3600)
+    assert list(songs.sources.iterdir())
+    songs._clean_sources((songs.sources / f"{source['id']}.json").stat().st_mtime + 25 * 3600)
+    assert not list(songs.sources.iterdir())
+
+
+def test_more_than_a_handful_at_once(again: Any) -> None:
+    songs, _studio, _clock, _library, ids = again
+    assert songs.form(ADMIN)["limits"]["at_once"] == 50 and songs.form(ANNA)["limits"]["at_once"] == 1
+    many = songs.create(ADMIN, {"fields": SONG, "copies": 50})
+    assert many["of"] == 50 and [j["number"] for j in songs.jobs] == list(range(1, 51))
+    twelve = songs.create(ADMIN, {"from": {"song": ids["Neon"], "as": "take"}, "takes": 12})
+    assert twelve["of"] == 12 and len(songs.jobs) == 62
+    later = songs.create(ADMIN, {"fields": SONG, "takes": 20})
+    assert later["takes_left"] == 19 and len(songs.jobs) == 63
 
 
 def test_a_waiting_song_starts_the_studio_when_the_admin_wants_it(party: Any) -> None:

@@ -20,9 +20,9 @@ from its brief) or a **cover of it** (its audio file the original). The party's 
 ``remote``): every field of the template - the Song Brief's, the writer model, HQ mastering and Cover Art - and the
 Export Release's (the folder, the formats, the tags), at any time and without the party's limits.
 
-**Several takes, several songs** (owner's request 2026-10-26: several takes of a song): the whole studio orders two
-to four takes of one song - the first is made, and when it is ready its takes follow, the same title, words and notes
-sung and played anew (new take jobs of the song made, at the head of the line) - or up to five songs of one form at
+**Several takes, several songs** (owner's request 2026-10-26: several takes of a song): the whole studio orders up to
+fifty takes of one song - the first is made, and when it is ready its takes follow, the same title, words and notes
+sung and played anew (new take jobs of the song made, at the head of the line) - or as many songs of one form at
 once. A new take of a song of the library comes as several takes the same way.
 
 Standard library only (PyAV, where it is, reads a recording's length).
@@ -32,6 +32,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 import secrets
 import shutil
@@ -147,14 +148,13 @@ limit, which the song goes through - the form never takes more than ComfyUI acce
 TEXT_LIMIT = 120
 SOURCE_LIMIT = 100 * 2**20
 SOURCE_SUFFIXES = (".mp3", ".flac", ".wav", ".ogg", ".m4a", ".opus", ".aac", ".aif", ".aiff")
-LINE_LIMIT = 40
-"""Songs waiting in the line at most (for everybody together)."""
-TAKES_LIMIT = 4
-"""Takes of one song ordered at once (the whole studio)."""
-COPIES_LIMIT = 5
-"""Songs of one form ordered at once (the whole studio)."""
+LINE_LIMIT = 100
+"""Songs waiting in the line at most (for everybody together), the takes still to follow among them."""
+AT_ONCE_LIMIT = 50
+"""Takes of one song, or songs of one form, ordered at once (the whole studio)."""
 KEEP_FINISHED_S = 12 * 3600
-SOURCES_KEPT_S = 6 * 3600
+SOURCES_KEPT_S = 24 * 3600
+"""A recording no song in the list uses is kept this long after it was last used: the form still has it."""
 POLL_S = 2.0
 STUDIO_EVERY_S = 5.0
 EVENTS_TIMEOUT_S = 40.0
@@ -711,6 +711,7 @@ class PartySongs:
             "lyrics": LYRICS_LIMIT,
             "text": TEXT_LIMIT,
             "source_mb": SOURCE_LIMIT // 2**20,
+            "at_once": AT_ONCE_LIMIT if self.full(who) else 1,
             "max_length": self.settings["max_length"] if not self.full(who) else "",
             "documents": dict(DOCUMENT_LIMITS),
         }
@@ -916,7 +917,14 @@ class PartySongs:
             # a new take of a song of the library: each take a job of its own; a new song with takes: the first
             # job, and its takes once it is made; several songs of one form: a job each
             count = takes if again == "take" else copies
-            if len(self._waiting()) + count > LINE_LIMIT:
+            waiting = sum(1 + int(j.get("takes_left") or 0) for j in self._waiting())
+            waiting += sum(int(j.get("takes_left") or 0) for j in self.jobs if j["status"] in ACTIVE)
+            room = LINE_LIMIT - waiting
+            if max(takes, copies) > room:
+                if room > 0:
+                    raise MakerError(
+                        f"The line has room for {room} more just now - order fewer, or try again later.", 429
+                    )
                 raise MakerError("The line is full just now - try again in a few minutes.", 429)
             source = None
             if again == "cover" and base is not None:
@@ -979,17 +987,17 @@ class PartySongs:
 
     def _counts(self, who: Mapping[str, Any], data: Mapping[str, Any]) -> tuple[int, int]:
         """How many takes of the song, and how many songs of the form, a request orders: the whole studio up to
-        :data:`TAKES_LIMIT` and :data:`COPIES_LIMIT` (not both at once), everybody else one."""
+        :data:`AT_ONCE_LIMIT` of either (not both at once), everybody else one."""
 
-        def number(name: str, most: int) -> int:
+        def number(name: str) -> int:
             raw = data.get(name, 1)
             if isinstance(raw, bool) or not isinstance(raw, (int, float)) or int(raw) != raw:
-                raise MakerError(f"{name}: a whole number from 1 to {most}.")
-            if not 1 <= int(raw) <= most:
-                raise MakerError(f"{name}: from 1 to {most}.")
+                raise MakerError(f"{name}: a whole number from 1 to {AT_ONCE_LIMIT}.")
+            if not 1 <= int(raw) <= AT_ONCE_LIMIT:
+                raise MakerError(f"{name}: from 1 to {AT_ONCE_LIMIT}.")
             return int(raw)
 
-        takes, copies = number("takes", TAKES_LIMIT), number("copies", COPIES_LIMIT)
+        takes, copies = number("takes"), number("copies")
         if (takes > 1 or copies > 1) and not self.full(who):
             raise MakerError(
                 "Several takes or songs at once are for the whole studio (the admin, the network).", 403
@@ -1440,13 +1448,17 @@ class PartySongs:
         return path if source.get("id") and path.is_file() else None
 
     def _drop_source(self, job: Mapping[str, Any]) -> None:
+        """The song of a recording is off the list: the recording stays a while from now on (``_clean_sources``) - the
+        form still has it, for another cover of it."""
         source = job.get("source") or {}
         if not source.get("id") or any(
             j is not job and (j.get("source") or {}).get("id") == source["id"] for j in self.jobs
         ):
             return
-        for path in self.sources.glob(f"{source['id']}*"):
-            path.unlink(missing_ok=True)
+        try:
+            os.utime(self.sources / f"{source['id']}.json")
+        except OSError:
+            pass  # it is gone already
 
     # --- what the page shows --------------------------------------------------------------------------------
     def estimate(self, job: Mapping[str, Any]) -> float:

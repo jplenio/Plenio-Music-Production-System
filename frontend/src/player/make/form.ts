@@ -22,7 +22,7 @@ export interface FormData {
   values: Record<string, string[]>
   song: { fields: string[]; choices: { length: string[]; vocals: string[] }; defaults: { length?: string; vocals?: string } }
   cover: { fields: string[]; choices: { vocals: string[] }; defaults: { vocals?: string } }
-  limits: { description: number; lyrics?: number; text: number; source_mb: number; max_length: string; documents?: Record<string, number> }
+  limits: { description: number; lyrics?: number; text: number; source_mb: number; max_length: string; /** Takes or songs ordered at once at most (2.5.3). */ at_once?: number; documents?: Record<string, number> }
   covers: boolean
   /** The whole studio (the admin, the player in your network): the Song API's fields of each template. */
   studio?: StudioForm
@@ -366,9 +366,9 @@ export interface MakeRequest {
   from?: { song: string; as: Again }
   documents?: Partial<SongDocuments>
   studio?: StudioValues
-  /** Takes of the song (the whole studio: 1-4). */
+  /** Takes of the song (the whole studio: 1 to ``limits.at_once``). */
   takes?: number
-  /** Songs of this form (the whole studio: 1-5). */
+  /** Songs of this form (the whole studio: 1 to ``limits.at_once``). */
   copies?: number
   /** Released at once: its maker does not hear it first. */
   release_now?: boolean

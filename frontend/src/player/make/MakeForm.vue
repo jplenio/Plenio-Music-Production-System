@@ -9,8 +9,8 @@
  * new song like it (the form filled from its brief) or a cover of it - and for the admin and the player in your
  * network every setting of the studio besides (StudioPanel).
  *
- * It remembers what one chose (owner's request 2026-11-01, ``remember.ts``): a song ordered, the form opens with its
- * values and configuration the next time. *Release at once* lets a maker skip hearing their song first; one's own
+ * It remembers everything one chose, as it is changed (``remember.ts``), and stays as it is when a song is ordered:
+ * the next song starts from this one, until one clears the form (StartOver.vue). *Release at once* lets a maker skip hearing their song first; one's own
  * lyrics get section tag buttons, tags of one's own among them (a user's request of the same day).
  */
 import { computed, nextTick, onBeforeUnmount, reactive, ref, watch } from 'vue'
@@ -24,7 +24,7 @@ import { makeCredit } from '../engineCredit'
 import { applyPreset, BUILT_IN_PRESETS, formatOf, matchingPreset, presetLine, presetMatters, presetModified, presetOf, type MakePreset } from './presets'
 import { AGAIN_TEXT, LABELS, LIST_FIELDS, LYRICS_IDEA, OWN_LYRICS, VOCALS_TEXT, againStudio, applies, clock, fieldsOf, fromTemplate, missing, optionsFor, ownAllowed, requestOf, studioStart, summary, surprise, timeOfDay, untilText } from './form'
 import type { Again, Draft, FormData, Kind, MakeJob, MakeStatus, Remake, SongDocuments, StudioSpec, StudioValues, StyleTemplate } from './form'
-import { rememberOf, restoredFields, restoredKind, type Remembered } from './remember'
+import { AT_ONCE, rememberOf, restoredFields, restoredKind, type Choice, type OtherKind, type Remembered } from './remember'
 import { MAX_OWN_TAGS, OWN_TAG_LENGTH, SECTION_TAGS, insertTag, ownTag } from '../../shared/lyricsTags'
 
 const props = defineProps<{
@@ -38,7 +38,7 @@ const props = defineProps<{
   coverOf?: (songId: string) => string | null
   /** The presets of one's own (the player keeps them with the settings; the guests' page has none). */
   presets?: MakePreset[]
-  /** What the form opens with: the values and configuration of the last song ordered (``null``: the form's own). */
+  /** What the form opens with: everything as it was left (``null``: the form's own). */
   remembered?: Remembered | null
   /** Section tags of one's own for one's own lyrics (``undefined``: none kept here). */
   myTags?: string[]
@@ -113,6 +113,28 @@ const releaseNow = ref(false)
 const hearsFirst = computed(() => !!props.status?.settings.listen_first && props.status?.me.kind !== 'admin')
 /** How many: takes of one song, or songs of this form (the whole studio). */
 const count = ref(1)
+/** Beyond the buttons: a number of one's own (2.5.3). */
+const FEW = [1, 2, 3, 4]
+const mostAtOnce = computed(() => props.form.limits.at_once ?? AT_ONCE)
+const counting = ref(false)
+const countBox = ref<HTMLInputElement | null>(null)
+function countMore(): void {
+  counting.value = true
+  if (count.value <= FEW.length) count.value = Math.min(FEW.length + 1, mostAtOnce.value)
+  void nextTick(() => countBox.value?.select())
+}
+function countFew(n: number): void {
+  counting.value = false
+  count.value = n
+}
+/** The number typed: a whole one the player takes (``done``: leaving the field - the nearest one). */
+function countTyped(event: Event, done = false): void {
+  const box = event.target as HTMLInputElement
+  const typed = Math.round(Number(box.value))
+  if (typed >= 1 && typed <= mostAtOnce.value) count.value = typed
+  else if (done && box.value.trim() && Number.isFinite(typed)) count.value = Math.max(1, Math.min(mostAtOnce.value, typed))
+  if (done) box.value = String(count.value)
+}
 const several = ref<'takes' | 'songs'>('takes')
 const chosenPreset = ref('')
 const naming = ref(false)
@@ -120,7 +142,8 @@ const presetName = ref('')
 const presets = computed(() => [...BUILT_IN_PRESETS, ...(props.presets ?? [])].filter((p) => !props.form.templates.length || presetMatters(p, draft, props.form, full.value)))
 function usePreset(preset: MakePreset): void {
   const applied = applyPreset(preset, draft, props.form, spec.value)
-  if (full.value) {
+  // only a preset kept before 2.5 says how many; the others leave the number as it is
+  if (full.value && preset.takes) {
     count.value = applied.takes
     if (applied.takes > 1) several.value = 'takes'
   }
@@ -188,15 +211,21 @@ function surpriseMe(): void {
   useTemplate(found)
 }
 
+/** The values of the kind not shown: a song's while a cover is made, and the other way round. */
+const other = ref<OtherKind>({})
 function setKind(kind: Kind): void {
   if (draft.kind === kind) return
+  const back = other.value
+  other.value = { vocals: draft.fields.vocals, studio: full.value ? draft.studio : back.studio }
   draft.kind = kind
-  if (kind === 'cover') draft.fields.vocals = draft.fields.vocals === 'instrumental' ? 'instrumental' : 'original lyrics'
+  const offered = kind === 'cover' ? props.form.cover.choices.vocals : props.form.song.choices.vocals
+  if (back.vocals && offered.includes(back.vocals)) draft.fields.vocals = back.vocals
+  else if (kind === 'cover') draft.fields.vocals = draft.fields.vocals === 'instrumental' ? 'instrumental' : 'original lyrics'
   else {
     draft.fields.vocals = draft.fields.vocals === 'instrumental' ? 'instrumental' : 'sung'
-    draft.fields.length = draft.fields.length || props.form.song.defaults.length || props.form.song.choices.length[0]
   }
-  studioFor(kind)
+  if (kind === 'song') draft.fields.length = draft.fields.length || props.form.song.defaults.length || props.form.song.choices.length[0]
+  studioFor(kind, back.studio ?? null)
 }
 
 /** The whole studio's values from its start: the template's, the party's - and a song's own made again. */
@@ -226,9 +255,35 @@ function setAgain(mode: Again): void {
     draft.fields = fieldsOf(remake, 'cover', props.form)
     draft.source = { id: '', name: '', title: remake.song.title, seconds: remake.song.seconds }
   }
-  studioFor(draft.kind, againStudio(mode, remake))
+  studioFor(draft.kind, againFrom(mode, remake))
   epoch.value += 1
 }
+/** A new song like it, or a cover of it, is released as every new song is now: with the folder and the tags the form
+ * remembers. A take keeps its song's. */
+function againFrom(mode: Again, remake: Remake): StudioValues | null {
+  const song = againStudio(mode, remake)
+  const kept = props.remembered
+  const mine = mode === 'take' || !kept ? undefined : kept.kind === draft.kind ? kept.studio : kept.other?.studio
+  return mine ? { fields: song?.fields ?? mine.fields, release: mine.release } : song
+}
+
+// --- everything remembered, as it is changed -------------------------------------------------------------------
+/** The form as it opened, until something in it is changed: what it only fell back to is not kept as a choice. */
+let opened: string | null = null
+const asText = (): string => JSON.stringify([draft.kind, draft.fields, draft.source, draft.studio, other.value, chosenPreset.value, count.value, several.value, releaseNow.value, engine.value])
+function choice(): Choice {
+  // a music model kept but not offered just now (ComfyUI is not running) stays the choice until another is taken
+  const wanted = props.remembered?.engine
+  const missed = !!wanted && engine.value === 'yue2' && !engines.value.some((e) => e.id === wanted)
+  return { preset: chosenPreset.value, count: full.value ? count.value : (props.remembered?.count ?? 1), several: several.value, releaseNow: releaseNow.value, engine: missed ? wanted : engine.value, other: other.value }
+}
+function keep(): void {
+  opened = null
+  ordered.value = ''
+  emit('remember', rememberOf(draft, choice(), props.remembered ?? null))
+}
+/** Said under *Generate* once a song is ordered - the form stays as it is. */
+const ordered = ref('')
 
 function start(): void {
   error.value = ''
@@ -245,6 +300,8 @@ function start(): void {
     engine.value = job.engine?.id ?? 'yue2'
     return
   }
+  const kept = props.remembered ?? null
+  releaseNow.value = !!kept?.releaseNow
   if (props.remake?.start) {
     setAgain(props.remake.start)
     return
@@ -253,16 +310,20 @@ function start(): void {
   draft.base = null
   draft.documents = { ...NO_DOCUMENTS }
   draft.source = null
-  const kept = props.remembered ?? null
+  engine.value = 'yue2'
+  other.value = {}
   if (kept) {
-    // the values and the configuration of the last song ordered, as far as the form offers them now
+    // everything as it was left, as far as the form offers it now
     draft.kind = restoredKind(kept, props.form)
     draft.fields = restoredFields(kept, draft.kind, props.form)
-    studioFor(draft.kind, kept.studio ?? null)
+    draft.source = kept.source ? { ...kept.source } : null
+    const same = draft.kind === kept.kind
+    studioFor(draft.kind, (same ? kept.studio : kept.other?.studio) ?? null)
+    other.value = JSON.parse(JSON.stringify((same ? kept.other : { vocals: kept.fields.vocals, studio: kept.studio }) ?? {})) as OtherKind
     chosenPreset.value = kept.preset && presets.value.some((p) => p.id === kept.preset) ? kept.preset : ''
-    count.value = full.value && kept.count ? kept.count : 1
+    count.value = full.value && kept.count ? Math.min(kept.count, mostAtOnce.value) : 1
     several.value = kept.several ?? 'takes'
-    releaseNow.value = !!kept.releaseNow
+    if (kept.engine && engines.value.some((e) => e.id === kept.engine)) engine.value = kept.engine
     return
   }
   draft.kind = draft.kind === 'cover' && props.form.covers ? 'cover' : 'song'
@@ -271,9 +332,20 @@ function start(): void {
 }
 function begin(): void {
   start()
-  if (!props.editing && !props.remake && props.styleFirst && props.styleFirst !== 'none') pick(props.styleFirst)
+  opened = asText()
+  // a style chosen in the short form since: it fills the fields, as chosen here
+  if (!props.editing && !props.remake && props.styleFirst && props.styleFirst !== 'none' && props.styleFirst !== draft.fields.template) {
+    pick(props.styleFirst)
+    keep()
+  }
 }
 watch(() => [props.editing?.id, props.remake?.song.id, full.value, !!props.form.studio?.song], begin, { immediate: true })
+watch(asText, (text) => {
+  ordered.value = ''
+  // a song in the line being changed, or one made again, is not the next new song
+  if (props.editing || draft.again || text === opened) return
+  keep()
+})
 function resetDocuments(): void {
   if (original.value) draft.documents = { ...original.value }
 }
@@ -317,12 +389,14 @@ async function generate(): Promise<void> {
     const body = { ...requestOf(draft, spec.value, original.value), ...counts(), ...(full.value && !isTake.value && engine.value !== 'yue2' ? { engine: engine.value } : {}) }
     const job = props.editing ? await props.client.update(props.editing.id, body) : await props.client.create(body)
     if (!props.editing) {
-      const choice = { preset: chosenPreset.value, count: count.value, several: several.value, releaseNow: releaseNow.value }
-      emit('remember', rememberOf(draft, choice, props.remembered ?? null))
+      keep()
+      ordered.value = 'Ordered. The form stays as it is: change what you like and order the next one.'
     }
     emit('made', job, !!props.editing)
   } catch (e) {
     error.value = e instanceof Error ? e.message : String(e)
+    // the recording is kept for a day: it has to be added again
+    if (/^No such recording/.test(error.value)) dropSource()
   } finally {
     sending.value = false
   }
@@ -578,8 +652,10 @@ onBeforeUnmount(() => {
       <div v-if="full && !editingNow" class="many" role="group" aria-label="How many">
         <span class="label">How many</span>
         <div class="seg">
-          <button v-for="n in [1, 2, 3, 4]" :key="n" type="button" :class="{ on: count === n }" @click="count = n">{{ n }}</button>
+          <button v-for="n in FEW" :key="n" type="button" :class="{ on: count === n && !counting }" @click="countFew(n)">{{ n }}</button>
+          <button v-if="mostAtOnce > FEW.length" type="button" :class="{ on: counting || count > FEW.length }" :title="`A number of your own, up to ${mostAtOnce}`" @click="countMore">More …</button>
         </div>
+        <input v-if="counting || count > FEW.length" ref="countBox" class="count" type="number" inputmode="numeric" min="1" :max="mostAtOnce" step="1" :value="count" :aria-label="`How many, up to ${mostAtOnce}`" :title="`1 to ${mostAtOnce}`" @input="countTyped($event)" @change="countTyped($event, true)" @keydown.enter.prevent="countTyped($event, true)" />
         <div v-if="count > 1 && !isTake" class="seg kinds-of">
           <button type="button" :class="{ on: several === 'takes' }" title="One song, sung and played several times - the takes follow when it is made" @click="several = 'takes'">takes of one song</button>
           <button type="button" :class="{ on: several === 'songs' }" title="Several songs of this form - each its own words and music" @click="several = 'songs'">different songs</button>
@@ -607,6 +683,7 @@ onBeforeUnmount(() => {
         <template v-else>The studio is free - yours is next.</template>
         A song takes a few minutes; when it is ready {{ status?.me.kind === 'guest' ? 'it plays at the party' : 'it is in your songs' }}.
       </p>
+      <p v-if="ordered && !error" class="ordered" role="status"><Icon name="check" :size="15" /> {{ ordered }}</p>
       <p v-if="error" class="error">{{ error }}</p>
     </footer>
   </form>
@@ -730,6 +807,25 @@ onBeforeUnmount(() => {
 .seg button.on {
   background: var(--accent);
   color: #0b0a12;
+}
+.many .count {
+  width: 76px;
+  height: 38px;
+  padding: 0 10px;
+  border-radius: 99px;
+  border: 1px solid var(--accent);
+  background: rgba(10, 8, 18, 0.55);
+  color: #fff;
+  font: 600 14px var(--font);
+  text-align: center;
+}
+.ordered {
+  margin: 0;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  color: #9be8b9;
+  font-size: 13px;
 }
 .kinds {
   display: grid;

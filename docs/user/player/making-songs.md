@@ -8,7 +8,7 @@ Songs made from the player - by you, your people and your guests. The player's g
 **Make** opens with three things: *What should the song be about?*, the style chips, **Generate**. A chip takes a
 template of that style - one that sings - and *another one* the next; the song gets every value of that template,
 and your words become the idea its lyrics are written from (for an instrumental style, the start of its
-description). **More options** opens the full form below: every field, the presets, covers, several takes at once.
+description). A song ordered, your words and the style stay for the next one. **More options** opens the full form below: every field, the presets, covers, several takes at once.
 A song you change or make again opens the full form by itself.
 
 ## Party songs: guests make songs
@@ -57,16 +57,25 @@ mastering. The line under the presets says what the chosen one sets; change one 
 **Save as preset…** keeps the form's quality settings under a name; your presets come after the built-in ones,
 × forgets one. A preset you kept before 2.5 still sets what it kept (its length, vocals and the rest).
 
-**How many** (the whole studio): 1 to 4 - **takes of one song** (the song is made, then its takes follow at the
+**How many** (the whole studio): 1 to 4 by a click, **More …** for a number of your own up to 50 - **takes of one song** (the song is made, then its takes follow at the
 head of the line: the same words and notes, sung and played anew; keep the one you like best) or **different
-songs** of this form, each with words and music of its own.
+songs** of this form, each with words and music of its own. The line holds 100 songs, the takes still to follow among
+them; when there is less room, the player says how many fit.
 
-**The form remembers**: once a song is ordered, *Make a song* opens with its values the next time - the style,
-the description, the lyrics, every field - and its configuration: the preset, the studio's settings, how many,
-*release at once*. They stay until you change them. The player keeps them with your settings (each account its
-own); a guest's phone keeps a guest's. What the form no longer offers falls back to its own: a style the templates
-do not have, a length longer than the host allows now, a cover where the host turned covers off. A song made again
-from another keeps only the configuration.
+**The form stays as it is.** *Generate Song* orders the song and leaves you where you are, with everything as you set
+it: change a word and order the next one. The form also keeps each change at once, so it is as you left it when you
+come back or restart the player: the style, the description, the lyrics, every field, a cover's recording (for a
+day), the preset, every setting of the studio with the folder, the formats and the tags, the music model, how many,
+*release at once*. A song and a cover each keep their own settings. For something else, begin at the top of the form:
+
+- **New song** empties the song - the style, the words, every field - and keeps the quality, the folder, the tags and
+  how many.
+- **Reset everything** takes the whole form back to how Plenio starts. Your own presets and section tags stay.
+
+The player keeps the form with your settings (each account its own); a guest's phone keeps a guest's. What the form
+no longer offers falls back to its own: a style the templates do not have, a length longer than the host allows now,
+a cover where the host turned covers off. A song made again from another leaves your fields, folder and tags as they
+were.
 
 **Your own lyrics** get the section tag buttons - YuE2's own sections and **+ your tag**, tags of your own kept for
 your next songs (see [Section tags](../concepts/brief-templates.md#section-tags)).
@@ -137,8 +146,8 @@ art on · gemma4_e4b · output/plenio/Cleo · FLAC*).
 
 The same holds for the admin, and for the songs in the line: a waiting song keeps its settings, and *Edit* brings them
 back. A new take starts from the song's own settings and release - its folder, album and artist, with a new number
-for its files, never over the song it comes from -, a new song like it from the song's settings and the party's
-release. Whoever comes through the network may also make songs while song making is off, and makes them as long as the
+for its files, never over the song it comes from -, a new song like it from the song's settings and the release the
+form has for your new songs. Whoever comes through the network may also make songs while song making is off, and makes them as long as the
 templates allow - the party's limits are for the party's guests. The admin switches it off with *Settings > Party
 songs > From the network (In your network): the whole studio, at any time*.
 

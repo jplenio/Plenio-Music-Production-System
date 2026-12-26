@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { LYRICS_IDEA, OWN_LYRICS, requestOf, retryRequest, type Draft, type FormData, type MakeJob, type StyleTemplate } from '../src/player/make/form'
-import { rememberOf, rememberedOf, restoredFields, restoredKind } from '../src/player/make/remember'
+import { newSong, rememberOf, rememberedOf, restoredFields, restoredKind } from '../src/player/make/remember'
 import { MAX_OWN_TAGS, SECTION_TAGS, insertTag, ownTag, ownTags } from '../src/shared/lyricsTags'
 
 const LENGTHS = ['very short (about 1:00)', 'short (about 1:30)', 'about 2:00', 'standard (about 3:00)', 'about 4:00']
@@ -71,7 +71,7 @@ describe('the song form remembers', () => {
   })
 
   it('a cover only while the host allows covers, and nothing of what it does not know', () => {
-    const cover = rememberedOf({ kind: 'cover', fields: { genre: 'jazz', bogus: 'x', vocals: 7 }, count: 9, preset: 3 })!
+    const cover = rememberedOf({ kind: 'cover', fields: { genre: 'jazz', bogus: 'x', vocals: 7 }, count: 99, preset: 3 })!
     expect(restoredKind(cover, FORM)).toBe('cover')
     expect(restoredKind(cover, { ...FORM, covers: false })).toBe('song')
     expect(cover.fields).toEqual({ genre: 'jazz' })
@@ -79,6 +79,49 @@ describe('the song form remembers', () => {
     expect(cover).not.toHaveProperty('preset')
     expect(rememberedOf(null)).toBeNull()
     expect(rememberedOf('text')).toBeNull()
+  })
+})
+
+describe('everything stays until one clears it', () => {
+  const plain = { preset: '', count: 1, several: 'takes' as const, releaseNow: false }
+  const kept = () =>
+    rememberOf({ ...ordered(), studio: { fields: { yue2_steps: 48 }, release: { folder: 'plenio/Mine', artist: 'The Lanterns' } } }, { preset: 'high', count: 12, several: 'songs', releaseNow: false, engine: 'ace_music_flash', other: { vocals: 'new lyrics', studio: { fields: { yue2_steps: 16 }, release: { artist: 'Cover Band' } } } })
+
+  it('the music model, more than four at once, both kinds’ values, the recording, the short form - as saved and read', () => {
+    const source = { id: '0123456789abcdef', name: 'tune.mp3', title: 'Tune', seconds: 61 }
+    const all = { ...kept(), source, quick: { about: 'rain', style: 'jazz/sax' }, more: true }
+    expect(rememberedOf(JSON.parse(JSON.stringify(all)))).toEqual(all)
+    expect(all).toMatchObject({ engine: 'ace_music_flash', count: 12, several: 'songs', other: { vocals: 'new lyrics', studio: { release: { artist: 'Cover Band' } } } })
+    expect(rememberedOf({ kind: 'cover', source: { id: '../x' } })).not.toHaveProperty('source')
+  })
+
+  it('a song made again leaves the folder, the tags, how many and the music model as they were', () => {
+    const again: Draft = { ...ordered(), again: 'take', studio: { fields: { yue2_steps: 32 }, release: { artist: 'Somebody Else' } } }
+    const after = rememberOf(again, { ...plain, count: 2 }, kept())
+    expect(after.studio?.release).toEqual({ folder: 'plenio/Mine', artist: 'The Lanterns' })
+    expect(after).toMatchObject({ count: 12, several: 'songs', engine: 'ace_music_flash', preset: 'high' })
+  })
+
+  it('without the whole studio - ComfyUI is not running - its values are kept', () => {
+    const after = rememberOf({ ...ordered(), studio: { fields: {}, release: {} } }, plain, kept())
+    expect(after.studio).toEqual(kept().studio)
+    expect(after.other).toEqual(kept().other)
+  })
+
+  it('a song’s own fields wait while a cover is made', () => {
+    const cover = rememberOf({ ...ordered(), kind: 'cover' }, plain, kept())
+    expect(restoredFields(cover, 'cover', FORM)).toMatchObject({ length: 'about 4:00', lyrics_from: OWN_LYRICS, vocals: 'original lyrics' })
+  })
+
+  it('a new song empties the song and keeps the configuration', () => {
+    const next = newSong({ ...kept(), quick: { about: 'rain', style: 'jazz/sax' }, more: true })!
+    expect(next.fields).toEqual({})
+    expect(next).not.toHaveProperty('quick')
+    expect(next).toMatchObject({ kind: 'song', count: 12, preset: 'high', more: true, studio: { release: { artist: 'The Lanterns' } } })
+    // from a cover: the song's own configuration again
+    const cover = rememberOf({ ...ordered(), kind: 'cover', studio: { fields: {}, release: { artist: 'Cover Band' } } }, plain, kept())
+    expect(newSong(cover)?.studio?.release.artist).toBe('The Lanterns')
+    expect(newSong(null)).toBeNull()
   })
 })
 
