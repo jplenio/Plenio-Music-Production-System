@@ -74,4 +74,4 @@ python tools/tutorials.py <list.json>            # registry, pictures, README, d
 python tools/tutorials.py <list.json> --commit   # ... checked and committed; --push sends the commit to GitHub
 ```
 
-The list names each video's key, title, length, one sentence, YouTube id, thumbnail and the older keys it replaces (the tool's own help has the fields). A video that is not public is refused. In a page of the guide, `<!--videos:learn-cover-->` ... `<!--/videos-->` marks where the links of these keys stand.
+The list names each video's key, title, length, one sentence, YouTube id, thumbnail and the older keys it replaces (the tool's own help has the fields). A video that is not public is refused. In a page of the guide, `<!--videos:<key>,<key>-->` ... `<!--/videos-->` marks where the links of these keys stand.

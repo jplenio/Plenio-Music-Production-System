@@ -196,3 +196,224 @@ key = "tutorial-2-setup"
 title = "Plenio 2.0 tutorial 1 - Install and Plenio Setup"
 youtube = "jzapUm4K0QQ"
 kind = "tutorial"
+
+[[video]]
+key = "learn-setup"
+title = "From zero to the first sound"
+youtube = "kxMuQPxATYU"
+kind = "tutorial"
+series = "learn"
+order = 1
+seconds = 125
+summary = "Install Plenio, let Plenio Setup choose the model files for your graphics card, and make the test song."
+topic = "make"
+where = "comfyui"
+replaces = ["tutorial-2-setup", "tutorial-0-system-check"]
+
+[[video]]
+key = "learn-first-song"
+title = "Your first song"
+youtube = "1C0kO0Tn_Ko"
+kind = "tutorial"
+series = "learn"
+order = 2
+seconds = 89
+summary = "Choose a style, write one sentence, press Run - and watch the sentence become lyrics, a melody and a song."
+topic = "make"
+where = "comfyui"
+replaces = ["tutorial-2-first-song"]
+
+[[video]]
+key = "learn-four-styles"
+title = "One lyric, four styles"
+youtube = "vx8HGcD6g58"
+kind = "tutorial"
+series = "learn"
+order = 3
+seconds = 91
+summary = "What a style does to a song: the same eight lines as soul, bossa nova, country and punk - and how to change it."
+topic = "make"
+where = "comfyui"
+replaces = []
+
+[[video]]
+key = "learn-move-a-note"
+title = "Move a note"
+youtube = "6mZjbKdDGUs"
+kind = "tutorial"
+series = "learn"
+order = 4
+seconds = 63
+summary = "The song stops before it is sung: move a note in its score, and hear it before and after."
+topic = "make"
+where = "comfyui"
+replaces = []
+
+[[video]]
+key = "learn-cover"
+title = "Cover your own song"
+youtube = "ew9UwJ_ZU4Q"
+kind = "tutorial"
+series = "learn"
+order = 5
+seconds = 66
+summary = "A recording goes in, the same song in another style comes out - the short way."
+topic = "make"
+where = "comfyui"
+replaces = []
+
+[[video]]
+key = "learn-video"
+title = "Make the video"
+youtube = "Bfz-0rgjuyo"
+kind = "tutorial"
+series = "learn"
+order = 6
+seconds = 55
+summary = "Four ready-made videos for a finished song, made by the player in the background."
+topic = "share"
+where = "player"
+replaces = []
+
+[[video]]
+key = "learn-brief"
+title = "Every knob, by ear"
+youtube = "oHILFdteH9M"
+kind = "tutorial"
+series = "learn"
+order = 7
+seconds = 186
+summary = "One idea, sung again and again while one setting changes: creativity, the voice, the takes, the seeds."
+topic = "make"
+where = "comfyui"
+replaces = ["tutorial-1-yue2-song"]
+
+[[video]]
+key = "learn-editor"
+title = "Ten moves in the score editor"
+youtube = "qZo2gc3dPws"
+kind = "tutorial"
+series = "learn"
+order = 8
+seconds = 124
+summary = "Move, draw, copy, rewrite, play in: everything you need to change a song before it is sung."
+topic = "make"
+where = "comfyui"
+replaces = []
+
+[[video]]
+key = "learn-cover-deep"
+title = "One song in, three songs out"
+youtube = "Z-NvhZ2UFHM"
+kind = "tutorial"
+series = "learn"
+order = 9
+seconds = 142
+summary = "What Plenio hears in a recording, how you check it, and what a cover keeps: melody, words or only the story."
+topic = "make"
+where = "comfyui"
+replaces = ["tutorial-2-yue2-cover"]
+
+[[video]]
+key = "learn-engines"
+title = "Which model is singing?"
+youtube = "YdWrDsKu9mc"
+kind = "tutorial"
+series = "learn"
+order = 10
+seconds = 116
+summary = "A guessing game: YuE2, MiniMax Music 3 and ACE Music sing the same lines - then what each of them can do."
+topic = "make"
+where = "comfyui"
+replaces = ["tutorial-3-minimax-song"]
+
+[[video]]
+key = "learn-master"
+title = "From raw to ready"
+youtube = "xF2YUjyyguw"
+kind = "tutorial"
+series = "learn"
+order = 11
+seconds = 140
+summary = "Any recording mastered on your own PC: new highs, tone and loudness, heard before and after."
+topic = "make"
+where = "comfyui"
+replaces = ["tutorial-4-enhance-master"]
+
+[[video]]
+key = "learn-daw"
+title = "Write it yourself"
+youtube = "KovkWEPrKao"
+kind = "tutorial"
+series = "learn"
+order = 12
+seconds = 127
+summary = "Your own tune, imported, drawn or played in - and YuE2 sings exactly your score."
+topic = "make"
+where = "comfyui"
+replaces = ["tutorial-5-yue2-daw"]
+
+[[video]]
+key = "learn-creative"
+title = "One lyric, four arrangements"
+youtube = "8vJtvW0Y9Ag"
+kind = "tutorial"
+series = "learn"
+order = 13
+seconds = 160
+summary = "Unplugged, jazz colours, dramatic: what a creative mode does to the same words, and to a cover."
+topic = "make"
+where = "comfyui"
+replaces = ["tutorial-6-yue2-song-creative", "tutorial-7-yue2-cover-creative"]
+
+[[video]]
+key = "learn-player"
+title = "The player in twelve keys"
+youtube = "UsjgoeBEZsc"
+kind = "tutorial"
+series = "learn"
+order = 14
+seconds = 126
+summary = "The stage, the lyrics, the notes, the visuals and the search - from the keyboard."
+topic = "start"
+where = "player"
+replaces = ["tutorial-8-player", "tutorial-2-player"]
+
+[[video]]
+key = "learn-party"
+title = "A party, minute by minute"
+youtube = "i-E6omqHrxQ"
+kind = "tutorial"
+series = "learn"
+order = 15
+seconds = 94
+summary = "One evening by the clock: the code on the big screen, a song ordered from a phone, the room reacting."
+topic = "party"
+where = "player"
+replaces = ["tutorial-9-party-songs", "tutorial-2-party"]
+
+[[video]]
+key = "learn-loras"
+title = "A small file, another band"
+youtube = "xXj_Jy4tfPc"
+kind = "tutorial"
+series = "learn"
+order = 16
+seconds = 88
+summary = "A LoRA for YuE2, heard with and without: where it goes, how strong, and what it changed."
+topic = "make"
+where = "comfyui"
+replaces = ["tutorial-11-yue2-loras"]
+
+[[video]]
+key = "learn-api"
+title = "A song in one request"
+youtube = "MrH2sb_-72I"
+kind = "tutorial"
+series = "learn"
+order = 17
+seconds = 102
+summary = "Songs from your own programs with real requests and answers - and Plenio as a tool of your AI assistant."
+topic = "make"
+where = "comfyui"
+replaces = ["tutorial-10-song-api", "tutorial-2-api"]

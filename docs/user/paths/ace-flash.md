@@ -1,6 +1,6 @@
 # 6-8 · ACE Flash · Song, Cover, DAW
 
-<!--videos:learn-engines--><!--/videos-->
+<!--videos:learn-engines-->▶ **Video:** [Which model is singing?](https://jplenio.github.io/Plenio-Music-Production-System/go/learn-engines/) (1:56)<!--/videos-->
 
 Three templates in which **ACE Music v1 Flash** is the music model: it plans a song - a **score** (melody and chords, the same two voices as YuE2's) and a short **plan** (tempo, metre, key, caption, duration) - and renders exactly that score and plan. Plenio stops at the score, so you can read and change it before anything is sung.
 

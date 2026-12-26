@@ -1,6 +1,6 @@
 # Plenio Song API
 
-<!--videos:learn-api--><!--/videos-->
+<!--videos:learn-api-->▶ **Video:** [A song in one request](https://jplenio.github.io/Plenio-Music-Production-System/go/learn-api/) (1:42)<!--/videos-->
 
 Make songs with Plenio from any program: a script, a game, a chat bot, a DAW plug-in, your own app. One HTTP request
 orders a song from one of Plenio's templates; the API follows it through ComfyUI's queue, can stop it where the Song

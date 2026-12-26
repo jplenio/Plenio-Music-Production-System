@@ -1,6 +1,6 @@
 # Plenio Player - the guide
 
-<!--videos:learn-player,learn-party,learn-video--><!--/videos-->
+<!--videos:learn-player,learn-party,learn-video-->▶ **Videos:** [The player in twelve keys](https://jplenio.github.io/Plenio-Music-Production-System/go/learn-player/) (2:06) · [A party, minute by minute](https://jplenio.github.io/Plenio-Music-Production-System/go/learn-party/) (1:34) · [Make the video](https://jplenio.github.io/Plenio-Music-Production-System/go/learn-video/) (0:55)<!--/videos-->
 
 A page in your browser that plays the songs you made with Plenio - a program of its own, with or without ComfyUI.
 

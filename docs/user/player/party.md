@@ -1,6 +1,6 @@
 # Plenio Player: Party
 
-<!--videos:learn-party--><!--/videos-->
+<!--videos:learn-party-->▶ **Video:** [A party, minute by minute](https://jplenio.github.io/Plenio-Music-Production-System/go/learn-party/) (1:34)<!--/videos-->
 
 Live Play and your guests: the live playlist, the party's page on their phones. The player's guide in seven pages: [Listening](listening.md) · [Visuals](visuals.md) · [Party](party.md) · [Making songs](making-songs.md) · [People & access](people.md) · [Sharing](sharing.md) · [Videos](videos.md).
 

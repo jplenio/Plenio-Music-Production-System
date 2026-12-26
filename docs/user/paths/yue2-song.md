@@ -2,7 +2,7 @@
 
 A new song from a short brief: a local text model writes title, style and lyrics, YuE2 plans a score (ABC notation) and renders the song, Master finishes it, and Export writes a 24-bit FLAC with a release record.
 
-<!--videos:learn-first-song,learn-brief,learn-move-a-note,learn-editor-->▶ **Video:** [Tutorial 1 · YuE2 · Song](https://jplenio.github.io/Plenio-Music-Production-System/go/tutorial-1-yue2-song/) - the whole path in ComfyUI, narrated, with chapters. All of them in the [tutorial playlist](https://www.youtube.com/playlist?list=PLAFqTtP59fgE).<!--/videos-->
+<!--videos:learn-first-song,learn-brief,learn-move-a-note,learn-editor-->▶ **Videos:** [Your first song](https://jplenio.github.io/Plenio-Music-Production-System/go/learn-first-song/) (1:29) · [Every knob, by ear](https://jplenio.github.io/Plenio-Music-Production-System/go/learn-brief/) (3:06) · [Move a note](https://jplenio.github.io/Plenio-Music-Production-System/go/learn-move-a-note/) (1:03) · [Ten moves in the score editor](https://jplenio.github.io/Plenio-Music-Production-System/go/learn-editor/) (2:04)<!--/videos-->
 
 ```text
 Song Brief -> Write Song -> Song Sheet · Text -> YuE2 Plan -> Score Tools -> Arrange -> Song Sheet · Score -> YuE2 Render -> Master -> Export Release

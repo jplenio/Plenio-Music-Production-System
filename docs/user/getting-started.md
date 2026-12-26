@@ -1,6 +1,6 @@
 # Getting started
 
-<!--videos:learn-setup,learn-first-song,learn-four-styles,learn-brief-->▶ **Videos:** [Your idea. Your song. Your party.](https://jplenio.github.io/Plenio-Music-Production-System/go/spot-your-party/) (the spot, 54 seconds), [Your idea. Your song. Your control.](https://jplenio.github.io/Plenio-Music-Production-System/go/spot-your-control/) (the first spot) - and one tutorial for every template, starting with [Tutorial 0 · System Check](https://jplenio.github.io/Plenio-Music-Production-System/go/tutorial-0-system-check/), plus two on the experimental creative modes (*Tutorials 6 and 7*), three on the Plenio Player - listening, party songs, the Song API (*Tutorials 8 to 10*) - and one on LoRAs for YuE2 (*Tutorial 11*), in the [tutorial playlist](https://www.youtube.com/playlist?list=PLAFqTtP59fgE). **Songs made with Plenio**, as videos made by the Plenio Player: [the example playlist](https://www.youtube.com/playlist?list=PLBZzzh1IMZzk).<!--/videos-->
+<!--videos:learn-setup,learn-first-song,learn-four-styles,learn-brief-->▶ **Videos:** [From zero to the first sound](https://jplenio.github.io/Plenio-Music-Production-System/go/learn-setup/) (2:05) · [Your first song](https://jplenio.github.io/Plenio-Music-Production-System/go/learn-first-song/) (1:29) · [One lyric, four styles](https://jplenio.github.io/Plenio-Music-Production-System/go/learn-four-styles/) (1:31) · [Every knob, by ear](https://jplenio.github.io/Plenio-Music-Production-System/go/learn-brief/) (3:06)<!--/videos-->
 
 ## Requirements
 

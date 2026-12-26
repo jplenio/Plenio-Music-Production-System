@@ -2,7 +2,7 @@
 
 > **Experimental.** Creative modes and the closeness sliders can give unexpected results - a chord that surprises, an instrument line that does not fit every song, a plan that is not applied. They are meant for experimenting first: try a mode, listen, change the score in the Song Sheet or run again with another *arrangement seed*, and keep what you like. *off* is the dependable choice.
 
-<!--videos:learn-creative-->▶ **Videos:** [Tutorial 6 · YuE2 · Song · Creative modes](https://jplenio.github.io/Plenio-Music-Production-System/go/tutorial-6-yue2-song-creative/) and [Tutorial 7 · YuE2 · Cover · Creative modes](https://jplenio.github.io/Plenio-Music-Production-System/go/tutorial-7-yue2-cover-creative/). All of them in the [tutorial playlist](https://www.youtube.com/playlist?list=PLAFqTtP59fgE).<!--/videos-->
+<!--videos:learn-creative-->▶ **Video:** [One lyric, four arrangements](https://jplenio.github.io/Plenio-Music-Production-System/go/learn-creative/) (2:40)<!--/videos-->
 
 How freely a song is written and arranged. Song Brief and Cover Brief have an **arrangement** choice:
 

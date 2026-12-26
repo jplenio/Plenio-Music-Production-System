@@ -2,7 +2,7 @@
 
 Compose the score yourself - the writer drafts the words, you write the music, and YuE2 renders exactly what you approved.
 
-<!--videos:learn-daw,learn-editor-->▶ **Video:** [Tutorial 5 · YuE2 · DAW](https://jplenio.github.io/Plenio-Music-Production-System/go/tutorial-5-yue2-daw/) - the whole path in ComfyUI, narrated, with chapters. All of them in the [tutorial playlist](https://www.youtube.com/playlist?list=PLAFqTtP59fgE).<!--/videos-->
+<!--videos:learn-daw,learn-editor-->▶ **Videos:** [Write it yourself](https://jplenio.github.io/Plenio-Music-Production-System/go/learn-daw/) (2:07) · [Ten moves in the score editor](https://jplenio.github.io/Plenio-Music-Production-System/go/learn-editor/) (2:04)<!--/videos-->
 
 ```
 Song Brief ─► Write Song ─► Song Sheet · Text        (title, style, lyrics)
