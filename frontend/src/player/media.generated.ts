@@ -34,7 +34,7 @@ export const MEDIA: Record<string, string> = {
 }
 
 export const PLAYLISTS: Record<string, string> = {
-  "tutorials": "PLAFqTtP59fgE",
+  "tutorials": "PLN20xanOdYv8",
   "songs": "PLBZzzh1IMZzk",
 }
 

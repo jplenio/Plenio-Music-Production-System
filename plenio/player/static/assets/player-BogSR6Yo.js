@@ -62096,7 +62096,7 @@ const MEDIA = {
   "tutorial-2-setup": "jzapUm4K0QQ"
 };
 const PLAYLISTS = {
-  "tutorials": "PLAFqTtP59fgE"
+  "tutorials": "PLN20xanOdYv8"
 };
 const SERIES = [];
 const PLAYLIST = `https://www.youtube.com/playlist?list=${PLAYLISTS.tutorials}`;

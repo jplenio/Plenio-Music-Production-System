@@ -1097,7 +1097,7 @@ function installRecordDrop(host, target = window) {
 }
 async function openContinueSong(host) {
   const stale2 = () => codeIsStale(import.meta.url, loadFresh);
-  const { openContinueDialog } = await importOrReload(() => import("./openContinue-B2K9uckL.mjs"), stale2);
+  const { openContinueDialog } = await importOrReload(() => import("./openContinue-Di7aLx3q.mjs"), stale2);
   openContinueDialog(host.fetcher, (request) => continueSong(host, request));
 }
 const DYNAMIC_COMBO = "COMFY_DYNAMICCOMBO_V3";
@@ -4373,7 +4373,7 @@ const HOME_TEMPLATES = [
 const REPOSITORY = "https://github.com/jplenio/Plenio-Music-Production-System";
 const HOME_LINKS = [
   { label: "New in 2.0", url: `${REPOSITORY}/blob/main/CHANGELOG.md` },
-  { label: "Tutorials", url: "https://www.youtube.com/playlist?list=PLAFqTtP59fgE" },
+  { label: "Tutorials", url: "https://www.youtube.com/playlist?list=PLN20xanOdYv8" },
   { label: "Documentation", url: `${REPOSITORY}/blob/main/docs/user/getting-started.md` },
   { label: "Where to report it", url: `${REPOSITORY}/issues` }
 ];
@@ -4462,7 +4462,7 @@ function installSetupTab(host) {
     type: "custom",
     iconBadge: () => host.lacksFiles() ? "•" : null,
     render: (element2) => {
-      void import("./mount-CwTtHJPr.mjs").then(({ mountSetup }) => {
+      void import("./mount-8wtmqMg1.mjs").then(({ mountSetup }) => {
         mounted = mountSetup(element2, setupHost, focus);
       });
     },
@@ -4684,7 +4684,7 @@ function setFetcher(value) {
 }
 const sheetStateWidget = (node, inputName, inputData) => {
   let value = typeof inputData?.[1]?.default === "string" ? inputData[1].default : "";
-  preloadOnIdle(() => import("./open-DKoOl1Bs.mjs"));
+  preloadOnIdle(() => import("./open-yv02Fr_O.mjs"));
   const element2 = document.createElement("div");
   element2.className = "plenio-sheet-state";
   const summary = document.createElement("div");
@@ -4757,7 +4757,7 @@ const sheetStateWidget = (node, inputName, inputData) => {
     const setting = String(node.widgets?.find((w) => w.name === "review")?.value ?? "continue");
     const review = setting === "as the brief says" ? payload?.review ?? "continue" : setting;
     const stale2 = () => codeIsStale(import.meta.url, loadFresh);
-    const { openSheetDialog } = await importOrReload(() => import("./open-DKoOl1Bs.mjs"), stale2);
+    const { openSheetDialog } = await importOrReload(() => import("./open-yv02Fr_O.mjs"), stale2);
     const { parseGuide, serializeGuide } = await importOrReload(() => import("./tracks-DK8CO-6J.mjs"), stale2);
     const { parseShift: parseShift2, parseSpans: parseSpans2 } = await importOrReload(() => Promise.resolve().then(() => lyricPlacement), stale2);
     const { parseBarSources } = await importOrReload(() => import("./barSources-CD5EhpIt.mjs"), stale2);
@@ -5299,7 +5299,7 @@ ${value}`;
     look();
   }
   async function open() {
-    const { openStyleWall } = await import("./openStyleWall-CmB0nEl1.mjs");
+    const { openStyleWall } = await import("./openStyleWall-BA8ae_oA.mjs");
     const all = await styles(true).catch(() => /* @__PURE__ */ new Map());
     const offered = [...all.values()].filter((style) => !options.length || options.includes(style.id));
     openStyleWall({ styles: offered, chosen: value, sheet: sheetUrl() }, (id) => {

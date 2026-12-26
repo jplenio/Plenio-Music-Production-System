@@ -406,7 +406,7 @@ export const HOME_TEMPLATES: { label: string; template: string }[] = [
 const REPOSITORY = 'https://github.com/jplenio/Plenio-Music-Production-System'
 export const HOME_LINKS: { label: string; url: string }[] = [
   { label: 'New in 2.0', url: `${REPOSITORY}/blob/main/CHANGELOG.md` },
-  { label: 'Tutorials', url: 'https://www.youtube.com/playlist?list=PLAFqTtP59fgE' },
+  { label: 'Tutorials', url: 'https://www.youtube.com/playlist?list=PLN20xanOdYv8' },
   { label: 'Documentation', url: `${REPOSITORY}/blob/main/docs/user/getting-started.md` },
   { label: 'Where to report it', url: `${REPOSITORY}/issues` }
 ]
